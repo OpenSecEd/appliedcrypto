@@ -42,7 +42,7 @@ push-pages: .pushed-pages
 
 $(PUSH_STAMPDIR_PAGES)/%: %
 	@mkdir -p $(dir $@)
-	canvaslms pages edit -c "${COURSE}" -f "$<"
+	canvaslms --no-cache pages edit -c "${COURSE}" $(if $(filter %.html %.html.md,$<),--html) -f "$<"
 	touch $@
 endif
 
@@ -57,7 +57,7 @@ push-assignments: .pushed-assignments
 
 $(PUSH_STAMPDIR_ASSIGNMENTS)/%: %
 	@mkdir -p $(dir $@)
-	canvaslms assignments edit -c "${COURSE}" -f "$<"
+	canvaslms --no-cache assignments edit -c "${COURSE}" $(if $(filter %.html %.html.md,$<),--html) -f "$<"
 	touch $@
 endif
 
@@ -72,7 +72,7 @@ push-quizzes: .pushed-quizzes
 
 $(PUSH_STAMPDIR_QUIZZES)/%: %
 	@mkdir -p $(dir $@)
-	canvaslms quizzes edit -c "${COURSE}" -f "$<"
+	canvaslms --no-cache quizzes edit -c "${COURSE}" --html -f "$<"
 	touch $@
 endif
 
@@ -87,7 +87,7 @@ push-quizzes-questions: .pushed-quizzes-questions
 
 $(PUSH_STAMPDIR_QUIZZES_QUESTIONS)/%: %
 	@mkdir -p $(dir $@)
-	canvaslms quizzes edit -c "${COURSE}" -f "$<" --replace-items
+	canvaslms --no-cache quizzes edit -c "${COURSE}" --html -f "$<" --replace-items
 	touch $@
 endif
 
