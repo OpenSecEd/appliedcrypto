@@ -19,5 +19,5 @@ Here you submit the *final version* of your INL1Written assignment,
 improved after feedback from the peer review.
 
 Write the names of all contributors (you were allowed to work alone or
-in pairs).
+in pairs). If you worked in a pair, each of you submits a copy.
 

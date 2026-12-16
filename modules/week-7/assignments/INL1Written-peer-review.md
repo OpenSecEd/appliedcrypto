@@ -75,45 +75,10 @@ enforced. (You can leave the lorem ipsum text in the ones you haven't
 answered yet to get an estimation of how long your text will be if they
 are of average length.)
 
-## Scencario/system description, during course
+## Scenario/system description, during course
 
-Many grid operators in Sweden are introducing an effect tariff (power tariff,
-in Swedish *effekttariff*). Swedish regulation originally required all grid
-operators to apply such tariffs from 1st January 2027, implementing EU
-requirements on cost-reflective network tariffs; that mandate was revoked in
-2026, but many grid operators apply effect tariffs voluntarily. This means that
-the electricity bill will be based on the price of electricity at the time
-of use, but also on the maximum power (effect) used during the billing
-period. This is done to encourage users to use electricity more
-efficiently and to reduce the peak load on the electricity grid. The
-desired result is that people distribute their electricity use, so that
-they don't use the oven, charge their electric car, run the dishwasher
-and laundry machine all at the same time.
-
-To help the households to distribute their electricity use, we want
-smart products to be able to coordinate when they use electricity. For
-instance, the car and the heating system can automatically lower their
-use when they detect that the oven, vaccum cleaner, dishwasher or
-laundry machine are running. The dishwasher can delay its starting until
-the power consumption is lower or the price is cheaper.
-
-To make this work, we have the following devices:
-
-- The power meter: It records and reports the current current power
-  consumption of the household. It also reports the maximum power used
-  during the billing period to the electricity provider.
-- The controller: The controller coordinates the use of electricity
-  between the devices. It must get data about power usage from the power
-  meter and the devices. It must also send commands to the devices to
-  adjust their power consumption.
-- Smart devices: Light bulbs, TVs, ovens, dishwashers, stoves, laundry
-  machines, vacuum cleaners, electric cars, heating systems, etc. They
-  can report their current power consumption to the controller and can
-  receive commands from the controller to adjust their power consumption
-  (e.g.  suspend until later).
-
-They all communicate wirelessly (radio). Design the protocol and focus
-on the cryptographic requirements.
+The scenario for this year will be posted here when it's time for the
+assignment.
 
 [Outline how crypto can support this system. Discuss the properties
 needed and any obstacles. Remember to cover all relevant areas that
@@ -124,7 +89,7 @@ course.]{style="color: var(--ic-brand-font-color-dark); font-family: inherit; fo
 generalities. Focus more on your applied-crypto task than details of how
 the underlying system works, just state any assumptions explicitly.**
 
-## Scencario/system description, during Lab Week
+## Scenario/system description, during Lab Week
 
 Use the same scenario as the one above.
 
@@ -186,3 +151,45 @@ missed anything in the instruction? Do they have some weaknesses in
 their solution? Is something unclear or seems wrong? Maybe they have
 misunderstood some concept that they need to review.
 
+## Last year's scenario
+
+For reference, this was the scenario in 2026. This year's scenario will
+be different.
+
+Many grid operators in Sweden are introducing an effect tariff (power tariff,
+in Swedish *effekttariff*). Swedish regulation originally required all grid
+operators to apply such tariffs from 1st January 2027, implementing EU
+requirements on cost-reflective network tariffs; that mandate was revoked in
+2026, but many grid operators apply effect tariffs voluntarily. This means that
+the electricity bill will be based on the price of electricity at the time
+of use, but also on the maximum power (effect) used during the billing
+period. This is done to encourage users to use electricity more
+efficiently and to reduce the peak load on the electricity grid. The
+desired result is that people distribute their electricity use, so that
+they don't use the oven, charge their electric car, run the dishwasher
+and laundry machine all at the same time.
+
+To help the households to distribute their electricity use, we want
+smart products to be able to coordinate when they use electricity. For
+instance, the car and the heating system can automatically lower their
+use when they detect that the oven, vaccum cleaner, dishwasher or
+laundry machine are running. The dishwasher can delay its starting until
+the power consumption is lower or the price is cheaper.
+
+To make this work, we have the following devices:
+
+- The power meter: It records and reports the current current power
+  consumption of the household. It also reports the maximum power used
+  during the billing period to the electricity provider.
+- The controller: The controller coordinates the use of electricity
+  between the devices. It must get data about power usage from the power
+  meter and the devices. It must also send commands to the devices to
+  adjust their power consumption.
+- Smart devices: Light bulbs, TVs, ovens, dishwashers, stoves, laundry
+  machines, vacuum cleaners, electric cars, heating systems, etc. They
+  can report their current power consumption to the controller and can
+  receive commands from the controller to adjust their power consumption
+  (e.g.  suspend until later).
+
+They all communicate wirelessly (radio). Design the protocol and focus
+on the cryptographic requirements.

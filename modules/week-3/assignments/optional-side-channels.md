@@ -41,7 +41,8 @@ assumed the compiler has allocated the SBox contiguously, I assumed
 cache lines of 64 bits, \...).
 
 Submit **one PDF file** with the document and your code in an appendix.
-There is no peer review. **You don\'t have to present this.**
+There is no peer review. **You must also present your solution** in a
+presentation session (book a slot in the Canvas calendar).
 
 **Deadline:** the deadline is recommended, not enforced. You can
 also present or submit later, at the latest in Lab Week in June.

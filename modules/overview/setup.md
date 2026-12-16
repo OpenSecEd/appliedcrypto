@@ -49,8 +49,8 @@ the location field in the queue system when they want to get help or
 present something. When it is your turn to get served, the TA will use
 the provided zoom link to help you. 
 
-Most lab sessions will be on Zoom. But some are available on campus too.
-You can see which in the
+Lab sessions are both on campus and on Zoom: come to the lab room or
+join through Zoom. You find the times and rooms in the
 [TimeEdit](https://cloud.timeedit.net/kth/web/?en=t) schedule for the
 course.
 

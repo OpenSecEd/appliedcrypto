@@ -34,7 +34,7 @@ INL1 has 3 parts:
 
 ## Participating in INL1Oral
 
-INL1Oral takes place during 8--12/3. To participate you must book a time
+INL1Oral takes place during 8--12/3, **on Zoom only**. To participate you must book a time
 slot. The time slots are published in the Canvas calendar 1--2 weeks
 ahead. Once time slots are available, you can book a time by going to the [Canvas
 Calendar](https://canvas.kth.se/calendar){.inline_disabled

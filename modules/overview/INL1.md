@@ -27,7 +27,7 @@ target="_blank" api-endpoint="$WIKI_REFERENCE$/pages/grading-criteria"
 api-returntype="Page"}.
 
 INL1Quiz is done during the course. While INL1Written and INL1Oral are
-done at the end of the course: INL1Oral is in the week 8--12 March.
+done at the end of the course: INL1Oral is in the week 8--12 March, on Zoom only.
 **The INL1Written and INL1Oral deadlines are strict**, since they
 require coordination with others (peer review, oral slots). If you miss
 them, the next chance is in Lab Week in June.

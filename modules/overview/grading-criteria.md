@@ -72,23 +72,25 @@ points. The optional assignments are
 Each is graded C, B or A with the criteria (rubric) given in the
 assignment. The grade gives points: **C = 1, B = 1.5, A = 2.5.**
 
-Add up the points (Σ) of your optional assignments and round up
-(⌈Σ⌉). This gives your LAB1 grade:
+Add up the points (Σ) of your optional assignments. This gives your
+LAB1 grade:
 
 | LAB1 grade | Points from optional assignments | Possible combinations |
 |----|----|----|
 | E | none (all mandatory passed) | --- |
-| D | ⌈Σ⌉ = 1 | 1C |
-| C | ⌈Σ⌉ = 2 | 2C or 1B |
-| B | ⌈Σ⌉ = 3 | 2B or 1A or (1B+1C) |
-| A | Σ ≥ 4 | 2A or (1A+1B) or (1A+2C) |
+| D | Σ ≥ 1 | 1C or 1B |
+| C | Σ ≥ 2 | 2C or 1A or (1B+1C) |
+| B | Σ ≥ 3 | 2B or 3C or (1A+1C) or (1B+2C) |
+| A | Σ ≥ 4 | (1A+1B) or (2B+1C) or (1A+2C) or 3B or 2A, and more |
 
 : Higher LAB1 grades, given E on the mandatory assignments.
 
 **Example.** You have passed all mandatory assignments, so you have E.
 You get B on Cryptopals (1.5 points) and C on Side channels (1 point).
-Then Σ = 2.5 and ⌈Σ⌉ = 3, so your LAB1 grade is B. If you also have P
-on INL1, your course grade is B.
+Then Σ = 2.5, which is at least 2 but less than 3, so your LAB1 grade
+is C. If you also pass C on Secure multi-party computation (1 point),
+Σ = 3.5 and your LAB1 grade is B. If you also have P on INL1, your
+course grade is your LAB1 grade.
 
 ## Intended learning outcomes and grading criteria
 

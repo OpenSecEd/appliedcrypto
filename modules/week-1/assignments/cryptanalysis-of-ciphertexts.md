@@ -39,3 +39,6 @@ before emailing it to you to be sure!)
 **Grading:** To get a passing grade you must successfully cryptanalyze
 both ciphertexts.
 
+**Deadline:** the deadline is recommended, not enforced. You can
+also submit later, at the latest in Lab Week in June.
+

@@ -23,7 +23,9 @@ Instructions are in this
 .instructure_scribd_file .inline_disabled target="_blank"
 api-endpoint="$IMS-CC-FILEBASE$/main.pdf" api-returntype="File"}.
 
-You do not need to peer review this assignment.
+You do not need to peer review this assignment. **You must present your
+solution** in a presentation session (book a slot in the Canvas
+calendar).
 
 **Deadline:** the deadline is recommended, not enforced. You can
 also present or submit later, at the latest in Lab Week in June.
