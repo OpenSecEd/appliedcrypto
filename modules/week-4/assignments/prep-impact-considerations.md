@@ -65,3 +65,8 @@ Your compensation assignment is to
 
  
 
+**Use of AI:** Read the material yourself: your responses must come from
+your own reading and thinking, not from an AI summary or answer, even if
+you rewrite it. You may use AI to study, for example to quiz you on what
+you have read. See [Use of generative
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

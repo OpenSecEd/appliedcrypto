@@ -66,3 +66,6 @@ If it's not a clear passing grade, Daniel and Sonja will discuss the
 case together and give you an appropriate compensation assignment for
 the identified shortcomings.
 
+**Use of AI:** You answer the questions yourself, without AI during the
+session. If you worked in a pair, each of you must be able to answer.
+See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

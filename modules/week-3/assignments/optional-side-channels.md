@@ -54,3 +54,8 @@ Grading criteria:
   Reasonable implementation of chosen countermeasure. Clear reasoning with few mistakes.   Good implementation of chosen countermeasure(s). Mostly correct, basic reasoning for motivating correctness of the chosen countermeasure(s) and making explicit any assumptions on the runtime, compiler, hardware, etc. that made your countermeasure secure.   Good implementation of chosen countermeasure(s). Correct, nuanced reasoning for motivating correctness of the chosen countermeasure(s) and making explicit any assumptions on the runtime, compiler, hardware, etc. that made your countermeasure secure.
   ---------------------------------------------------------------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+**Use of AI:** The document and the code must be your own, not generated
+by AI (turn off AI code completion). You may use AI to study
+side-channel attacks, and ask it for a hint when you are stuck, as you
+would ask a TA. See [Use of generative
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

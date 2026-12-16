@@ -12,6 +12,7 @@ PAGES += schedule.md
 PAGES += help.md
 PAGES += deadlines.md
 PAGES += grading-criteria.md
+PAGES += ai-policy.md
 PAGES += teachers.md
 PAGES += news-and-links.md
 PAGES += booking.md

@@ -193,3 +193,11 @@ To make this work, we have the following devices:
 
 They all communicate wirelessly (radio). Design the protocol and focus
 on the cryptographic requirements.
+
+**Use of AI:** The design, the analysis and the text must be your own:
+don't ask an AI to sketch the design, find threats or propose solutions
+for the scenario, not even to rewrite its answer in your own words. Your
+feedback to others must also be your own, and never paste another
+student's submission into an AI tool. You may use AI to study the course
+material. See [Use of generative
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

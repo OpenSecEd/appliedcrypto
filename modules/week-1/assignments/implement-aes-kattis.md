@@ -51,3 +51,8 @@ summary, and submit your own solution.
 
  
 
+**Use of AI:** Your implementation must be your own code, not generated
+by AI (turn off AI code completion). You may ask an AI to explain how
+AES works, or for a hint when you are stuck, as you would ask a TA, but
+not for code. See [Use of generative
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

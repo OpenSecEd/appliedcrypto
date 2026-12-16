@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 11
+  position: 12
 ---
 ### Teachers
 

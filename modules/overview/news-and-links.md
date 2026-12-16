@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 12
+  position: 13
 ---
 Here we collect a variety of resources relevant to the course, including
 just interesting or funny content. If you come across anything you think

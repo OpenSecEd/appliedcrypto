@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 13
+  position: 14
 ---
 Some activities are booked as time slots (appointments) in the Canvas
 calendar: presentations of LAB1 assignments (for example the AES

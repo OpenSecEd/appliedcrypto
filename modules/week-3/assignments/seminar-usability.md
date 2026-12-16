@@ -50,3 +50,7 @@ target="_blank"}, [video](https://www.youtube.com/watch?v=r9wT-RjTPKU&list=PLWS
 preview-alt="youtube video on data breaches, human factors"} (authors\'
 presentation of the paper).
 
+**Use of AI:** The seminar is a discussion between you, without AI. If
+you do the compensation assignment instead, it must come from your own
+reading and thinking, not from an AI, even if you rewrite its answer.
+See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

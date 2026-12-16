@@ -13,4 +13,6 @@ modules:
 - module: '^Week 6 \('
   position: 5
 ---
-
+**Use of AI:** You may use generative AI to study this material, for
+example to quiz you on it. Check what it says against the video itself.
+See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
