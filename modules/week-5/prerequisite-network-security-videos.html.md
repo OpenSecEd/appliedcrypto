@@ -1,6 +1,6 @@
 ---
 title: Prerequisite network security videos
-regex: ^Prerequisite\ network\ security\ videos$
+regex: ^prerequisite-network-security-videos-3$
 published: true
 front_page: false
 editing_roles: teachers

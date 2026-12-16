@@ -77,9 +77,12 @@ are of average length.)
 
 ## Scencario/system description, during course
 
-Since 1st January 2027, all electricity providers in Sweden have been
-required to charge an effect tariff (due to EU regulations). This means that the
-electricity bill will be based on the price of electricity at the time
+Many grid operators in Sweden are introducing an effect tariff (power tariff,
+in Swedish *effekttariff*). Swedish regulation originally required all grid
+operators to apply such tariffs from 1st January 2027, implementing EU
+requirements on cost-reflective network tariffs; that mandate was revoked in
+2026, but many grid operators apply effect tariffs voluntarily. This means that
+the electricity bill will be based on the price of electricity at the time
 of use, but also on the maximum power (effect) used during the billing
 period. This is done to encourage users to use electricity more
 efficiently and to reduce the peak load on the electricity grid. The
