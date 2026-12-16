@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 18/2: Formal methods for cryptography (Karl) on CAMPUS+ZOOM'
-regex: ^Lecture\ 17/2:\ Formal\ methods\ for\ cryptography\ \(Karl\)\ on\ CAMPUS\+ZOOM$
+regex: ^Lecture\ 18/2:\ Formal\ methods\ for\ cryptography\ \(Karl\)\ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers

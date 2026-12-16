@@ -13,7 +13,7 @@ peer_reviews: false
 automatic_peer_reviews: false
 modules:
 - module: '^Week 8 \('
-  position: 5
+  position: 6
 ---
 Here you submit the *final version* of your INL1Written assignment,
 improved after feedback from the peer review.

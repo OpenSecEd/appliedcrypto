@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 13/1: Intro (Daniel) on ZOOM+CAMPUS'
-regex: ^Lecture\ 14/1:\ Intro\ \(Daniel\)\ on\ ZOOM\+CAMPUS$
+regex: ^Lecture\ 13/1:\ Intro\ \(Daniel\)\ on\ ZOOM\+CAMPUS$
 published: true
 front_page: false
 editing_roles: teachers

@@ -1,6 +1,6 @@
 ---
 title: Guest lecture 1/3 at 10:15 on CAMPUS
-regex: ^Guest\ lecture\ 2/3\ at\ 13:15\ on\ CAMPUS$
+regex: ^Guest\ lecture\ 1/3\ at\ 10:15\ on\ CAMPUS$
 published: true
 front_page: false
 editing_roles: teachers

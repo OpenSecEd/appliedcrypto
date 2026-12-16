@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 8, 9, 10, 11/2: Protocol design, in four parts (Mats)  on CAMPUS+ZOOM'
-regex: ^Lecture\ 9,\ 10,\ 12,\ 13/2:\ Protocol\ design,\ in\ four\ parts\ \(Mats\)\ \ on\ CAMPUS\+ZOOM$
+regex: ^Lecture\ 8,\ 9,\ 10,\ 11/2:\ Protocol\ design,\ in\ four\ parts\ \(Mats\)\ \ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers

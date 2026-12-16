@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 23/2: Risk-based security (Karl) on CAMPUS+ZOOM'
-regex: ^Lecture\ 25/2:\ Risk\-based\ security\ \(Karl\)\ on\ CAMPUS\+ZOOM$
+regex: ^Lecture\ 23/2:\ Risk\-based\ security\ \(Karl\)\ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers

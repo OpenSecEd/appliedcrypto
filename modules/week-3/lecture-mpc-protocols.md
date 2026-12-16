@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 27/1: MPC protocols (Roberto) on CAMPUS+ZOOM'
-regex: ^Lecture\ 28/1:\ MPC\ protocols\ \(Roberto\)\ on\ CAMPUS\+ZOOM$
+regex: ^Lecture\ 27/1:\ MPC\ protocols\ \(Roberto\)\ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers

@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 1/3 at 13:15: Conclusion (Daniel) on ZOOM+CAMPUS'
-regex: ^Lecture\ 2/3\ at\ 8:15:\ Conclusion\ \(Daniel\)\ on\ ZOOM\+CAMPUS$
+regex: ^Lecture\ 1/3\ at\ 13:15:\ Conclusion\ \(Daniel\)\ on\ ZOOM\+CAMPUS$
 published: true
 front_page: false
 editing_roles: teachers

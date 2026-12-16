@@ -13,7 +13,7 @@ peer_reviews: false
 automatic_peer_reviews: false
 modules:
 - module: '^Week 9 \('
-  position: 2
+  position: 3
 ---
 INL1 has 3 parts:
 

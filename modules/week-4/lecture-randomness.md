@@ -1,6 +1,6 @@
 ---
 title: 'Lecture 1/2: Randomness (Mats) on CAMPUS+ZOOM'
-regex: ^Lecture\ 2/2:\ Randomness\ \(Mats\)\ on\ CAMPUS\+ZOOM$
+regex: ^Lecture\ 1/2:\ Randomness\ \(Mats\)\ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers
