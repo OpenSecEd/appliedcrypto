@@ -1,0 +1,29 @@
+---
+name: 'Optional: Secure multi-party computation (C, B, A)'
+regex: ^408769$
+due_at: '2027-03-01T18:00:00Z'
+points_possible: 2.5
+assignment_group: ^LAB1$
+published: true
+grading_type: points
+grading_standard: ^Numbers\ for\ letters$
+omit_from_final_grade: false
+allowed_attempts: -1
+peer_reviews: false
+automatic_peer_reviews: false
+modules:
+- module: '^Week 3 \('
+  position: 11
+---
+You will implement a single gate for a garbled circuit and use it to
+implement a more complex application.
+
+Instructions are in this
+[document]($IMS-CC-FILEBASE$/main.pdf?wrap=1 "main.pdf"){.instructure_file_link
+.instructure_scribd_file .inline_disabled target="_blank"
+api-endpoint="$IMS-CC-FILEBASE$/main.pdf" api-returntype="File"}.
+
+You do not need to peer review this assignment.
+
+**Deadline:** the deadline is recommended, not enforced. You can
+also present or submit later, at the latest in Lab Week in June.

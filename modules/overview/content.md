@@ -1,11 +1,12 @@
 ---
 title: Content, intended learning outcomes and literature
-url: content-intended-learning-outcomes-and-literature
+regex: ^Content,\ intended\ learning\ outcomes\ and\ literature$
 published: true
 front_page: false
 editing_roles: teachers
 modules:
-- Course overview
+- module: ^Course\ overview$
+  position: 3
 ---
 ### Course contents
 
@@ -21,22 +22,20 @@ hash functions and simple crypto systems and cryptographic protocols.
 
 After passing the course, the student should be able to:
 
--   use basic terminology in computer security and cryptography
-    correctly
--   describe cryptographic concepts and explain their security
-    properties
--   find and use documentation of cryptographic libraries and standards
--   identify and categorise threats against a cryptographic IT-system at
-    a conceptual level, suggest appropriate countermeasures and present
-    the reasoning to others
+- use basic terminology in computer security and cryptography correctly
+- describe cryptographic concepts and explain their security properties
+- find and use documentation of cryptographic libraries and standards
+- identify and categorise threats against a cryptographic IT-system at a
+  conceptual level, suggest appropriate countermeasures and present the
+  reasoning to others
 
 in order to
 
--   as citizen and engineer be able to discuss applied cryptography in
-    general, and risks of using/developing cryptography in particular
--   in professional life and/or research and development project be able
-    to evaluate challenges in software development related to
-    cryptography.
+- as citizen and engineer be able to discuss applied cryptography in
+  general, and risks of using/developing cryptography in particular
+- in professional life and/or research and development project be able
+  to evaluate challenges in software development related to
+  cryptography.
 
  
 
@@ -72,13 +71,13 @@ target="_blank"}, written by Arber Limani for tilkry24. The lectures
 have changed order a bit since then, but content-wise the same should
 apply.
 
-I am also looking into the following two books as alternatives, if you read 
-either of them, please let me [dbosk] know:
+I am also looking into the following two books as alternatives, if you
+read either of them, please let me \[dbosk\] know:
 
-  - "Real World Cryptography" by David Wong (Manning)
-  - "Serious Cryptography" by Jean-Philippe Aumasson (No Starch Press)
+- "Real World Cryptography" by David Wong (Manning)
+- "Serious Cryptography" by Jean-Philippe Aumasson (No Starch Press)
 
-I suggest that you [check if they are available in the KTH 
+I suggest that you [check if they are available in the KTH
 library](https://www.kth.se/biblioteket) (just search for them).
 
 Finally, a recommended (but not mandatory) book for digging deeper into

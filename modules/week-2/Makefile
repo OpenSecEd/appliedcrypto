@@ -17,6 +17,8 @@ QUIZZES += INL1Quiz-asymmetric.json
 ASSIGNMENTS += assignments/hac-ch9-hash-functions.md
 ASSIGNMENTS += assignments/hac-ch8-public-key-encryption.md
 ASSIGNMENTS += assignments/hac-ch11-digital-signatures.md
+ASSIGNMENTS += assignments/applied-hash-blockchains.md
+ASSIGNMENTS += assignments/applied-hash-logging.md
 
 include ../module.mk
 
@@ -34,14 +36,10 @@ ${COURSE_DIR}/pubkey-slides.pdf: lecture-asymmetric-crypto/pub-key-slides.pdf
 pull-pages:
 	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Cryptographic hash functions" > lecture-hash-functions.html \
 		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Cryptographic hash functions" > lecture-hash-functions.html
-	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Cryptographic hash functions" > lecture-hash-functions.md \
-		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Cryptographic hash functions" > lecture-hash-functions.md
-	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Applied hash functions" > lecture-applied-hash-functions.md \
-		|| printf '%s\n' '# TODO: add content for Applied hash functions.' > lecture-applied-hash-functions.md
-	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Asymmetric crypto" > lecture-asymmetric-crypto.md \
-		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Asymmetric crypto" > lecture-asymmetric-crypto.md
-	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Asymmetric crypto" > lecture-asymmetric-crypto.md \
-		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Asymmetric crypto" > lecture-asymmetric-crypto.md
+	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Applied hash functions" > lecture-applied-hash-functions.html \
+		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Applied hash functions" > lecture-applied-hash-functions.html
+	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Asymmetric crypto" > lecture-asymmetric-crypto.html \
+		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Asymmetric crypto" > lecture-asymmetric-crypto.html
 
 .PHONY: pull-assignments
 pull-assignments:
@@ -52,3 +50,7 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "HAC Ch 8" > assignments/hac-ch8-public-key-encryption.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "HAC Ch 11" > assignments/hac-ch11-digital-signatures.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "HAC Ch 11" > assignments/hac-ch11-digital-signatures.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Applied hash functions: Blockchains" > assignments/applied-hash-blockchains.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Applied hash functions: Blockchains" > assignments/applied-hash-blockchains.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Applied hash functions: Logging" > assignments/applied-hash-logging.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Applied hash functions: Logging" > assignments/applied-hash-logging.md

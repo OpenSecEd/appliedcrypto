@@ -1,11 +1,12 @@
 ---
-title: 'Lecture 2/3 at 8:15: Conclusion (Daniel) on ZOOM+CAMPUS'
-regex: "Lecture.*Conclusion"
+title: 'Lecture 1/3 at 13:15: Conclusion (Daniel) on ZOOM+CAMPUS'
+regex: ^Lecture\ 2/3\ at\ 8:15:\ Conclusion\ \(Daniel\)\ on\ ZOOM\+CAMPUS$
 published: true
 front_page: false
 editing_roles: teachers
 modules:
-- 'Week 8'
+- module: '^Week 8 \('
+  position: 2
 ---
 ## Conclusion
 

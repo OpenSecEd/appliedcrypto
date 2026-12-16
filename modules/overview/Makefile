@@ -14,7 +14,6 @@ PAGES += deadlines.md
 PAGES += grading-criteria.md
 PAGES += teachers.md
 PAGES += news-and-links.md
-PAGES += videos.md
 PAGES += booking.md
 
 include ../module.mk
@@ -37,9 +36,9 @@ pull-pages:
 			> content.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "Course setup" > setup.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "Course setup" > setup.md
-	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "Class zoom, schedule, lab queue" \
+	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "Class zoom, lab queue" \
 		> schedule.md \
-		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "Class zoom, schedule, lab queue" \
+		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "Class zoom, lab queue" \
 			> schedule.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "How to get help" > help.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "How to get help" > help.md
@@ -57,8 +56,6 @@ pull-pages:
 			> teachers.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "News and Links" > news-and-links.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "News and Links" > news-and-links.md
-	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "Access to videos" > videos.md \
-		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "Access to videos" > videos.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE}" -p "Booking time slots in Canvas calendar" > booking.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE}" -p "Booking time slots in Canvas calendar" > booking.md
 

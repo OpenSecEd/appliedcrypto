@@ -3,7 +3,7 @@ MODULE_RE ?= Week 5
 PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
-PAGES += prerequisite-network-security-videos.md
+PAGES += prerequisite-network-security-videos.html.md
 PAGES += lecture-protocol-design.md
 
 ASSIGNMENTS += assignments/sev3-ch4-protocols.md
@@ -17,8 +17,8 @@ include ../module.mk
 # Note: Canvas treats module/page selectors as regexes.
 .PHONY: pull-pages
 pull-pages:
-	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Prerequisite network security videos" > prerequisite-network-security-videos.md \
-		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Prerequisite network security videos" > prerequisite-network-security-videos.md
+	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Prerequisite network security videos" > prerequisite-network-security-videos.html.md \
+		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Prerequisite network security videos" > prerequisite-network-security-videos.html.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Protocol design" > lecture-protocol-design.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Protocol design" > lecture-protocol-design.md
 

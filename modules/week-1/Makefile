@@ -3,18 +3,19 @@ MODULE_RE ?= Week 1
 PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
-PAGES += lecture-intro.html
+PAGES += lecture-intro.md
 PAGES += lecture-ciphers.html
 
 QUIZZES += INL1Quiz-ciphers.json
 
+ASSIGNMENTS += assignments/hac-ch1-overview-of-cryptography.md
 ASSIGNMENTS += assignments/hac-ch6-stream-ciphers.md
 ASSIGNMENTS += assignments/hac-ch7-block-ciphers.md
 ASSIGNMENTS += assignments/cryptanalysis-of-ciphertexts.md
 ASSIGNMENTS += assignments/aes-nist-fips-197.md
 ASSIGNMENTS += assignments/implement-aes-kattis.md
-ASSIGNMENTS += assignments/aes-presentation.md
-ASSIGNMENTS += assignments/optional-cryptopals.md
+ASSIGNMENTS += assignments/aes-presentation.html.md
+ASSIGNMENTS += assignments/optional-cryptopals.html.md
 
 SLIDES += ${COURSE_DIR}/intro-slides.pdf
 SLIDES += ${COURSE_DIR}/ciphers-slides.pdf
@@ -30,8 +31,6 @@ ${COURSE_DIR}/ciphers-slides.pdf: lecture-ciphers/slides.pdf
 # Note: Canvas treats module/page selectors as regexes.
 .PHONY: pull-pages
 pull-pages:
-	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture .*: Intro" > lecture-intro.html \
-		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Intro" > lecture-intro.html
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture .*: Intro" > lecture-intro.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Intro" > lecture-intro.md
 	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.html \
@@ -47,6 +46,8 @@ pull-quizzes:
 .PHONY: pull-assignments
 pull-assignments:
 	@mkdir -p assignments
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "HAC Ch 1:" > assignments/hac-ch1-overview-of-cryptography.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "HAC Ch 1:" > assignments/hac-ch1-overview-of-cryptography.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "HAC Ch 6" > assignments/hac-ch6-stream-ciphers.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "HAC Ch 6" > assignments/hac-ch6-stream-ciphers.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "HAC Ch 7" > assignments/hac-ch7-block-ciphers.md \
@@ -57,7 +58,7 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "FIPS 197" > assignments/aes-nist-fips-197.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Implement AES" > assignments/implement-aes-kattis.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Implement AES" > assignments/implement-aes-kattis.md
-	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.md \
-		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.md
-	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Cryptopals" > assignments/optional-cryptopals.md \
-		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Cryptopals" > assignments/optional-cryptopals.md
+	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md \
+		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md
+	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "Cryptopals" > assignments/optional-cryptopals.html.md \
+		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Cryptopals" > assignments/optional-cryptopals.html.md

@@ -3,7 +3,7 @@ MODULE_RE ?= Week 9
 PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
-ASSIGNMENTS += assignments/inl1oral.md
+ASSIGNMENTS += assignments/INL1Oral.md
 
 include ../module.mk
 
@@ -14,5 +14,5 @@ pull-pages:
 .PHONY: pull-assignments
 pull-assignments:
 	@mkdir -p assignments
-	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "INL1Oral" > assignments/inl1oral.md \
-		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "INL1Oral" > assignments/inl1oral.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "INL1Oral" > assignments/INL1Oral.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "INL1Oral" > assignments/INL1Oral.md

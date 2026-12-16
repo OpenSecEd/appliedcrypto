@@ -5,7 +5,7 @@ PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-risk-based-security.md
 
-ASSIGNMENTS += assignments/inl1written.md
+ASSIGNMENTS += assignments/INL1Written-peer-review.md
 
 include ../module.mk
 
@@ -18,5 +18,5 @@ pull-pages:
 .PHONY: pull-assignments
 pull-assignments:
 	@mkdir -p assignments
-	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "INL1Written" > assignments/inl1written.md \
-		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "INL1Written" > assignments/inl1written.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "INL1Written Peer Review" > assignments/INL1Written-peer-review.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "INL1Written Peer Review" > assignments/INL1Written-peer-review.md
