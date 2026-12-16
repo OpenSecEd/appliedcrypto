@@ -1,6 +1,6 @@
-MODULE ?= Week 4 (calendar week 6)
+MODULE ?= Week 4 (calendar week 5)
 MODULE_RE ?= Week 4
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-randomness.html

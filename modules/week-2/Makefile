@@ -1,6 +1,6 @@
-MODULE ?= Week 2 (calendar week 4)
+MODULE ?= Week 2 (calendar week 3)
 MODULE_RE ?= Week 2
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-hash-functions.html

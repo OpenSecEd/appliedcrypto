@@ -1,6 +1,6 @@
-MODULE ?= Week 9 (calendar week 11)
+MODULE ?= Week 9 (calendar week 10)
 MODULE_RE ?= Week 9
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 ASSIGNMENTS += assignments/inl1oral.md

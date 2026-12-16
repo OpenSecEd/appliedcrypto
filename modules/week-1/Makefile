@@ -1,6 +1,6 @@
-MODULE ?= Week 1 (calendar week 3)
+MODULE ?= Week 1 (calendar week 2)
 MODULE_RE ?= Week 1
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-intro.html

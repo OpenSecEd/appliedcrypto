@@ -1,6 +1,6 @@
 MODULE ?= Lab Week (June)
 MODULE_RE ?= Lab Week
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 include ../module.mk

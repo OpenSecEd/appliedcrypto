@@ -1,6 +1,6 @@
-MODULE ?= Week 5 (calendar week 7)
+MODULE ?= Week 5 (calendar week 6)
 MODULE_RE ?= Week 5
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += prerequisite-network-security-videos.md

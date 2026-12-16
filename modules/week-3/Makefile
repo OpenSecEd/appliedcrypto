@@ -1,6 +1,6 @@
-MODULE ?= Week 3 (calendar week 5)
+MODULE ?= Week 3 (calendar week 4)
 MODULE_RE ?= Week 3
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-zkp-protocols.html

@@ -1,6 +1,6 @@
 MODULE ?= Course overview
-PULL_COURSE ?= tilkry25
-PULL_MODULE ?= Course Memo
+PULL_COURSE ?= tilkry26
+PULL_MODULE ?= Course overview
 
 PAGES += start.md
 PAGES += registration.md

@@ -1,6 +1,6 @@
-MODULE ?= Week 7 (calendar week 9)
+MODULE ?= Week 7 (calendar week 8)
 MODULE_RE ?= Week 7
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-risk-based-security.md

@@ -1,6 +1,6 @@
-MODULE ?= Week 6 (calendar week 8)
+MODULE ?= Week 6 (calendar week 7)
 MODULE_RE ?= Week 6
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-rwc2.md

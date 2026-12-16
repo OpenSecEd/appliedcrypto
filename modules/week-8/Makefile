@@ -1,6 +1,6 @@
-MODULE ?= Week 8 (calendar week 10)
+MODULE ?= Week 8 (calendar week 9)
 MODULE_RE ?= Week 8
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += guest-lecture.md
