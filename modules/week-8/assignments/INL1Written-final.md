@@ -21,7 +21,8 @@ improved after feedback from the peer review.
 Write the names of all contributors (you were allowed to work alone or
 in pairs). If you worked in a pair, each of you submits a copy.
 
-**Use of AI:** The design, the analysis and the text must be your own:
-don't ask an AI to improve your solution or rewrite it. You may use AI
-to study the course material. See [Use of generative
-AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+**Use of AI:** The purpose is that you apply what you have learned to
+the scenario. The design and the analysis must be your own: don't ask an
+AI to improve your solution. You may use AI to check the spelling and
+grammar of your own text, but not to change its content. See [Use of
+generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).

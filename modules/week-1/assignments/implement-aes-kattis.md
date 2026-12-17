@@ -51,8 +51,8 @@ summary, and submit your own solution.
 
  
 
-**Use of AI:** Your implementation must be your own code, not generated
-by AI (turn off AI code completion). You may ask an AI to explain how
-AES works, or for a hint when you are stuck, as you would ask a TA, but
-not for code. See [Use of generative
-AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+**Use of AI:** The purpose is that you read the standard (FIPS 197) and
+turn it into code, so you may not use AI for any of the code: no
+AI-written or AI-fixed code, and AI code completion turned off. If you
+are stuck, you may ask an AI for a hint, as you would ask a TA. See [Use
+of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
