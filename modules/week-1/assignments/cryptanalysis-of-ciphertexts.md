@@ -28,7 +28,8 @@ brief description of your analysis.
 writeups, ciphertexts, plaintexts, etc, but feel free to discuss the
 generic problem with a friend and share ideas. In other words, you may
 work on ideas in pairs, but you must write your own implementation,
-execute solely your own implementation during analysis, write your own
+execute solely your own implementation during analysis (apart from
+general tools that the *Use of AI* note below allows), write your own
 summary, and submit your own solution.
 
 Each student receives unique ciphertexts encrypted with unique keys. The
@@ -47,4 +48,8 @@ AI write general tools, for example a function for frequency analysis,
 but not code that breaks the ciphers, and don't give it your
 ciphertexts. If you are stuck, you may ask an AI for a hint, as you
 would ask a TA. See [Use of generative
-AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI
+agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/cryptanalysis-of-ciphertexts/AGENTS.md)
+for this assignment and save it in your working folder; it tells the
+agent these rules.

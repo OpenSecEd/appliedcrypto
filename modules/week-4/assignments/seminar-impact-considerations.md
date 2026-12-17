@@ -62,3 +62,7 @@ What assumptions did you make?
 you do the compensation assignment instead, it must come from your own
 reading and thinking, not from an AI, even if you rewrite its answer.
 See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+If you use an AI agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/prep-impact-considerations/AGENTS.md)
+for this assignment and save it in your working folder; it tells the
+agent these rules.

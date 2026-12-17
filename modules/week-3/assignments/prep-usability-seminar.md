@@ -114,4 +114,8 @@ the seminar),
 Your responses must come from your own reading and thinking, not from an
 AI summary or answer, even if you rewrite it. You may use AI to study,
 for example to quiz you on what you have read. See [Use of generative
-AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI
+agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/prep-usability-seminar/AGENTS.md)
+for this assignment and save it in your working folder; it tells the
+agent these rules.

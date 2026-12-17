@@ -201,4 +201,8 @@ rewrite its answer in your own words. You may use AI to check the
 spelling and grammar of your own text, but not to change its content.
 Your feedback to others must be your own, and never paste another
 student's submission into an AI tool. See [Use of generative
-AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI
+agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/INL1Written/AGENTS.md) for this
+assignment and save it in your working folder; it tells the agent these
+rules.

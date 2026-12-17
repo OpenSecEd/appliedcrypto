@@ -38,4 +38,4 @@ modules:
 <ul>
 <li>If you miss both of these sessions, you can attend another one during lab week in June.</li>
 </ul>
-<p><strong>Use of AI:</strong> The purpose is that you learn to model and verify protocols in ProVerif. Write and debug your models yourself, not with AI-generated models. You may ask an AI to explain a ProVerif concept or an error message, as you would ask a TA. See <a href="$WIKI_REFERENCE$/pages/use-of-generative-ai">Use of generative AI</a>.</p>
+<p><strong>Use of AI:</strong> The purpose is that you learn to model and verify protocols in ProVerif. Write and debug your models yourself, not with AI-generated models. You may ask an AI to explain a ProVerif concept or an error message, as you would ask a TA. See <a href="$WIKI_REFERENCE$/pages/use-of-generative-ai">Use of generative AI</a>. If you use an AI agent, download <a href="$IMS-CC-FILEBASE$/ai-agents/lab-proverif/AGENTS.md">AGENTS.md</a> for this assignment and save it in your working folder; it tells the agent these rules.</p>

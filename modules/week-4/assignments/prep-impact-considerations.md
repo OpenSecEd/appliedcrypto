@@ -65,8 +65,14 @@ Your compensation assignment is to
 
  
 
-**Use of AI:** The purpose is that you read and reflect on the material.
-Your responses must come from your own reading and thinking, not from an
-AI summary or answer, even if you rewrite it. You may use AI to study,
-for example to quiz you on what you have read. See [Use of generative
-AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+**Use of AI:** The purpose is that you find out about a crypto
+application yourself and can explain it (and, in the compensation
+assignment, apply the cards to it yourself). Your responses must come
+from your own reading and thinking, not from an AI summary or answer,
+even if you rewrite it. You may use AI to study, for example to quiz you
+on what you have read. See [Use of generative
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI
+agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/prep-impact-considerations/AGENTS.md)
+for this assignment and save it in your working folder; it tells the
+agent these rules.

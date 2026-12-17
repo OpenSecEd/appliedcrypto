@@ -25,4 +25,8 @@ in pairs). If you worked in a pair, each of you submits a copy.
 the scenario. The design and the analysis must be your own: don't ask an
 AI to improve your solution. You may use AI to check the spelling and
 grammar of your own text, but not to change its content. See [Use of
-generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use
+an AI agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/INL1Written/AGENTS.md) for this
+assignment and save it in your working folder; it tells the agent these
+rules.

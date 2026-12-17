@@ -35,4 +35,8 @@ and build the application from it. That code must be your own, not
 written by AI. You may let an AI help with general programming that is
 not part of the garbled circuit, such as reading input. If you are
 stuck, you may ask an AI for a hint, as you would ask a TA. See [Use of
-generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use
+an AI agent, download
+[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/optional-secure-mpc/AGENTS.md)
+for this assignment and save it in your working folder; it tells the
+agent these rules.
