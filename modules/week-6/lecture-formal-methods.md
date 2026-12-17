@@ -1,11 +1,12 @@
 ---
-title: 'Lecture 17/2: Formal methods for cryptography (Karl) on CAMPUS+ZOOM'
-regex: 'Lecture.*Formal methods for cryptography'
+title: 'Lecture 18/2: Formal methods for cryptography (Karl) on CAMPUS+ZOOM'
+regex: ^Lecture\ 18/2:\ Formal\ methods\ for\ cryptography\ \(Karl\)\ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers
 modules:
-- Week 6
+- module: '^Week 6 \('
+  position: 9
 ---
 ### Content
 
@@ -15,12 +16,15 @@ secure or that a security proof is correct via formal proofs. Defining
 what it means to be secure, handling system complexity, formal proofs
 and computer-aided verification.
 
+[video
+tilkry26](https://play.kth.se/media/tilkry26-proverif/0_4gvsyrwg "Link"){.inline_disabled
+target="_blank"}
+
 ### Resources from last year
 
 Slides:
-[formal_methods_for_crypto_tillkry25.pdf](https://canvas.kth.se/courses/59543/files/9512726/download?verifier=F1Bd1sChe8o6HHfjryASkvrOVIGlav4bKM4fpFK1 "Link"){.inline_disabled
-target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512726"
+[formal_methods_for_crypto_tillkry25.pdf]($IMS-CC-FILEBASE$/tillkryFMCrypto25.pdf?canvas_download=1 "Link"){.inline_disabled
+target="_blank" api-endpoint="$IMS-CC-FILEBASE$/tillkryFMCrypto25.pdf"
 api-returntype="File"}
 
 Videos from last year for those who missed the
@@ -30,9 +34,10 @@ target="_blank"}\
 **Reading:** Here\'s
 a [link ](https://prosecco.gforge.inria.fr/personal/bblanche/proverif/manual.pdf){.external
 target="_blank"}to the ProVerif manual which you\'ll need for the [lab
-exercise ](https://canvas.kth.se/courses/59543/assignments/349959 "LIVE (MANDATORY) Lab 20/2, 26/2: Introduction to ProVerif  (Karl and Xiaomo) (preview)"){api-endpoint="https://canvas.kth.se/api/v1/courses/59543/assignments/349959"
+exercise ]($CANVAS_COURSE_REFERENCE$/assignments/MANDATORY%20Lab%20%2819%2C%2026%2F2%29%3A%20Introduction%20to%20ProVerif%20%20%28Karl%20and%20Jesper%29%20%20ON%20CAMPUS "MANDATORY Lab (19, 26/2): Introduction to ProVerif (Karl and Jesper) ON CAMPUS"){api-endpoint="$CANVAS_COURSE_REFERENCE$/assignments/MANDATORY%20Lab%20%2819%2C%2026%2F2%29%3A%20Introduction%20to%20ProVerif%20%20%28Karl%20and%20Jesper%29%20%20ON%20CAMPUS"
 api-returntype="Assignment"}and can have a look at before if you\'re
 interested, it is a tutorial in itself thus more interesting than a
-typical manual.\
+typical manual. Reading at least sections 3.1, 3.2 and 3.3 will make the
+lab much easier.\
 \
 

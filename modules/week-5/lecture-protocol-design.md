@@ -1,11 +1,12 @@
 ---
-title: 'Lecture 9, 10, 12, 13/2: Protocol design, in four parts (Mats)  on CAMPUS+ZOOM'
-url: lecture-9-10-12-13-slash-2-protocol-design-in-four-parts-mats-on-campus+zoom
+title: 'Lecture 8, 9, 10, 11/2: Protocol design, in four parts (Mats)  on CAMPUS+ZOOM'
+regex: ^Lecture\ 8,\ 9,\ 10,\ 11/2:\ Protocol\ design,\ in\ four\ parts\ \(Mats\)\ \ on\ CAMPUS\+ZOOM$
 published: true
 front_page: false
 editing_roles: teachers
 modules:
-- Week 5
+- module: '^Week 5 \('
+  position: 2
 ---
 ### Content: Secure Communication Protocol Design
 
@@ -43,40 +44,41 @@ This year\'s slides (Some powerpoints contain animations which are
 unfortunately lost in pdf version.)
 
 Part 1: 
-[pdf](https://canvas.kth.se/courses/59543/files/9512719/download?verifier=kcgifEoJBCMW0x8XnhRdywFadUNMcVUWSfnuaPYo&wrap=1){.inline_disabled
+[pdf]($IMS-CC-FILEBASE$/slides/tilkry26_lec11_protocol_I_intro.pdf?canvas_download=1&wrap=1){.inline_disabled
 target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512719"
-api-returntype="File"} [ppt](https://canvas.kth.se/courses/59543/files/9512720/download?verifier=vR5CRjVThJucOkKpa6JxzfhZuB2SaunoIKFV3JFT&wrap=1){.inline_disabled
+api-endpoint="$IMS-CC-FILEBASE$/slides/tilkry26_lec11_protocol_I_intro.pdf"
+api-returntype="File"} [ppt]($IMS-CC-FILEBASE$/slides/tilkry26_lec11_protocol_I_intro.pptx?canvas_download=1&wrap=1){.inline_disabled
 target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512720"
-api-returntype="File"}   (revised/corrected Feb 10)
+api-endpoint="$IMS-CC-FILEBASE$/slides/tilkry26_lec11_protocol_I_intro.pptx"
+api-returntype="File"}   [video part I
+tilkry26](https://play.kth.se/media/tilkry26-protocols-part1/0_hxslvgr4 "Link"){.inline_disabled
+target="_blank"}
 
 Part 2: 
-[pdf](https://canvas.kth.se/courses/59543/files/9512725/download?verifier=RFT5E1XlmqYRWDD7IzaMCI73oci1uA7bYM6GImqr&wrap=1){.inline_disabled
+[pdf]($IMS-CC-FILEBASE$/slides/tilkry26_lec12_protocol_II_design.pdf?canvas_download=1&wrap=1){.inline_disabled
 target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512725"
-api-returntype="File"} [ppt](https://canvas.kth.se/courses/59543/files/9512724/download?verifier=wDZS2OptNC51Jv3YxcwdRkn6BUyVKKCqpW5X4Ib6&wrap=1){.inline_disabled
+api-endpoint="$IMS-CC-FILEBASE$/slides/tilkry26_lec12_protocol_II_design.pdf"
+api-returntype="File"} [ppt]($IMS-CC-FILEBASE$/slides/tilkry26_lec12_protocol_II_design.pptx?canvas_download=1&wrap=1){.inline_disabled
 target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512724"
-api-returntype="File"}   
+api-endpoint="$IMS-CC-FILEBASE$/slides/tilkry26_lec12_protocol_II_design.pptx"
+api-returntype="File"}   [video part II
+tilkry26](https://play.kth.se/media/tilkry26-protocols-part2/0_qmlpil85 "Link"){.inline_disabled
+target="_blank"}
 
 Part 3: 
-[pdf](https://canvas.kth.se/courses/59543/files/9512722/download?verifier=iwlHjgietT7ROiH5kOyeNnbD0mAGtXtRuPXdELSs&wrap=1){.inline_disabled
+[pdf]($IMS-CC-FILEBASE$/slides/tilkry26_lec13_protocol_III_standards.pdf?canvas_download=1&wrap=1){.inline_disabled
 target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512722"
-api-returntype="File"} [ppt](https://canvas.kth.se/courses/59543/files/9512721/download?verifier=ZMALhBVuVtvGkvrCDkP8lZieKSkYj38WyXofi89p&wrap=1){.inline_disabled
+api-endpoint="$IMS-CC-FILEBASE$/slides/tilkry26_lec13_protocol_III_standards.pdf"
+api-returntype="File"} [ppt]($IMS-CC-FILEBASE$/slides/tilkry26_lec13_protocol_III_standards.pptx?canvas_download=1&wrap=1){.inline_disabled
 target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512721"
-api-returntype="File"}   
+api-endpoint="$IMS-CC-FILEBASE$/slides/tilkry26_lec13_protocol_III_standards.pptx"
+api-returntype="File"}   [video part III
+tilkry26](https://play.kth.se/media/tilkry26-protocols-part3/0_1imyecnw "Link"){.inline_disabled
+target="_blank"}
 
-Part 4: 
-[pdf](https://canvas.kth.se/courses/59543/files/9512715/download?verifier=8t9MxLzN6rlpzsWktLcOLH5qjSs86Y0XdAgDAVE0&wrap=1){.inline_disabled
-target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512715"
-api-returntype="File"} [ppt](https://canvas.kth.se/courses/59543/files/9512723/download?verifier=SSwKAsILBO2iq0ybjpyV0hz6dHZw14ceRVgoG3Et&wrap=1){.inline_disabled
-target="_blank"
-api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512723"
-api-returntype="File"}   
+Part 4:  pdf ppt   (TBD) [video part IV
+tilkry26](https://play.kth.se/media/tilkry26-protocols-part4/0_qtsg0wmd "Link"){.inline_disabled
+target="_blank"}
 
 ### Content and Videos from 2022
 
@@ -85,7 +87,7 @@ api-returntype="File"}   
 The material from previous years differs quite a lot, and mainly focus
 on selected issues from part 2 and 3. 
 
-#### Slides [pdf](https://canvas.kth.se/courses/59543/files/9512662/download?verifier=OhaztaUqaMuYzzt9I4SQL1OC3YPD3EDOycf7on98&wrap=1){api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512662" api-returntype="File"} [ppt](https://canvas.kth.se/courses/59543/files/9512709/download?verifier=PBLHvVqO5yxZVZnJO70TC9YFXn5eSVlMVB2ScozR&wrap=1){api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512709" api-returntype="File"}. 
+#### Slides [pdf]($IMS-CC-FILEBASE$/slides/Old/tilkry22_lec9_std_practice.pdf?canvas_download=1&wrap=1){api-endpoint="$IMS-CC-FILEBASE$/slides/Old/tilkry22_lec9_std_practice.pdf" api-returntype="File"} [ppt]($IMS-CC-FILEBASE$/slides/Old/tilkry22_lec9_std_practice.pptx?canvas_download=1&wrap=1){api-endpoint="$IMS-CC-FILEBASE$/slides/Old/tilkry22_lec9_std_practice.pptx" api-returntype="File"}. 
 
  
 
@@ -99,6 +101,7 @@ news\". This leads into the next lecture: risk-based security (that was
 given by Karl).
 
 Slides for lecture by
-Mats: [pdf](https://canvas.kth.se/courses/59543/files/9512663/download?verifier=JokujbZw2iiusaY2OZ63oz4csKV5htCR8yNN4zvl&wrap=1){api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512663"
-api-returntype="File"} [ppt](https://canvas.kth.se/courses/59543/files/9512665/download?verifier=dKxQccA1eXpDafi74gRmc4nRnYj1yxbEuSwdWyPX&wrap=1){api-endpoint="https://canvas.kth.se/api/v1/courses/59543/files/9512665"
+Mats: [pdf]($IMS-CC-FILEBASE$/slides/Old/tilkry22_lec12_policy.pdf?canvas_download=1&wrap=1){api-endpoint="$IMS-CC-FILEBASE$/slides/Old/tilkry22_lec12_policy.pdf"
+api-returntype="File"} [ppt]($IMS-CC-FILEBASE$/slides/Old/tilkry22_lec12_policy.pptx?canvas_download=1&wrap=1){api-endpoint="$IMS-CC-FILEBASE$/slides/Old/tilkry22_lec12_policy.pptx"
 api-returntype="File"}. 
+

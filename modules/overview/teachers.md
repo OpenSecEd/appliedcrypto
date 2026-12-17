@@ -1,20 +1,20 @@
 ---
 title: 'Teachers, representation, contact and naming conventions '
-url: teachers-representation-contact-and-naming-conventions
+regex: ^Teachers,\ representation,\ contact\ and\ naming\ conventions\ $
 published: true
 front_page: false
 editing_roles: teachers
 modules:
-- Course overview
+- module: ^Course\ overview$
+  position: 12
 ---
 ### Teachers
 
--   Daniel Bosk \[DB, dbosk@kth.se\] (course responsible and examiner, 
-    lecturer)
--   Sonja Buchegger \[SB\], Martin Ekerå \[ME\], Roberto Guanciales
-    \[RG\], Karl Norrmann \[KN\], Mats Näslund \[MN\] (lecturers)
--   Jesper Amilon \[JA\]
-    (teaching assistants)
+- Daniel Bosk \[DB, dbosk@kth.se\] (course responsible and examiner,
+  lecturer)
+- Sonja Buchegger \[SB\], Martin Ekerå \[ME\], Roberto Guanciales
+  \[RG\], Karl Norrmann \[KN\], Mats Näslund \[MN\] (lecturers)
+- Jesper Amilon \[JA\] (teaching assistants)
 
 ### Student representation (course board, kursnämnd)
 
@@ -31,12 +31,13 @@ suggestions for course improvements much faster.
 Proceed in this order:
 
 1.  In relevant pinned
-    [discussion](https://canvas.kth.se/courses/59543/discussion_topics "Discussions"){api-endpoint="https://canvas.kth.se/api/v1/courses/59543/discussion_topics" api-returntype="[Discussion]"} thread as a reply.
+    [discussion]($CANVAS_COURSE_REFERENCE$/discussion_topics "Discussions"){api-endpoint="$CANVAS_COURSE_REFERENCE$/discussion_topics"
+    api-returntype="[Discussion]"} thread as a reply.
 2.  If nothing fits, post a new discussion or
 3.  Contact teacher or course responsible student(s)
 
--   via mail with \"\[tilkryYY\]\" in the subject line
+- via mail with \"\[tilkryYY\]\" in the subject line
 
 Whenever you submit a file, name it in this format: 
-tilkry24\<Purpose\>\<Name\|Group\>.\<ext\>
+tilkry27\<Purpose\>\<Name\|Group\>.\<ext\>
 

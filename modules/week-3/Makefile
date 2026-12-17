@@ -1,10 +1,10 @@
-MODULE ?= Week 3 (calendar week 5)
+MODULE ?= Week 3 (calendar week 4)
 MODULE_RE ?= Week 3
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-zkp-protocols.html
-PAGES += lecture-mpc-protocols.html
+PAGES += lecture-mpc-protocols.md
 PAGES += lecture-non-cryptographic-attacks.html
 
 ASSIGNMENTS += assignments/prep-usability-seminar.md
@@ -33,7 +33,7 @@ lecture-zk/zkp-smc-slides.pdf::
 pull-pages:
 	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture.*ZKP protocols" > lecture-zkp-protocols.html
 	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture.*Non-cryptographic attacks" > lecture-non-cryptographic-attacks.html
-	canvaslms pages view --html -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture.*MPC protocols" > lecture-mpc-protocols.html
+	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture.*MPC protocols" > lecture-mpc-protocols.md
 
 .PHONY: pull-assignments
 pull-assignments:

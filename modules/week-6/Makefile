@@ -1,6 +1,6 @@
-MODULE ?= Week 6 (calendar week 8)
+MODULE ?= Week 6 (calendar week 7)
 MODULE_RE ?= Week 6
-PULL_COURSE ?= tilkry25
+PULL_COURSE ?= tilkry26
 PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-rwc2.md
@@ -13,15 +13,15 @@ ASSIGNMENTS += assignments/video-double-ratchet.md
 ASSIGNMENTS += assignments/double-ratchet-algorithm.md
 ASSIGNMENTS += assignments/how-tor-works.md
 ASSIGNMENTS += assignments/tor-second-generation-onion-router.md
-ASSIGNMENTS += assignments/lab-proverif.md
+ASSIGNMENTS += assignments/lab-proverif.html.md
 
 include ../module.mk
 
 # Note: Canvas treats module/page selectors as regexes.
 .PHONY: pull-pages
 pull-pages:
-	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Real-world crypto cases" > lecture-real-world-crypto-cases.md \
-		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Real-world crypto cases" > lecture-real-world-crypto-cases.md
+	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Real-world crypto, part II" > lecture-rwc2.md \
+		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Real-world crypto, part II" > lecture-rwc2.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Formal methods for cryptography" > lecture-formal-methods.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Formal methods for cryptography" > lecture-formal-methods.md
 
@@ -42,5 +42,5 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "How Tor Works" > assignments/how-tor-works.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Second-Generation Onion Router" > assignments/tor-second-generation-onion-router.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Second-Generation Onion Router" > assignments/tor-second-generation-onion-router.md
-	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Introduction to ProVerif" > assignments/lab-proverif.md \
-		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Introduction to ProVerif" > assignments/lab-proverif.md
+	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "Introduction to ProVerif" > assignments/lab-proverif.html.md \
+		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Introduction to ProVerif" > assignments/lab-proverif.html.md
