@@ -54,7 +54,11 @@ presentation of the paper).
 you do the compensation assignment instead, it must come from your own
 reading and thinking, not from an AI, even if you rewrite its answer.
 See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
-If you use an AI agent, download
-[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/prep-usability-seminar/AGENTS.md)
-for this assignment and save it in your working folder; it tells the
-agent these rules.
+If you use an AI agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/prep-usability-seminar.md)
+for this assignment in your working folder; it tells the agent these
+rules. From a terminal:
+
+```
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/prep-usability-seminar.md
+```

@@ -49,7 +49,11 @@ but not code that breaks the ciphers, and don't give it your
 ciphertexts. If you are stuck, you may ask an AI for a hint, as you
 would ask a TA. See [Use of generative
 AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI
-agent, download
-[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/cryptanalysis-of-ciphertexts/AGENTS.md)
-for this assignment and save it in your working folder; it tells the
-agent these rules.
+agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/cryptanalysis-of-ciphertexts.md)
+for this assignment in your working folder; it tells the agent these
+rules. From a terminal:
+
+```
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/cryptanalysis-of-ciphertexts.md
+```

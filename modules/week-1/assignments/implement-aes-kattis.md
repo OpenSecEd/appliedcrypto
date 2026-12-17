@@ -56,7 +56,11 @@ turn it into code, so you may not use AI for any of the code: no
 AI-written or AI-fixed code, and AI code completion turned off. If you
 are stuck, you may ask an AI for a hint, as you would ask a TA. See [Use
 of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you
-use an AI agent, download
-[AGENTS.md]($IMS-CC-FILEBASE$/ai-agents/implement-aes-kattis/AGENTS.md)
-for this assignment and save it in your working folder; it tells the
-agent these rules.
+use an AI agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/implement-aes-kattis.md)
+for this assignment in your working folder; it tells the agent these
+rules. From a terminal:
+
+```
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/implement-aes-kattis.md
+```
