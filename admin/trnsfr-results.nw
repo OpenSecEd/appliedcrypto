@@ -310,11 +310,13 @@ because the points were summed from the rows of a rubric.
 We round those up to the nearest half point.
 The limits for the LAB1 grades assume steps of half a point, and rounding up
 means that no student loses more than the cap takes.
+We set [[LC_ALL=C]], since some versions of [[awk]] otherwise read 2.5 as 2 in a
+locale with decimal comma, such as the Swedish one.
 
 <<functions>>=
 # Read "user<TAB>points" lines, write them with the points of tilkry27.
 convert_lab_points() {
-  awk -F'\t' -v max=2 '
+  LC_ALL=C awk -F'\t' -v max=2 '
     $2 + 0 > 0 {
       halves = int($2 * 2)
       if (halves < $2 * 2) halves++
@@ -336,7 +338,7 @@ Each transfer keeps the students whose old points reach what that set required.
 convert_cryptopals_set() {
   local MIN="$1"; shift
 
-  awk -F'\t' -v min="$MIN" '
+  LC_ALL=C awk -F'\t' -v min="$MIN" '
     $2 + 0 >= min { printf "%s\t0.5\n", $1 }
   '
 }

@@ -41,7 +41,8 @@ pull-pages:
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.md
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "^Cryptopals, rules" > cryptopals.md.tmp \
-		&& mv cryptopals.md.tmp cryptopals.md
+		&& mv cryptopals.md.tmp cryptopals.md \
+		|| { rm -f cryptopals.md.tmp; exit 1; }
 
 .PHONY: pull-quizzes
 pull-quizzes:
