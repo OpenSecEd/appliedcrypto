@@ -10,6 +10,12 @@ DEPENDS+=	didactic.sty
 DEPENDS+=	bibsp.sty
 DEPENDS+=	crypto.bib
 
+FIGS=		../../week-8/project/figs
+DEPENDS+=	${FIGS}/Tux.pdf
+
+${FIGS}/Tux.pdf: ${FIGS}/Tux.svg
+	${MAKE} -C ${FIGS} Tux.pdf
+
 notes.pdf: notes.tex ${DEPENDS}
 notes.pdf: ${SRC}
 

@@ -1241,37 +1241,83 @@ But what about quantum computers?
 \begin{frame}
   \begin{block}{Quantum threat: Grover's algorithm}
     \begin{itemize}
-      \item Grover's algorithm searches \(N\) items in \(O(\sqrt{N})\) quantum 
-        operations.
-      \item For brute-forcing a key: \(2^n \to 2^{n/2}\) operations.
-      \item A 256-bit key provides only 128-bit security against quantum attack.
-      \item \Ac{AES}-256 is quantum-safe at the 128-bit level.
+      \item A classical computer tests about \(2^n\) keys to find an \(n\)-bit 
+        key.
+      \item Grover's algorithm needs only about \(2^{n/2}\) evaluations of the 
+        cipher~\footfullcite{Grover1996}.
+      \item But they must be done one after another: \(S\) quantum computers are 
+        together only \(\sqrt{S}\) times faster, not \(S\) 
+        times~\footfullcite{Zalka1999}.
     \end{itemize}
   \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}
+    Does \ac{AES}-128 have only 64-bit security against a quantum computer?
+  \end{exercise}
 
   \ltnote{%
     \textbf{Variation pattern}: Contrast.
 
-    \textbf{What varies}: The computational model (classical vs quantum).
+    \textbf{What varies}: First the computational model (classical or 
+    quantum), then, for each model, the number of computers (one or a 
+    thousand).
 
-    \textbf{What remains invariant}: The cipher itself (\ac{AES}-256).
+    \textbf{What remains invariant}: The cipher and the attack goal (finding 
+    an \(n\)-bit key by exhaustive search).
 
-    \textbf{Critical aspect}: The security level depends not just on the cipher 
-    but on the adversary's computational capabilities.
+    \textbf{Critical aspect}: The number of evaluations is not the cost of the 
+    attack.
+    A classical search can be divided among many computers, Grover's can't be 
+    divided with the same gain.
+    The misconception we target is that a quantum computer halves the number of 
+    bits of security of \ac{AES}, so that 128-bit keys are broken.
   }
 \end{frame}
 
-Grover's algorithm provides a quadratic speedup for unstructured search.
-This means a quantum computer can brute-force an \(n\)-bit key in 
-\(O(2^{n/2})\) operations instead of \(O(2^n)\).
-Consequently, to achieve 128-bit security against quantum adversaries, we need 
-256-bit keys.
-\Ac{AES}-256 is therefore considered quantum-safe at the 128-bit security level.
+Counted as in our definition of security level, the answer is yes: about 
+\(2^{64}\) evaluations of the cipher are enough.
+But the definition only counts operations.
+It says nothing about how they can be done.
 
-For asymmetric cryptography, the situation is worse: Shor's algorithm breaks 
-RSA and elliptic-curve cryptography entirely.
-This is why post-quantum cryptography is an active research area, but for 
-symmetric ciphers, simply doubling the key size suffices.
+A classical search is easy to divide: a thousand computers, each with its own 
+part of the keys, are a thousand times faster.
+Grover's algorithm can't be divided better than by giving each quantum computer 
+its own part of the keys, and then a thousand quantum computers are only about 
+thirty times faster~\footcite{Zalka1999}.
+When we also count the limited time and the error correction, the estimated cost 
+of attacking \ac{AES}-128 comes close to that of a classical search, for the 
+quantum computers that can be expected in the near 
+term~\footfullcite{NCSCGrover2024}.
+Such estimates can change when the algorithms or the machines improve.
+
+\begin{frame}
+  \begin{block}{Do we need longer keys?}
+    \begin{itemize}
+      \item NIST: \ac{AES} can still be used with 128, 192 or 256 
+        bits~\footfullcite{NISTPQCFAQ}.
+      \item Germany's BSI: 128 bits are fine, but use 256 bits for high or 
+        long-term protection~\footfullcite{BSITR021021}.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+NIST's reasons are that the steps of Grover's algorithm must be done in series 
+and that quantum hardware will likely be more expensive than classical 
+hardware~\footcite{NISTPQCFAQ}.
+Others are more cautious.
+France's ANSSI encourages the security level of \ac{AES}-256 as a conservative 
+measure~\footfullcite{ANSSI2023}.
+NIST and BSI thus accept 128-bit keys, while 256-bit keys give a margin.
+
+For asymmetric cryptography, the situation is worse: a sufficiently large 
+quantum computer that runs Shor's algorithm would break RSA and elliptic-curve 
+cryptography~\footcite{BSITR021021}.
+Those algorithms must be replaced, which is what post-quantum cryptography is 
+about.
+Symmetric ciphers such as \ac{AES} are significantly less vulnerable to the 
+quantum attacks we know of~\footfullcite{NISTIR8547}.
 
 
 \section{Block modes}
@@ -1357,19 +1403,19 @@ With a proper mode like \ac{CTR}, the ciphertext appears random.
     }[fig:EncModes]
     \hfill
     \begin{subfigure}[t]{0.3\linewidth}
-      \includegraphics[width=\linewidth]{../../../project/figs/Tux.pdf}
+      \includegraphics[width=\linewidth]{../../week-8/project/figs/Tux.pdf}
       \caption{Original Tux.
       Image by: Larry Ewing, Simon Budig, Garrett LeSage.}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.3\linewidth}
-      \includegraphics[width=\linewidth]{../../../project/figs/Tux_encrypted_ecb.png}
+      \includegraphics[width=\linewidth]{../../week-8/project/figs/Tux_encrypted_ecb.png}
       \caption{\Ac{ECB}-encrypted Tux.
       Image by: RFL890.}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.3\linewidth}
-      \includegraphics[width=\linewidth]{../../../project/figs/Tux_encrypted_ctr.png}
+      \includegraphics[width=\linewidth]{../../week-8/project/figs/Tux_encrypted_ctr.png}
       \caption{\Ac{CTR}-encrypted Tux.
       Image by: RFL890.}
     \end{subfigure}
