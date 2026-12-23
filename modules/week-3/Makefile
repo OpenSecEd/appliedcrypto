@@ -13,6 +13,8 @@ ASSIGNMENTS += assignments/hac-ch14-efficient-implementation.md
 ASSIGNMENTS += assignments/stealing-keys-radio.md
 ASSIGNMENTS += assignments/optional-side-channels.md
 ASSIGNMENTS += assignments/seminar-usability.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-7.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-8.md
 
 QUIZZES += INL1Quiz-zkp.json
 QUIZZES += INL1Quiz-mpc.json
@@ -50,3 +52,7 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Optional: Side channels" > assignments/optional-side-channels.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "MANDATORY Seminar.*usability" > assignments/seminar-usability.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "MANDATORY Seminar.*usability" > assignments/seminar-usability.md
+	for n in 7 8; do \
+		canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "^Optional: Cryptopals set $$n$$" \
+			> assignments/optional-cryptopals-set-$$n.md; \
+	done

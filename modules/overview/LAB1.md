@@ -26,7 +26,7 @@ Most of these assignments are handed in on Canvas (or Kattis) and
 presented during the lab sessions or in presentation slots that are
 published in the Canvas calendar one to two weeks in advance. Each
 assignment says whether it is presented. You may present an optional
-assignment in parts, for example one Cryptopals set at a time.
+assignment in parts. Each Cryptopals set is an assignment of its own.
 
 The LAB1 deadlines are recommendations: submit by then to be sure to
 finish during the course. You can also submit and present later, at the

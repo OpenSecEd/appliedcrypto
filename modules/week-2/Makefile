@@ -19,6 +19,9 @@ ASSIGNMENTS += assignments/hac-ch8-public-key-encryption.md
 ASSIGNMENTS += assignments/hac-ch11-digital-signatures.md
 ASSIGNMENTS += assignments/applied-hash-blockchains.md
 ASSIGNMENTS += assignments/applied-hash-logging.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-4.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-5.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
 
 include ../module.mk
 
@@ -54,3 +57,7 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Applied hash functions: Blockchains" > assignments/applied-hash-blockchains.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Applied hash functions: Logging" > assignments/applied-hash-logging.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Applied hash functions: Logging" > assignments/applied-hash-logging.md
+	for n in 4 5 6; do \
+		canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "^Optional: Cryptopals set $$n$$" \
+			> assignments/optional-cryptopals-set-$$n.md; \
+	done

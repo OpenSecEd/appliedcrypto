@@ -65,32 +65,37 @@ grade) without it.
 Once you have E, each optional assignment that you pass gives you
 points. The optional assignments are
 
-- Optional: Cryptopals (C, B, A)
-- Optional: Side channels (C, B, A)
-- Optional: Secure multi-party computation (C, B, A)
+| Optional assignment | Points |
+|----|----|
+| Optional: Cryptopals set 1, set 2, ..., set 8 | 0.5 for each set |
+| Optional: Side channels (C, B, A) | C = 1, B = 1.5, A = 2 |
+| Optional: Secure multi-party computation (C, B, A) | C = 1, B = 1.5, A = 2 |
 
-Each is graded C, B or A with the criteria (rubric) given in the
-assignment. The grade gives points: **C = 1, B = 1.5, A = 2.5.**
+: Optional assignments and their points.
+
+The eight Cryptopals sets are separate assignments, and you choose which
+ones to do. Each assignment says what you need to do for its points.
 
 Add up the points (Σ) of your optional assignments. This gives your
 LAB1 grade:
 
-| LAB1 grade | Points from optional assignments | Possible combinations |
+| LAB1 grade | Points from optional assignments | For example |
 |----|----|----|
 | E | none (all mandatory passed) | --- |
-| D | Σ ≥ 1 | 1C or 1B |
-| C | Σ ≥ 2 | 2C or 1A or (1B+1C) |
-| B | Σ ≥ 3 | 2B or 3C or (1A+1C) or (1B+2C) |
-| A | Σ ≥ 4 | (1A+1B) or (2B+1C) or (1A+2C) or 3B or 2A, and more |
+| D | Σ ≥ 0.5 | 1 Cryptopals set, or C on Side channels |
+| C | Σ ≥ 1.5 | 3 Cryptopals sets, or B on Side channels |
+| B | Σ ≥ 2.5 | 5 Cryptopals sets, or A on Side channels and 1 Cryptopals set |
+| A | Σ ≥ 4 | all 8 Cryptopals sets, or A on both Side channels and Secure multi-party computation |
 
 : Higher LAB1 grades, given E on the mandatory assignments.
 
 **Example.** You have passed all mandatory assignments, so you have E.
-You get B on Cryptopals (1.5 points) and C on Side channels (1 point).
-Then Σ = 2.5, which is at least 2 but less than 3, so your LAB1 grade
-is C. If you also pass C on Secure multi-party computation (1 point),
-Σ = 3.5 and your LAB1 grade is B. If you also have P on INL1, your
-course grade is your LAB1 grade.
+You pass Cryptopals sets 1, 2 and 3 (0.5 points each, 1.5 in total).
+Then Σ = 1.5, which is at least 1.5 but less than 2.5, so your LAB1
+grade is C. If you also get A on Side channels (2 points), Σ = 3.5 and
+your LAB1 grade is B. With one more Cryptopals set, Σ = 4 and your LAB1
+grade is A. If you also have P on INL1, your course grade is your LAB1
+grade.
 
 ## Intended learning outcomes and grading criteria
 
