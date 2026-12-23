@@ -1,0 +1,671 @@
+% Search appendix for the claims C1-C6 (anonymous credentials) of the lecture on
+% quantum computing.  \input this file after \appendix in the notes.
+% The preamble must load longtable, booktabs, array, csquotes, cleveref,
+% biblatex (with ltnotes.bib) and didactic (or memoir) for
+% sidecaption.
+%
+% Author's note (verification and reproduction), common to all chapters:
+%   tool            : scholar, through the university network (SCHOLAR_PROXY)
+%   scripts, sheets : tilkry-worktrees/scratch/evidence-C/ (qx.tsv = the full
+%                     queries, sheets/, v/ = verdicts, words/ = search by meaning)
+%   sessions        : tilkry-ac-everlasting, -shortlived, -transition, -hidebind, -pq
+%   progress        : tilkry-worktrees/scratch/evidence-C/C-progress.md
+%   provenance      : ltnotes.bib
+
+\chapter{Anonymity of credentials against later quantum
+computers}\label{app:ac-everlasting}
+
+\section{The claim}
+
+The notes say that a future quantum computer can forge anonymous credentials that
+rest on discrete logarithms, but cannot find out who showed a credential of the
+BBS type in the past.\autocite{IRTFBBS16} They explain it by the choice that every
+commitment must make: it \enquote{cannot be simultaneously statistically hiding and
+binding}.\autocite[Sec.~12.3]{Thaler2022} The systems choose to hide unconditionally.
+Binding, or for a proof soundness, then only has to last while the credential is in use.
+This chapter asks three questions. Which assumption does each property rest on? Which of
+them can be broken afterwards, from recorded messages? Is everything that the verifier
+sees on the side that hides unconditionally?
+
+\section{Method}\label{app:ac:method}
+
+The searches for all chapters on credentials were made on 23 December 2026 with the
+tool \texttt{scholar}. Before any query was written, seven plain-language questions
+were put to OpenAlex's search by meaning, and the titles returned were read for the
+words that authors use. \Cref{tab:ac-everlasting-queries} gives the queries of this
+chapter. IEEE Xplore could not be searched, since the day's quota was spent, and
+DBLP answers automated clients with a page that stops them. Standards, drafts and
+statements were found by fourteen web searches and by following references, and were read
+at their issuers' sites. Papers and a textbook that were known from the references of others
+were fetched by DOI.
+
+OpenAlex doesn't index the whole IACR archive. For example, a search for KyberSlash
+gives no hits in that column, although the paper is in the
+archive.\footnote{\url{https://eprint.iacr.org/2024/1049}.} A zero for IACR therefore
+doesn't show that the archive has no such paper.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Scopus, Web of Science (WoS), Semantic Scholar (S2), arXiv, IACR
+    Cryptology ePrint Archive (IACR, as indexed by OpenAlex). There is no upper
+    limit on the number of hits. The queries match title and abstract. CRED stands
+    for thirteen names joined by OR: \enquote{anonymous credential},
+    \enquote{attribute-based credential}, \enquote{anonymous token}, \enquote{group
+    signature} and \enquote{blind signature}, each also in the plural, and
+    \enquote{privacy pass}, \enquote{direct anonymous attestation} and
+    \enquote{verifiable credentials}.}[tab:ac-everlasting-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & CRED AND (everlasting, or \enquote{unconditional}, \enquote{statistical},
+           \enquote{perfect} or \enquote{long-term} with anonymity, privacy,
+           unlinkability or zero-knowledge; fourteen phrases)
+         & 62 & 61 & 42 & 56 & 2 & 5 \\
+      S2 & (\enquote{everlasting privacy}, \enquote{everlasting anonymity} or
+           \enquote{everlasting security}) AND (quantum, unbounded or future)
+         & 63 & 44 & 37 & 56 & 20 & 1 \\
+      C1 & CRED AND (quantum or \enquote{post-quantum}) AND (deanonymize,
+           \enquote{harvest now}, \enquote{store now}, retroactive, retrospective or
+           \enquote{long-term})
+         & 25 & 14 & 7 & 16 & 1 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 208 distinct works. The first 25 of each list were screened,
+146 records, and a random sample of 30 of the other 93 (seed 20261223). An AI agent
+made the screening decisions in all these chapters, and no person has checked them
+yet. A record was excluded if it was on the subject but asked another question
+(\emph{adjacent}), belonged to another field, or had no abstract.
+
+\section{Results}
+
+Of the 146 records, 18 were kept, and of the sample 1.
+
+\paragraph{What the properties rest on.}
+The first practical system rests on the strong RSA and decisional Diffie-Hellman
+assumptions, and its proof when a credential is shown is a \enquote{statistical
+zero-knowledge proof}.\autocite{CamenischLysyanskaya2001} BBS signatures are
+\enquote{secure under the q-SDH assumption}, which fails if discrete logarithms can
+be computed.\autocite{TessaroZhu2023} A survey from 2026 says of the most efficient
+schemes that such assumptions affect unforgeability only, while \enquote{privacy can
+hold perfectly and unconditionally}.\autocite[Sec.~3.1]{BormannLehmann2026}
+
+\paragraph{What can be broken afterwards.}
+The draft specification of BBS states both halves. With a quantum computer,
+\enquote{the data authenticity property will not hold}, but data confidentiality
+\enquote{cannot be broken, even by adversaries with unbounded computational
+resources and in possession of the Signer's secret
+key}.\autocite[Sec.~6.10]{IRTFBBS16} Chairattana-Apirom et al.\ give the reason why
+the two must be treated differently: signatures \enquote{would be forgeable only if
+a quantum computer is indeed available}, while \enquote{malicious actors may collect
+already spent tokens ahead of time today} and link them
+later.\autocite{ChairattanaEtAl2025} NIST reasons in the same way about
+authentication in general,\autocite[Sec.~3.1.2]{NISTIR8547} and sixteen
+cryptographers did so about the European identity
+wallet.\autocite[Sec.~6]{BaumEtAl2024}
+
+\paragraph{The choice between hiding and binding.}
+A Pedersen commitment hides perfectly and binds only while discrete logarithms are
+hard.\autocite{Pedersen1991} ElGamal is its mirror image: \enquote{actually even perfectly
+binding}, but when the problem is no longer hard \enquote{the privacy of individual
+commitments cannot be guaranteed}.\autocite{RuffingMalavolta2017} Proofs are divided in the
+same way. A \emph{proof} is sound against every prover and an \emph{argument} only against
+bounded ones, and statistical zero-knowledge proofs are \enquote{unlikely to exist for any
+NP-complete problems}.\autocite[Sec.~11]{Thaler2022} A system that wants general statements
+and lasting privacy must therefore accept computational soundness.
+
+The Fiat-Shamir transformation does not change the choice, but adds the hash function to
+the assumptions. Soundness then holds only against \enquote{computationally bounded attackers
+due to the hash function},\autocite{RuffingMalavolta2017} and it is preserved against quantum
+attacks.\autocite{Don2019} Zero knowledge is kept if the hash function behaves like a random
+oracle that can be programmed.\autocite[Sec.~11.1]{Thaler2022}
+
+\paragraph{Exceptions: what hides only computationally.}
+Several common additions are on the other side of the choice.
+\begin{description}
+\item[Encrypted identities] In the system from 2001 anonymity can be revoked if the user
+  also sends the pseudonym under \enquote{Cramer-Shoup
+  encryption}.\autocite[Sec.~7.2]{CamenischLysyanskaya2001} The group signature in which
+  BBS signatures have their origin encrypts the signer's certificate with \enquote{a natural
+  extension of ElGamal encryption}, and is zero-knowledge only \enquote{under the Decision
+  Linear assumption}.\autocite{BonehEtAl2004}
+\item[Pseudonyms] The companion draft to BBS says that \enquote{BBS pseudonyms are
+  computationally unlinkable under the assumption of the hardness of the discrete log
+  problem}. It offers a limited remedy: with a secret of $N$ values, up to $N$ pseudonyms
+  stay unlinkable, but the proof is still to be written.\autocite[Sec.~9.1]{IRTFBBSNym03}
+\item[Tags against overuse] Where a pseudorandom function computes the tag, \enquote{the
+  major roadblock to achieving everlasting anonymity is the reliance on the
+  PRF}.\autocite{ChairattanaEtAl2025}
+\item[Blinded signatures] For constructions that show a randomised signature openly,
+  \enquote{unlinkability relies on the DDH
+  assumption}.\autocite[Sec.~1.1]{PointchevalSanders2016} A blind Schnorr signature from 2024
+  \enquote{is limited to computational blindness} and can be linked later by a quantum
+  computer.\autocite{DellaMonicaVisconti2026}
+\end{description}
+
+\paragraph{Against the claim.}
+The survey of 2026 adds that \enquote{extensions for pseudonyms or conditional disclosure
+are, so far, often based on the DL assumption
+too}.\autocite[Sec.~3.1]{BormannLehmann2026} The privacy of a complete system can
+therefore be weaker than that of its credential. The draft also limits its statement
+to proofs: it \enquote{only considers BBS proofs, not BBS
+signatures}.\autocite[Sec.~6.10]{IRTFBBS16}
+
+\section{Discussion and limitations}
+
+Several of the sources share authors, so they are not independent witnesses. But the
+property is a mathematical statement and not a measurement. The draft is work
+in progress. That messages sent under a classical key exchange can be read
+later is a separate matter, treated in \cref{app:hndl}. Two limits are our own conclusions.
+The privacy is unconditional in the random-oracle model and for perfect randomness, while the
+draft requires a cryptographically secure pseudorandom
+generator;\autocite[Sec.~6.8]{IRTFBBS16} running code is as private as that generator. And
+the issuer's signature is not a commitment, so forging it is a second way to cheat, with the
+same time limit as breaking the proof. The list of exceptions comes from the sources that
+were read and is not complete.
+
+\section{Conclusion}
+
+A future quantum computer can forge credentials that rest on discrete logarithms, if
+somebody still accepts them, but it cannot undo the anonymity of recorded BBS
+proofs. The choice between hiding and binding explains why, with one rule added: anonymity is
+as strong as the weakest value that the verifier sees. The notes should name the property each
+time, and mention pseudonyms or encrypted identities as the counter-example.
+
+\section{Future work}
+
+The assumptions behind the anonymity of U-Prove and of later signature schemes for
+credentials were not settled here and should be read in the original papers. What
+the field lacks is an overview of which deployed extensions keep unconditional
+privacy.
+
+% Author's note: hit list: scholar sessions export tilkry-ac-everlasting -f table
+%   --bearing-only --lang en --label search-ac-everlasting
+\section{Records that bear on the claim}
+\input{literature-search/ac-everlasting-full}
+
+\chapter{Short-lived discrete-logarithm keys for
+credentials}\label{app:ac-shortlived}
+
+\section{The claim}
+
+The notes say that short-lived discrete-logarithm keys are safe only as long as
+breaking a key takes longer than the key is accepted, and that this is an assumption
+about machines.\autocite{BootleEtAl2020} The chapter asks: has the idea been proposed
+for anonymous credentials, and does the assumption hold for realistic lifetimes?
+
+\section{Method}
+
+The method is that of \cref{app:ac:method}. \Cref{tab:ac-shortlived-queries} gives
+the queries.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. Abbreviations
+    as in \cref{tab:ac-everlasting-queries}.}[tab:ac-shortlived-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (\enquote{timed assumption}, \enquote{timed classical}, \enquote{quantum
+           annoying}, \enquote{short-lived security} or \enquote{short-term
+           security}) AND (quantum, \enquote{discrete logarithm}, signature or
+           credentials)
+         & 356 & 15 & 8 & 295 & 201 & 3 \\
+      S2 & CRED AND (\enquote{short-lived}, \enquote{short-term}, ephemeral, epoch,
+           expiration, expiry, \enquote{key rotation} or \enquote{batch issuance})
+         & 132 & 110 & 77 & 104 & 10 & 4 \\
+      S3 & CRED AND (quantum or \enquote{post-quantum}) AND (hybrid, transitional,
+           transition, migration, \enquote{crypto-agility} or combiner)
+         & 100 & 50 & 25 & 87 & 6 & 0 \\
+      C1 & quantum AND (\enquote{short-lived}, \enquote{key rotation}, \enquote{key
+           lifetime}, cryptoperiod or rekeying) AND (\enquote{elliptic curve},
+           \enquote{discrete logarithm}, ECDSA, RSA or certificate)
+         & 67 & 31 & 11 & 35 & 6 & 0 \\
+      C2 & (\enquote{on-spend}, \enquote{attack window}, \enquote{time to break},
+           \enquote{fast-clock} or \enquote{in minutes}) AND quantum AND
+           (\enquote{elliptic curve}, ECDSA, \enquote{discrete logarithm}, secp256k1
+           or RSA)
+         & 17 & 2 & 1 & 42 & 14 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 850 distinct works. The first 12 of each list were screened,
+154 records, and a random sample of 30 of the rest, one of which turned out to be a
+duplicate.
+
+\section{Results}
+
+Of the 154 records, 19 were kept, and of the sample none.
+
+\paragraph{What has been proposed.}
+The closest work is by Bootle et al.\ from 2020. They build group signatures and
+attestation whose secrecy rests on assumptions believed to withstand quantum
+computers, while soundness rests on a discrete logarithm that is new for each proof.
+Breaking soundness then \enquote{requires solving a fresh discrete logarithm instance
+for each new forgery}.\autocite{BootleEtAl2020} If the verifier also sets a time
+limit, the assumption is that the problem \enquote{is hard to solve within a short
+amount of time}.\autocite[Sec.~3]{BootleEtAl2020} The first property is known as
+\emph{quantum annoying}, a notion from protocols for
+passwords.\autocite{EatonStebila2021} A prototype for vehicles from 2026 keeps
+classical signatures for short-lived pseudonyms and uses post-quantum signatures for
+long-lived certificates,\autocite{FikryEtAl2026} which is the same division, but
+without attributes or zero-knowledge proofs. No work was found that studies
+short-lived issuer keys for attribute-based credentials against quantum computers.
+
+\paragraph{Does the assumption hold?}
+An estimate published in August 2026, and read here in the arXiv version of 15 April,
+gives \enquote{about 9 minutes on average} for one key on
+the 256-bit curve secp256k1 on fast architectures. It holds for a machine that has done its
+preparation before the public key is known and starts \enquote{from this primed
+state}.\autocite[Sec.~II]{BabbushEtAl2026} On slow architectures the time is \enquote{between $\sim$14 hours and
+$\sim$12 days}.\autocite{BabbushEtAl2026} A preprint from December 2026
+arrives at less than a minute with several machines, and its authors write, about
+cryptocurrencies, that short exposure \enquote{cannot substitute for post-quantum
+digital signatures}.\autocite{KhattarEtAl2026} The first of the two also warns of
+\enquote{fixed public protocol parameters}, which can be attacked once for all later
+use.\autocite[Sec.~II]{BabbushEtAl2026} BBS uses such constant
+parameters,\autocite[Sec.~4.1.1]{IRTFBBS16} so changing the issuer's key alone may
+not be enough. That conclusion is ours and not stated in the sources.
+
+\paragraph{The price of short lifetimes.}
+The architecture of Privacy Pass says that \enquote{key rotations represent a
+trade-off between Client privacy and Issuer
+security}.\autocite[Sec.~6.2]{RFC9576} Those who use the same key are the crowd that
+each of them hides in.
+
+\section{Discussion and limitations}
+
+The times are estimates for machines that do not exist, by authors of whom several
+work for a company that builds quantum computers. They concern curves of 256 bits
+and cannot be carried over to BBS, whose curve BLS12-381 is larger. An attack on it
+\enquote{may require a somewhat larger} machine, which the authors still expect to be among the
+first ones. They give no estimate of the time, but write that \enquote{the additional resource
+cost is modest}.\autocite{BabbushEtAl2026} The larger curve is therefore no protection. Only two works that cite Bootle et al.\ were found, none
+about credentials. The prototype for vehicles and the paper on passwords were read in
+abstract only. Most of the hits were not screened, so a proposal of the whole idea may
+have been missed.
+
+\section{Conclusion}
+
+Short-lived discrete-logarithm keys limit what a broken key is worth. But for the curve
+secp256k1 the estimated time to break one on a fast, primed quantum computer is minutes,
+shorter than a lifetime of hours or days, and the extra cost for the larger curve of BBS is
+estimated to be modest. The fixed parameters of the scheme must be considered as well as the
+issuer's key. The notes should present the idea as a stopgap for the
+transition and say that no analysis of it for credentials was found.
+
+\section{Future work}
+
+The rest of the hits and IEEE Xplore remain to be searched. What the field lacks is a
+security definition for credentials with issuer keys that are safe for a limited time,
+with the long-lived trust in a post-quantum signature.
+
+\section{Records that bear on the claim}
+\input{literature-search/ac-shortlived-full}
+
+\chapter{Must the issuing of a credential be anonymous?}\label{app:ac-issuance}
+
+\section{The claim}
+
+The notes say that a user may identify with a post-quantum signature when a credential
+is issued without losing anonymity when it is shown.\autocite{Lehmann2026Translation}
+The chapter tests for which kinds of credentials this is true: those issued in the user's
+name, those bound to a key in the user's device, and those whose holder is anonymous already
+when the credential is issued.
+
+\section{Method}
+
+The method is that of \cref{app:ac:method}. \Cref{tab:ac-transition-queries} gives
+the queries.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. Abbreviations
+    as in \cref{tab:ac-everlasting-queries}.}[tab:ac-transition-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & CRED AND (issuance, issuing or issuer) AND (unlinkability, unlinkable,
+           linkability, linkable or untraceability)
+         & 290 & 78 & 141 & 241 & 9 & 14 \\
+      S2 & CRED AND (\enquote{anonymous issuance}, \enquote{blind issuance},
+           \enquote{credential delegation}, delegatable, \enquote{issue credentials},
+           \enquote{credential transfer} or bootstrapping)
+         & 236 & 85 & 50 & 215 & 8 & 12 \\
+      C1 & CRED AND (\enquote{anonymity set}, timing, \enquote{traffic analysis},
+           \enquote{side information}, deanonymization, metadata, collusion or
+           colluding)
+         & 323 & 247 & 986 & 290 & 69 & 6 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1\,842 distinct works. The first 12 of each list were screened,
+127 records, and a random sample of 40 of the rest, one of which had been merged with
+another record. Two papers found further down in the lists were added after they had
+been read.
+
+\section{Results}
+
+Of the 127 records, 25 were kept, and of the sample none.
+
+\paragraph{For the claim.}
+In an identity system the issuer knows the user, who is to receive the credential.
+What anonymous credentials promise is that \enquote{[e]ven if the issuer and RPs work
+together, they cannot trace a presentation back to the user}, where RP stands for the
+relying party, the verifier.\autocite[2]{Lehmann2026Translation} The property must be
+proved for each system. Of one that claimed it, Yang, Bao and Deng \enquote{prove that their
+unlinkability claim is false}, since the issuer could link the
+showings.\autocite{YangEtAl2005}
+
+\paragraph{Limits outside the cryptography.}
+Pashalidis and Mitchell describe attacks through time \enquote{that apply even if the
+system is cryptographically secure}, which use \enquote{the high likelihood that a
+subject will show a credential to a verifier soon after it was
+issued}.\autocite{PashalidisMitchell2006} A sign of freshness, such as an expiry date,
+\enquote{constitutes an additional
+attribute}.\autocite[Sec.~3]{PashalidisMitchell2006} The architecture of Privacy Pass
+says the same about timing.\autocite[Sec.~6.3]{RFC9576} Revealed attributes and
+network addresses are further limits.\autocite[2]{Lehmann2026Translation}
+
+\paragraph{When a proof about the post-quantum key is needed.}
+A credential can be bound to a device, and then every showing \enquote{requires a
+fresh contribution} from the key in the device.\autocite{FriedrichsEtAl2026} If that
+key is a post-quantum one, a zero-knowledge proof of an ML-DSA signature is needed,
+\enquote{which is costly}. A preprint, read in abstract only, changes ML-DSA slightly so that
+the proof \enquote{only asserts correct rerandomization} of the
+key.\autocite{DragoneEtAl2026} The proof becomes cheaper but does not disappear. This concerns
+the showing and not the issuing. No source was found for the third case, an anonymous right
+to a credential. That its issuing needs a post-quantum proof follows from what is asked for.
+
+\section{Discussion and limitations}
+
+The attacks through time are an argument and not a measurement, and no study was found
+that measures them for credentials. That short lifetimes make them worse is our
+conclusion: they shorten the time between issue and use. One of the sources was read
+in abstract only. The share of screened hits is small, in particular for the
+counter-query.
+
+\section{Conclusion}
+
+A credential in the user's name does not have to be issued anonymously, since the
+cryptography hides the link between issue and use, but time, small groups and attributes can
+still reveal it. When every showing needs a post-quantum key in the user's device, the showing
+needs a proof about that key. When the right to the credential is itself anonymous, the issuing
+needs one. The notes should
+present the three cases side by side.
+
+\section{Future work}
+
+The counter-query should be screened further, above all the hits from Web of Science.
+What the field lacks is a measurement of how well issue and use can be linked by time
+in a real system with short-lived credentials.
+
+\section{Records that bear on the claim}
+\input{literature-search/ac-transition-full}
+
+\chapter{Post-quantum anonymous credentials today}\label{app:ac-pq}
+
+\section{The claim}
+
+The notes say that fully post-quantum anonymous credentials exist as prototypes but
+are much larger than classical ones.\autocite{Cloudflare2025AC} The question is what
+they cost in December 2026.
+
+\section{Method}
+
+The method is that of \cref{app:ac:method}. \Cref{tab:ac-pq-queries} gives the
+queries. They returned 186 distinct works, and all of them were screened.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. Abbreviations
+    as in \cref{tab:ac-everlasting-queries}, but CREDS stands for \enquote{anonymous
+    credential}, \enquote{attribute-based credential} (each also in the plural) and
+    \enquote{privacy-preserving credentials}.}[tab:ac-pq-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & CREDS AND (lattice, \enquote{post-quantum}, \enquote{quantum-safe},
+           \enquote{quantum-resistant}, quantum, \enquote{hash-based}, isogeny or
+           \enquote{code-based})
+         & 70 & 74 & 40 & 57 & 5 & 4 \\
+      S2 & (\enquote{zero-knowledge}, SNARK or zkSNARK) AND (ECDSA, \enquote{ML-DSA},
+           Dilithium or Falcon) AND (credential, \enquote{digital identity},
+           \enquote{identity wallet} or anonymous)
+         & 57 & 27 & 19 & 30 & 3 & 1 \\
+      C1 & CREDS AND (lattice, \enquote{post-quantum} or quantum) AND (attack, broken,
+           flaw, cryptanalysis, insecure, overhead, benchmark, \enquote{too large} or
+           impractical)
+         & 18 & 37 & 13 & 19 & 2 & 2 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+Of the 186 works, 38 were kept.
+
+\paragraph{The classical baseline.}
+A specification for the European wallet gives a showing with BBS+ as 272 bytes and 32
+more for each hidden attribute, made and checked in \enquote{less than
+2ms}.\autocite[Sec.~2.1.1.3]{EUTS4}
+
+\paragraph{Lattices.}
+An implemented system from 2024, read in abstract only, has \enquote{credentials of less than 80
+KB},\autocite{ArgoEtAl2024} with \enquote{less than 400 ms for issuance and 500 ms for
+showing the credential}.\autocite{Cloudflare2025AC} The survey of credentials for
+wallets notes that the efficient lattice systems rest on new assumptions that need
+more study.\autocite[Sec.~3.1]{BormannLehmann2026}
+
+\paragraph{General proofs over a signature.}
+An early construction proves a modified ML-DSA signature in 660 ms with
+112~kB.\autocite{Cloudflare2025AC} In November 2026 a preprint, read in abstract only, reports proofs over
+ML-DSA-44 of about 87~KB, and showings bound to a device of about 200~KB in about 15
+seconds with code that is not optimised.\autocite{Feneuil2026} The same approach over
+ECDSA lets old credentials be shown anonymously, according to an abstract. Its proof system
+\enquote{only relies on SHA-256},\autocite{FrigoShelat2026} but the credential is
+still signed with ECDSA and can be forged with a quantum computer.
+
+\paragraph{Multivariate signatures.}
+Developers at Cloudflare estimate 4.3 to 12~KB for tokens and credits, with public keys
+of 46.6~KB, in November 2026. They say themselves that security proofs remain to be
+written and that the analysis of such signatures is \enquote{still relatively
+immature}.\autocite{Cloudflare2026MOLE}
+
+\section{Discussion and limitations}
+
+The figures come from different systems with different features, measured on different
+machines, and should not be ranked. Three of the sources were read in abstract only,
+and two are texts by a company about its own work. The field moves fast: a survey from
+October 2025 found \enquote{no clear winner},\autocite{Cloudflare2025AC} and the
+smallest figures above are from a year later.
+
+\section{Conclusion}
+
+Post-quantum anonymous credentials exist. Showings with attributes take about 80 to 200~KB,
+roughly a hundred to several hundred times more than with BBS+, by our calculation. Tokens and
+anonymous credits are estimated at 4 to 12~KB. The notes should give each figure with
+its date and say that no system was found that is standardised.
+
+\section{Future work}
+
+The preprints should be read in full when they can be fetched by hand. What the field
+lacks is a comparison of all approaches with the same features on the same telephone.
+
+\section{Records that bear on the claim}
+\input{literature-search/ac-pq-full}
+
+\chapter{Do post-quantum credentials hide
+unconditionally?}\label{app:ac-hiding}
+
+\section{The claim}
+
+The notes say that the efficient post-quantum systems often hide only computationally, and
+that a system based on discrete logarithms can therefore protect recorded sessions in a way
+that they do not.\autocite{BaumEtAl2018} The question is on which side of the choice between
+hiding and binding (\cref{app:ac-everlasting}) the post-quantum commitments and proofs are.
+
+\section{Method}
+
+The method is that of \cref{app:ac:method}. \Cref{tab:ac-hiding-queries} gives the queries.
+They returned 210 records of 183 distinct works, and all of them were screened. The proof
+systems behind the credentials in \cref{app:ac-pq} were followed through the references and
+fetched by DOI.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. Abbreviations
+    as in \cref{tab:ac-everlasting-queries}. PQ stands for lattice, lattices,
+    \enquote{post-quantum} or quantum.}[tab:ac-hiding-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & PQ AND (statistically, computationally, perfectly or unconditionally hiding,
+           \enquote{statistical hiding}, statistically or computationally binding)
+         & 85 & 58 & 44 & 74 & 25 & 13 \\
+      S2 & CRED AND (lattice, lattices or \enquote{post-quantum}) AND (statistical or
+           computational with anonymity or blindness, \enquote{statistically anonymous},
+           \enquote{statistically hiding}, \enquote{statistical zero-knowledge},
+           unconditional or \enquote{information-theoretic})
+         & 25 & 20 & 12 & 22 & 0 & 2 \\
+      C1 & (PQ or \enquote{in-the-head}) AND (\enquote{computational zero-knowledge},
+           \enquote{computationally hiding} or \enquote{computational hiding})
+         & 50 & 28 & 23 & 40 & 19 & 5 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+Of the 183 works, 39 were kept.
+
+\paragraph{Lattices.}
+Baum et al.\ give one commitment scheme that can be set to hide statistically or to bind
+statistically, but \enquote{it is most efficient when both hiding and binding properties are
+only computational}.\autocite{BaumEtAl2018} The proof system by Lyubashevsky et al.\ takes that
+road: what the verifier sees \enquote{is computationally indistinguishable from commitments to
+0}.\autocite[Sec.~3]{LyubashevskyEtAl2022} The first lattice-based credential system uses these
+proofs, and is \enquote{anonymous under the zero-knowledge property of the underlying
+ZKAoKs}, the proofs of knowledge.\autocite[Theorem~5.1]{JeudyEtAl2023} That its anonymity is
+therefore computational is our conclusion from the two papers.
+
+\paragraph{Proofs in the head.}
+In the technique behind the smallest estimates in \cref{app:ac-pq}, commitments are made with a
+pseudorandom generator, and they hide against bounded attackers if the generator is
+secure.\autocite[Lemma~2]{BaumEtAl2023}
+
+\paragraph{Against the claim.}
+Post-quantum systems can hide statistically. Hauck et al.\ prove that a blind signature from
+lattices is \enquote{perfectly blind}, for signers whose keys are honestly made, but call it
+\enquote{mostly of theoretical interest}.\autocite[Theorem~2]{HauckEtAl2020} An older scheme
+claims \enquote{statistical blindness},\autocite{Rueckert2010} but Hauck et al.\ found that the
+proof of its unforgeability \enquote{contains a subtle
+flaw}.\autocite[Sec.~1]{HauckEtAl2020} Bootle et al.\ use proofs whose zero-knowledge property is
+statistical, but their soundness rests on discrete logarithms.\autocite{BootleEtAl2020} The list below
+has several group signatures with statistical zero-knowledge arguments, which were read in
+abstract only.
+
+\section{Discussion and limitations}
+
+No source was found that compares recorded sessions under the two kinds of systems, so the
+comparison is ours. It holds for the bare BBS proof and not for the additions listed in
+\cref{app:ac-everlasting}. Against proofs in the head the difference is small in practice,
+since an implementation of BBS also depends on a pseudorandom generator. Against the lattice
+system it is an assumption about lattices that BBS does not need for privacy. For the systems
+from 2024 and 2026 in \cref{app:ac-pq} that were read in abstract only, the kind of hiding is
+not known.
+
+\section{Conclusion}
+
+The efficient post-quantum systems that were read hide computationally, by choice and not by
+necessity. A recorded BBS proof can therefore be better protected than a recorded showing in a
+lattice system, if the assumption about lattices should fail. The notes may say so as a
+comparison of properties, not as advice against post-quantum systems.
+
+\section{Future work}
+
+The papers known only by their abstracts should be read for this property. What the field
+lacks is a statement, for each proposed system, of whether privacy is statistical or
+computational.
+
+\section{Records that bear on the claim}
+\input{literature-search/ac-hidebind-full}
+
+\chapter{Anonymous credentials in practice and
+standards}\label{app:ac-practice}
+
+\section{The claim}
+
+The notes say that BBS and Privacy Pass have unconditional privacy now and leave
+unforgeability against quantum computers for later,\autocite{IRTFBBS16,Cloudflare2026MOLE} but
+that this is not true of all practice: the European wallet starts without zero-knowledge
+proofs.\autocite{EUTS4} These are statements about December 2026.
+
+\section{Method}
+
+Standards, drafts and announcements are not in the databases. They were found by the
+web searches mentioned in \cref{app:ac:method} and read at their issuers' sites on
+23 December 2026. There is therefore no table of hits.
+
+% Author's note: the web searches, verbatim, are in the FOUND-VIA lines of
+%   ltnotes.bib and in C-progress.md.
+
+\section{Results}
+
+\paragraph{The European wallet.}
+The Commission's specification from May 2025, reissued in January 2026, says that no
+existing approach \enquote{can be deemed fully suitable or mature
+enough}.\autocite[Sec.~1]{EUTS4} The wallet uses batches of credentials that are shown
+once each, and the issuer can then link a showing to the
+user.\autocite{Lehmann2026Translation} Sixteen cryptographers had criticised the design
+in 2024 and recommended credentials of the BBS type.\autocite{BaumEtAl2024}
+
+\paragraph{The Internet.}
+BBS is a draft, last revised in December 2026.\autocite{IRTFBBS16} Privacy Pass was
+published in 2024.\autocite{RFC9576} Its developers write that it is
+\enquote{unconditionally private} but can be forged by a quantum computer, and that a
+replacement is being developed.\autocite{Cloudflare2026MOLE}
+
+\paragraph{Signal.}
+The private groups of Signal rely \enquote{on the discrete-log structure}. A redesign
+from 2026, with an author at Signal, would first change the parts that are
+\enquote{vulnerable to harvest-now-decrypt-later attacks} and leave authentication for
+later.\autocite{ConnellEtAl2026} No announcement that it is in use was found.
+
+\paragraph{Sweden.}
+The state wallet starts in a test environment in December 2026 and is to reach more
+users in 2027.\autocite{Realtid2026} In an annex to the final report of the agency
+Digg, the company Yubico writes that techniques such as BBS will in the end be needed
+to meet the requirements on privacy.\autocite{Digg2025Planbok} The agency does not say
+so itself in the parts that were read.
+
+\section{Discussion and limitations}
+
+The status of standards was not checked at ISO, whose site refused automated access,
+and W3C's documents were read only in part. The paper on Signal was read in abstract.
+The date for Sweden comes from a newspaper. All of this can change within months.
+
+\section{Conclusion}
+
+BBS and Privacy Pass take unconditional privacy now and postpone unforgeability against
+quantum computers. The European wallet has not yet adopted such credentials, and for Signal a
+redesign is proposed that first replaces what can be attacked from recordings. The notes should give the date of the statement.
+
+\section{Future work}
+
+The status should be checked again before each time the lecture is given.
