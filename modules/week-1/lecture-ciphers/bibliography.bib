@@ -58,3 +58,212 @@
   URL={http://www.cl.cam.ac.uk/~rja14/book.html},
   keywords={IT-s{\"a}kerhet},
 }
+
+% === provenance: Grover1996 ===
+% CLAIM: A quantum computer finds a marked item among N with on the order of
+%   the square root of N steps.
+% FOUND-VIA: known item, the original paper; Crossref 10.1145/237814.237866;
+%   read as arXiv quant-ph/9605043 (scholar pdf fetch --text)
+% PICKED: the primary source of the algorithm.
+% QUOTE (Summary): "The algorithm is within a small constant factor of the fastest
+%   possible quantum mechanical algorithm."
+% QUOTE (Abstract at arxiv.org, read 2026-12-23): "As a result, the desired phone
+%   number can be obtained in only O(sqrt(N)) steps."
+% QUOTE (Summary, first sentences): "By properly adjusting the phases of various operations,
+%   successful computations reinforce each other while others interfere
+%   randomly."
+% VERIFIED: full-text; arXiv version of the STOC paper read.
+% COUNTER: none found, searched: (Grover OR "quadratic speedup" OR "quadratic
+%   speedups" OR "quadratic speed-up") AND ("fault-tolerant" OR "error correction"
+%   OR ...) AND (practical OR ...) (session tilkry-pq-grover) -- the works found
+%   question the practical gain, not the algorithm.
+% DATE: 2026-12-23
+@inproceedings{Grover1996,
+  author    = {Grover, Lov K.},
+  title     = {A fast quantum mechanical algorithm for database search},
+  booktitle = {Proceedings of the Twenty-Eighth Annual ACM Symposium on
+               Theory of Computing (STOC '96)},
+  pages     = {212--219},
+  year      = {1996},
+  publisher = {ACM},
+  doi       = {10.1145/237814.237866},
+  eprint    = {quant-ph/9605043},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Zalka1999 ===
+% CLAIM: Grover's algorithm is exactly optimal, and it cannot be parallelised
+%   better than by dividing the search space between independent machines.
+% FOUND-VIA: known item, named in NIST's FAQ (NISTPQCFAQ) for the limit on
+%   parallel search; Crossref 10.1103/PhysRevA.60.2746; read as arXiv
+%   quant-ph/9711070
+% PICKED: the primary proof; the later cost estimates all build on it.
+% QUOTE (Abstract): "I also show that unfortunately quantum searching cannot be
+%   parallelized better than by assigning different parts of the search space to
+%   independent quantum computers."
+% QUOTE (Sec. 1): "for any number of oracle lookups Grover's algorithm is exactly
+%   (and not only asymptotically) optimal."
+% VERIFIED: full-text; arXiv version read, not the journal's.
+% COUNTER: scholar search '(Grover OR "quantum search" OR "quantum searching") AND
+%   (parallel OR ... OR MAXDEPTH) AND (key OR cipher OR ...)' (session
+%   tilkry-pq-grover) -- with many targets, parallel search does better
+%   (BanegasBernstein2018); for one target nothing found.
+% DATE: 2026-12-23
+@article{Zalka1999,
+  author  = {Zalka, Christof},
+  title   = {Grover's quantum searching algorithm is optimal},
+  journal = {Physical Review A},
+  volume  = {60},
+  number  = {4},
+  pages   = {2746--2751},
+  year    = {1999},
+  doi     = {10.1103/PhysRevA.60.2746},
+  eprint  = {quant-ph/9711070},
+  eprinttype = {arxiv},
+}
+
+% === provenance: NISTPQCFAQ ===
+% CLAIM: NIST's answer to whether the AES key length should be doubled is no:
+%   AES may still be used with 128, 192 or 256 bits.
+% FOUND-VIA: known item, NIST's FAQ on post-quantum cryptography, named in the
+%   task; read at csrc.nist.gov, 2026-12-23
+% PICKED: the standards body's direct answer to the question.
+% QUOTE (question on the AES key length, second paragraph): "it is quite likely that Grover’s algorithm will
+%   provide little or no advantage in attacking AES, and AES 128 will remain
+%   secure for decades to come."
+% QUOTE (question on the AES key length, third paragraph): "current applications can continue to use AES with key sizes
+%   128, 192, or 256 bits."
+% VERIFIED: full-text; the answer was added on 18 November 2018 and still stood on
+%   a page marked as updated on 14 December 2026.
+% COUNTER: scholar search '("quantum attack" OR "quantum attacks" OR "quantum
+%   cryptanalysis" OR ...) AND (AES OR "symmetric cryptography" OR ...)' (session
+%   tilkry-pq-grover) -- no work found that breaks AES-128 in practice;
+%   ANSSI2023 and BSITR021021 advise 256 bits as a margin; both are cited. The
+%   NSA's CNSA 2.0 demands 256 bits for US national security systems (not cited
+%   in this lecture).
+% DATE: 2026-12-23
+@online{NISTPQCFAQ,
+  author  = {{National Institute of Standards and Technology}},
+  title   = {Post-Quantum Cryptography: {FAQs}},
+  date    = {2026-12-14},
+  url     = {https://csrc.nist.gov/projects/post-quantum-cryptography/faqs},
+  urldate = {2026-12-23},
+}
+
+% === provenance: NCSCGrover2024 ===
+% CLAIM: When error correction and a limit on time are counted, the cost of
+%   Grover against AES comes close to that of a classical search, also for
+%   AES-128.
+% FOUND-VIA: known item, listed at NIST's Fifth PQC Standardization Conference;
+%   found by WebSearch and read at csrc.nist.gov, 2026-12-23
+% PICKED: the only source read that costs error correction for AES-128, AES-192
+%   and AES-256; from a national agency, but a conference paper by its staff, not
+%   official guidance.
+% QUOTE (Sec. 1): "considering only the query cost can be misleading as it neglects
+%   overheads"
+% QUOTE (Sec. 2.3): "the total amount of work increases as more parallelisation is
+%   applied"
+% QUOTE (Sec. 5.5): "for near-term assumptions on maximum circuit depth and physical
+%   error rates, the error corrected costs of Grover appear close to the
+%   classical security levels."
+% QUOTE (Sec. 6): "even for AES-128, the practical security impact of Grover with
+%   existing techniques on plausible near-term quantum hardware is limited."
+% VERIFIED: full-text; the PDF at csrc.nist.gov read. The authors sign as
+%   "Sarah D. and Peter C."
+% COUNTER: scholar search '(Grover OR "quadratic speedup" OR ...) AND
+%   ("fault-tolerant" OR "error correction" OR ...) AND (practical OR ...)'
+%   (session tilkry-pq-grover) -- none found that puts the error-corrected cost
+%   for AES-128 far below; the authors say that their estimates can be improved.
+% DATE: 2026-12-23
+@inproceedings{NCSCGrover2024,
+  author    = {{Sarah D.} and {Peter C.}},
+  title     = {On the practical cost of {Grover} for {AES} key recovery},
+  booktitle = {Fifth PQC Standardization Conference},
+  organization = {National Institute of Standards and Technology},
+  note      = {The authors are at the UK National Cyber Security Centre},
+  year      = {2024},
+  url       = {https://csrc.nist.gov/csrc/media/Events/2024/fifth-pqc-standardization-conference/documents/papers/on-practical-cost-of-grover.pdf},
+  urldate   = {2026-12-23},
+}
+
+% === provenance: BSITR021021 ===
+% CLAIM: Germany's BSI recommends AES with 128, 192 and 256 bits, and advises 256
+%   bits for high or long-term protection.
+% FOUND-VIA: known item, technical guideline TR-02102-1; read at bsi.bund.de,
+%   2026-12-23
+% PICKED: the agency's yearly guideline, version 2026-01.
+% QUOTE (Ch. 3): "Whether an acceleration compared to a classic exhaustive search of
+%   the key space can also be achieved in practice is the subject of current
+%   research"
+% QUOTE (Ch. 3, next sentence): "for applications with high or long-term protection requirements or
+%   long-living systems it is advisable to use a key length of 256 bits for the
+%   symmetric encryption methods recommended below."
+% VERIFIED: full-text; the list of recommended block ciphers has AES-128, AES-192 and
+%   AES-256.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@techreport{BSITR021021,
+  author      = {{Bundesamt für Sicherheit in der Informationstechnik}},
+  title       = {Cryptographic Mechanisms: Recommendations and Key Lengths},
+  institution = {Bundesamt für Sicherheit in der Informationstechnik},
+  type        = {Technical Guideline},
+  number      = {BSI TR-02102-1, version 2026-01},
+  year        = {2026},
+  month       = jan,
+  url         = {https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile},
+  urldate     = {2026-12-23},
+}
+
+% === provenance: NISTIR8547 ===
+% CLAIM: NIST places AES-128, AES-192 and AES-256 in its security categories 1, 3
+%   and 5 and calls its symmetric standards significantly less vulnerable to
+%   known quantum attacks than its public-key standards.
+% FOUND-VIA: known item, NIST's transition report; final version read at
+%   nvlpubs.nist.gov, 2026-12-23
+% PICKED: the standards body's final report of October 2026.
+% QUOTE (Sec. 4.1.3): "significantly less vulnerable to known quantum attacks than
+%   the public-key cryptography standards"
+% QUOTE (Sec. 4.1.3, second sentence): "all NIST-approved symmetric primitives that provide at least
+%   128 bits of classical security are believed to meet the requirements of at
+%   least Category 1 security"
+% VERIFIED: full-text; Table 6 gives AES-128 category 1, AES-192 category 3,
+%   AES-256 category 5.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@techreport{NISTIR8547,
+  author      = {Moody, Dustin and Perlner, Ray and Regenscheid, Andrew and
+                 Robinson, Angela and Cooper, David},
+  title       = {Transition to Post-Quantum Cryptography Standards},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Internal Report},
+  number      = {NIST IR 8547},
+  year        = {2026},
+  month       = oct,
+  url         = {https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf},
+}
+
+% === provenance: ANSSI2023 ===
+% CLAIM: France's ANSSI encourages the level of AES-256 as a conservative measure,
+%   while it sees no concrete evidence of a significant threat.
+% FOUND-VIA: known item, follow-up to ANSSI's position paper of 2022; read at
+%   messervices.cyber.gouv.fr, 2026-12-23
+% PICKED: the later of ANSSI's two papers, which compares itself with NIST and BSI.
+% QUOTE (Sec. 1.3): "While there is no concrete evidence that symmetric
+%   cryptographic mechanisms would be"
+% QUOTE (Sec. 1.3, second sentence): "as a conservative measure, ANSSI also
+%   encourages to dimension the parameters of symmetric primitives"
+% QUOTE (Sec. 1.3, last sentence): "This encouragement is slightly more conservative than NIST's"
+% VERIFIED: full-text; the PDF read. The first quotation goes on "significantly
+%   threatened by quantum computers", which the text layer spells without fi.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@report{ANSSI2023,
+  author      = {{Agence nationale de la sécurité des systèmes d'information}},
+  title       = {{ANSSI} views on the Post-Quantum Cryptography transition
+                 (2023 follow up)},
+  type        = {Position paper},
+  institution = {ANSSI},
+  date        = {2023-12-21},
+  url         = {https://messervices.cyber.gouv.fr/documents-guides/follow_up_position_paper_on_post_quantum_cryptography.pdf},
+  urldate     = {2026-12-23},
+}
