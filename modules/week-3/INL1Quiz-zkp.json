@@ -78,11 +78,11 @@
             },
             {
               "position": 2,
-              "item_body": "<p>The commitment <code>t = g^r</code> is hiding because the discrete logarithm is hard to compute---given <code>t</code>, one cannot determine <code>r</code>.</p>"
+              "item_body": "<p>The commitment <code>t = g^r</code> hides <code>r</code> in the sense that the verifier can't compute <code>r</code> from <code>t</code>, because the discrete logarithm is hard to compute.</p>"
             },
             {
               "position": 3,
-              "item_body": "<p>The commitment <code>t = g^r</code> is binding because once sent, the prover cannot find a different <code>r'</code> that gives the same <code>t</code> (would require computing discrete logs).</p>"
+              "item_body": "<p>The commitment <code>t = g^r</code> is binding because no other exponent <code>r'</code> (among <code>0, ..., q-1</code>, where <code>q</code> is the order of <code>g</code>) gives the same <code>t</code>.</p>"
             },
             {
               "position": 4,
@@ -163,11 +163,11 @@
             },
             {
               "position": 4,
-              "item_body": "<p>The verifier can extract the secret <code>x</code> from the transcript <code>(t, c, s)</code>.</p>"
+              "item_body": "<p>A verifier who can't compute discrete logarithms can extract the secret <code>x</code> from the transcript <code>(t, c, s)</code>.</p>"
             },
             {
               "position": 5,
-              "item_body": "<p>An eavesdropper observing the protocol can compute <code>x</code> by solving the discrete logarithm problem.</p>"
+              "item_body": "<p>An eavesdropper who can't compute discrete logarithms can still compute <code>x</code> from the transcript <code>(t, c, s)</code>.</p>"
             },
             {
               "position": 6,
@@ -175,7 +175,7 @@
             },
             {
               "position": 7,
-              "item_body": "<p>The simulated transcripts are indistinguishable from real transcripts, which proves the zero-knowledge property.</p>"
+              "item_body": "<p>For a verifier who picks the challenge at random, the simulated transcripts are indistinguishable from real transcripts. This proves honest-verifier zero-knowledge.</p>"
             }
           ]
         },
@@ -358,7 +358,7 @@
             },
             {
               "position": 7,
-              "item_body": "<p>Unlike digital signatures, ZKPs do not provide non-repudiation---which is often the desired property.</p>"
+              "item_body": "<p>Unlike digital signatures, interactive ZKPs do not provide non-repudiation, so the prover can later deny having taken part.</p>"
             }
           ]
         },
@@ -397,7 +397,7 @@
             },
             {
               "position": 2,
-              "item_body": "<p>The verifier cannot use the protocol transcript to convince a third party of the prover's claim.</p>"
+              "item_body": "<p>In an interactive zero-knowledge proof, the verifier cannot use the protocol transcript to convince a third party of the prover's claim.</p>"
             },
             {
               "position": 3,
@@ -417,7 +417,7 @@
             },
             {
               "position": 7,
-              "item_body": "<p>Zero-knowledge proofs can be forwarded to third parties as proof of the statement.</p>"
+              "item_body": "<p>The transcript of an interactive zero-knowledge proof can be forwarded to third parties as proof of the statement.</p>"
             }
           ]
         },

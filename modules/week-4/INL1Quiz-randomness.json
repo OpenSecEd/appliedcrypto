@@ -238,7 +238,7 @@
             },
             {
               "position": 4,
-              "item_body": "<p>If an attacker determines the seed, they can reproduce the entire CSPRNG output.</p>"
+              "item_body": "<p>If an attacker determines the seed, they can reproduce the entire CSPRNG output until it is reseeded.</p>"
             },
             {
               "position": 5,
@@ -403,7 +403,7 @@
             },
             {
               "position": 7,
-              "item_body": "<p>Using a constant initialization vector (IV) in AES-CTR mode is safe as long as the key is changed for each message.</p>"
+              "item_body": "<p>Using a constant initialization vector (IV) in AES-CTR mode keeps the messages confidential as long as every message is encrypted with a new, randomly chosen key.</p>"
             }
           ]
         },
@@ -413,7 +413,8 @@
             2,
             3,
             5,
-            6
+            6,
+            7
           ]
         }
       }
@@ -454,7 +455,7 @@
             },
             {
               "position": 5,
-              "item_body": "<p>If one has access to a HWRNG, one should use that to seed a PRNG. Using the PRNG helps from depleting the entropy pool in the HWRNG.</p>"
+              "item_body": "<p>If one has access to a HWRNG, one should use that to seed a CSPRNG. Using the CSPRNG helps from depleting the entropy pool in the HWRNG.</p>"
             }
           ]
         },
@@ -492,7 +493,7 @@
             },
             {
               "position": 2,
-              "item_body": "<p>The CSPRNG is immediately compromised.</p>"
+              "item_body": "<p>The attacker knows the CSPRNG's whole state without any further computation.</p>"
             },
             {
               "position": 3,
@@ -500,7 +501,7 @@
             },
             {
               "position": 4,
-              "item_body": "<p>The CSPRNG can be compromised by a brute force attack with O(2<sup>96</sup>) operations.</p>"
+              "item_body": "<p>Compromising the CSPRNG with a brute force attack requires about 2<sup>96</sup> operations.</p>"
             },
             {
               "position": 5,

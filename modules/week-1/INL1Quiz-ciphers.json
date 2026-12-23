@@ -182,7 +182,7 @@
           "choices": [
             {
               "position": 1,
-              "item_body": "<p>Generating keys</p>"
+              "item_body": "<p>Keeping the encryption algorithm secret</p>"
             },
             {
               "position": 2,
@@ -468,7 +468,7 @@
             },
             {
               "position": 7,
-              "item_body": "<p>If Enc is a secure scheme, it ensures that when Alice sends her second message c_2 = Enc(k_AB, m_2), the ciphertext c_2 reveals no useful information about the plaintexts m and m_2 to an attacker.</p>"
+              "item_body": "<p>If Enc is AES applied directly to one block, then c and a second ciphertext c_2 = Enc(k_AB, m_2) don't reveal whether m = m_2.</p>"
             },
             {
               "position": 8,
@@ -476,11 +476,11 @@
             },
             {
               "position": 9,
-              "item_body": "<p>Bob must reject the message if the ciphertext c has been tampered with during transit. But Bob doesn't know if it has been tampered with.</p>"
+              "item_body": "<p>If Enc is plain AES, Bob can't reliably tell from Dec alone whether the ciphertext was changed during transit.</p>"
             },
             {
               "position": 10,
-              "item_body": "<p>If k_AB is chosen randomly, then no matter how the message m (which fits in one block) is chosen, the ciphertext c will be just as random as k_AB.</p>"
+              "item_body": "<p>If k_AB is chosen randomly and m fits in one block, an attacker who doesn't know k_AB can't feasibly distinguish the ciphertext c from a random block.</p>"
             }
           ]
         },
