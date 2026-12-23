@@ -41,7 +41,10 @@ make force-push-quizzes-questions # Force push quizzes with questions
 
 ## Build System
 
-Uses XeTeX with latexmk and biber for bibliography. Key requirements:
+Uses pdfLaTeX with latexmk and biber for bibliography (the default in
+`makefiles/`; `PDFLATEX="latexmk -xelatex -use-make -8bit"` on the command
+line gives XeLaTeX). `make` can exit with 0 although LaTeX failed, so check the
+log for lines that start with `!`. Key requirements:
 - `-shell-escape` flag (for minted code highlighting)
 - Output goes to `ltxobj/` directory; symlinks created at module root
 - Makefiles in `makefiles/` submodule provide tex.mk, noweb.mk, doc.mk, etc.
