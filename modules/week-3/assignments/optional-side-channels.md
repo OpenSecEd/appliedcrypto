@@ -2,7 +2,7 @@
 name: 'Optional: Side channels (C, B, A)'
 regex: ^408770$
 due_at: '2027-03-01T18:00:00Z'
-points_possible: 2.5
+points_possible: 2
 assignment_group: ^LAB1$
 published: true
 grading_type: points
@@ -47,7 +47,7 @@ presentation session (book a slot in the Canvas calendar).
 **Deadline:** the deadline is recommended, not enforced. You can
 also present or submit later, at the latest in Lab Week in June.
 
-Grading criteria:
+Grading criteria (C gives 1 point, B 1.5 and A 2):
 
   ---------------------------------------------------------------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   C                                                                                        B                                                                                                                                                                                                                                                                A

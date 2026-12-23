@@ -62,8 +62,8 @@ where you can ask questions to TAs.
 
 The AES presentation is mandatory. Some optional assignments are also
 presented (the assignment says so). You may present an optional
-assignment in parts, for example one Cryptopals set at a time, as you
-finish them.
+assignment in parts. Each Cryptopals set is an assignment of its own:
+present the sets one at a time as you finish them, or several at once.
 
 If you want to present during such a session, you can join the queue
 and state in comments \"AES pres\" or \"Cryptopals pres\" along with

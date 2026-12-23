@@ -70,16 +70,32 @@ In [[tilkry26]] it is split into parts (e.g., [[INL1Quiz Ciphers]],
 [[INL1Quiz Hash functions]]).
 So we take the latest grade for the big quiz in the previous years and apply it
 to all current quiz parts by grading with the regex [[^INL1Quiz]].
+A student from [[tilkry26]] instead has one result per part, and each part must
+only give the part with the same name.
+The written assignment changed in the same way: one [[INL1Written]] in
+[[tilkry24]] and [[tilkry25]], but [[INL1Written Peer Review]] and
+[[INL1Written Final]] from [[tilkry26]] on.
+With the regex [[^INL1Written]] as both source and target, a pass on the peer
+review would become a pass on the final version too.
 
 To do this, we must list the regexes of the core parts of the names of the 
 assignments to look for.
 <<constants>>=
 INL1_REGEXES=(
-  "^INL1Quiz Cryptographic Concepts"
-  "^INL1Written"
+  "^INL1Quiz Ciphers"
+  "^INL1Quiz Hash functions"
+  "^INL1Quiz Asymmetric Cryptography"
+  "^INL1Quiz Zero-Knowledge Proofs"
+  "^INL1Quiz Secure Multi-Party Computation"
+  "^INL1Quiz Non-Cryptographic Attacks"
+  "^INL1Quiz Randomness"
+  "^INL1Written Peer Review"
+  "^INL1Written Final"
   "^INL1Oral"
 )
 @
+The big quiz and the old written assignment are not in this list, since their
+sources and targets differ; [[main]] transfers them separately.
 
 
 \section{LAB1}
@@ -96,12 +112,14 @@ LAB1_REGEXES=(
   "Introduction to ProVerif"
   "Seminar.*usability"
   "Seminar.*Impact considerations"
-  "Cryptopals"
-  "Secure multi-party computation"
-  "Side channels"
 )
 @
 
+The optional assignments are not in the list, because their points changed in
+[[tilkry27]].
+Copying an old grade as it is would give a returning student more points than
+the assignment can give now.
+We convert them in Section~\ref{ConvertPoints}.
 
 
 \section{A transfer function}
@@ -121,13 +139,17 @@ The transfer is easiest to understand as a small data pipeline:
 \begin{description}
 \item[Query] fetch submissions from previous courses for one assignment regex.
 \item[Reduce] keep only the latest grade per student.
+\item[Convert] translate old points to new points, where they differ.
 \item[Filter] keep only students enrolled in the current course.
 \item[Act] set that grade on the matching assignment(s) in the current course.
 \end{description}
 
-This is why we implement three small helper functions.
+This is why we implement small helper functions.
 They each correspond to one stage of the pipeline, and the top-level
 [[transfer_results]] just connects them.
+Most assignments need no conversion, so that stage is a filter command given as
+the last, optional, arguments to [[transfer_results]].
+Without it we use [[cat]], which lets the grades through unchanged.
 
 \subsection{Design choices}
 
@@ -170,16 +192,16 @@ $ canvaslms submissions list -c tilkry2[4-5] -l \
     | cut -f 3-4,6 \
     | sort -u \
     | head -n 10
-jesperob@kth.se		N/A
-ludvigch@kth.se	P	2024-03-12 15:56
-arberl@kth.se	P	2024-03-14 17:26
-hsamanci@kth.se		N/A
-imdad@kth.se	F	2024-03-14 15:23
-anouiser@kth.se		N/A
-aradberg@kth.se	P	2024-03-14 17:33
-ronih@kth.se	P	2024-03-28 13:27
-afruz@kth.se		N/A
-ronasb@kth.se		N/A
+student1@kth.se		N/A
+student2@kth.se	P	2024-03-12 15:56
+student3@kth.se	P	2024-03-14 17:26
+student4@kth.se		N/A
+student5@kth.se	F	2024-03-14 15:23
+student6@kth.se		N/A
+student7@kth.se	P	2024-03-14 17:33
+student8@kth.se	P	2024-03-28 13:27
+student9@kth.se		N/A
+student10@kth.se		N/A
 \end{verbatim}
 
 All we need to do now is that for every student in the current course,
@@ -188,7 +210,7 @@ result in the current year using
 \begin{verbatim}
 $ canvaslms submissions grade -c tilkry26 \
   -A ^INL1 -a "^INL1Quiz" \
-  -g P -u ludvigch@kth.se -m "Result from previous year."
+  -g P -u student2@kth.se -m "Result from previous year."
 \end{verbatim}
 Using that regex ([[^INL1Quiz]]) will set all the small parts of INL1Quiz at 
 once.
@@ -207,10 +229,12 @@ transfer_results() {
   local ASSIGNMENT_GROUP_REGEX="$1"; shift
   local SOURCE_ASSIGNMENT_REGEX="$1"; shift
   local TARGET_ASSIGNMENT_REGEX="$1"; shift
+  local -a convert=("${@:-cat}")
 
   local latest_results
   latest_results="$(latest_grades "$PREVIOUS_COURSES" \
-    "$ASSIGNMENT_GROUP_REGEX" "$SOURCE_ASSIGNMENT_REGEX")"
+    "$ASSIGNMENT_GROUP_REGEX" "$SOURCE_ASSIGNMENT_REGEX" \
+    | "${convert[@]}")"
 
   if [[ -z "$latest_results" ]]; then
     echo "No previous results found for $ASSIGNMENT_GROUP_REGEX / $SOURCE_ASSIGNMENT_REGEX" >&2
@@ -233,7 +257,9 @@ attempts).
 We therefore compute a mapping from email to grade by selecting the newest
 timestamp.
 
-We explicitly ignore missing results ([[N/A]]/empty) and failing grades ([[F]]).
+We explicitly ignore missing results ([[N/A]]/empty) and failing grades: [[F]]
+and the other grades that [[canvaslms]] counts as failing, such as
+[[must fix]].
 The intent is to only carry forward achieved results; a lack of result in a
 previous year should not turn into an [[F]] in the current year.
 
@@ -251,7 +277,11 @@ latest_grades() {
     | cut -f 3-4,6 \
     | tr -d '\r' \
      | awk -F'\t' '
-      $2 != "" && $2 != "N/A" && $2 != "F" {
+      BEGIN {
+        n = split("n/a,f,fx,must fix,incomplete", words, ",")
+        for (i = 1; i <= n; i++) ignored[words[i]]
+      }
+      $2 != "" && !(tolower($2) in ignored) {
         # Compare timestamps lexicographically.
         if (!($1 in ts) || $3 > ts[$1]) {
           ts[$1] = $3
@@ -264,6 +294,53 @@ latest_grades() {
         }
       }
     '
+}
+@
+
+\subsection{Converting old points}\label{ConvertPoints}
+
+Until [[tilkry26]] each optional assignment gave C, B or A, worth 1, 1.5 and 2.5
+points.
+From [[tilkry27]] an A is worth 2 points, and Cryptopals is split into one
+assignment per set, worth 0.5 points each.
+
+For side channels and secure multi-party computation we cap the points at 2.
+The old results also contain values between the grades, such as 1.75 and 2.25,
+because the points were summed from the rows of a rubric.
+We round those up to the nearest half point.
+The limits for the LAB1 grades assume steps of half a point, and rounding up
+means that no student loses more than the cap takes.
+We set [[LC_ALL=C]], since some versions of [[awk]] otherwise read 2.5 as 2 in a
+locale with decimal comma, such as the Swedish one.
+
+<<functions>>=
+# Read "user<TAB>points" lines, write them with the points of tilkry27.
+convert_lab_points() {
+  LC_ALL=C awk -F'\t' -v max=2 '
+    $2 + 0 > 0 {
+      halves = int($2 * 2)
+      if (halves < $2 * 2) halves++
+      points = halves / 2
+      printf "%s\t%s\n", $1, (points > max ? max : points)
+    }
+  '
+}
+@
+
+An old Cryptopals grade says how many sets the student had done: C was the first
+set, B the first two and A the first three.
+So one old grade becomes up to three new results, and we run one transfer per
+set.
+Each transfer keeps the students whose old points reach what that set required.
+
+<<functions>>=
+# Read "user<TAB>points" lines, write 0.5 points for those with at least MIN.
+convert_cryptopals_set() {
+  local MIN="$1"; shift
+
+  LC_ALL=C awk -F'\t' -v min="$MIN" '
+    $2 + 0 >= min { printf "%s\t0.5\n", $1 }
+  '
 }
 @
 
@@ -334,15 +411,25 @@ apply_grades() {
 
 The [[main]] function is part of the [[<<main program>>]] chunk in
 [[<<trnsfr-results.sh>>]].
-It calls [[transfer_results]] to copy results from [[tilkry2[4-5]]] to the
+It calls [[transfer_results]] to copy results from [[tilkry2[4-6] ]] to the
 current course.
 
-The script assumes the newest submission timestamp in 2024/2025 is the one we
-want to carry forward, regardless of grade format (P/F, numeric, etc.).
+The script assumes the newest submission timestamp in the previous rounds is the
+one we want to carry forward, regardless of grade format (P/F, numeric, etc.).
+
+For the optional assignments, the source regex is the old name in full,
+including [[(C, B, A)]] for Cryptopals.
+The per-set assignments also have Cryptopals in their names, so a shorter regex
+would convert their points a second time when [[tilkry27]] becomes a previous
+round.
+Side channels and secure multi-party computation keep their names, so there the
+range of previous courses is what separates old points from new.
+When [[tilkry27]] is added to it, results from that round must be transferred
+without conversion.
 
 <<main program>>=
 main() {
-  local CURRENT_COURSE="tilkry26"
+  local CURRENT_COURSE="tilkry27"
   DRY_RUN=0
   VERBOSE=0
 
@@ -355,24 +442,42 @@ main() {
   done
 
   export DRY_RUN VERBOSE
-  local PREVIOUS_COURSES="tilkry2[4-5]"
+  local PREVIOUS_COURSES="tilkry2[4-6]"
 
   # INL1: in 24/25 the quiz was one big assignment; in 26 it is split into parts.
   # Any result on the big quiz should be copied to all quiz parts.
   transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
     "^INL1Quiz Cryptographic Concepts" "^INL1Quiz"
 
-  # Written/oral parts existed as separate assignments already.
+  # INL1Written was one assignment in 24/25; from 26 it is split into two.
   transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
-    "^INL1Written" "^INL1Written"
-  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
-    "^INL1Oral" "^INL1Oral"
+    "^INL1Written$" "^INL1Written"
+
+  # The parts from 26, and the oral part, keep their names.
+  local r
+  for r in "${INL1_REGEXES[@]}"; do
+    transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
+      "$r" "$r"
+  done
 
   # LAB1: transfer latest grade for each matching assignment.
-  local r
   for r in "${LAB1_REGEXES[@]}"; do
     transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
       "$r" "$r"
   done
+
+  # Optional assignments: the points changed in 27.
+  for r in "Side channels" "Secure multi-party computation"; do
+    transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
+      "$r" "$r" convert_lab_points
+  done
+
+  local old_cryptopals="Cryptopals \(C, B, A\)"
+  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
+    "$old_cryptopals" "Cryptopals set 1$" convert_cryptopals_set 1
+  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
+    "$old_cryptopals" "Cryptopals set 2$" convert_cryptopals_set 1.5
+  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
+    "$old_cryptopals" "Cryptopals set 3$" convert_cryptopals_set 2.5
 }
 @

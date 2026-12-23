@@ -2,7 +2,7 @@
 name: 'Optional: Secure multi-party computation (C, B, A)'
 regex: ^408769$
 due_at: '2027-03-01T18:00:00Z'
-points_possible: 2.5
+points_possible: 2
 assignment_group: ^LAB1$
 published: true
 grading_type: points
@@ -29,6 +29,8 @@ calendar).
 
 **Deadline:** the deadline is recommended, not enforced. You can
 also present or submit later, at the latest in Lab Week in June.
+
+**Points:** C gives 1 point, B 1.5 and A 2.
 
 **Use of AI:** The purpose is that you implement a garbled-circuit gate
 and build the application from it. That code must be your own, not

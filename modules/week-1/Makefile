@@ -5,6 +5,7 @@ PULL_MODULE_RE ?= $(MODULE_RE)
 
 PAGES += lecture-intro.md
 PAGES += lecture-ciphers.html
+PAGES += cryptopals.md
 
 QUIZZES += INL1Quiz-ciphers.json
 
@@ -15,7 +16,9 @@ ASSIGNMENTS += assignments/cryptanalysis-of-ciphertexts.md
 ASSIGNMENTS += assignments/aes-nist-fips-197.md
 ASSIGNMENTS += assignments/implement-aes-kattis.md
 ASSIGNMENTS += assignments/aes-presentation.html.md
-ASSIGNMENTS += assignments/optional-cryptopals.html.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-1.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-2.md
+ASSIGNMENTS += assignments/optional-cryptopals-set-3.md
 
 SLIDES += ${COURSE_DIR}/intro-slides.pdf
 SLIDES += ${COURSE_DIR}/ciphers-slides.pdf
@@ -37,6 +40,9 @@ pull-pages:
 		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.html
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.md
+	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "^Cryptopals, rules" > cryptopals.md.tmp \
+		&& mv cryptopals.md.tmp cryptopals.md \
+		|| { rm -f cryptopals.md.tmp; exit 1; }
 
 .PHONY: pull-quizzes
 pull-quizzes:
@@ -60,5 +66,4 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Implement AES" > assignments/implement-aes-kattis.md
 	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md \
 		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md
-	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "Cryptopals" > assignments/optional-cryptopals.html.md \
-		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Cryptopals" > assignments/optional-cryptopals.html.md
+	$(call pull_cryptopals_sets,1 2 3)

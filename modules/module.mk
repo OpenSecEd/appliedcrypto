@@ -121,3 +121,14 @@ force-push-quizzes-questions:
 		canvaslms quizzes edit --create -c "${COURSE}" -f "$${quiz}" --replace-items; \
 	done; \
 	echo "Done."
+
+# Pull the given Cryptopals sets, one assignment file per set. A file is only
+# replaced when Canvas has the assignment.
+define pull_cryptopals_sets
+for n in $(1); do \
+	f=assignments/optional-cryptopals-set-$$n.md; \
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" \
+		-a "^Optional: Cryptopals set $$n$$" > $$f.tmp \
+		&& mv $$f.tmp $$f || { rm -f $$f.tmp; exit 1; }; \
+done
+endef

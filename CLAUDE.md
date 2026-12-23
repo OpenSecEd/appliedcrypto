@@ -176,10 +176,12 @@ an assignment. Every assignment and INL1Quiz has a short "Use of AI" note
 at the end of its description.
 
 `modules/ai-agents/<assignment>.md` are instructions for students' AI
-agents, one per task assignment. Students save them as `AGENTS.md`; they
+agents, one per task assignment (the eight Cryptopals sets share
+`optional-cryptopals.md`). Students save them as `AGENTS.md`; they
 are named differently here so that agents working in this repository
 don't read them as instructions. The notes link to them, and give a
-`curl -o AGENTS.md` line, as raw files on GitHub's `master` branch, so a
+`curl -o AGENTS.md` line (for Cryptopals on the common rules page,
+`week-1/cryptopals.md`), as raw files on GitHub's `master` branch, so a
 change goes live when it is merged to `master`. Keep a file, its
 assignment's "Use of AI" note and the policy page consistent.
 
