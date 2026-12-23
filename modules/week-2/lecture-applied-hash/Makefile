@@ -3,7 +3,7 @@ include ${INCLUDE_MAKEFILES}/tex.mk
 
 PDFS=slides.pdf notes.pdf
 
-BIBFILES=fingerprinting/crypto.bib commitments/crypto.bib
+BIBFILES=fingerprinting/crypto.bib commitments/crypto.bib commitments/commitments.bib
 
 all: ${PDFS}
 

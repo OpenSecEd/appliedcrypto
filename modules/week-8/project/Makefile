@@ -23,7 +23,7 @@ slides.pdf: slides.tex didactic.sty
 slides.pdf: ${SRC} ${FIGS}
 
 figs/%.pdf:
-	${MAKE} -C figs $@
+	${MAKE} -C figs $(notdir $@)
 
 
 .PHONY: clean

@@ -607,3 +607,61 @@ DOI = {10.3390/educsci14080882}
   year={1996},
   doi={10.1007/3-540-61996-8_37},
 }
+
+% === provenance: NISTPQCFAQ ===
+% CLAIM: NIST's answer to whether the AES key length should be doubled is no:
+%   AES may still be used with 128, 192 or 256 bits. The full speedup of
+%   Grover's algorithm needs its steps to be done in series.
+% FOUND-VIA: known item, NIST's FAQ on post-quantum cryptography, named in the
+%   task; read at csrc.nist.gov, 2026-12-23
+% PICKED: the standards body's direct answer to the question.
+% QUOTE (question on the AES key length, second paragraph): "it is quite likely
+%   that Grover’s algorithm will provide little or no advantage in attacking
+%   AES, and AES 128 will remain secure for decades to come."
+% QUOTE (question on the AES key length, third paragraph): "current
+%   applications can continue to use AES with key sizes 128, 192, or 256 bits."
+% VERIFIED: full-text; the answer was added on 18 November 2018 and still stood
+%   on a page marked as updated on 14 December 2026.
+% QUOTE (question on the AES key length, first paragraph): "in order to obtain
+%   the full quadratic speedup, all the steps of Grover’s algorithm must be
+%   performed in series."
+% COUNTER: scholar search '("quantum attack" OR "quantum attacks" OR "quantum
+%   cryptanalysis" OR ...) AND (AES OR "symmetric cryptography" OR ...)'
+%   (session tilkry-pq-grover) -- no work found that breaks AES-128 in
+%   practice; BSITR021021 advises 256 bits as a margin and is cited beside it.
+% DATE: 2026-12-23
+@online{NISTPQCFAQ,
+  author  = {{National Institute of Standards and Technology}},
+  title   = {Post-Quantum Cryptography: {FAQs}},
+  date    = {2026-12-14},
+  url     = {https://csrc.nist.gov/projects/post-quantum-cryptography/faqs},
+  urldate = {2026-12-23},
+}
+
+% === provenance: BSITR021021 ===
+% CLAIM: Germany's BSI recommends AES with 128, 192 and 256 bits, and advises
+%   256 bits for high or long-term protection.
+% FOUND-VIA: known item, technical guideline TR-02102-1; read at bsi.bund.de,
+%   2026-12-23
+% PICKED: the agency's yearly guideline, version 2026-01.
+% QUOTE (Ch. 3): "Whether an acceleration compared to a classic exhaustive
+%   search of the key space can also be achieved in practice is the subject of
+%   current research"
+% QUOTE (Ch. 3, next sentence): "for applications with high or long-term
+%   protection requirements or long-living systems it is advisable to use a key
+%   length of 256 bits for the symmetric encryption methods recommended below."
+% VERIFIED: full-text; the list of recommended block ciphers has AES-128,
+%   AES-192 and AES-256.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@techreport{BSITR021021,
+  author      = {{Bundesamt für Sicherheit in der Informationstechnik}},
+  title       = {Cryptographic Mechanisms: Recommendations and Key Lengths},
+  institution = {Bundesamt für Sicherheit in der Informationstechnik},
+  type        = {Technical Guideline},
+  number      = {BSI TR-02102-1, version 2026-01},
+  year        = {2026},
+  month       = jan,
+  url         = {https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile},
+  urldate     = {2026-12-23},
+}

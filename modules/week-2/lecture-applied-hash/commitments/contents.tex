@@ -238,17 +238,46 @@
 \end{frame}
 
 \begin{frame}
-  \begin{remark}[Comparison: OTP and perfect secrecy]
+  \begin{remark}[Comparison: \acs{OTP} and Pedersen's commitment]
     \begin{description}
-      \item[OTP] perfectly hiding: \(c = m \oplus k\) with fresh random key \(k\).
-      \item[Commitment] must be both hiding and binding.
+      \item[\acs{OTP}] \(c = m \oplus k\) with a fresh random key \(k\).
+      \item[Pedersen] \(c = g^m h^r\) with a fresh random \(r\), where \(g\)
+        and \(h\) generate a group of prime order \(q\) and \(m, r \in 
+        \{0, \dots, q-1\}\).
+        Nobody knows the \(x\) with \(g^x = h\), the discrete logarithm of 
+        \(h\).
     \end{description}
 
-    The OTP achieves perfect secrecy because the ciphertext distribution is
-    independent of \(m\). By contrast, a commitment cannot be independent of
-    \(m\), otherwise it would not bind.
+    Both hide perfectly~\footfullcite{Pedersen1991}: \(c\) has the same 
+    distribution for every \(m\).
+
+    \begin{description}
+      \item[Not binding] For the \acs{OTP}, \(k' = c \oplus m'\) opens \(c\) to
+        any \(m'\).
+      \item[Binding] For Pedersen, such an \(r'\) exists too, but finding it
+        means finding the discrete logarithm of \(h\).
+    \end{description}
   \end{remark}
+
+  \ltnote{%
+    \textbf{Variation pattern}: Contrast.
+
+    \textbf{What varies}: how hard it is to compute another opening.
+    \textbf{What stays invariant}: \(c\) hides \(m\) perfectly, and another
+    opening exists.
+
+    The misconception we target is that something that hides perfectly can't
+    bind.
+  }
 \end{frame}
+
+A commitment can thus hide perfectly and still bind.
+But then it binds only as long as the committer's computing power is limited.
+If \(c\) can come from any message, there is an opening to each of them, and a
+committer with unlimited computing power can find it.
+No commitment can both hide and bind against someone with unlimited computing
+power~\footfullcite[Section 12.3]{Thaler2022}.
+At most one of the two can hold unconditionally.
 
 \begin{frame}
   \begin{exercise}

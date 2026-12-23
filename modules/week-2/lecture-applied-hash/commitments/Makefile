@@ -8,7 +8,7 @@ SRC+=		abstract.tex contents.tex
 SRC+=		../hash-review.tex
 
 DEPENDS+=	bibsp.sty
-DEPENDS+=	crypto.bib
+DEPENDS+=	crypto.bib commitments.bib
 
 FIGS+=		
 

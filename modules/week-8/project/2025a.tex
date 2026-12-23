@@ -1178,9 +1178,13 @@ Several approaches exist:
     Kyber~\autocite{FIPS203}) for key encapsulation.
     The session key is derived from both, so an attacker must break both 
     algorithms.
-  \item[Larger symmetric keys] AES-256 provides 128-bit security against
-    quantum attacks (due to Grover's algorithm~\autocite{Grover1996}),
-    which is considered sufficient.
+  \item[Symmetric keys] Grover's algorithm needs only about \(2^{128}\)
+    evaluations of AES to find a 256-bit key~\autocite{Grover1996}, but only 
+    if they are done one after another~\autocite{NISTPQCFAQ}.
+    NIST accepts AES with 128-, 192- and 256-bit
+    keys~\autocite{NISTPQCFAQ}.
+    Germany's BSI advises 256 bits for long-term
+    protection~\autocite{BSITR021021}, which our video needs.
     Our system already uses AES-256.
   \item[Post-quantum signatures] For new deployments, use post-quantum
     signature algorithms such as ML-DSA (formerly
