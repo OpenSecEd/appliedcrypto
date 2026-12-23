@@ -1,0 +1,870 @@
+% Search appendix for the claims A1-A5 of the lecture on quantum computing.
+% One chapter per claim.  \input this file after \appendix in the notes.
+% The preamble must load longtable, booktabs, array, csquotes, cleveref,
+% biblatex (with ltnotes.bib) and didactic (or memoir) for sidecaption.
+%
+% Author's note (verification and reproduction), common to all chapters:
+%   tool            : scholar, through the KTH tunnel (SCHOLAR_PROXY)
+%   scripts, sheets : tilkry-worktrees/scratch/evidence-A/ (runq.sh, qA*.tsv =
+%                     queries, dA*.txt = verdicts, words/ = searches by meaning,
+%                     web/ = documents read outside scholar's cache)
+%   progress        : tilkry-worktrees/scratch/evidence-A/A-progress.md
+%   provenance      : ltnotes.bib (CLAIM/FOUND-VIA/QUOTE/VERIFIED/COUNTER)
+
+\chapter{Shor's algorithm: what is proved}\label{app:shor}
+
+\section{The claim}
+
+The notes say that a quantum computer with error correction can factor integers and
+compute discrete logarithms in polynomial time, by Shor's
+algorithm,\autocite{Shor1997} and that this also holds for elliptic curves, so that
+RSA, Diffie--Hellman and elliptic-curve cryptography fall together. This chapter
+asks exactly what is proved. Is the algorithm's running time a theorem or a
+heuristic? Does it cover elliptic curves? And what is assumed or left open?
+
+\section{Method}\label{app:shor:method}
+
+The claim is a theorem, so the original paper was read as a known document. The
+searches, made on 23 December 2026 with the tool \texttt{scholar}, look for
+corrections, extensions and objections (\cref{tab:shor-queries}). IEEE Xplore could
+not be searched, since the day's quota was spent, and DBLP answers automated
+clients with a page that stops them.
+
+% Author's note: session tilkry-pq-shor-thm; queries in qA1.tsv. (The session
+%   tilkry-pq-shor holds a first C2 that was far too wide and is not used.)
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Web of Science (WoS), Scopus, arXiv, Semantic Scholar (S2). There is
+    no upper limit on the number of hits. The queries match title and abstract.
+    PROBLEM stands for factoring, factorization, \enquote{discrete logarithm} and,
+    in S1, \enquote{elliptic curve}.}[tab:shor-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.46\linewidth}rrrrr@{}}
+      \toprule
+      & Keywords & OA & WoS & Scopus & arXiv & S2 \\
+      \midrule
+      S1 & (Shor or \enquote{quantum algorithm}) AND \enquote{polynomial time} AND
+           PROBLEM
+         & 437 & 145 & 195 & 88 & 415 \\
+      S2 & (quantum or Shor) AND (\enquote{elliptic curve discrete logarithm} or
+           ECDLP)
+         & 183 & 49 & 80 & 28 & 138 \\
+      C1 & quantum AND classical AND \enquote{polynomial time} AND PROBLEM AND
+           (\enquote{lower bound}, hardness, dequantized, \enquote{classical
+           simulation}, unproven or conjectured)
+         & 96 & 23 & 15 & 42 & 74 \\
+      C2 & (\enquote{Shor's algorithm} or \enquote{quantum factoring}) AND
+           (criticism, incorrect, flaw, unproven, heuristic, \enquote{rigorous
+           proof}, fails or limitations)
+         & 254 & 48 & 97 & 119 & 162 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1\,187 distinct works. The first 12 of each list that a
+database orders by relevance were screened, 129 records, by an AI agent; no person
+has checked its decisions yet, and the rest was not sampled. Pure cost estimates
+were excluded here as another question.
+
+\section{Results}
+
+Of the 129 records, 25 were kept.
+
+\paragraph{The theorem.}
+Shor's algorithms \enquote{take a number of steps polynomial in the input size,
+e.g., the number of digits of the integer to be factored}, and solve both problems
+\enquote{with a small probability of error}.\autocite{Shor1997} This is a proof and
+not a heuristic. A mathematician who works on newer variants puts the difference
+plainly: Regev's algorithm from 2023 \enquote{does not have theoretical guarantees,
+unlike Shor's algorithm}.\autocite[Sec.~1.1]{Pilatte2026} Regev's variant needs
+fewer gates in each run,\autocite{Regev2025} and a version of the conjecture behind
+it has now been proved.\autocite{Pilatte2026}
+
+\paragraph{Elliptic curves.}
+The algorithm needs little from the group: \enquote{that we know the order of the
+generator, and that we can multiply and take inverses of elements in polynomial
+time}.\autocite[Sec.~6]{Shor1997} An elliptic curve meets that. Proos and Zalka
+worked it out in detail and found that \enquote{a smaller quantum computer can solve
+problems further beyond current computing than for integer
+factorisation}.\autocite{ProosZalka2003} The reason is that curves can use short
+keys, since \enquote{nothing better than \enquote{generic} algorithms are known}
+for a classical attacker. Against a quantum computer the short keys are a
+disadvantage. Roetteler et al. give complete circuits for the NIST curves and state
+the consequence: if a large enough quantum computer can be built, the algorithms
+\enquote{completely break all current crypto systems based on the difficulty of
+factoring or computing discrete logarithms}.\autocite[Sec.~1]{RoettelerEtAl2017}
+That was written in 2017, before the post-quantum standards.
+
+\paragraph{What is not proved.}
+First, that the problems are hard for a classical computer. They are problems
+\enquote{for which no polynomial-time algorithms have yet been
+discovered}.\autocite[Sec.~1]{Shor1997} Shor wrote that in 1997, but it still held for
+published methods in 2026. A preprint revised in January 2026 speaks of the
+\enquote{super-polynomial complexity of the best-known classical factoring
+algorithms},\autocite[Sec.~3.A]{BagourdEtAl2025} and a refereed paper from August
+calls discrete logarithms on elliptic curves \enquote{a computational problem believed
+to be hard for classical computers}.\autocite[Sec.~VII]{BabbushEtAl2026} In December
+2026 the companies Anthropic and OpenAI said that they had found weaknesses in some
+cryptography in use, but not what they are,\autocite{AnthropicOpenAI2026} and US
+agencies wrote that the findings \enquote{do not present an immediate and widespread
+threat to that cryptography}.\autocite{CISA2026Joint} So the quantum computer's
+advantage is against the best \emph{publicly known} classical algorithms. Anthropic
+makes the model that carried out this review. Second, that the computer can be
+built. The proof holds \enquote{assuming certain quantum operations can be
+performed}, and Cai shows that the algorithm fails for large integers when random
+noise in the gates \enquote{exceeds a vanishingly small level} and is not
+corrected.\autocite{Cai2024} The same holds for discrete
+logarithms.\autocite{CaiYoung2025} This is why the resource estimates count error
+correction. The counter-search also found a preprint claiming that the success
+probability vanishes for large integers. Its author has since added the comment that
+it has an error in a fundamental
+lemma.\footnote{arXiv:2510.06271, \url{https://arxiv.org/abs/2510.06271}.}
+
+\section{Discussion and limitations}
+
+The papers were read in the authors' versions on arXiv, and the one on noise and
+discrete logarithms only in its abstract. Cai's result concerns gates without error
+correction. The author doubts that error correction can be exact enough in reality, but
+calls these comments speculative. The screening was shallow, as the claim is a theorem: about
+1\,070 works were not looked at.
+
+\section{Conclusion}
+
+Yes, it is proved that a quantum computer with reliable gates factors integers and
+computes discrete logarithms in polynomial time, also on elliptic curves. It is not
+proved that a classical computer cannot, and the theorem says nothing about when
+such a machine can be built. The notes should therefore say that no fast
+classical algorithm is publicly known, and not that there is none.
+
+\section{Future work}
+
+This search left out IEEE Xplore and a sample of the records that were not
+screened. The open question in the field is the classical hardness of the two
+problems. A fast classical algorithm would not change what the notes say about
+quantum computers, but it would make the migration urgent for another reason.
+
+% Author's note: scholar sessions export tilkry-pq-shor-thm -f table
+%   --bearing-only --lang en --label search-shor --track "Shor's algorithm"
+%   --cited-from ltnotes.bib -o literature-search/shor-full
+\input{literature-search/shor-full}
+
+\chapter{What it takes to break RSA-2048 and P-256}\label{app:resources}
+
+\section{The claim}
+
+The notes say that no quantum computer of today is near breaking a real key, but that
+the estimated size of a machine that could has fallen fast. For RSA-2048 it was 20
+million physical qubits in 2019\autocite{GidneyEkera2021} and less than a million in
+2025.\autocite{Gidney2025} Estimates from 2026 are lower still, on stronger
+assumptions, and elliptic curves of 256 bits need less than RSA-2048. This chapter asks
+three questions. What do the newest estimates say, and on which assumptions? How far
+are they to be trusted? And what have machines done so far? The answers hold on 23
+December 2026 and will age.
+
+\section{Method}\label{app:resources:method}
+
+The searches were made on 23 December 2026 with the tool \texttt{scholar}
+(\cref{tab:resources-queries}). IEEE Xplore could not be searched, since the day's
+quota was spent, and DBLP answers automated clients with a page that stops them. The
+newest preprints were also listed directly from arXiv, by date, with the words
+\enquote{RSA-2048} and qubits, \enquote{elliptic curve} and qubits, secp256k1 and
+quantum, and \enquote{below threshold}, logical and processor.
+
+% Author's note: session tilkry-pq-cost; queries in qA2n.tsv, verdicts in dA2.txt. A
+% first session, tilkry-pq-resources, had C1 and C2 far too broad (9 735 hits in one
+% database) and is not used.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Web of Science (WoS), Scopus, arXiv, Semantic Scholar (S2). There is
+    no upper limit on the number of hits. The queries match title and
+    abstract.}[tab:resources-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.46\linewidth}rrrrr@{}}
+      \toprule
+      & Keywords & OA & WoS & Scopus & arXiv & S2 \\
+      \midrule
+      S1 & quantum AND (\enquote{RSA-2048}, \enquote{2048-bit RSA} or
+           \enquote{2048-bit integers}) AND (qubits or resources)
+         & 118 & 24 & 40 & 37 & 67 \\
+      S2 & quantum AND (secp256k1, \enquote{P-256}, \enquote{256-bit elliptic curve},
+           \enquote{elliptic curve discrete logarithm} or ECDLP) AND (qubits or
+           resources)
+         & 118 & 28 & 51 & 36 & 64 \\
+      S3 & (\enquote{cryptographically relevant quantum computer} or CRQC) AND
+           (timeline, estimate, when, forecast or progress)
+         & 129 & 23 & 19 & 9 & 49 \\
+      S4 & \enquote{logical qubit} AND (\enquote{below threshold}, \enquote{surface
+           code threshold} or \enquote{break-even}) AND (experiment, demonstration
+           or processor)
+         & 68 & 22 & 21 & 35 & 44 \\
+      C1 & quantum AND (\enquote{Shor's algorithm}, \enquote{integer factorization} or
+           \enquote{cryptographically relevant}) AND (skeptical, overstated, hype,
+           infeasible, unrealistic, impossible or obstacle)
+         & 148 & 23 & 45 & 19 & 102 \\
+      C2 & (\enquote{Shor's algorithm} or \enquote{integer factorization}) AND
+           (experiment, demonstration, hardware or processor) AND qubits
+         & 336 & 103 & 167 & 91 & 240 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The answers hold 1\,128 distinct works. The first 20 of each list that a database orders
+by relevance were screened, 284 records, by an AI agent; no person has checked its
+decisions yet. Of the 844 others a random sample of 40 was screened as well. Two of
+these could not be judged for want of an abstract, and 3 of the remaining 38 bore on the
+question, 7.9 per cent (95\,\% interval 2.7 to 20.8). Two of the three were second
+records of works already seen. So 804 records were not screened.
+
+\section{Results}
+
+Of the 284 records, 82 were kept, and 3 of the sample.
+
+\paragraph{RSA-2048.}
+\Cref{tab:resources} lists the estimates that matter most. The two by Gidney can be
+compared directly, since they make the same assumptions about the machine: qubits in a
+square grid, linked to their neighbours, with an error rate of 0.1 per cent. In six
+years the number of qubits fell to a twentieth, through better algorithms and better
+error correction alone.\autocite{Gidney2025} A refereed estimate of November 2026
+divides the machine into a processor and a memory and arrives at 381\,000 qubits, with
+error rates below those of the others.\autocite{MundadaEtAl2026} The lowest figures use
+other codes, which need links between distant
+qubits.\autocite{WebsterEtAl2026,CainEtAl2026} They also show that qubits are traded for
+time. With neutral atoms, Cain et al. need 102\,000 for a run of 97 days. With 13\,000
+the run takes 10\,000 days, and with 11\,000 it takes 43\,000 days, more than a
+century.\autocite[Fig.~3]{CainEtAl2026}
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Estimates of the physical qubits needed to break a key. The
+    estimates assume an error rate per operation of about 0.1 per cent, except that of
+    Mundada et al., with 0.05 in the processor and 0.01 in the memory. EC = an
+    elliptic curve of 256 bits.}[tab:resources]
+    \centering\footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}lrl
+        >{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+      \toprule
+      Source & Key & Physical qubits & Time & Assumed links \\
+      \midrule
+      \textcite{GidneyEkera2021}, first published in 2019
+        & RSA-2048 & 20 million & 8 hours & neighbours \\
+      \textcite{Gidney2025}
+        & RSA-2048 & under 1 million & under a week & neighbours \\
+      \textcite{MundadaEtAl2026}
+        & RSA-2048 & 381\,000 & 9 days & grid, demonstrated \\
+      \textcite{WebsterEtAl2026}
+        & RSA-2048 & under 100\,000 & a month & distant \\
+      \textcite{CainEtAl2026}
+        & RSA-2048 & 102\,000 & 97 days & distant, atoms are moved \\
+        & RSA-2048 & 11\,000 & about 120 years & \\
+        & EC & 26\,000 & 10 days & \\
+        & EC & 10\,000 & about 3 years & \\
+      \textcite{BabbushEtAl2026}
+        & EC & under 500\,000 & 18--23 minutes & neighbours \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\paragraph{Elliptic curves.}
+A curve of 256 bits is an easier target than RSA-2048 for a quantum computer.
+Babbush et al. need fewer than half a million physical
+qubits.\autocite{BabbushEtAl2026} The time depends on the kind of machine. On a
+fast, superconducting one the attack takes 18 or 23 minutes, and about half of that
+if the machine has made its preparations before the public key is
+known.\autocite[Sec.~II]{BabbushEtAl2026} On slow machines, for example with neutral
+atoms, a simplified model gives \enquote{between $\sim$14 hours and $\sim$12
+days}.\autocite[Fig.~14]{BabbushEtAl2026} A preprint of December 2026 estimates that
+several fast machines, prepared in advance, bring the time down to \enquote{$\sim$
+21 seconds}; at most 13 are needed if a quantum network links them, and at most 37
+with an ordinary network.\autocite{KhattarEtAl2026} The curve in both papers is
+secp256k1, used by Bitcoin and of the same size as P-256. Babbush et al. keep their
+circuit secret and prove in zero knowledge that they have it; others have since
+published an open one that is about as good.\footnote{\enquote{Optimized Point
+Addition Circuits for Elliptic Curve Discrete Logarithms},
+\url{https://arxiv.org/abs/2606.02235}, read in abstract.} Cain et al. treat P-256
+by name and arrive at about 10 days with 26\,000 atoms, whereas RSA-2048 takes 10 to
+100 times longer.\autocite{CainEtAl2026}
+
+\paragraph{How far to trust the figures.}
+A systematic review of October 2026 notes that the reductions \enquote{did not come
+from new hardware that suddenly approached the required scale} but from better
+algorithms and other assumptions.\autocite{Baradziej2026} The two causes belong to
+different years. The fall from 2019 to 2025 is due to algorithms and error
+correction alone, but the further fall in 2026 is due mainly to other codes and the
+distant links that these need, which have \enquote{not been demonstrated at
+scale}.\autocite{Baradziej2026} The review also points out that every figure for
+RSA-2048 below 20 million was then unreviewed; the estimate of 381\,000 qubits has
+been refereed since. Another preprint replaces the assumed error rate by those
+measured on large superconducting machines, about 0.4 per cent. The number of qubits
+then becomes about 4.6 times larger, with an interval that spans a factor of
+forty.\autocite{NasirAhmad2026} And a number of qubits is not a date: a reduction
+\enquote{compresses a resource threshold, not a calendar}.\autocite{Baradziej2026}
+
+\paragraph{Could it be impossible in principle?}
+Palmer proposes a change to quantum theory in which the gain from more qubits ends at a
+thousand at the latest, so that quantum computers \enquote{will never break realistic
+RSA-encrypted messages, for fundamental rather than practical
+reasons}.\autocite{Palmer2026} The paper is refereed, but it is a hypothesis that departs
+from the accepted theory, and according to its author it can be tested within a few
+years. Among the works that cite it no such test was found.
+
+\paragraph{What machines have done.}
+In 2024 a group at Google showed for the first time in a surface code that a logical
+qubit gets better as more physical qubits are spent on it, with 101 qubits for one
+stored logical qubit.\autocite{AcharyaEtAl2025} In October 2026 logical error rates of
+about five in a million were reported from a machine with trapped
+ions.\autocite{LavasaniEtAl2026} Another
+group computed with 48 to 94 logical qubits on a machine with 98 physical ones, with a
+code that mostly detects errors and discards the runs that
+fail.\footnote{\enquote{Computing with many encoded logical qubits beyond break-even},
+\url{https://arxiv.org/abs/2602.22211}, read in abstract.} Cain et al. put the most
+advanced processors at \enquote{at most a few hundred physical
+qubits},\autocite{CainEtAl2026} though a chip with 1\,121 has been
+built.\autocite[Sec.~1]{MundadaEtAl2026} As for factoring, a group
+that tried the machines available through the cloud \enquote{were only able to factor
+very small integers such as 15 and 21}; for 35 the signal was barely
+visible.\autocite{BagourdEtAl2025} Larger numbers have been claimed, among them an
+RSA-2048 number factored by annealing. That number was of a special form, and the method
+is not Shor's algorithm.\footnote{\enquote{A First Successful Factorization of RSA-2048
+Integer by D-Wave Quantum Computer}, \url{https://doi.org/10.26599/tst.2024.9010028},
+read in abstract, which speaks of \emph{special integers}.}
+
+\section{Discussion and limitations}
+
+Most of the authors of the estimates work for companies that build quantum computers or
+sell what goes with them, and several estimates are not refereed. The estimates differ
+in assumptions, so the rows of \cref{tab:resources} do not form a trend, with the
+exception of the first two. The circuits and the models were not checked here. The
+sample suggests that some bearing works remain among those not screened, but the direct
+lists from arXiv make it unlikely that a lower estimate of 2026 with these words in its
+abstract was missed. When such a machine will exist was not investigated.
+
+\section{Conclusion}
+
+Breaking RSA-2048 was estimated in 2025 to take just under a million physical qubits. The
+estimates of 2026 run from about 11\,000 atoms, with a run time of more than a century, to
+381\,000 qubits and 9 days, and a curve of 256 bits takes less, all on assumptions that no
+machine meets today. On unchanged assumptions the estimate for RSA-2048 fell twentyfold in
+six years. The machines of today have from a hundred to about a thousand qubits, have shown
+that error correction works for storing a logical qubit, and factor 21. This is a reason to
+change algorithms in time, and no basis for naming a year.
+
+\section{Future work}
+
+This search left out IEEE Xplore, 804 records and the experts' forecasts of a date. The
+search should be made again before each time the course is given. In the field, what is
+missing is an estimate made with measured error rates by a group that did not design the
+machine, and a demonstration of distant links in a large processor.
+
+% Author's note: scholar sessions export tilkry-pq-cost -f table --bearing-only
+%   --lang en --label search-cost --track "Resource estimates and hardware"
+%   --cited-from ltnotes.bib -o literature-search/cost-full
+\input{literature-search/cost-full}
+
+\chapter{Grover's algorithm and the length of AES keys}\label{app:grover}
+
+\section{The claim}
+
+The notes say that a quantum computer can search for an \(n\)-bit key with
+about \(2^{n/2}\) evaluations of the cipher, by Grover's
+algorithm,\autocite{Grover1996} but that this does not make AES-128 a 64-bit
+cipher in practice, and that keys of 256 bits are a conservative choice and not
+a requirement. A common rule says otherwise: to have 128-bit security against a
+quantum adversary, use 256-bit keys. This chapter asks four questions. What is
+proved about the speed-up? What does an attack on AES cost when time and errors
+are counted? What do the authorities advise? And is a doubled key always enough?
+
+\section{Method}\label{app:grover:method}
+
+The searches were made on 23 December 2026 with the tool \texttt{scholar}, and
+\cref{tab:grover-queries} gives the queries and the number of hits. Three
+queries look for the cost of quantum key search and two for attacks that do
+better or limits that make it worse. A sixth, S4, was added after a check: four
+plain-language questions were put to OpenAlex's search by meaning, and it
+returned circuits for AES that the first queries had missed, since their
+abstracts mention neither Grover nor key search. IEEE Xplore could not be
+searched, since the day's quota was spent, and DBLP answers automated clients
+with a page that stops them. Semantic Scholar answered with its bulk search.
+
+Theorems were not searched for. The original papers of
+Grover,\autocite{Grover1996} Bennett et al.\autocite{BBBV1997} and
+Zalka\autocite{Zalka1999} were retrieved as known documents and read, as were
+the statements of the authorities, which are not in these databases. The NSA's
+own documents on its suite CNSA 2.0 refused automated access. A profile for TLS
+written by its staff was read instead,\autocite{CNSA2TLS} and the announcement of
+2022 in a Japanese translation made with the NSA's permission.
+
+% Author's note: session tilkry-pq-grover; queries in qA3.tsv and qA3b.tsv.
+%   Search by meaning: words/A3check/. Sheets A3tier.tsv and A3rest.tsv.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Web of Science (WoS), Scopus, arXiv, Semantic Scholar (S2). There is
+    no upper limit on the number of hits. The queries match title and abstract.
+    CIPHER stands for \enquote{block cipher} and AES, SYM for these and
+    \enquote{symmetric cryptography}, \enquote{symmetric-key} and
+    \enquote{symmetric schemes}, all in singular and plural. Scopus reported one
+    or two records more than it delivered for S1, S2 and
+    S4.}[tab:grover-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.46\linewidth}rrrrr@{}}
+      \toprule
+      & Keywords & OA & WoS & Scopus & arXiv & S2 \\
+      \midrule
+      S1 & Grover AND (CIPHER or \enquote{key search})
+         & 455 & 145 & 221 & 32 & 334 \\
+      S2 & quantum AND (\enquote{key search}, \enquote{brute force},
+           \enquote{key length} or \enquote{key size}) AND (symmetric or CIPHER)
+         & 415 & 144 & 261 & 31 & 313 \\
+      S3 & (Grover or \enquote{quantum search}) AND (parallel, parallelism,
+           \enquote{circuit depth}, \enquote{depth limit} or MAXDEPTH) AND (key,
+           cipher, AES, cryptanalysis, cryptographic or preimage)
+         & 286 & 71 & 105 & 30 & 206 \\
+      S4 & (\enquote{quantum circuit}, \enquote{quantum implementation} or
+           \enquote{quantum analysis}) AND AES
+         & 131 & 71 & 88 & 15 & 105 \\
+      C1 & (\enquote{quantum attack}, \enquote{quantum cryptanalysis} or
+           \enquote{quantum adversary}) AND SYM
+         & 486 & 242 & 411 & 44 & 375 \\
+      C2 & (Grover or \enquote{quadratic speedup}) AND
+           (\enquote{fault-tolerant}, \enquote{error correction} or overhead) AND
+           (practical, realistic, advantage, limitations or \enquote{resource
+           estimates})
+         & 304 & 71 & 142 & 101 & 220 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 2\,083 distinct works. The first 25 of each list that a
+database orders by relevance were screened, 316 records, and a random sample of
+40 of the rest (seed 20261223). An AI agent made the screening decisions, and no
+person has checked them yet. A record was excluded if it asked another question,
+belonged to another field, treated only toy ciphers such as simplified AES, or had
+no abstract. Attacks where the adversary may query the cipher in superposition
+count as another question here.
+
+\section{Results}
+
+Of the 316 records, 111 were kept, and of the sample 4 of the 37 that could be
+judged (10.8\,\%, 95\,\% interval 4.3 to 24.7\,\%). So more works on the subject
+remain among those not screened. Most of the kept ones give circuits and costs
+for one cipher.
+
+\paragraph{What is proved.}
+Grover's algorithm finds one marked item among \(N\) in about \(\sqrt{N}\)
+steps.\autocite{Grover1996} No algorithm that treats the cipher as a black box
+does better: Bennett et al. show that there is \enquote{no black-box approach to
+solving NP–complete problems by using some uniquely quantum-mechanical features}
+of quantum computers,\autocite{BBBV1997} and Zalka that \enquote{for any number
+of oracle lookups Grover's algorithm is exactly (and not only asymptotically)
+optimal}.\autocite[Sec.~1]{Zalka1999} Zalka also shows the limit that matters
+most here: the search \enquote{cannot be parallelized better than by assigning
+different parts of the search space to independent quantum
+computers}.\autocite{Zalka1999} A classical search on \(S\) machines is \(S\)
+times faster. Grover's on \(S\) machines is only \(\sqrt{S}\) times
+faster.\autocite[Sec.~2.3]{JaquesEtAl2020}
+
+\paragraph{What an attack costs.}
+The first estimate for AES, from 2016, counted gates without a limit on time and
+without error correction, and concluded that it \enquote{seems prudent to move
+away from 128-bit keys}.\autocite[Sec.~4]{GrasslEtAl2016} Later work adds what
+was left out. NIST limits the depth of the circuit, that is the number of steps
+one after another, because Grover's algorithm needs a \enquote{long-running
+serial computation, which is difficult to implement in
+practice}.\autocite[Sec.~4.B.4]{NISTCall2022} Its limits run from \(2^{40}\) to
+\(2^{96}\) gates. With a depth of at most \(2^{40}\), an attack on AES-128 costs
+about \(2^{117}\) gates instead of \(2^{83}\).\autocite[Sec.~5]{JaquesEtAl2020}
+These figures were somewhat too low because of an error in a tool. The corrected
+estimates of 2025 give gates times depth of about \(2^{156}\), \(2^{222}\) and
+\(2^{286}\) for the three key lengths,\autocite{JangEtAl2025} which is close to
+the \(2^{157}\), \(2^{221}\) and \(2^{285}\) that NIST uses. For comparison, NIST counts
+a classical search for an AES-128 key as \(2^{143}\)
+gates.\autocite[Sec.~4.B.4]{NISTCall2022}
+
+Error correction makes it dearer still. Two authors at the UK's National Cyber
+Security Centre count it, and find that \enquote{for near-term assumptions on
+maximum circuit depth and physical error rates, the error corrected costs of
+Grover appear close to the classical security
+levels}:\autocite[Sec.~5.5]{NCSCGrover2024} \(2^{129}\) qubit cycles for AES-128 at
+depth \(2^{40}\) and \(2^{121}\) at \(2^{48}\), where a run takes about two years at the
+200 nanoseconds per cycle that they assume. This closeness depends on the limit. With longer
+runs the cost falls, to \(2^{113}\) at depth \(2^{56}\) and \(2^{105}\) at
+\(2^{64}\),\autocite[Table~8]{NCSCGrover2024} but such runs would take about 460 and
+117\,000 years.\autocite[Table~1]{NCSCGrover2024} A study of quadratic speed-ups in
+general says the same of early error-corrected machines: they \enquote{will not
+enable quantum advantage} without \enquote{a significant improvement in how we
+would realize quantum error-correction}.\autocite{BabbushEtAl2021}
+
+\paragraph{What the authorities advise.}
+They agree on the facts and differ in caution. NIST answers the question whether
+to double the AES key directly: \enquote{it is quite likely that Grover's
+algorithm will provide little or no advantage in attacking AES, and AES 128 will
+remain secure for decades to come}, and applications \enquote{can continue to use
+AES with key sizes 128, 192, or 256 bits}.\autocite{NISTPQCFAQ} The answer dates from
+2018 and still stood on a page updated in December 2026. It argues that quantum hardware
+will likely be dearer than classical and that Grover's algorithm must run serially, and
+it does not rest on the later estimates above. NIST's transition
+report of October 2026 places the three in its security categories 1, 3 and
+5.\autocite[Sec.~4.1.3]{NISTIR8547} The UK's NCSC agrees that symmetric algorithms
+\enquote{with at least 128-bit keys (such as AES) can continue to be
+used}.\autocite{NCSCUKNextSteps} Germany's BSI recommends all three key lengths,
+calls the practical speed-up \enquote{the subject of current research}, and
+advises 256 bits \enquote{for applications with high or long-term protection
+requirements}.\autocite[Ch.~3]{BSITR021021} France's ANSSI encourages the level of
+AES-256 \enquote{as a conservative measure} and notes itself that this is
+\enquote{slightly more conservative than NIST's}
+advice.\autocite[Sec.~1.3]{ANSSI2023} The NSA's suite for US national security
+systems demands \enquote{256-bit keys}, but the authors of its TLS profile add that
+the suite \enquote{will not be appropriate for all use
+cases}.\autocite{CNSA2TLS}
+
+\paragraph{Is a doubled key always enough?}
+No. The black-box bound does not cover a cipher with a structure to exploit.
+Bonnetain et al. take up the common assumption that \enquote{doubling the key
+sizes is a sufficient precaution} and show a construction where a quantum attack
+gains more than a quadratic speed-up, with ordinary queries
+only.\autocite{BonnetainSchrottenloherSibleyras2022} That construction is not AES.
+For AES itself a dedicated study finds \enquote{a resistant primitive in the
+post-quantum world as well as in the classical
+one}.\autocite{BonnetainNayaSchrottenloher2019} Another objection concerns an
+adversary with many targets. Banegas and Bernstein show that parallel quantum
+search then does better than for one key, and hold that NIST's claims for AES
+\enquote{need to be revised}.\autocite[Sec.~1.5]{BanegasBernstein2018} Their
+analysis is asymptotic, and NIST kept its categories in 2026.
+
+\section{Discussion and limitations}
+
+The costs are not measured in one unit: gates, gates times depth and qubit cycles
+cannot be compared directly, neither with each other nor with classical
+operations. The estimate with error correction is a conference paper by staff of
+an agency, and its authors expect that it can be improved. Cheaper circuits for AES
+keep appearing. According to its abstract, one from 2025 reduces the product of
+depth and qubits for one AES circuit by \enquote{at least 46\%} for
+AES-128,\autocite{LiaoLuo2025} which moves the exponent of the attack by one or two.
+All the estimates
+assume that error-corrected quantum computers much larger than today's can be
+built. Several works were read in the authors' versions on arXiv and not in the
+publishers'. Articles in IEEE Xplore were found only when another database holds
+them.
+
+\section{Conclusion}
+
+Grover's algorithm halves the exponent when evaluations of the cipher are counted,
+but not when the cost of an attack is: with error correction, and with runs of at most
+about two years, the estimate for AES-128 comes close to the cost of a classical search.
+The notes can therefore say that AES-128 remains in use according to NIST and the
+UK's NCSC, and that 256-bit keys are a margin which BSI advises for long-term
+protection, ANSSI encourages and the NSA demands for national security systems.
+They should not say that 256-bit keys are needed for 128-bit security, nor that a
+doubled key saves every construction.
+
+\section{Future work}
+
+This search left out IEEE Xplore and the NSA's original documents, and 1\,743
+records were not screened. What the field lacks is a refereed estimate that counts
+error correction for the newest AES circuits and compares it with a classical
+attack in the same unit, money or energy. If such a study found AES-128 clearly
+cheaper to attack with a quantum computer, the notes would have to recommend
+256-bit keys instead of calling them a margin.
+
+% Author's note: scholar sessions export tilkry-pq-grover -f table
+%   --bearing-only --lang en --label search-grover --track "Grover and AES key
+%   length" --cited-from ltnotes.bib -o literature-search/grover-full
+\input{literature-search/grover-full}
+
+\chapter{Hash functions and MACs against a quantum computer}\label{app:hash}
+
+\section{The claim}
+
+The notes say that quantum computers do little to hash functions such as SHA-256,
+that the often quoted cost \(2^{n/3}\) for quantum collision
+search\autocite{BHT1998} leaves out the memory, that HMAC holds, and that the
+attacks that \enquote{completely} break CBC-MAC\autocite{KaplanEtAl2016} suppose
+an adversary who does not exist in ordinary use. This chapter asks four questions.
+What do preimage and collision search cost? What follows for SHA-256? Is HMAC
+secure? And what do the attacks on CBC-MAC assume?
+
+\section{Method}\label{app:hash:method}
+
+The searches were made on 23 December 2026 with the tool \texttt{scholar}
+(\cref{tab:hash-queries}). IEEE Xplore could not be searched, since the day's quota
+was spent, and DBLP answers automated clients with a page that stops them. The
+original paper on quantum collision search was read as a known document, and the
+authorities' statements are those of \cref{app:grover}.
+
+% Author's note: session tilkry-pq-hash; queries in qA4.tsv, verdicts in dA4.txt.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Web of Science (WoS), Scopus, arXiv, Semantic Scholar (S2). There is
+    no upper limit on the number of hits. The queries match title and
+    abstract.}[tab:hash-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.46\linewidth}rrrrr@{}}
+      \toprule
+      & Keywords & OA & WoS & Scopus & arXiv & S2 \\
+      \midrule
+      S1 & quantum AND (\enquote{hash function} or hashing) AND (collision or
+           preimage)
+         & 435 & 233 & 289 & 54 & 329 \\
+      S2 & quantum AND (HMAC, NMAC or \enquote{message authentication code})
+         & 273 & 106 & 182 & 36 & 194 \\
+      S3 & (superposition, \enquote{Simon's algorithm} or \enquote{period finding})
+           AND (CBC-MAC, CMAC, \enquote{message authentication},
+           \enquote{symmetric cryptosystems}, \enquote{symmetric cryptography},
+           \enquote{modes of operation} or \enquote{authenticated encryption})
+         & 86 & 66 & 114 & 19 & 122 \\
+      C1 & quantum AND (collision, \enquote{claw finding} or \enquote{element
+           distinctness}) AND (memory, QRAM, hardware, \enquote{time-space} or
+           parallel) AND (search, finding or algorithm)
+         & 371 & 283 & 188 & 127 & 238 \\
+      C2 & quantum AND (SHA-2, SHA-256 or SHA-3) AND (attack, cost, resource or
+           security)
+         & 770 & 161 & 305 & 53 & 362 \\
+      C3 & (\enquote{quantum random oracle} or QROM) AND (collision, HMAC or NMAC)
+         & 28 & 22 & 26 & 5 & 27 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The first 12 of each list that a database orders by relevance were screened, 181
+records, by an AI agent; no person has checked its decisions yet, and the rest was
+not sampled. Hash functions computed with quantum states were excluded as another
+field, as were attacks on ciphers alone.
+
+\section{Results}
+
+Of the 181 records, 58 were kept.
+
+\paragraph{Preimages.}
+Finding a preimage is a search, so Grover's algorithm applies, with the limits of
+\cref{app:grover}. For SHA-256 it takes about \(2^{128}\) evaluations, against
+\(2^{256}\) for a classical search. When error correction is counted, the cost is about
+\(2^{166}\) logical-qubit-cycles, that is the number of qubits times the number of steps,
+\enquote{as much as 275 billion times more expensive than one would expect from the
+simple query analysis}.\autocite{AmyEtAl2017} That is an estimate from 2016, and
+newer circuits are cheaper.
+
+\paragraph{Collisions.}
+Classically a collision takes about \(2^{n/2}\) evaluations. The algorithm of
+Brassard, Høyer and Tapp takes about \(2^{n/3}\),\autocite{BHT1998} for SHA-256
+\(2^{85}\) instead of \(2^{128}\). But it stores a table of the same size,
+\(2^{n/3}\), which must be reached in superposition. Bernstein compared the price of
+the machines and found that the algorithm has \enquote{fundamentally worse
+price-performance ratio than the classical van Oorschot–Wiener hash-collision
+circuits, even under optimistic assumptions regarding the speed of quantum
+computers}.\autocite{Bernstein2009} A preprint of December 2026 proves that the
+memory is no accident: fast quantum collision finding requires exponential
+memory.\autocite{DingEtAl2026} There is a middle way. With few qubits and an
+ordinary memory of \(2^{n/5}\), collisions can be found in time about
+\(2^{2n/5}\), according to its authors \enquote{the first proof of an actual
+quantum time speedup for collision
+search}.\autocite{ChaillouxNayaSchrottenloher2017} So the gain is real when only
+time on one processor counts, but small.
+
+\paragraph{SHA-256.}
+Quantum collision attacks that use the inner structure reached 38 of its 64 steps in
+2021\autocite{HosoyamadaSasaki2021} and 39 in 2025.\autocite{ZhouEtAl2025} NIST places
+SHA-256 in security category 2 for collisions and 5 for
+preimages.\autocite[Table~8]{NISTIR8547} The UK's NCSC writes that \enquote{the
+security of hash functions such as SHA-256 is also not significantly
+affected}.\autocite{NCSCUKNextSteps} BSI agrees that the impact is \enquote{much
+less severe} than for asymmetric mechanisms, but advises \enquote{an output length
+of at least 384 bits} for long-term protection where collision resistance is
+needed.\autocite[Ch.~4]{BSITR021021} ANSSI encourages the level of SHA2-384 as a
+conservative measure.\autocite[Sec.~1.3]{ANSSI2023}
+
+\paragraph{HMAC.}
+Song and Yun prove that HMAC is secure even against an adversary who may ask for
+tags in superposition, if the compression function is a quantum-secure
+pseudorandom function.\autocite{SongYun2017} The tight bound is about \(2^{n/3}\)
+such queries.\autocite{HosoyamadaIwata2021} A search for the key is again Grover's
+algorithm.
+
+\paragraph{CBC-MAC and superposition queries.}
+Kaplan et al. show that \enquote{the most widely used modes of operation for
+authentication and authenticated encryption (e.g. CBC-MAC, PMAC, GMAC, GCM, and OCB)
+are completely broken in this security model}, with a number of queries that grows
+only linearly with the block size.\autocite{KaplanEtAl2016} The words \enquote{in
+this security model} carry the weight. The adversary must be \enquote{granted an
+access to a possibly remote cryptographic oracle in superposition of the
+inputs}.\autocite[Sec.~1]{KaplanEtAl2016} That means that the device that holds the
+key must itself be a quantum computer, or treat its input as one would, and must
+answer without measuring the query. A server that receives bits over a network does
+not. The literature calls this model Q2, and the ordinary one, where the adversary
+has a quantum computer but the queries are classical, Q1. In Q1 these attacks
+\enquote{do not give any improvement when the adversary only has classical
+access}.\autocite[Sec.~1]{BonnetainEtAl2019} The same authors do find a use for
+Simon's algorithm in Q1, against other constructions: the Even--Mansour cipher falls
+in time about \(2^{n/3}\), with as many ordinary
+queries.\autocite{BonnetainEtAl2019} That is far from polynomial time. The authors
+of a later attack write that they \enquote{do not necessarily threaten the security
+of the modes themselves}, but \enquote{help us to draw limits on their provable
+security}.\autocite{BonnetainSchrottenloher2024}
+
+\section{Discussion and limitations}
+
+The publisher Springer answers automated clients with a bot check, so five papers
+were read in their abstracts only: the two on HMAC, the two on SHA-256 and the one on
+collisions with few qubits. The lower bound for memory is one day old and not refereed, and its
+proof was not checked. The remark on servers and measurement is an explanation of
+the model, not a finding of the cited papers, which point out that a device can be
+made to measure its input but that doing so reliably takes careful
+engineering.\autocite[Sec.~1]{KaplanEtAl2016}
+
+\section{Conclusion}
+
+Hash functions and MACs in use hold against the known quantum attacks. Quantum
+preimage search on SHA-256 costs far more than \(2^{128}\), collision search gains
+little or nothing once memory is counted, and HMAC has a proof even against
+superposition queries, provided that its compression function is a quantum-secure
+pseudorandom function. The attacks in polynomial time on CBC-MAC and GCM need an
+adversary who can query the keyed device in superposition, which is not how the
+devices of today are used.
+
+\section{Future work}
+
+This search left out IEEE Xplore, the full texts named above and a sample of the
+records not screened. In the field, an agreed way to count quantum memory would
+settle how much of the gain in collision search is real. If cheap memory for
+superposition access were built, SHA-384 would be needed where SHA-256 now does.
+
+% Author's note: scholar sessions export tilkry-pq-hash -f table --bearing-only
+%   --lang en --label search-hash --track "Hash functions and MACs" --cited-from
+%   ltnotes.bib -o literature-search/hash-full
+\input{literature-search/hash-full}
+
+\chapter{Explaining a quantum computer without the slogan}\label{app:explain}
+
+\section{The claim}
+
+The notes explain that a quantum computer does not find an answer by trying all
+answers at once. A superposition gives every possible answer an amplitude, and a
+measurement returns only one of them. The algorithm must make the amplitudes of wrong
+answers cancel and those of right answers add up.\autocite{Aaronson2021} This chapter
+asks three questions. Is the slogan wrong, and in what way? Do students hold the
+misunderstanding behind it? And does anybody defend the slogan?
+
+\section{Method}\label{app:explain:method}
+
+The searches were made on 23 December 2026 with the tool \texttt{scholar}
+(\cref{tab:explain-queries}). IEEE Xplore could not be searched, since the day's
+quota was spent, and DBLP answers automated clients with a page that stops them.
+The column by Aaronson was read as a known document.
+
+% Author's note: session tilkry-pq-explain; queries in qA5.tsv, verdicts in dA5.txt.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Web of Science (WoS), Scopus, arXiv, Semantic Scholar (S2). There is
+    no upper limit on the number of hits. The queries match title and
+    abstract.}[tab:explain-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.46\linewidth}rrrrr@{}}
+      \toprule
+      & Keywords & OA & WoS & Scopus & arXiv & S2 \\
+      \midrule
+      S1 & (\enquote{quantum computing}, \enquote{quantum computer} or
+           \enquote{quantum information science}) AND (misconception,
+           \enquote{student understanding}, \enquote{student difficulties},
+           \enquote{learning difficulties} or \enquote{conceptual understanding})
+         & 130 & 28 & 47 & 39 & 83 \\
+      S2 & (\enquote{quantum computer} or \enquote{quantum algorithm}) AND
+           (\enquote{quantum parallelism}, \enquote{all possible}, \enquote{at once}
+           or simultaneously) AND (misconception, popular, explain, teaching or
+           students)
+         & 292 & 41 & 69 & 42 & 242 \\
+      S3 & (superposition, interference or amplitudes) AND (students or learners) AND
+           (\enquote{quantum computing}, \enquote{quantum information} or qubit) AND
+           (teaching, learning, instruction or visualization)
+         & 129 & 43 & 73 & 17 & 78 \\
+      C1 & \enquote{quantum parallelism} AND (advantage, speedup, source, origin or
+           interference)
+         & 297 & 100 & 169 & 62 & 240 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The first 12 of each list that a database orders by relevance were screened, 141
+records, by an AI agent; no person has checked its decisions yet, and the rest was
+not sampled.
+
+\section{Results}
+
+Of the 141 records, 26 were kept.
+
+\paragraph{What is wrong with the slogan.}
+Aaronson calls it \enquote{the fundamental misstep of quantum computing
+popularization}.\autocite{Aaronson2021} The reason is the measurement: \enquote{if
+you look at an equal superposition of all possible answers, the rules of quantum
+mechanics say you'll just see and read a random answer}.\autocite{Aaronson2021} What
+helps is that amplitudes, unlike probabilities, can be negative or complex and so
+cancel. An algorithm must arrange matters \enquote{so that for each wrong answer the
+contributions to its amplitude cancel each other out, whereas for the right answer
+the contributions reinforce each other}.\autocite{Aaronson2021} A large gain from
+this is known only for problems with a special structure, such as
+factoring.\autocite{Aaronson2021} The theorem behind \cref{app:grover} confirms it:
+if all answers really were tried at once, a search among \(N\) would not need about
+\(\sqrt N\) steps, and no quantum algorithm can do with fewer.\autocite{BBBV1997}
+Grover's own paper describes the algorithm as interference between
+computations.\autocite{Grover1996} Markidis, who writes for people who know parallel
+computers, concludes that \enquote{quantum parallelism is essentially an
+interference pattern resulting from the interaction of quantum
+states}.\autocite[Sec.~2]{Markidis2024}
+
+\paragraph{What students believe.}
+Hu, Li and Singh tested students after ordinary lectures. Many did not accept that
+the output of a computer with \(N\) qubits holds as much information as \(N\)
+ordinary bits. The average score on that question was 54 per cent in a course in
+physics and 61 per cent in a course on quantum computing. After a tutorial that lets
+the students reason about it themselves, the averages were 97 and 89 per
+cent.\autocite[Tables~2 and~3]{HuLiSingh2024} These are not shares of students,
+since a right answer with a faulty explanation gives half a
+point.\autocite[Appendix~B]{HuLiSingh2024} The groups were small, 35 and 18
+students, and there was no control group. The authors trace the mistake to a habit
+of replacing \(N\) by \(2^N\) everywhere, which students form when they hear of
+exponential advantage and of superpositions of \(2^N\) states. No study was found
+that tests the slogan itself.
+
+\paragraph{Who defends the slogan.}
+Several of the works found describe quantum parallelism as evaluating a function for
+many inputs at the same time, and see it as the source of the advantage. Cuffaro calls
+this \enquote{one popular view}, quotes textbooks for and against it, and rejects the
+explanation by many worlds that often goes with it.\autocite[Sec.~1]{Cuffaro2012} A
+footnote in the same paper names a philosopher who thinks that Shor's algorithm does
+work by parallelism of that kind. So where the speed-up comes from is debated. That a
+measurement gives one answer, and that interference must single it out, is not.
+
+\section{Discussion and limitations}
+
+The main source for the slogan being a mistake is an expert's column, not a study; its
+content agrees with a theorem and with the original paper on search. The evidence on
+students concerns the size of the output, which is close to the slogan but not the
+same. Nothing found shows that one explanation teaches better than another. The
+quotation marks around Cuffaro's words are from the preprint.
+
+\section{Conclusion}
+
+It is misleading to say that a quantum computer tries all answers at once, since a
+measurement of such a superposition returns a random answer. The correct explanation
+is that the algorithm makes amplitudes interfere so that the right answer becomes
+likely. Students are known to make a mistake of the same family, that \(N\) qubits
+give out \(2^N\) bits.
+
+\section{Future work}
+
+This search left out IEEE Xplore, where some of the research on computing education is
+published, and a sample of the records not screened. In the field, a study is needed
+that gives comparable groups the slogan or the explanation by interference and tests
+what they then believe a quantum computer can do.
+
+% Author's note: scholar sessions export tilkry-pq-explain -f table --bearing-only
+%   --lang en --label search-explain --track "Explaining quantum computers"
+%   --cited-from ltnotes.bib -o literature-search/explain-full
+\input{literature-search/explain-full}

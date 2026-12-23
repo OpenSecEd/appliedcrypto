@@ -1,0 +1,1035 @@
+% Search appendix for the claims B1-B7 of the lecture on quantum computing.
+% One chapter per claim.  \input this file after \appendix in the notes.
+% The preamble must load longtable, booktabs, array, csquotes, cleveref,
+% biblatex (with ltnotes.bib) and didactic (or memoir) for sidecaption.
+%
+% Author's note (verification and reproduction), common to all chapters:
+%   tool            : scholar, through the KTH tunnel (SCHOLAR_PROXY)
+%   scripts, sheets : tilkry-worktrees/scratch/evidence-B/ (run-B*.sh, sheets/,
+%                     v/ = verdicts, words/ = searches by meaning made first)
+%   progress        : tilkry-worktrees/scratch/evidence-B/B-progress.md
+%   provenance      : ltnotes.bib (CLAIM/FOUND-VIA/QUOTE/VERIFIED/COUNTER)
+
+\chapter{Harvest now, decrypt later}\label{app:hndl}
+
+\section{The claim}
+
+The notes say that encrypted data that an adversary records today can be
+decrypted later, when a large enough quantum computer exists, and that
+confidentiality is therefore at risk before such a computer is
+built.\autocite{NISTIR8547} The attack is called \emph{harvest now, decrypt
+later}. This chapter asks four questions. How is the attack defined, and who
+warns of it? Is there evidence that it happens? Is it feasible? Are digital
+signatures at risk in the same way? The claim is tested at the strength
+\enquote{a risk that must be planned for now}, not \enquote{an attack that is
+known to happen}.
+
+\section{Method}\label{app:hndl:method}
+
+The searches were made on 23 December 2026 with the tool \texttt{scholar}.
+Before any query was written, five plain-language questions, two of them
+against the claim, were put to OpenAlex's search by meaning, and the titles
+returned were read for the words that authors use. \Cref{tab:hndl-queries} gives
+the queries and the number of hits. IEEE Xplore could not be searched, since the
+day's quota was spent, and DBLP answers automated clients with a page that stops
+them. Warnings and guidance from authorities are not in these databases. They
+were retrieved as known documents from the issuers' own sites, or found by two
+web searches, one for evidence that the attack happens and one for the rules
+that let an intelligence agency keep encrypted data.
+
+% Author's note: session tilkry-pq-hndl; queries in run-B1.sh; S2's cell for S3
+%   failed again on retry (HTTP 429).
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026.
+    S = supporting query, C = counter-query. Databases: OpenAlex (OA; not open
+    access), Scopus, Web of Science (WoS), Semantic Scholar (S2), arXiv, IACR
+    Cryptology ePrint Archive (IACR, as indexed by OpenAlex). There is no upper
+    limit on the number of hits. The queries match title and abstract. ATTACK
+    stands for eleven names of the attack, such as \enquote{harvest now},
+    \enquote{store now}, \enquote{steal now} and \enquote{retrospective
+    decryption}, joined by OR. \enquote{--} means that the search failed.}[tab:hndl-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & ATTACK AND (decrypt, decryption or quantum)
+         & 732 & 195 & 110 & 312 & 42 & 0 \\
+      S2 & (\enquote{forge later}, \enquote{trust now}, \enquote{sign today},
+           \enquote{harvest now forge later} or \enquote{forge tomorrow}) AND
+           quantum
+         & 21 & 5 & 4 & 7 & 1 & 0 \\
+      S3 & (NSA, \enquote{intelligence agencies} or surveillance) AND (retain,
+           retention, store, storage or collect) AND (\enquote{encrypted
+           communications}, \enquote{encrypted traffic} or ciphertext)
+         & 35 & 15 & 20 & -- & 2 & 0 \\
+      C1 & ATTACK AND (feasibility, cost, storage, economics, evidence, unlikely
+           or overstated)
+         & 459 & 135 & 55 & 253 & 21 & 0 \\
+      C2 & (signature, signatures or authentication) AND (\enquote{harvest now},
+           \enquote{store now} or \enquote{decrypt later}) AND quantum
+         & 245 & 73 & 35 & 115 & 13 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1\,122 distinct records. The first 15 of each list that a
+database orders by relevance were screened, 156 records, and a random sample of
+40 of the rest (seed 20261223). An AI agent made the screening decisions, and no
+person has checked them yet. A record was excluded if it was on the subject but
+asked another question (\emph{adjacent}), belonged to another field, proposed a
+new scheme with the attack only as motivation, named the attack only in passing,
+or had no abstract.
+
+\section{Results}
+
+Of the 156 records, 29 were kept, and of the sample 2 of the 38 that could be
+judged (5.3\,\%, 95\,\% interval 0.9 to 17.3\,\%). So there are more works on the
+subject among the records that were not screened. Most of the discarded records
+propose a scheme and take the attack for granted.
+
+\paragraph{Definition and warnings.}
+NIST describes a threat \enquote{in which adversaries collect encrypted data now
+with the goal of decrypting it once quantum technology
+matures}.\autocite[Sec.~1]{NISTIR8547} The warnings are worded as risks. Three US
+agencies wrote in 2023 that attackers \enquote{could be targeting data
+today},\autocite{CISAQuantumReadiness2023} and the executive order of June 2026
+speaks of \enquote{the risk of adversaries collecting United States information
+now, and decrypting it later}.\autocite[Sec.~1]{EO14412}
+
+\paragraph{Does it happen?}
+Europol answers directly, in a report from 2026: \enquote{Although there is
+currently no clear evidence that HNDL is being systematically exploited at scale,
+past cyber incidents involving the exfiltration of encrypted data from high-value
+organisations suggest that the prerequisites for future decryption may already be
+in place.}\autocite[Sec.~5]{EuropolHNDL2026} The report adds that the long-term
+intent of an attacker is difficult to prove.\autocite[Sec.~2.2]{EuropolHNDL2026}
+On the other side, a commission of the US Congress wrote in December 2026 that
+\enquote{[e]vidence suggests that China is pursuing} the
+strategy.\autocite{USCC2026HNDL} What it refers to is the theft of large amounts
+of data and reports in the press, not a documented case where encrypted data were
+stored for a future quantum computer. No such case was found.
+
+There is evidence for the parts, though. The NSA's declassified procedures from
+2024 for data acquired under Section~702, which targets foreigners outside the United
+States, allow it to keep information that \enquote{reasonably appears to be
+encrypted} for \enquote{any period of time during which the encrypted}
+information is of use in cryptanalysis.\autocite[13]{NSAMinimization2024} This is a rule
+that permits storage, for one kind of data, and not evidence of how much is stored. And
+stored ciphertext has been read years later before. The United States collected
+copies of Soviet telegrams during the Second World War and began to read them in
+1946, and they were still of use.\autocite{DOEVenona} The reason was an error in
+the use of one-time pads, not a new computer, so Venona is a precedent for the
+principle only.
+
+\paragraph{Is it feasible?}
+A cost model from 2026 finds that storing intercepted traffic is
+\enquote{economically trivial} for a state, while it leaves out the cost of
+getting at the traffic, \enquote{a substantial operational prerequisite that our
+model does not quantify}.\autocite{BlancoRomero2026HNDL} The UK's National Cyber
+Security Centre draws a more careful conclusion: \enquote{Given the cost of
+storing vast amounts of old data for decades, such an attack is only likely to be
+worthwhile for very high-value information.}\autocite{NCSCUKNextSteps} The two
+can be reconciled, since the first asks what a state can afford and the second
+what is worth the money. Data that are already recorded cannot be protected
+afterwards: a study of public blockchains notes that the privacy of
+\enquote{previously recorded transactions remains vulnerable} also after a change
+of algorithms.\autocite{MascelliRodden2025} A scoping review finds that
+confidentiality is needed for decades for national security, health and genetic
+data, and calls its assessments of exposure \enquote{reasoned inferences rather
+than measurements}.\autocite{Baradziej2026HNDL}
+
+\paragraph{Signatures.}
+NIST states that \enquote{signatures are not vulnerable to HNDL
+attacks}\autocite[Sec.~3]{NISTIR8547} and gives the reason for authentication: it
+\enquote{remains secure as long as the cryptographic algorithms and keys used to
+perform the authentication are secure when the authentication is
+performed}.\autocite[Sec.~3.1.2]{NISTIR8547} The German BSI reasons in the same
+way, with the exception of long validity periods.\autocite{BSIPostQuantum} The
+counter-search found this exception developed under the name \emph{harvest now,
+forge later}: when a quantum computer exists, an adversary \enquote{forges
+signatures under classical trust anchors that verifiers still
+accept}.\autocite{Karagiannis2026HNFL} The keys that check firmware are the main
+example. A second exception is our own inference: a signature that is checked again
+later, for example on a contract, must still be impossible to forge then. NIST notes that
+\enquote{document signing} uses digital signatures, commonly with RSA and ECDSA, but does
+not discuss this risk there.\autocite[Sec.~3.1.4]{NISTIR8547} NIST also calls the change of signatures urgent, but because it takes
+longer and involves more parties.\autocite[Sec.~3]{NISTIR8547}
+
+\section{Discussion and limitations}
+
+What an intelligence agency stores is secret, so the lack of public evidence says
+little about whether the attack happens. It does mean that the claim must be
+worded as a risk. Semantic Scholar failed for one of the five queries (S3). Only
+the first 15 records of each list were screened, fewer than is usual for a
+review, and the sample shows that the rest holds more works on the subject. The
+guidance of the NSA could not be opened, since its server refuses automated
+access. The cost model and the study of trust anchors are preprints that have not
+been refereed. The scoping review was read in abstract only.
+
+\section{Conclusion}
+
+Harvest now, decrypt later is a risk that authorities plan for, but there is no
+public evidence that it is done systematically. One model finds the storage cheap for
+a state, while a national authority expects the attack to pay only for very high-value
+information. The notes should therefore say that data that must stay secret
+for a long time are at risk from the day they are sent, not that someone is known
+to be storing them. Signatures are not affected in this way, since a forged
+signature is of use only when somebody checks it. The exceptions are keys that will
+still be trusted when a quantum computer exists and, by our inference, signatures that
+will be checked again then.
+
+\section{Future work}
+
+This search leaves the records beyond the first 15 of each list, and IEEE Xplore,
+for later. The NSA's guidance should be read by hand. What the field lacks is a
+documented case, or a study of released documents that asks how much encrypted
+traffic is kept and for how long. If such a study found systematic storage, the
+notes could state the attack as a fact.
+
+% Author's note (verification and reproduction):
+%   scholar session : tilkry-pq-hndl
+%   searched        : 2026-12-23; openalex scopus wos s2 arxiv iacr (dblp: failed,
+%                     ieee: quota spent)
+%   screening       : agent evidence-B, sheets B1-001 (top 15) and B1-rest-001
+%                     (40 of the rest, seed 20261223); context and labels in the
+%                     session
+%   check by meaning: scratch/evidence-B/check-B1 (2 questions)
+%   chaining        : 19 works citing arXiv:2603.01091 (OpenAlex), titles read
+%   hit-list table  : scholar sessions export tilkry-pq-hndl -f table
+%                     --bearing-only --lang en --label search-hndl
+\section{Records that bear on the claim}
+\input{literature-search/hndl-full}
+
+\chapter{The standardised post-quantum algorithms}\label{app:pqstd}
+
+\section{The claim}
+
+The notes say that NIST has standardised three post-quantum algorithms, the key
+encapsulation mechanism ML-KEM and the signature schemes ML-DSA and
+SLH-DSA,\autocite{FIPS203,FIPS204,FIPS205} that the first two rest on problems in
+module lattices and the third on hash functions, and that their keys, ciphertexts
+or signatures are much larger than those of X25519, ECDSA and RSA. This chapter
+asks three questions. What do the standards say, and have they been corrected? How
+large are the objects? Which further standards are on their way? The first two are
+settled by the standards themselves. The last changes with time and is answered as
+of 23 December 2026.
+
+\section{Method}
+
+The standards and the specifications of the classical algorithms are known
+documents and were read at their issuers' sites, together with NIST's lists of
+potential corrections. A search for reported errors and for measured sizes was
+made as described in \cref{app:hndl:method}, with the queries of
+\cref{tab:pqstd-queries}.
+
+% Author's note: session tilkry-pq-standards; run.sh; correction lists in
+%   web/err203.xlsx and web/err204.xlsx (csrc.nist.gov), read 2026-12-23.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
+    supporting query, C = counter-query. The abbreviations of the databases are
+    those of \cref{tab:hndl-queries}.}[tab:pqstd-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (ML-KEM, ML-DSA or SLH-DSA) AND (X25519, ECDSA or RSA) AND
+           (\enquote{key size(s)}, \enquote{signature size(s)} or bandwidth)
+         & 79 & 19 & 7 & 39 & 7 & 0 \\
+      C1 & (\enquote{FIPS 203}, \enquote{FIPS 204} or \enquote{FIPS 205}) AND
+           (erratum, errata, correction, ambiguity, flaw or inconsistency)
+         & 50 & 3 & 2 & 5 & 4 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 133 records, 132 distinct works. The first 12 of each list that a
+database orders by relevance were screened, 49 records, and a random sample of 20
+of the other 84. The criteria were those of \cref{app:hndl:method}.
+
+\section{Results}
+
+Of the 49 records, 13 were kept, and of the sample 5 of the 18 that could be judged
+(27.8\,\%, 95\,\% interval 12.5 to 50.9\,\%). The many kept records in the sample
+repeat the sizes in the standards.
+
+\paragraph{What the algorithms rest on.}
+The security of ML-KEM is \enquote{based on the presumed hardness of the so-called
+Module Learning with Errors (MLWE) problem}.\autocite[Sec.~3.2]{FIPS203} In the
+simpler problem \emph{learning with errors}, \enquote{the input is a set of random
+\enquote{noisy} linear equations in some secret variables}, and the task is to find
+the secret. Without the noise, Gaussian elimination would do. The module variant
+replaces the numbers by polynomials. ML-DSA rests on the same problem together with
+\enquote{a nonstandard variant} of the module short integer solution problem, and it is \enquote{a
+Schnorr-like signature with several optimizations}.\autocite[Secs.~3.2
+and~3.3]{FIPS204} The security of SLH-DSA \enquote{relies on the presumed difficulty
+of finding preimages for hash functions as well as several related properties of the
+same hash functions}.\autocite[Sec.~1.1]{FIPS205}
+
+The word \enquote{presumed} matters. In November 2026 a quantum algorithm for
+Module-LWE was published whose running time is quasi-polynomial in the degree of the
+polynomials, and whose authors say that it is \enquote{not practical for the
+parameter sets of ML-KEM and ML-DSA}.\autocite{Anthropic2026Lattices} A review group
+of cryptographers finds that it needs \enquote{vastly more computation than the best
+previously known attacks},\autocite{CIRG2026Lattices} the designers of ML-KEM and
+ML-DSA say the same but call its final importance
+unclear,\autocite{CRYSTALS2026Statement} and NIST \enquote{remains confident in the
+security} of its standards.\autocite{NISTStatement2026}
+
+\paragraph{Corrections.}
+NIST keeps lists of potential corrections to FIPS 203 (two entries) and FIPS 204
+(last updated in July 2026). They correct text, cross-references, one bound and the
+expected number of attempts when signing, and say themselves that they introduce no
+new technical requirements. No list exists for FIPS 205. The counter-query found no
+work that reports an error in the algorithms or the sizes.
+
+\paragraph{Sizes.}
+\Cref{tab:pqstd-sizes} gives the sizes. A key exchange with ML-KEM-768 sends
+$1184+1088=2272$ bytes, against $32+32=64$ for X25519. With the smallest parameter
+sets, a signature takes 2420 bytes with ML-DSA-44 and 7856 with SLH-DSA-128s, against
+64 for ECDSA with P-256 and 384 for RSA-3072. NIST gives these two parameter sets 128
+bits of classical strength, and ML-KEM-768, which it recommends as the default,
+192.\autocite[Tabs.~3 and~5]{NISTIR8547} X25519 aims at about
+128,\autocite[Sec.~1]{RFC7748} so the key exchanges are compared as they are used and
+not at the same level.
+
+\paragraph{Speed.}
+A measurement of ML-KEM and ML-DSA in TLS~1.3 finds that computing time is competitive and
+that \enquote{[t]he main cost is bandwidth}.\autocite{Demir2026} This does not hold for
+SLH-DSA. The British authority writes that hash-based signatures \enquote{are large and the
+algorithms are much slower than ML-DSA}, and recommends them for uses such as signing
+firmware and software.\autocite{NCSCUKNextSteps}
+
+\begin{table}[tbp]
+  \begin{sidecaption}{Sizes in bytes. The second number is the ciphertext for key
+    encapsulation, the other party's public value for X25519 and the signature for
+    signature schemes. For ECDSA the public key is two coordinates of 32 bytes and
+    the signature two numbers of 32 bytes, without encoding. For RSA the modulus and
+    the signature have the length of the modulus.}[tab:pqstd-sizes]
+    \centering\footnotesize
+    \begin{tabular}{@{}lrrl@{}}
+      \toprule
+      Algorithm & Public key & Ciphertext or signature & Source \\
+      \midrule
+      X25519        & 32   & 32     & \autocite[Sec.~5]{RFC7748} \\
+      ML-KEM-512    & 800  & 768    & \autocite[Tab.~3]{FIPS203} \\
+      ML-KEM-768    & 1184 & 1088   & \autocite[Tab.~3]{FIPS203} \\
+      ML-KEM-1024   & 1568 & 1568   & \autocite[Tab.~3]{FIPS203} \\
+      HQC-128 (submission) & 2249 & 4497 & \autocite[Tab.~7]{NISTIR8545} \\
+      \midrule
+      Ed25519       & 32   & 64     & \autocite[Sec.~1]{RFC8032} \\
+      ECDSA, P-256  & 64   & 64     & \autocite[Sec.~3.4]{RFC7518} \\
+      RSA-3072      & 384  & 384    & \autocite[Sec.~8.1.1]{RFC8017} \\
+      ML-DSA-44     & 1312 & 2420   & \autocite[Tab.~2]{FIPS204} \\
+      ML-DSA-65     & 1952 & 3309   & \autocite[Tab.~2]{FIPS204} \\
+      ML-DSA-87     & 2592 & 4627   & \autocite[Tab.~2]{FIPS204} \\
+      SLH-DSA-128s  & 32   & 7856   & \autocite[Tab.~2]{FIPS205} \\
+      SLH-DSA-128f  & 32   & 17\,088 & \autocite[Tab.~2]{FIPS205} \\
+      SLH-DSA-256f  & 64   & 49\,856 & \autocite[Tab.~2]{FIPS205} \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\paragraph{Standards on their way.}
+NIST selected HQC in March 2025 as a second key encapsulation mechanism. It is built
+on error-correcting codes, so it would not fall with the
+lattices.\autocite[Sec.~3.1]{NISTIR8545} FN-DSA, derived from Falcon, is a third
+signature scheme based on lattices. In October 2026 both standards were under
+development.\autocite[Secs.~2.1.1 and~2.1.2]{NISTIR8547} For FN-DSA, NIST announced a
+new plan as late as September 2026, with fixed-point arithmetic,\autocite{Perlner2026FNDSA}
+and no draft of either standard was found on NIST's site on 23 December 2026.
+
+\section{Discussion and limitations}
+
+The sizes hold for the versions of August 2024. Older texts give other numbers, for
+example 3293 bytes for a signature of Dilithium's middle parameter set, which was
+the size before standardisation.\autocite[Tab.~8]{NISTIR8413} The sizes of HQC are those of the submission and
+can still change. The abstracts of the kept records were read, but only one of
+these works in full text. The proofs in the paper of November 2026 were not checked,
+and it has not been refereed. The company behind it also makes the AI model that
+wrote this chapter, which is why the judgement of the result is taken from others.
+
+\section{Conclusion}
+
+NIST has published three post-quantum standards, no correction changes their
+algorithms or sizes, and what they send is tens to hundreds of times larger than
+with elliptic curves. For ML-KEM and ML-DSA size is the main cost; SLH-DSA is also much
+slower. Two of the three rest on module lattices, ML-DSA on two such problems, and
+one on hash functions. HQC and FN-DSA are selected but not standardised, and not even published
+as drafts.
+
+\section{Future work}
+
+The status of HQC, FN-DSA and the corrections should be looked up again before each
+course round. The field must find out whether the cost of the new attack on module
+lattices can be brought down; the chapter on lattice
+assumptions follows that question.
+
+\section{Records that bear on the claim}
+
+% Author's note: scholar sessions export tilkry-pq-standards -f table --bearing-only
+%   --lang en --label search-pqstd -o literature-search/pqstd-full
+\input{literature-search/pqstd-full}
+
+\chapter{Commitments, zero-knowledge proofs and multiparty computation}\label{app:pqprim}
+
+\section{The claim}
+
+The course uses commitments, zero-knowledge proofs and multiparty computation. The
+notes say that some of these rest on discrete logarithms and fall with them, while
+others rest on hash functions or on no assumption at all. This chapter asks, for each
+building block, what it rests on, which of its properties fails against a quantum
+attacker, and whether a replacement is known. It also asks whether \enquote{does not
+rest on discrete logarithms} is enough for security against quantum attackers.
+
+\section{Method}
+
+What a scheme rests on is stated by the paper that introduced it, so these papers were
+read as known documents. The behaviour against quantum attackers was searched for as
+described in \cref{app:hndl:method}, with the queries of \cref{tab:pqprim-queries}.
+
+% Author's note: session tilkry-pq-commit-zk-mpc.  An earlier session,
+%   tilkry-pq-primitives, had a counter-query with the bare word "collapsing", which
+%   returned 4881 records from other fields; it was replaced.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
+    supporting query, C = counter-query. The abbreviations of the databases are
+    those of \cref{tab:hndl-queries}. QUANTUM stands for \enquote{quantum
+    adversary}, \enquote{quantum adversaries}, \enquote{quantum-secure} and similar
+    words.}[tab:pqprim-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (\enquote{Pedersen commitment(s)} or \enquote{commitment scheme(s)}) AND
+           (quantum or post-quantum) AND (hiding or binding)
+         & 92 & 72 & 63 & 68 & 22 & 12 \\
+      S2 & (zero-knowledge, zk-SNARK or zk-STARK) AND (QUANTUM, \enquote{quantum
+           attack(s)}, \enquote{post-quantum security} or Shor)
+         & 508 & 287 & 205 & 397 & 50 & 32 \\
+      S3 & (\enquote{oblivious transfer}, \enquote{garbled circuit(s)} or
+           \enquote{multiparty computation}) AND (QUANTUM or post-quantum)
+         & 353 & 337 & 197 & 285 & 52 & 13 \\
+      C1 & (\enquote{commitment scheme}, zero-knowledge or Fiat-Shamir) AND
+           (\enquote{quantum random oracle}, \enquote{quantum rewinding},
+           \enquote{quantum insecure}, \enquote{collapse-binding} or \enquote{quantum
+           insecurity})
+         & 83 & 89 & 62 & 78 & 23 & 15 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1339 distinct records. The first 8 of each list that a database
+orders by relevance were screened, 102 records, and a random sample of 40 of the other
+1237. The criteria were those of \cref{app:hndl:method}; protocols that send quantum
+states were discarded as adjacent.
+
+\section{Results}
+
+Of the 102 records, 43 were kept, and of the sample 2 of the 34 that could be judged
+(5.9\,\%, 95\,\% interval 1.0 to 19.1\,\%).
+
+\paragraph{Commitments.}
+Pedersen's commitment $g^s h^t$ \enquote{reveals no information about $s$}, whatever the
+attacker can compute, while two openings give the discrete logarithm of
+$h$.\autocite[Sec.~3]{Pedersen1991} So a quantum computer breaks binding but not hiding.
+A recent proposal uses this difference in time: \enquote{the binding a VSS needs is
+required only at the moment of dealing, and this binding can be made before any CRQC
+exists}, where VSS is verifiable secret sharing and CRQC a large enough quantum
+computer.\autocite{Jakobsson2026PiB} For commitments from hash functions there is
+\enquote{evidence that they can be realized from hash functions like SHA-3} also when
+the committer has a quantum computer.\autocite{Unruh2016Binding}
+
+\paragraph{Zero-knowledge proofs.}
+Schnorr's protocol assumes \enquote{that discrete logarithms with base $\alpha$ are
+difficult to compute}.\autocite{Schnorr1991} An attacker with a large quantum computer
+gets the secret from the public key and can then prove anything the prover could. What fails is
+the assumption behind the protocol, not the idea. For every language in NP there are
+zero-knowledge proofs that are \enquote{secure against quantum attacks}, provided that
+the commitments in them hide against such attackers.\autocite{Watrous2009} Among short
+proofs, those that rest on pairings, \enquote{knowledge of exponent}, are
+\enquote{vulnerable to attacks by quantum computers}, and those that rest directly on
+discrete logarithms are \enquote{quantum-susceptible}, while STARKs are
+\enquote{plausibly post-quantum secure and require only symmetric cryptographic
+assumptions}.\autocite[Sec.~3.1]{BenSasson2019} The original proof system of Zcash
+belongs to the first kind. The Fiat--Shamir transformation, which makes a proof
+non-interactive, preserves soundness and proof of knowledge \enquote{even when allowing
+quantum attacks}. This is shown \enquote{in the quantum random-oracle model}, where the hash
+function is a random function that the attacker may query in
+superposition.\autocite{Don2019}
+
+\paragraph{Multiparty computation.}
+Yao's garbled circuits achieve \enquote{post-quantum security if the underlying building
+blocks do}.\autocite{Buscher2020} The part that must be replaced is oblivious transfer,
+which \enquote{require[s] public key cryptography}.\autocite[Sec.~2.3]{Buscher2020} A
+common transfer protocol is \enquote{obtained by tweaking the Diffie-Hellman
+key-exchange protocol},\autocite{ChouOrlandi2015} so it falls, but transfer can also be
+built from lattices.\autocite{Peikert2008} With such a transfer, the measured cost of
+the whole computation is \enquote{comparable} to the classical
+one.\autocite{Buscher2020} Shamir's secret sharing gives too small a group of
+shareholders \enquote{no (Shannon) information about $s$},\autocite[Sec.~4.1]{Pedersen1991}
+so no computer helps them.
+
+\paragraph{Is it enough to avoid discrete logarithms?}
+No. Relative to an oracle, \enquote{classically secure proofs and proofs of knowledge are
+insecure in the quantum setting}, and commitments that bind a classical committer
+\enquote{provide almost no security guarantees}.\autocite{Ambainis2014} The reason is that
+security proofs rewind the attacker, and a quantum state cannot simply be copied and run
+again. The answer has been stronger definitions and new
+proofs.\autocite{Unruh2016Binding,Don2019} The counter-example is constructed; no attack
+on a hash-based commitment or proof in use was found.
+
+\section{Discussion and limitations}
+
+The statements on STARKs come from their designers, although works in the hit list
+repeat them. The result on garbled circuits is for attackers who follow the protocol. The
+proofs of the theorems were not checked. Replacements from lattices share the uncertainty
+of the assumption, see \cref{app:pqstd}.
+
+\section{Conclusion}
+
+What rests on discrete logarithms falls: the binding of Pedersen commitments, the
+soundness of Schnorr's protocol and of pairing-based proofs, and oblivious transfer from
+Diffie--Hellman. What was hidden unconditionally stays hidden, and what rests on symmetric
+primitives is believed to stand. Replacements are known for all of them, but security
+against quantum attackers must be proved anew.
+
+\section{Future work}
+
+The search did not cover which deployed systems use which proof system today. The field
+lacks a refereed comparison of proof systems by assumption that is not written by the
+designers of one of them.
+
+\section{Records that bear on the claim}
+
+% Author's note: scholar sessions export tilkry-pq-commit-zk-mpc -f table
+%   --bearing-only --lang en --label search-pqprim -o literature-search/pqprim-full
+\input{literature-search/pqprim-full}
+
+\chapter{Confidence in the new assumptions, and hybrids}\label{app:lattice}
+
+\section{The claim}
+
+ML-KEM and ML-DSA rest on problems about structured lattices. The notes claim that these
+problems have withstood the attacks found so far, that several other post-quantum schemes
+have not, and that this is a reason to combine a post-quantum scheme with a classical one,
+a \emph{hybrid}. The first part is a statement about confidence, which changes with every
+result, so it is dated. The last part is advice, and its reason has to be weighed
+against the reasons not to combine.
+
+\section{Method}
+
+The breaks were read in the papers that announced them. Attacks on lattices, and works for
+and against hybrids, were searched for as described in \cref{app:hndl:method}, with the
+queries of \cref{tab:lattice-queries}. Statements by authorities were read on their own
+sites. The results of November 2026 were found when \cref{app:pqstd} was written.
+
+% Author's note: session tilkry-pq-confidence.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
+    supporting query, C = counter-query. The abbreviations of the databases are
+    those of \cref{tab:hndl-queries}.}[tab:lattice-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (SIKE, SIDH, Rainbow or HAWK) AND (\enquote{key recovery}, broken or breaks)
+           AND (post-quantum, isogeny, isogenies or signature)
+         & 144 & 85 & 83 & 110 & 23 & 11 \\
+      S2 & (\enquote{hybrid key exchange}, \enquote{hybrid KEM}, \enquote{KEM
+           combiner(s)}, \enquote{hybrid signature(s)} or \enquote{composite
+           signatures}) AND (post-quantum or quantum-safe)
+         & 253 & 128 & 68 & 136 & 18 & 4 \\
+      C1 & (hybrid(s) or composite) AND (post-quantum or quantum-safe) AND
+           (drawback(s), disadvantage(s), unnecessary, criticism or downgrade)
+         & 102 & 43 & 25 & 57 & 38 & 1 \\
+      C2 & (\enquote{module-LWE}, \enquote{ring-LWE}, or \enquote{module},
+           \enquote{ideal} or \enquote{structured lattice(s)}) AND (\enquote{quantum
+           algorithm(s)}, \enquote{quantum attack}, cryptanalysis or \enquote{concrete
+           security})
+         & 262 & 204 & 89 & 170 & 24 & 9 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1037 distinct records. The first 10 of each list that a database
+orders by relevance were screened, 134 records, and a random sample of 40 of the other
+903. In this review \enquote{supports} means that a record shows a scheme broken, a limit
+to the trust in the assumptions, or a reason to combine; \enquote{qualifies} means that it
+gives evidence for the assumptions, or a reason against hybrids.
+
+\section{Results}
+
+Of the 134 records, 39 were kept, and of the sample 4 of the 36 that could be judged
+(11.1\,\%, 95\,\% interval 3.1 to 26.1\,\%). So many relevant records remain unread, most of
+them probably about lattice attacks.
+
+\paragraph{What has been broken.}
+\begin{description}
+  \item[Rainbow] was one of three finalists for signatures. It was from 2005 and
+    \enquote{one of the oldest and most studied signature schemes in multivariate
+    cryptography}. In 2022 an attack on the lowest security level of its second-round
+    parameters returned the secret key \enquote{after on average 53\,h (one weekend) of
+    computation time on a standard laptop}.\autocite{Beullens2022}
+  \item[SIKE] builds on the protocol SIDH, \enquote{proposed in 2011}. It had just advanced
+    to NIST's fourth round when an attack broke its lowest security level \enquote{in about ten minutes on a single core},\autocite{CastryckDecru2023}
+    and the highest in about three hours.
+  \item[HAWK], a lattice signature, was withdrawn in July 2026 because of an attack
+    \enquote{that approximately halves the block size required in lattice
+    reduction}. Larger parameters would make it uncompetitive, according to its
+    designers.\autocite{HawkWithdrawal2026} They do not report that a key was recovered in
+    practice.
+  \item[Classic McEliece] is a variant of a scheme from 1978 and had been recommended by
+    Germany's authority since 2020. Since the autumn of 2026 the same authority advises that it \enquote{should currently no
+    longer be used in new developments}, though \enquote{the results do not enable a
+    practical attack}.\autocite{BSIMcEliece2026}
+\end{description}
+None of these attacks needs a quantum computer. None of them concerns ML-KEM or ML-DSA.
+Rainbow and SIDH had been studied for over ten years, so age alone is no guarantee.
+
+\paragraph{What is known about the lattices in use.}
+Against the best practical attacks, the ring structure costs ML-KEM \enquote{around 1
+bit}.\autocite{Hou2026Ring} In November 2026 a quantum algorithm was published that is
+asymptotically much faster on structured lattices, see
+\cref{app:pqstd}.\autocite{Anthropic2026Lattices} Independent cryptographers judged that it
+\enquote{requires vastly more computation than the best previously known attacks}, and also
+that it is \enquote{reasonable to expect that the attack will be improved in the near
+future}.\autocite{CIRG2026Lattices} NIST \enquote{remains confident} in its
+standards.\autocite{NISTStatement2026} Earlier announcements of quantum algorithms for
+lattices did not last: one from 2024 was withdrawn when its author \enquote{reported a bug
+in Step~9}, and one from August 2026 \enquote{did not survive
+scrutiny}.\autocite{Fernandez2026} A preprint from May 2026 claims a polynomial quantum
+attack on ML-KEM;\autocite{Luo2026} neither a confirmation nor a refutation was found, and
+the later assessments above do not share its conclusion.
+
+\paragraph{For hybrids.}
+Two mechanisms can be combined so that the result is secure \enquote{as long as at least one
+of the ingredient KEMs is}.\autocite{Giacon2018} The attacker must then break both. NIST
+describes hybrids as \enquote{a hedge against a cryptographic or implementation
+flaw}.\autocite[Sec.~3.2]{NISTIR8547} Germany's authority recommends them, and wrote after
+the attacks on McEliece that the recommendation \enquote{has proven its
+worth}.\autocite{BSIPostQuantum,BSIMcEliece2026} The cryptographers who assessed the result
+of November 2026 \enquote{encourage hybrids that combine schemes based on different
+mathematical foundations}, and advise users of the standards to \enquote{choose the highest
+security level each application can support}.\autocite{CIRG2026Lattices}
+
+\paragraph{Against hybrids.}
+Hybrids \enquote{add complexity to implementations and architectures, which can increase
+security risks and costs}, and they are \enquote{temporary measures that lead to a second
+transition}.\autocite[Sec.~3.2]{NISTIR8547} The British authority notes that they are
+\enquote{more complex to implement and maintain and will also be less
+efficient}.\autocite{NCSCUKNextSteps} There is also a limit in principle: once a quantum
+computer breaks the classical part, the combination is only as strong as the post-quantum
+part.
+
+\section{Discussion and limitations}
+
+NIST leaves the choice to each application, and the authorities differ in emphasis rather
+than in fact. The position of the American NSA could not be read at its source and is not
+reported. The number of broken schemes does not give a probability that the next one breaks:
+the process was meant to find weak schemes, and it did. The result of November 2026 comes
+from the company that makes the language model with which this review was written, so its
+importance is described only in the words of others.
+
+\section{Conclusion}
+
+As of December 2026 no practical attack on ML-KEM or ML-DSA has been confirmed, but what is
+known about their lattices changed as late as November 2026 and may change again. Of four
+other candidates, two fell in 2022, after more than ten years of study, and two were weakened
+in 2026. This is a good reason for hybrids in
+key agreement during the transition, at the price of complexity and a second change later.
+
+\section{Future work}
+
+The follow-ups to the result of November 2026 should be read again before each course round.
+The field lacks a systematic study of how long broken assumptions had been studied before
+they fell.
+
+\section{Records that bear on the claim}
+
+% Author's note: scholar sessions export tilkry-pq-confidence -f table
+%   --bearing-only --lang en --label search-lattice -o literature-search/lattice-full
+\input{literature-search/lattice-full}
+
+\chapter{Where post-quantum cryptography is deployed}\label{app:deploy}
+
+\section{The claim}
+
+The notes claim that hybrid post-quantum key agreement is already in everyday use, in TLS,
+SSH, Signal and iMessage, and that authentication is not. This changes from month to month,
+so every figure below carries its date and what it counts: \emph{traffic} and
+\emph{servers} give different answers.
+
+\section{Method}
+
+Specifications and announcements were read at the organisations that wrote them.
+Measurements and analyses were searched for as described in \cref{app:hndl:method}, with the
+queries of \cref{tab:deploy-queries}.
+
+% Author's note: session tilkry-pq-deployment.
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
+    supporting query, C = counter-query. The abbreviations of the databases are
+    those of \cref{tab:hndl-queries}.}[tab:deploy-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (X25519MLKEM768, \enquote{hybrid key exchange}, \enquote{post-quantum key
+           exchange} or \enquote{post-quantum TLS}) AND (measurement, adoption,
+           deployment, deployed or traffic)
+         & 249 & 102 & 62 & 135 & 24 & 4 \\
+      S2 & (PQXDH, \enquote{Signal protocol}, iMessage, \enquote{secure messaging} or
+           \enquote{Triple Ratchet}) AND (post-quantum, quantum-safe or quantum-secure)
+         & 156 & 65 & 42 & 123 & 12 & 4 \\
+      C1 & (post-quantum or quantum-safe) AND (TLS, HTTPS, SSH, websites or internet) AND
+           (\enquote{not deployed}, barriers, readiness, \enquote{lack of support},
+           unprepared or obstacles)
+         & 214 & 78 & 35 & 537 & 53 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1094 distinct records. The first 10 of each list that a database
+orders by relevance were screened, 95 records, and a random sample of 40 of the other 999.
+Laboratory benchmarks and proposals for new protocols were discarded.
+
+\section{Results}
+
+Of the 95 records, 27 were kept, and of the sample 1 of the 34 that could be judged
+(2.9\,\%, 95\,\% interval 0.1 to 15.3\,\%).
+
+\paragraph{TLS.}
+The key agreement X25519MLKEM768 became a standard in August 2026. It sends an ML-KEM key
+and an X25519 share together, 1216 bytes from the client, and \enquote{the shared secret is
+the concatenation of the ML-KEM shared secret and the X25519 shared
+secret}.\autocite[Sec.~4]{RFC10024} ML-KEM without a classical partner has also been approved
+for TLS, as an informational document.\autocite{DraftTLSMLKEM}
+
+Counted as traffic, in September 2026 \enquote{about 70\,\% of browser-generated traffic
+hitting Cloudflare's network} used the hybrid.\autocite{CloudflareVisibility2026} Counted as
+servers the figure is lower. Of a panel of 684\,494 domains from a list of the million most
+popular, 31\,\% chose a hybrid group by
+default in July 2025 and 49\,\% in March
+2026.\autocite[Sec.~5.1]{Wickramasinghe2026} A second study found 49.3\,\% of 32\,011
+domains.\autocite{Dubey2026} The change was made by a few large providers: they manage
+94\,\% of the domains that use a hybrid.\autocite[Sec.~5.2]{Wickramasinghe2026} Of the
+servers behind Cloudflare \enquote{just about 15\,\%} support
+it.\autocite{CloudflareVisibility2026} Mail lags: among British organisations 44.0\,\% of the
+web services but 6.4\,\% of the mail services support a post-quantum
+exchange.\autocite{Loizou2026}
+
+\paragraph{SSH.}
+OpenSSH has offered hybrid key agreement \enquote{by default since release 9.0 (April
+2022)}, and newer releases warn the user when it is missing.\autocite{OpenSSHPQ}
+
+\paragraph{Messaging.}
+Signal's key agreement PQXDH (2023) and Apple's PQ3 for iMessage (2024) both combine an
+elliptic curve with ML-KEM or its predecessor Kyber.\autocite{SignalPQXDH,ApplePQ32024} PQ3
+does so also when keys are renewed during a conversation. Signal added this in October 2025,
+\enquote{in a combination we refer to as the Triple Ratchet}, first for new sessions, and
+will \enquote{eventually} enforce it for all.\autocite{SignalSPQR2025} No statement that
+this has happened was found. Both protocols have been analysed formally. For PQ3 there are
+\enquote{machine-checked security proofs}.\autocite{Linker2025} The analysis of PQXDH found
+\enquote{several flaws and potential vulnerabilities} in the specification, none exploitable
+in the application, and led to a revised one.\autocite{Bhargavan2024}
+
+\paragraph{Authentication.}
+None of these measures protects authentication against a quantum computer. In the panel
+above the authors \enquote{do not observe any successful negotiation of PQ signature
+algorithms},\autocite[Sec.~5.1]{Wickramasinghe2026} and two other studies found no
+post-quantum certificates.\autocite{Loizou2026,Dubey2026} PQXDH \enquote{still relies on the
+hardness of the discrete log problem for mutual authentication},\autocite{SignalPQXDH} and
+iMessage \enquote{continues to rely on classical cryptographic
+algorithms}.\autocite{ApplePQ32024} This is a deliberate order: recorded traffic can be
+decrypted later, but an authentication cannot be forged afterwards, see \cref{app:hndl}.
+
+\section{Discussion and limitations}
+
+Cloudflare's figure describes the traffic of one operator, which also sells the service. The
+domain studies use lists of popular sites, and support at a front server says nothing about
+the connection behind it. Two of the measurements are preprints. The published version of the
+largest one could not be fetched, and the authors' version was read. No figure for Sweden was
+found.
+
+\section{Conclusion}
+
+Yes: by the autumn of 2026 most browser traffic at one large operator, and about half of the
+popular web domains, use hybrid key agreement, as do OpenSSH, Signal and iMessage. The other
+half does not, mail is far behind, and post-quantum authentication is hardly deployed at all.
+
+\section{Future work}
+
+The figures must be renewed before each course round. A measurement of Swedish authorities and
+of traffic behind the large providers is missing.
+
+\section{Records that bear on the claim}
+
+% Author's note: scholar sessions export tilkry-pq-deployment -f table
+%   --bearing-only --lang en --label search-deploy -o literature-search/deploy-full
+\input{literature-search/deploy-full}
+
+\chapter{When the old algorithms must be gone}\label{app:timelines}
+
+\section{The claim}
+
+The notes claim that authorities have set dates for the transition, that the most sensitive
+data comes first, around 2030, and the rest by 2035, and that in December 2026 the pace is
+being raised. The dates are decisions, so the question is what the documents say and which
+version applies. Whether the dates will be met is an empirical question.
+
+\section{Method}
+
+Each date was read in the document that sets it. Reports about the documents were used only
+to find them. Studies that compare the dates, or ask how far organisations have come, were
+searched for as described in \cref{app:hndl:method}, with the queries of
+\cref{tab:timelines-queries}. Three web searches looked for changes after the Swedish
+recommendations of May 2026, and one each for changes of NIST's and the EU's dates in
+December 2026.
+
+% Author's note: session tilkry-pq-timelines. Web searches of 2026-12-23 are quoted in the
+% FOUND-VIA and COUNTER fields of ltnotes.bib; also "NIST revised deprecation timeline
+% quantum-vulnerable public-key IR 8547 update December 2026" (no revised timeline found).
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
+    supporting query, C = counter-query. The abbreviations of the databases are
+    those of \cref{tab:hndl-queries}.}[tab:timelines-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (post-quantum, quantum-safe or quantum-resistant) AND (migration or transition)
+           AND (deadline, timeline, roadmap or their plurals) AND (government, national,
+           policy or regulation)
+         & 208 & 43 & 18 & 74 & 9 & 0 \\
+      S2 & (post-quantum, quantum-safe or quantum) AND (cryptography or cryptographic) AND
+           (Sweden, Swedish or Nordic)
+         & 24 & 32 & 3 & 15 & 5 & 0 \\
+      C1 & (post-quantum or quantum-safe) AND (migration or transition) AND (delay,
+           delayed, slow, unrealistic, behind, \enquote{too late} or duration)
+         & 214 & 67 & 42 & 109 & 17 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 493 distinct records. The first 8 of each list that a database orders by
+relevance were screened, 68 records, and a random sample of 40 of the other 425. Works that
+only cite a date as their motivation, or that propose a method for migrating, were discarded.
+
+\section{Results}
+
+Of the 68 records, 13 were kept, and of the sample 1 of the 39 that could be judged
+(2.6\,\%, 95\,\% interval 0.1 to 13.5\,\%).
+
+\paragraph{Sweden and the EU.}
+The National Cyber Security Centre recommends that the whole transition is finished
+\enquote{till slutet av år 2035} (by the end of 2035), and by the end of 2030 for information
+that is sensitive for more than ten years ahead, such as health data. Confidentiality should
+usually come before authentication.\autocite[7]{NCSCSE2026Recommendations} The EU roadmap,
+from June 2025, asks the member states for national plans by the end of 2026. High-risk uses
+should be moved \enquote{no later than the end of 2030}, medium-risk uses by the end of 2035,
+and low-risk uses by then as far as feasible.\autocite[Secs.~1 and~4.1]{EURoadmap2025} Both
+documents are recommendations.
+
+\paragraph{The United States and the United Kingdom.}
+NIST's report of October 2026 says that it \enquote{will deprecate quantum-vulnerable
+public-key cryptography after 2030 and disallow its use under NIST standards and guidelines
+after 2035}.\autocite[Sec.~4]{NISTIR8547} This covers RSA, finite-field and elliptic-curve
+Diffie--Hellman, ECDSA and EdDSA, at all key lengths. An executive order of June 2026 gives
+federal agencies less time for their most important systems: until the end of 2030 for key
+establishment and the end of 2031 for signatures.\autocite[Sec.~4]{EO14412} The British
+centre asks for the most important migrations by 2031 and the rest by
+2035.\autocite{NCSCUKTimelines}
+
+\paragraph{December 2026.}
+On 2 December three US agencies wrote that AI companies had disclosed discoveries that affect
+some cryptography in use, but that these \enquote{do not present an immediate and widespread
+threat}.\autocite{CISA2026Joint} The next day NIST announced \enquote{a revised and more
+aggressive deprecation timeline},\autocite{NISTStatement2026} and the Swedish centre wrote
+that its recommendations stand but that the transition should be accelerated as much as is
+safely possible.\autocite{NCSCSE2026Faster} NIST's new dates had not been found when this was
+written. Two companies, Anthropic and OpenAI, say that the discoveries are theirs, that they
+\enquote{do not affect NIST's post-quantum standards}, and that the methods are
+withheld.\autocite{AnthropicOpenAI2026} That statement cannot be checked, and it does not say
+which algorithms are concerned.
+
+\paragraph{Will the dates be met?}
+The studies found give reason for doubt. The Riksbank asked important Swedish financial
+institutions in the spring of 2026 and reports \enquote{a risk that the work will not be
+completed on time}.\autocite[11]{Riksbank2026FSR} In 20 interviews in eight countries some
+organisations were nearly finished while others were \enquote{just starting with internal
+discussions}, and many planned by the dates 2030 and 2035.\autocite{Trummova2026} In a British
+study with data from before the timeline of 2025, the transition was \enquote{not yet a high
+priority} for many.\autocite{CambridgeConsultants2025} Measured in TLS, national timelines
+\enquote{show limited correspondence with observed deployment
+patterns},\autocite{Wickramasinghe2026} because a few large providers decide, see
+\cref{app:deploy}.
+
+\section{Discussion and limitations}
+
+The NSA's documents could not be opened, since its sites refuse automated access. Its dates
+for national security systems are therefore not given here. Two of the studies above
+summarise the EU's dates in ways that differ from the roadmap itself, which is a reason to
+read the primary documents. The Riksbank does not give the number of institutions or the
+questions. A Swedish thesis on the readiness of industry rests on two interviews and was
+left out. The statement of 5 December 2026 comes from, among others, Anthropic, which makes
+the model that wrote this review. The assessments of the authorities are therefore given
+first and carry the claim.
+
+\section{Conclusion}
+
+Yes: Sweden, the EU, the UK and NIST all aim to be finished by 2035, with the most sensitive
+or important uses first, in 2030 or 2031. In December 2026 both NIST and the Swedish centre
+asked for a faster pace. NIST has announced earlier dates but had not published them.
+
+\section{Future work}
+
+Before the lecture, look for NIST's revised timeline, for the Swedish action plan that the EU
+roadmap asks for by the end of 2026, and for the NSA's advisory. A repeated and openly
+described measurement of Swedish organisations is missing.
+
+\section{Records that bear on the claim}
+
+% Author's note: scholar sessions export tilkry-pq-timelines -f table
+%   --bearing-only --lang en --label search-timelines -o literature-search/timelines-full
+\input{literature-search/timelines-full}
+
+\chapter{Leaking implementations}\label{app:sidechannels}
+
+\section{The claim}
+
+The notes claim that a hard mathematical problem is not enough: implementations of the
+post-quantum schemes have leaked secret keys, through running time and power consumption,
+even when the source code was written to run in constant time. The question is how practical
+the attacks are and whether the known protections work.
+
+\section{Method}
+
+The review follows \cref{app:hndl:method}, with the queries of
+\cref{tab:sidechannels-queries}. The counter-query looks for protections and proofs, which
+would show that the problem is solved. One web search looked for later studies of the
+division leak and found the report on the Clang compiler.
+
+% Author's note: session tilkry-pq-sidechannels. Web search of 2026-12-23: "Fixed in the
+% Source, Vulnerable in the Binary" KyberSlash compilers Linux distributions Ganbayev paper
+% (the paper was not found; only its data set at Zenodo, not cited).
+\begin{table}[tbp]
+  \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
+    supporting query, C = counter-query. SCHEME stands for (Kyber, ML-KEM,
+    Dilithium or ML-DSA). The abbreviations of the databases are those of
+    \cref{tab:hndl-queries}.}[tab:sidechannels-queries]
+    \centering\footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & KyberSlash or (\enquote{secret-dependent} AND division AND (Kyber or ML-KEM))
+         & 14 & 4 & 3 & 5 & 0 & 0 \\
+      S2 & (post-quantum or SCHEME) AND (\enquote{side channel} or \enquote{power
+           analysis}) AND (survey, review, SoK, overview or systematization)
+         & 162 & 92 & 48 & 98 & 10 & 1 \\
+      S3 & (post-quantum, SCHEME, HQC or SLH-DSA) AND (\enquote{constant time},
+           \enquote{timing leakage}, \enquote{timing attack} or \enquote{timing side
+           channel})
+         & 396 & 288 & 196 & 256 & 23 & 24 \\
+      S4 & SCHEME AND (\enquote{single-trace} or \enquote{key recovery}) AND
+           (\enquote{side channel}, \enquote{power analysis} or electromagnetic)
+         & 110 & 118 & 58 & 94 & 4 & 3 \\
+      C1 & SCHEME AND (masking, masked, countermeasure, \enquote{formally verified},
+           \enquote{formal verification} or \enquote{leakage-free})
+         & 404 & 267 & 143 & 289 & 25 & 6 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The queries returned 1275 distinct records. The first 7 of each list that a database orders
+by relevance were screened, 98 records, and a random sample of 40 of the other 1177. New
+schemes and circuits without a result on leakage were discarded.
+
+\section{Results}
+
+Of the 98 records, 59 were kept, and of the sample 6 of the 38 that could be judged
+(15.8\,\%, 95\,\% interval 6.0 to 31.3\,\%). The literature is thus much larger than what was
+screened. The works below were chosen because they were demonstrated on real implementations
+or test the claim against its opposite.
+
+\paragraph{Time: KyberSlash.}
+Decapsulation in Kyber's reference code divided a value that depends on the secret key by a
+public constant. The programs were \enquote{carefully designed to be constant-time at the
+level of source code}, but some compiler settings turned the division into a processor
+instruction whose time depends on the value. One is \enquote{asking gcc to optimize for code
+size (-Os)}. On a Raspberry Pi 2 and a Cortex-M4 processor
+the secret keys were \enquote{reliably recovered within minutes for KyberSlash2 and a few
+hours for KyberSlash1}. On the second processor it worked also when the time was measured by
+the device that sent the ciphertexts.\autocite[Secs.~1 and~1.2]{KyberSlash2025} In 2024 a
+second leak of the same kind was found: \enquote{recent versions of Clang (15-18) can
+produce a secret-dependent branch in the Kyber / ML-KEM reference
+implementation}.\autocite{Purnal2024Clang} Both were repaired.
+
+\paragraph{Other schemes and other channels.}
+The key of HQC's reference implementation was recovered through the processor's cache, by an
+attacker on the same machine.\autocite{Huang2023HQC} With power measurements, which require
+access to the device, attacks are numerous for both ML-KEM and
+ML-DSA.\autocite{Ravi2024Survey} A review of open implementations documents
+\enquote{15 weaknesses}, with timing among the common causes.\autocite{Steinbach2026}
+
+\paragraph{Protections.}
+NIST recommends \enquote{protecting against timing attacks with constant-time
+implementations} and adds that countermeasures against side channels in general \enquote{are
+often costly}.\autocite[14]{NISTSP800227} Masking splits each secret value into random
+shares. The first complete masking of Kyber's decapsulation, of the first order, cost a factor
+of 3.5 in time on a Cortex-M4F and 2.2 on a Cortex-M0+.\autocite{Bos2021Masking} It is not a full protection: from
+a masked encapsulation a shared key was recovered \enquote{with a 91\,\% probability on
+average from a single trace} of the power consumption.\autocite{WangDubrova2024}
+
+\paragraph{Against the claim.}
+Repaired code does better. In a pre-registered test of nine current ML-KEM implementations on
+a Cortex-M4, \enquote{no difference is detected in 18 of 18 campaigns} with invalid
+ciphertexts, while code with the old divisions put back was detected every time. With valid
+ciphertexts all nine differed by a few cycles. For seven of them the difference disappeared
+in a matched control, and the study concludes that such differences can come \enquote{from
+the measurement harness alone}, so not every reported leak is
+real.\autocite{Anne2026Phantom} Nor is the problem
+special to post-quantum schemes. According to a comparative review, the transition
+\enquote{does not invalidate established attack methods but moves leakage to new
+places}.\autocite{Nutu2026}
+
+\section{Discussion and limitations}
+
+The timing attacks were shown on small processors or by an attacker on the same machine. No
+report of an attack on a deployed system was found, but no query asked for one. The
+pre-registered test has one author, one chip and no peer review. The comparative review was
+read only as an abstract, since the publisher refused the full text. The report on Clang is a
+message to NIST's mailing list.
+
+\section{Conclusion}
+
+Yes: implementations of ML-KEM and HQC have leaked secret keys, and in the best-known case the
+source code looked constant in time but the compiled program was not. In the one test found,
+repaired implementations no longer showed this leak. Protection against an attacker who
+measures the power consumption costs a few times the running time and is not complete.
+
+\section{Future work}
+
+The unscreened records should be searched for attacks on deployed systems. How often old
+Kyber code with the division remains in distributed packages has been measured, but only the
+data set was found and not the paper.
+
+\section{Records that bear on the claim}
+
+% Author's note: scholar sessions export tilkry-pq-sidechannels -f table
+%   --bearing-only --lang en --label search-sidechannels -o literature-search/sidechannels-full
+\input{literature-search/sidechannels-full}
