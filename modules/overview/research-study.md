@@ -34,7 +34,8 @@ the following from this round of the course in the research:
 - what you submit to all the course's assignments: texts, code, files,
   peer reviews and comments;
 - your results on all the course's assignments, including labs, seminars
-  and oral presentations, with the feedback you were given.
+  and oral presentations, with the feedback you were given, and your grade
+  in the course.
 
 Work that you handed in jointly with others is used only if all of you have
 said yes. A peer review is used only if both the reviewer and the author of
@@ -74,13 +75,14 @@ here.
 
 ## How the data is handled
 
-- The data is stored in Canvas, where it already is. For the analysis we
-  make a copy, which is kept on KTH's systems.
-- In the copy your name is replaced by a code, and we remove names that we
-  find in files and texts. Only the responsible researcher and those teachers
-  and teaching assistants who work with the data can see which code is whose.
-- You could still be recognised from what you wrote. We therefore protect the
-  copy as personal data.
+- The data remains in Canvas, where it already is. When we analyse it, our
+  programs fetch it from there.
+- In what we fetch, your name is replaced by a code, and we remove names that
+  we find in files and texts. Only the responsible researcher and those
+  teachers and teaching assistants who work with the data can see which code
+  is whose.
+- You could still be recognised from what you wrote. We therefore protect what
+  we fetch as personal data, and don't publish it.
 - **Everything is anonymous in publications.** Results are published for
   groups, and quotations only when they can't be traced to you.
 - Texts may be analysed with the help of a language model (AI). That
