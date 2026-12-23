@@ -1,0 +1,72 @@
+% === provenance: Pedersen1991 ===
+% CLAIM: Pedersen's commitment hides perfectly and binds only as long as the
+%   committer cannot compute a discrete logarithm.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/3-540-46766-1_9
+% PICKED: the paper that introduced the scheme and proves both properties.
+% QUOTE (Sec. 3): "reveals no information about s, and that the committer
+%   cannot open a commitment to s as"
+% QUOTE (Sec. 1): "the dealer can succeed in distributing incorrect shares, if
+%   he can solve the discrete logarithm problem"
+% QUOTE (Sec. 4.1, on Shamir's scheme): "shareholders get no (Shannon)
+%   information about s"
+% VERIFIED: full-text; Theorem 3.1 gives the discrete logarithm of h from two
+%   openings, and shows that the commitment is uniformly distributed.
+% COUNTER: scholar search '("commitment scheme" OR "zero-knowledge" OR
+%   "Fiat-Shamir") AND ("quantum random oracle" OR "quantum rewinding" OR
+%   "quantum insecure" OR "collapse-binding" OR "quantum insecurity")' -p
+%   openalex -p scopus -p arxiv -p iacr -p s2 -p wos (session
+%   tilkry-pq-commit-zk-mpc) -- nothing against the hiding property;
+%   Jakobsson2026PiB builds on it.
+% DATE: 2026-12-23
+@inproceedings{Pedersen1991,
+  author    = {Pedersen, Torben Pryds},
+  title     = {Non-Interactive and Information-Theoretic Secure Verifiable Secret
+               Sharing},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '91},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {576},
+  pages     = {129--140},
+  year      = {1992},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-46766-1_9},
+}
+
+% === provenance: Thaler2022 ===
+% CLAIM: A proof is sound against any prover, an argument only against bounded
+%   ones; a commitment cannot hide and bind statistically at once; statistical
+%   zero-knowledge proofs are unlikely for NP-complete problems, arguments are
+%   not limited in that way.
+% FOUND-VIA: known item: textbook, author's copy at
+%   people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf (version of 18 July
+%   2023)
+% PICKED: textbook that states the whole trade-off.
+% QUOTE (Sec. 12.3): "it cannot be simultaneously statistically hiding and
+%   binding"
+% QUOTE (Sec. 11.2): "unlikely to exist for any NP-complete problems"
+% QUOTE (Sec. 11.1, note 133): "a proof satisfies statistical soundness, while
+%   an argument satisfies computational soundness"
+% QUOTE (Sec. 11.1, note 135): "is zero-knowledge so long as the hash family
+%   used to instantiate the random oracle satisfies a property called
+%   programmability"
+% QUOTE (Sec. 14.1): "Pedersen commitments are perfectly hiding and
+%   computationally binding"
+% VERIFIED: full-text of the author's version of 2023; sections 3, 11, 12 and
+%   14 read in part. Section numbers are those of that version.
+% COUNTER: scholar search '("computational zero-knowledge" OR "computational
+%   zero knowledge" OR "computationally hiding" OR "computational hiding") AND
+%   (lattice OR lattices OR "post-quantum" OR "in-the-head" OR quantum)' --in
+%   title-abstract -p openalex -p scopus -p wos -p s2 -p arxiv -p iacr (session
+%   tilkry-ac-hidebind) -- a survey of the same limit is found in the session
+%   (certified everlasting zero knowledge for QMA, 2022), which says the same.
+% DATE: 2026-12-23
+@article{Thaler2022,
+  author  = {Thaler, Justin},
+  title   = {Proofs, Arguments, and Zero-Knowledge},
+  journal = {Foundations and Trends in Privacy and Security},
+  volume  = {4},
+  number  = {2--4},
+  pages   = {117--660},
+  year    = {2022},
+  doi     = {10.1561/3300000030},
+  url     = {https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf}
+}
