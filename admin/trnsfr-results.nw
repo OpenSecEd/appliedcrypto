@@ -72,6 +72,11 @@ So we take the latest grade for the big quiz in the previous years and apply it
 to all current quiz parts by grading with the regex [[^INL1Quiz]].
 A student from [[tilkry26]] instead has one result per part, and each part must
 only give the part with the same name.
+The written assignment changed in the same way: one [[INL1Written]] in
+[[tilkry24]] and [[tilkry25]], but [[INL1Written Peer Review]] and
+[[INL1Written Final]] from [[tilkry26]] on.
+With the regex [[^INL1Written]] as both source and target, a pass on the peer
+review would become a pass on the final version too.
 
 To do this, we must list the regexes of the core parts of the names of the 
 assignments to look for.
@@ -84,12 +89,13 @@ INL1_REGEXES=(
   "^INL1Quiz Secure Multi-Party Computation"
   "^INL1Quiz Non-Cryptographic Attacks"
   "^INL1Quiz Randomness"
-  "^INL1Written"
+  "^INL1Written Peer Review"
+  "^INL1Written Final"
   "^INL1Oral"
 )
 @
-The big quiz is not in this list, since its source and target differ; [[main]]
-transfers it separately.
+The big quiz and the old written assignment are not in this list, since their
+sources and targets differ; [[main]] transfers them separately.
 
 
 \section{LAB1}
@@ -251,7 +257,9 @@ attempts).
 We therefore compute a mapping from email to grade by selecting the newest
 timestamp.
 
-We explicitly ignore missing results ([[N/A]]/empty) and failing grades ([[F]]).
+We explicitly ignore missing results ([[N/A]]/empty) and failing grades: [[F]]
+and the other grades that [[canvaslms]] counts as failing, such as
+[[must fix]].
 The intent is to only carry forward achieved results; a lack of result in a
 previous year should not turn into an [[F]] in the current year.
 
@@ -269,7 +277,11 @@ latest_grades() {
     | cut -f 3-4,6 \
     | tr -d '\r' \
      | awk -F'\t' '
-      $2 != "" && $2 != "N/A" && $2 != "F" {
+      BEGIN {
+        n = split("n/a,f,fx,must fix,incomplete", words, ",")
+        for (i = 1; i <= n; i++) ignored[words[i]]
+      }
+      $2 != "" && !(tolower($2) in ignored) {
         # Compare timestamps lexicographically.
         if (!($1 in ts) || $3 > ts[$1]) {
           ts[$1] = $3
@@ -435,7 +447,11 @@ main() {
   transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
     "^INL1Quiz Cryptographic Concepts" "^INL1Quiz"
 
-  # The quiz parts from 26, and the written and oral parts, keep their names.
+  # INL1Written was one assignment in 24/25; from 26 it is split into two.
+  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
+    "^INL1Written$" "^INL1Written"
+
+  # The parts from 26, and the oral part, keep their names.
   local r
   for r in "${INL1_REGEXES[@]}"; do
     transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \

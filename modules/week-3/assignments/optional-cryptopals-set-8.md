@@ -21,8 +21,9 @@ Algebra](https://cryptopals.com/sets/8).
 points, biased nonces in ECDSA, and recovering the authentication key of
 GCM.
 
-**You need from before:** Diffie-Hellman from set 5 and the DSA nonce
-attacks from set 6. You also need AES as a block cipher, for GCM.
+**You need from before:** Diffie-Hellman and RSA from set 5, the DSA
+nonce attacks from set 6, and your CTR code from set 3. You also need AES
+as a block cipher, for GCM.
 
 **To pass (0.5 points):** solve at least 8 of the 10 challenges, upload
 your code and explanations, and present them to a TA.

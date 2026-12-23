@@ -39,7 +39,8 @@ present or submit later, at the latest in Lab Week in June.
 
 Each set is graded on its own, so a set counts even if you haven't
 submitted the ones before it. But the sets build on each other: each
-assignment says which earlier code you need.
+assignment says which earlier code you need. If you skipped the earlier
+set, you may use a library for that code when there is one.
 
 ## Rules
 

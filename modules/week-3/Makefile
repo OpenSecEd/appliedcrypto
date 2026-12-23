@@ -52,7 +52,4 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Optional: Side channels" > assignments/optional-side-channels.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "MANDATORY Seminar.*usability" > assignments/seminar-usability.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "MANDATORY Seminar.*usability" > assignments/seminar-usability.md
-	for n in 7 8; do \
-		canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "^Optional: Cryptopals set $$n$$" \
-			> assignments/optional-cryptopals-set-$$n.md; \
-	done
+	$(call pull_cryptopals_sets,7 8)

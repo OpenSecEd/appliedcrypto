@@ -20,8 +20,9 @@ randomness](https://cryptopals.com/sets/4).
 **The set is about** more attacks on CTR and CBC, length extension
 attacks on hash-based MACs, and timing attacks on HMAC.
 
-**You need from before:** Your CTR code from set 3 and your CBC
-bit-flipping code from set 2 (challenge 16).
+**You need from before:** Your CTR code from set 3, your CBC bit-flipping
+code from set 2 (challenge 16), and the decrypted text from set 1
+(challenge 7).
 
 **To pass (0.5 points):** solve at least 7 of the 8 challenges, upload
 your code and explanations, and present them to a TA.

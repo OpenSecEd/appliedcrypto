@@ -16,11 +16,12 @@ modules:
 ---
 Solve [Cryptopals set 7: Hashes](https://cryptopals.com/sets/7).
 
-**The set is about** forging CBC-MAC, compression as a side channel, and
-attacks on iterated hash functions.
+**The set is about** forging CBC-MAC, compression as a side channel,
+attacks on iterated hash functions, and biases in the stream cipher RC4.
 
-**You need from before:** Your CBC code from set 2, and an MD4
-implementation, as in set 4 (challenge 30).
+**You need from before:** Your CBC code from set 2, a stream cipher such
+as your CTR code from set 3 (challenge 51), and an MD4 implementation, as
+in set 4 (challenge 30).
 
 **To pass (0.5 points):** solve at least 7 of the 8 challenges, upload
 your code and explanations, and present them to a TA.

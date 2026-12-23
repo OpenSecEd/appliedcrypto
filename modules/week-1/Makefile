@@ -40,6 +40,8 @@ pull-pages:
 		|| canvaslms pages view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.html
 	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.md \
 		|| canvaslms pages view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -p "Lecture .*: Ciphers" > lecture-ciphers.md
+	canvaslms pages view -c "${COURSE}" -M "${MODULE_RE}" -p "^Cryptopals, rules" > cryptopals.md.tmp \
+		&& mv cryptopals.md.tmp cryptopals.md
 
 .PHONY: pull-quizzes
 pull-quizzes:
@@ -63,7 +65,4 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Implement AES" > assignments/implement-aes-kattis.md
 	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md \
 		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md
-	for n in 1 2 3; do \
-		canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "^Optional: Cryptopals set $$n$$" \
-			> assignments/optional-cryptopals-set-$$n.md; \
-	done
+	$(call pull_cryptopals_sets,1 2 3)

@@ -20,15 +20,15 @@ crypto](https://cryptopals.com/sets/3).
 **The set is about** the CBC padding oracle, CTR mode and what happens
 when its nonce is reused, and the random number generator MT19937.
 
-**You need from before:** Your CBC code from set 2 and your
+**You need from before:** Your CBC and padding code from set 2 and your
 repeating-key XOR attack from set 1 (challenge 6).
 
 **To pass (0.5 points):** solve at least 7 of the 8 challenges, upload
 your code and explanations, and present them to a TA.
 
 **Challenges 19 and 20** attack the same mistake, a reused nonce in CTR
-mode. In challenge 19 you guess your way forward, partly by hand. It is
-not meant to be automated completely, and the challenge text itself says
+mode. In challenge 19 you guess your way forward, partly by hand. You
+don't need to automate it completely, and the challenge text itself says
 that the approach is suboptimal. In challenge 20 you solve the problem
 statistically, in the same way as repeating-key XOR.
 
