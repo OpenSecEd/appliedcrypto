@@ -22,8 +22,8 @@
     \begin{itemize}
       \item Merkle's puzzles: Alice \emph{decrypts}, so \(m = 
           E^{-1}_{k_j}(c)\).
-      \item Diffie and Hellman published their paper in 
-        1976~\footfullcite{DiffieHellman}.
+      \item Diffie and Hellman published their paper, with the key exchange, 
+        in 1976~\footfullcite{DiffieHellman}.
     \end{itemize}
   \end{remark}
 \end{frame}
@@ -119,7 +119,7 @@
 
       \pause{}
 
-    \item Maybe \ac{DHP} and \ac{DDH} can be solved without \ac{DLP}.
+    \item Maybe \ac{DHP} and \ac{DDH} can be solved in \(G\) without \ac{DLP}.
     \item We don't know yet.
 
       \pause{}
@@ -428,7 +428,7 @@
   \begin{onlyenv}<2>
   \begin{remark}[Semantic Security of AES]
     \begin{itemize}
-      \item Yes, with a proper block mode! Anything but ECB.
+      \item Yes, with a proper block mode! Not ECB.
       \item The IV provides semantic security.
       \item CBC: a \emph{new random} IV for \emph{every} encryption.
       \item CTR: a nonce that is \emph{never used again} with the same key.
@@ -488,22 +488,25 @@
   \begin{definition}[ElGamal Signature Scheme~\cite{ElGamal}]
     Set-up:
     \begin{itemize}
-      \item Let \(g\) generate all of \(\ZZ_p^*\) and \framebox{\(h\) be 
-        a collision-resistant hash function}.
-      \item Alice publishes \(\ZZ_p^*, g, g^x\) to everyone.
+      \item Let \framebox{\(g\) generate all of \(\ZZ_p^*\)} (we don't need 
+        \ac{DDH} here).
+      \item Let \framebox{\(h\) be a collision-resistant hash function}.
+      \item Alice chooses random \(0 < x < p-1\), publishes \(p, g, g^x\) to 
+        everyone.
     \end{itemize}
-    Signing \(m\in \ZZ_p^*\):
+    Signing \(m\):
     \begin{itemize}
       \item \framebox{Alice} chooses random \(0 < y < p-1\) with 
         \framebox{\(\gcd(y, p-1) = 1\)} and computes \(r = g^y\in \ZZ_p^*\).
-      \item She computes \framebox{\(s = (h(m) - xr) y^{-1} \pmod{p-1}\).}
-      \item She sends \((r, s)\) to Bob.
+      \item She computes \framebox{\(s = (h(m) - xr) y^{-1} \pmod{p-1}\)}, 
+        sends \(m, r, s\) to Bob.
     \end{itemize}
     Verification:
     \begin{itemize}
       \item \framebox{Bob checks that \(0 < r < p\) and \(g^{h(m)} 
           \stackrel{?}{=} (g^x)^r r^s\) in \(\ZZ_p^*\).}
-      \item It holds: \((g^x)^r r^s = g^{xr} g^{y(h(m) - xr)y^{-1}} = g^{h(m)}\).
+      \item It holds: \((g^x)^r r^s 
+          = g^{xr} g^{y(h(m) - xr)y^{-1}} = g^{h(m)}\).
     \end{itemize}
   \end{definition}
 \end{frame}
@@ -546,7 +549,8 @@
         \pause{}
 
       \item Eve can't choose \(m\), it just comes out.
-      \item With the hash, she'd need an \(m\) with \(h(m) = es\): a preimage.
+      \item With the hash, she'd need an \(m\) with \(h(m) = es \pmod{p-1}\): 
+        a preimage.
     \end{itemize}
   \end{remark}
 \end{frame}
@@ -634,7 +638,8 @@
   \begin{remark}[Without the private key]
     \begin{itemize}
       \item Eve sees Bob's ciphertext \((g^y, m\cdot g^{xy})\).
-      \item She picks \(t\in G\), sends \((g^y, t\cdot m\cdot g^{xy})\) to Alice.
+      \item She picks \(t\in G\) and sends \((g^y, t\cdot m\cdot g^{xy})\) to 
+        Alice.
       \item Alice decrypts it to \(t\cdot m\) and notices nothing.
     \end{itemize}
   \end{remark}
@@ -651,8 +656,9 @@
 \begin{frame}[fragile]
   \begin{solution}
     \begin{itemize}
-      \item Padding!
-      \item See e.g.~OAEP.
+      \item Use a scheme that is secure against chosen ciphertexts, 
+        \ac{IND-CCA2}.
+      \item For RSA: padding, e.g.~OAEP.
       \item And see the Public Key Cryptography Standards (PKCS).
     \end{itemize}
   \end{solution}
@@ -745,7 +751,8 @@
 %
 \begin{frame}
   \footnotesize
-  \begin{example}[Kerberos, simplified (single KDC): Alice gets a ticket for Bob]
+  \begin{example}[Kerberos, simplified (single KDC): Alice gets a ticket for 
+    Bob]
     Long-term keys: Alice shares \(\kA\) with the KDC; Bob shares \(\kB\) with the KDC.
 
     \vspace{0.3em}
@@ -812,14 +819,24 @@
       \node (K) at (5,0) {KDC};
       \node (B) at (10,0) {Bob};
 
-      \draw (A) ++(0,-0.2) -- ++(0,-3.2);
-      \draw (K) ++(0,-0.2) -- ++(0,-3.2);
-      \draw (B) ++(0,-0.2) -- ++(0,-3.2);
+      \draw (A) ++(0,-0.2) -- ++(0,-2.4);
+      \draw (K) ++(0,-0.2) -- ++(0,-2.4);
+      \draw (B) ++(0,-0.2) -- ++(0,-2.4);
 
-      \draw[->] (0,-0.8) -- node[above,align=center]{1.~$A, B, n_A$} (5,-0.8);
-      \draw[<-] (0,-1.5) -- node[below,align=center]{2.~$c_A, \tau_A$\\$c_A=\Enc[_{\kA}][\kAB, \text{ticket}_B, n_A]$\\$\text{ticket}_B=\Enc[_{\kB}][A,B,\kAB,\text{lifetime}]$\\$\tau_A=\Mac[_{\kA}][c_A], \tau_B=\Mac[_{\kB}][\text{ticket}_B]$} (5,-1.5);
-      \draw[->] (0,-2.4) -- node[above,align=center]{3.~$\text{ticket}_B, \tau_B, \text{auth}, \sigma$\\$\text{auth}=\Enc[_{\kAB}][A,t_A,\text{seq}], \sigma=\Mac[_{\kAB}][\text{auth}]$} (10,-2.4);
+      \draw[->] (0,-0.9) -- node[above]{1.~\(A, B, n_A\)} (5,-0.9);
+      \draw[<-] (0,-1.6) -- node[above]{2.~\(c_A, \tau_A\)} (5,-1.6);
+      \draw[->] (0,-2.3) -- node[above,pos=0.75]{3.~\(\text{ticket}_B, 
+        \tau_B, \text{auth}, \sigma\)} (10,-2.3);
     \end{tikzpicture}
+    \begin{align*}
+      \text{ticket}_B &= \Enc[_{\kB}][A, B, \kAB, \text{lifetime}, 
+        \text{flags}] &
+      \tau_B &= \Mac[_{\kB}][\text{ticket}_B] \\
+      c_A &= \Enc[_{\kA}][\kAB, \text{lifetime}, \text{ticket}_B, \tau_B, n_A] &
+      \tau_A &= \Mac[_{\kA}][c_A] \\
+      \text{auth} &= \Enc[_{\kAB}][A, t_A, \text{seq}] &
+      \sigma &= \Mac[_{\kAB}][\text{auth}]
+    \end{align*}
   \end{example}
 \end{frame}
 
@@ -831,7 +848,7 @@
 
     \vspace{0.4em}
 
-    In real Kerberos, the encryption key and the integrity/checksum key are
+    In Kerberos V, the encryption key and the integrity/checksum key are
     typically derived from a shared base key using a \textsf{KDF} (and a
     \emph{key-usage} label to separate contexts):
     \[
@@ -853,8 +870,8 @@
     \begin{itemize}
       \item First obtain a ticket-granting ticket (TGT) and a key \(K_{A,\text{TGS}}\)
         protected under the client--AS long-term key.
-      \item Then use the TGT to obtain a service ticket \(\text{ticket}_B\) and the
-        session key \(\kAB\) protected for Bob.
+      \item Then use the TGT to obtain a service ticket \(\text{ticket}_B\), and
+        the session key \(\kAB\) protected under \(K_{A,\text{TGS}}\).
       \item The client-to-server step stays the same: send \(\text{ticket}_B\) plus an
         authenticator containing a timestamp, protected under \(\kAB\).
     \end{itemize}
