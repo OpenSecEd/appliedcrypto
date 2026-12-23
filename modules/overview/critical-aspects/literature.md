@@ -22,8 +22,8 @@ How to read the tables:
   threats, suggest countermeasures and present the reasoning. "None" means
   that no outcome covers the aspect by itself.
 - **None found** means that our searches gave no study with data on
-  learners. IEEE Xplore (its quota for the day was spent) and DBLP (it
-  blocks automated clients) were not searched, so there may be some.
+  learners. IEEE Xplore was not searched (its quota for the day was
+  spent), and DBLP only by title, so there may be some.
 - The two last columns are our suggestions, not findings.
 
 ## In general
@@ -293,8 +293,8 @@ role of feedback after a pretest "an open question".
 ## Gaps: where we found no studies
 
 These hold only for the searches described here, which left out IEEE Xplore
-and DBLP. Search those, and read Kuzminykh2021Threshold in full, before any
-claim to be first.
+and searched DBLP by title only. Search IEEE Xplore, and read
+Kuzminykh2021Threshold in full, before any claim to be first.
 
 1. **Critical aspects of cryptography.** No study with variation theory or
    phenomenography was found (session `tilkry-ca-vt`; the 105 best placed
