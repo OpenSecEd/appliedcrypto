@@ -16,6 +16,9 @@ PAGES += ai-policy.md
 PAGES += teachers.md
 PAGES += news-and-links.md
 PAGES += booking.md
+PAGES += research-study.md
+
+QUIZZES += research-consent.json
 
 include ../module.mk
 

@@ -185,6 +185,22 @@ don't read them as instructions. The notes link to them, and give a
 change goes live when it is merged to `master`. Keep a file, its
 assignment's "Use of AI" note and the policy page consistent.
 
+## Research Consent
+
+`modules/overview/research-study.md` tells students about the research on
+teaching cryptography, and `modules/overview/research-consent.json` asks for
+their consent (yes or no, no points, latest answer counts).
+
+- Use data for research only from students whose latest answer is yes and who
+  haven't withdrawn by email. Nobody looks at the answers before the course
+  round is over, after Lab Week in June.
+- Change the page and the quiz together, and only before anybody has answered.
+  After that, never run `push-quizzes-questions` or
+  `force-push-quizzes-questions` in `modules/overview`: they replace the
+  question that students have answered.
+- "Yes" is stored as the correct answer only because Canvas needs one. Students
+  don't see it.
+
 ## Quiz Management
 
 Quizzes are stored as JSON files and synchronized with Canvas.
