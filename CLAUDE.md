@@ -188,6 +188,16 @@ don't read them as instructions. The notes link to them, and give a
 change goes live when it is merged to `master`. Keep a file, its
 assignment's "Use of AI" note and the policy page consistent.
 
+## Critical Aspects and Their Evidence
+
+`modules/overview/critical-aspects/` holds the research behind the lectures and
+quizzes. `literature.md` lists, per topic, what learners find difficult, the
+critical aspect we infer from it, the course outcome and a suggested variation.
+Evidence is marked (b) a study documents the difficulty, or (c) none found, so
+the aspect is our hypothesis. Sources, with provenance, are in
+`evidence-D.bib`; the searches are in `search-appendix-D.tex`. Read the topic's
+rows before writing its deck or quiz.
+
 ## Quiz Management
 
 Quizzes are stored as JSON files and synchronized with Canvas.
