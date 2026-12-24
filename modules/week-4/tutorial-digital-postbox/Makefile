@@ -28,14 +28,6 @@ pythontex-files-notes/notes.pytxmcr: ltxobj/pythontex-files-notes/notes.pytxmcr
 slides.nav slides.toc:
 	@:
 
-# biblatex uses biber via .bcf; make's generic .aux -> .bbl rule uses bibtexu
-# and fails for biblatex documents.
-ltxobj/slides.bbl: ltxobj/slides.bcf
-	${BIBLIOGRAPHY.bcf}
-
-ltxobj/notes.bbl: ltxobj/notes.bcf
-	${BIBLIOGRAPHY.bcf}
-
 SRC+=		preamble.tex
 SRC+=		abstract.tex contents.tex
 
