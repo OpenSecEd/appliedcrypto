@@ -1,0 +1,77 @@
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.  The reader is the teacher, so the objectives
+% address "you", the teacher, and not the student.
+
+\emph{Overview}
+Can a quantum computer break the cryptography we teach, and why does it
+break some of it and not the rest?
+This chapter answers the question for a cryptographer who knows no
+quantum mechanics.
+It starts with the short answer, then builds the model of computation
+from one idea: a quantum computer is a probabilistic computer whose
+probabilities are replaced by amplitudes, numbers that can cancel.
+On that model it derives Simon's, Shor's and Grover's algorithms with
+their analyses, puts the first two under one roof, the hidden subgroup
+problem, and shows where that roof ends: at the dihedral group, which is
+where lattices begin.
+It then says what quantum computers are not believed to do, and what is
+known about building one.
+It stops where the chapter on post-quantum cryptography begins.
+Every example is a short program on tiny, self-made parameters that runs
+when the notes are built.
+
+\emph{Learning objectives}
+After reading this chapter, you should be able to:
+\begin{restatable}{lo}{QuantumLOAmplitudes}\label{QuantumLOAmplitudes}%
+  explain how a quantum computer differs from a probabilistic one, using
+  amplitudes, interference and measurement, and say why a superposition
+  of all keys does not mean that all keys are tried;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOCircuits}\label{QuantumLOCircuits}%
+  describe a computation on $n$ qubits as a circuit acting on $2^n$
+  amplitudes, and explain why a classical function must be computed
+  reversibly and its garbage uncomputed;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOQueries}\label{QuantumLOQueries}%
+  explain what one query on a superposition gives and does not give,
+  derive Simon's algorithm, and judge when a superposition attack on a
+  symmetric construction applies;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOShor}\label{QuantumLOShor}%
+  derive Shor's algorithms for factoring and discrete logarithms at a
+  whiteboard, and say which cryptosystems they break and what in that
+  statement is proved;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOHSP}\label{QuantumLOHSP}%
+  state the hidden subgroup problem, explain why the abelian case is
+  easy, and say what goes wrong for the dihedral group;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOGrover}\label{QuantumLOGrover}%
+  derive Grover's algorithm and its number of iterations, explain why a
+  square root is the best possible and why it parallelises badly, and
+  apply this to keys, preimages and collisions;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOLimits}\label{QuantumLOLimits}%
+  say what quantum computers are not believed to do, what of it is
+  proved, and in what sense post-quantum cryptography rests on a belief;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOMachines}\label{QuantumLOMachines}%
+  read a resource estimate for breaking RSA or elliptic curves, with its
+  assumptions, and tell quantum key distribution and quantum annealing
+  apart from what this chapter describes.
+\end{restatable}
+
+\emph{Prerequisites}
+Cryptography at the level of a research student: reductions and
+security games, RSA, Diffie-Hellman, ElGamal and Schnorr, block ciphers
+and hash functions.
+Linear algebra (matrices, inner products, eigenvalues) and discrete
+probability.
+No physics and no lattice theory.
+
+\emph{Reading}
+The chapter on post-quantum cryptography continues where this one
+stops.
+The main textbook behind this chapter is the lecture notes by
+\textcite{deWolf2026}, whose chapter numbers are given where the
+arguments are only sketched here.

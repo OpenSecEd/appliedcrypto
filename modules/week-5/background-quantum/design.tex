@@ -1,0 +1,293 @@
+% The design of the chapter, written before its text: per objective the
+% critical aspects, what the chapter offers for each, and whether a
+% reader can learn it from that.  Revised to match the text.
+
+\chapter{How the chapter is designed}
+\label{app:design}
+
+This appendix is for whoever reuses the chapter, for instance to make
+the student lecture from it.
+It takes the learning objectives one at a time, divides each into the
+aspects a reader has to discern to reach it, and says what the chapter
+offers for each aspect and whether a reader can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+a contrast has to come before a generalisation, since what has never
+been seen to vary cannot be seen to be shared\autocite[45--47]{Marton2015}.
+Two rules follow for the chapter.
+Each new idea is first met as a contrast with the same example held
+fixed: the same circuit with probabilities and with amplitudes, the
+same function queried classically and in superposition.
+And each section asks before it tells: a question that a cryptographer
+can really try, then the program that answers it, then the explanation,
+then the definition.
+
+For each aspect below, \emph{offered} says which activity varies it and
+how, and \emph{possible to learn} is a judgement of whether a reader can
+discern the aspect from that activity, or is only told it.
+The reader here is a cryptographer: the judgements assume someone who
+knows reductions and groups but no physics.
+
+
+\section{Amplitudes against probabilities (\cref{QuantumLOAmplitudes})}
+\label{sec:design-amplitudes}
+
+\QuantumLOAmplitudes*
+
+\paragraph{Amplitudes can cancel, probabilities cannot.}
+\emph{Offered:} a contrast in \cref{sec:amplitudes}: one step applied
+twice to one bit, first as a fair coin (a stochastic matrix), then as
+the Hadamard gate (a unitary matrix).
+The circuit, the start state and the number of steps stay invariant;
+only the kind of number varies.
+The try-first question asks for a step that turns a certain bit into a
+fair coin and back, which no stochastic matrix can do.
+The misconception it targets is that a superposition is a probability
+distribution that the machine does not tell us about.
+\emph{Possible to learn:} yes: the reader first tries to build the step
+with probabilities, fails, and sees the same step succeed with a minus
+sign.
+
+\paragraph{A measurement gives one outcome and nothing else.}
+\emph{Offered:} the measurement rule after the contrast, and the
+one-query program of \cref{sec:queries}, where a superposition over all
+inputs is measured repeatedly and gives one pair each time.
+\emph{Possible to learn:} yes for the rule; the bound of $n$ bits from
+$n$ qubits is told, with its source, and not derived.
+
+\paragraph{A relative phase is invisible now and decisive later.}
+\emph{Offered:} a contrast of two states with the same probabilities,
+differing only in a sign, measured directly and after one more gate.
+\emph{Possible to learn:} yes; the global phase, the case that changes
+nothing, is the third state of the same program.
+
+
+\section{Circuits on many qubits (\cref{QuantumLOCircuits})}
+\label{sec:design-circuits}
+
+\QuantumLOCircuits*
+
+\paragraph{$n$ qubits are $2^n$ amplitudes, and most states are not
+products.}
+\emph{Offered:} the simulator, which stores exactly $2^n$ numbers, and
+the try-first question whether the Bell state is a product of two
+qubits.
+The measured pairs of the program give the contrast with two
+independent qubits.
+\emph{Possible to learn:} yes.
+
+\paragraph{Simulating is expensive, but that is not a proof of
+advantage.}
+\emph{Offered:} a table of the memory a state vector needs, and two
+facts that are only told: some highly entangled circuits are easy to
+simulate, and no exponential separation for decision problems is
+proved without oracles.
+\emph{Possible to learn:} in part: the cost is seen, the limits of the
+argument are told.
+
+\paragraph{Garbage left by a computation destroys interference.}
+\emph{Offered:} a contrast in one program: the same two Hadamard gates
+with nothing between them, with $f(x)$ written to a second qubit, and
+with $f(x)$ written and erased again.
+\emph{Possible to learn:} yes: the three runs differ in one line only,
+and the middle one loses the interference.
+
+\paragraph{An unknown state cannot be copied.}
+\emph{Offered:} the two-line linearity proof.
+\emph{Possible to learn:} yes, as a proof; no variation is needed for a
+cryptographer.
+
+
+\section{Queries in superposition (\cref{QuantumLOQueries})}
+\label{sec:design-queries}
+
+\QuantumLOQueries*
+
+\paragraph{One query gives one sample, not a table.}
+\emph{Offered:} the try-first question how much a single query on a
+superposition reveals, then the run that measures one pair at a time.
+Then the contrast within the same query: the Bernstein-Vazirani circuit
+measures the inputs after a second round of Hadamard gates and gets the
+whole secret.
+The query stays invariant; what is done after it varies.
+\emph{Possible to learn:} yes.
+
+\paragraph{The gain comes from a global property, revealed by
+interference.}
+\emph{Offered:} Simon's algorithm in full: the reader first bounds the
+classical cost (a birthday argument), then sees each quantum sample give
+one linear equation in the period.
+\emph{Possible to learn:} yes.
+The classical lower bound is sketched; its proof is in the source.
+
+\paragraph{The separation holds relative to an oracle.}
+\emph{Offered:} told, with the reason (query complexity counts calls,
+not time).
+\emph{Possible to learn:} as a fact; the same point returns in
+\cref{sec:limits}, which gives it a second context.
+
+\paragraph{Superposition attacks need quantum access to the key.}
+\emph{Offered:} the Even-Mansour attack as a program, with the same
+function, and the paragraph on the two models; the variation is the
+access model, the cipher stays fixed.
+\emph{Possible to learn:} yes for what the attack needs; whether the
+model is realistic is a debate the chapter reports and does not
+settle.
+
+
+\section{Shor's algorithms (\cref{QuantumLOShor})}
+\label{sec:design-shor}
+
+\QuantumLOShor*
+
+\paragraph{The quantum part only finds a period.}
+\emph{Offered:} the try-first question to factor $N$ given an oracle for
+orders, which a cryptographer can answer; then the program that counts
+how often a random base is useful.
+\emph{Possible to learn:} yes.
+
+\paragraph{The Fourier transform turns a period into peaks.}
+\emph{Offered:} the QFT circuit checked against the matrix, then the
+distribution of the measured value for a period that does not divide the
+register size, against the bound of the analysis.
+\emph{Possible to learn:} yes; the derivation and the run share the
+numbers.
+
+\paragraph{A measured value is a fraction close to $c/r$.}
+\emph{Offered:} the try-first question to find $r$ from $b = 427$ and
+$Q = 512$, then continued fractions.
+\emph{Possible to learn:} yes.
+
+\paragraph{A discrete logarithm is a period in two dimensions, in any
+group.}
+\emph{Offered:} a generalisation: the same algorithm and the same
+program in the multiplicative group modulo 23 and on an elliptic curve.
+The algorithm stays invariant; the group varies.
+\emph{Possible to learn:} yes.
+
+\paragraph{The running time is a theorem; the classical hardness is
+not.}
+\emph{Offered:} told, with the agreed wording of the student lecture's
+evidence base.
+\emph{Possible to learn:} as a fact; \cref{sec:limits} gives it its
+second context.
+
+
+\section{The hidden subgroup problem (\cref{QuantumLOHSP})}
+\label{sec:design-hsp}
+
+\QuantumLOHSP*
+
+\paragraph{Simon, Shor and the discrete logarithm are one problem.}
+\emph{Offered:} a generalisation, the try-first question which group and
+subgroup each algorithm uses, then the definition last.
+\emph{Possible to learn:} yes, since all three cases are fresh.
+
+\paragraph{Abelian: Fourier sampling gives the dual of the subgroup.}
+\emph{Offered:} the general argument, sketched, with the three earlier
+runs as its instances.
+\emph{Possible to learn:} in part; the representation theory is only
+named.
+
+\paragraph{Dihedral: each sample holds the answer in a phase that one
+measurement cannot read.}
+\emph{Offered:} a contrast within the same group: the coset state of
+the dihedral group and the information it carries, then a program that
+reads the hidden shift from many samples by brute force and one that
+combines two samples into one as Kuperberg does.
+\emph{Possible to learn:} in part: the reader sees that the information
+is there and what one combination does; the sieve's cost is told.
+
+
+\section{Grover's algorithm (\cref{QuantumLOGrover})}
+\label{sec:design-grover}
+
+\QuantumLOGrover*
+
+\paragraph{Grover is a rotation in a plane.}
+\emph{Offered:} the derivation, then a run that prints the probability
+of success after each iteration, overshoot included.
+The try-first question asks for the number of iterations.
+\emph{Possible to learn:} yes.
+
+\paragraph{The square root is a lower bound for unstructured search.}
+\emph{Offered:} the idea of the polynomial method, sketched, and the
+argument against \enquote{trying all keys at once} that follows from it.
+\emph{Possible to learn:} in part: the statement and the idea; the proof
+is in the source.
+
+\paragraph{The search parallelises badly.}
+\emph{Offered:} the try-first question about $S$ machines, then the
+argument from the lower bound.
+\emph{Possible to learn:} yes.
+
+\paragraph{A count of evaluations is not a cost, and collisions differ
+from preimages.}
+\emph{Offered:} the agreed figures for AES and SHA-256 from the student
+lecture's evidence base, and the contrast between the quantum collision
+algorithm's query count and its cost in hardware.
+\emph{Possible to learn:} in part: the figures are told; the reasoning
+from the earlier sections makes them understandable.
+
+
+\section{What is not believed (\cref{QuantumLOLimits})}
+\label{sec:design-limits}
+
+\QuantumLOLimits*
+
+\paragraph{Grover's bound says why search gives no polynomial algorithm
+for NP.}
+\emph{Offered:} the try-first question, then the oracle result and the
+known containments of BQP.
+\emph{Possible to learn:} yes for the argument; that NP is not in BQP is
+a belief and is presented as one.
+
+\paragraph{Structure can be made precise.}
+\emph{Offered:} the contrast between total functions, where the speed-up
+is at most polynomial, and promise problems, where it can be
+exponential; then the list of the chapter's own algorithms sorted by
+that distinction.
+\emph{Possible to learn:} yes, as a generalisation over the chapter.
+
+\paragraph{Post-quantum security is a belief of the same kind as
+classical hardness.}
+\emph{Offered:} the comparison with factoring, and the partial progress
+on lattices, with the disclosure.
+\emph{Possible to learn:} yes; this is the answer to the question the
+chapter was written for.
+
+
+\section{Machines (\cref{QuantumLOMachines})}
+\label{sec:design-machines}
+
+\QuantumLOMachines*
+
+\paragraph{Physical qubits are not logical qubits.}
+\emph{Offered:} the threshold theorem, stated, and the estimates for
+RSA-2048 and a 256-bit curve with their assumptions; the try-first
+question asks what to ask of a headline.
+\emph{Possible to learn:} yes for the questions to ask; the figures are
+told, dated, and will age.
+
+\paragraph{Quantum key distribution and annealing are other things.}
+\emph{Offered:} one paragraph each.
+\emph{Possible to learn:} as facts.
+
+
+\section{The order, and what to reuse}
+\label{sec:design-order}
+
+The order follows the dependence of the arguments: amplitudes before
+circuits, circuits before queries, Simon before Shor because Simon's
+analysis is Shor's without the number theory, both before the hidden
+subgroup problem that generalises them, and Grover after them so that
+the contrast between structured and unstructured problems can be drawn
+at once.
+For a student lecture of about 90 minutes the sections that matter most
+are \cref{sec:map}, the coin contrast of \cref{sec:amplitudes}, the
+garbage program, Shor without the analysis of the peaks, and Grover's
+rotation; the hidden subgroup problem and the error-correction details
+are the first to drop.
+\Cref{sec:questions} collects the questions that students may ask, with
+short answers and pointers back to the arguments.
