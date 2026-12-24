@@ -47,7 +47,9 @@ SRC+=		ltnotes.bib
 
 # One line per tangled example program.  Recaps re-display these files
 # with \inputminted, so they must be built before the PDFs.
-EXAMPLES+=	examples/example.py
+EXAMPLES+=	examples/modq.py
+EXAMPLES+=	examples/elimination.py
+EXAMPLES+=	examples/arora_ge.py
 
 contents.tex: contents.nw
 

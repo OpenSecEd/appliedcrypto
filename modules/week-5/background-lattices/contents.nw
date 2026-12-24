@@ -1,0 +1,588 @@
+\mode*
+
+% The chapter is one literate program: the prose for the teacher, the
+% frames that a student lecture can reuse, and the toy programs that the
+% build runs.  All programs are teaching toys on tiny, self-made
+% parameters.
+
+\section{The map and the short answer}
+\label{sec:map}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOBelief}.
+  The section gives the whole before the parts: the answer to the
+  question that motivates the chapter, and the list of families, before
+  any mechanism.
+  The answer is given at once, since the reader asked for it; the rest
+  of the chapter is the argument for it.
+}%
+The question behind this chapter is how post-quantum cryptography
+\enquote{can't be affected by quantum computers compared to classical
+computation}.
+As a statement, that is not true, and the first thing to get right is
+what is true instead.
+
+A post-quantum scheme is an ordinary algorithm.
+It runs on the same computers as RSA and elliptic curves, with the same
+kind of keys, ciphertexts and signatures; only the mathematics inside is
+different.
+What makes it post-quantum is a claim about the attacker: that an
+attacker who has a large quantum computer still cannot break it.
+For RSA and elliptic curves that claim is false, because Shor's
+algorithm factors integers and computes discrete logarithms in
+polynomial time on such a computer\autocite{Shor1997}.
+For the schemes that replace them, nobody knows an efficient quantum
+algorithm for the problem underneath.
+In 2016 Peikert summed up the state of lattice problems in these words:
+\textcquote[3]{Peikert2016Decade}{no efficient quantum algorithms are known
+for the problems typically used in lattice cryptography; indeed, generic
+(and relatively modest) quantum speedups provide the only known advantage
+over non-quantum algorithms}.
+
+\begin{frame}
+  \begin{block}{The short answer}
+    Post-quantum schemes run on ordinary computers.
+    They rest on problems for which no efficient quantum algorithm is
+    \emph{known}.
+    That is a belief supported by failed attempts, of the same kind as
+    the belief that factoring is hard for classical computers.
+  \end{block}
+\end{frame}
+
+That is a belief, not a theorem, and it is of exactly the same kind as
+the belief that factoring is hard for classical computers.
+Nobody has proved that factoring needs more than polynomial time on a
+classical computer; no polynomial-time classical algorithm is publicly
+known\autocite[Sec.~3.A]{BagourdEtAl2025}, and that is all the evidence
+there is.
+The same holds for lattice problems against quantum computers, with a
+shorter history.
+What can be explained, and what this chapter explains, is why the known
+quantum algorithms work on factoring and discrete logarithms, what
+structure they use, and why that approach has not worked on the problems
+of post-quantum cryptography (\cref{sec:quantum}).
+It is also part of the honest answer that the belief has moved in 2026.
+A quantum algorithm published in November solves the structured lattice
+problems behind ML-KEM and ML-DSA much faster than was thought possible,
+asymptotically, though it is far slower than the known attacks at the
+sizes those standards use
+(\cref{sec:rings-cost})\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
+So the line must be drawn twice.
+For general lattices no efficient quantum algorithm is known.
+For the structured lattices of the standards no practical attack is
+known at the sizes in use, and an asymptotic one now is.
+
+\paragraph{The families.}
+Post-quantum cryptography is not only lattices.
+The candidates are usually grouped by the problem they rest on, and this
+chapter treats them in that order.
+\begin{description}
+\item[Lattices] Noisy linear equations (learning with errors) and short
+  solutions of linear equations (short integer solutions), usually over
+  polynomial rings.
+  The standards ML-KEM and ML-DSA, and the selected FN-DSA (Falcon), are
+  of this kind\autocite{FIPS203,FIPS204,Perlner2026FNDSA}.
+\item[Hash functions] Signatures whose security rests only on properties
+  of a hash function, such as the standard
+  SLH-DSA\autocite{FIPS205}.
+\item[Codes] Decoding a random linear code, as in Classic McEliece and
+  HQC, the second key-encapsulation mechanism that NIST has
+  selected\autocite{NISTIR8545}.
+\item[Multivariate systems] Solving systems of quadratic equations over a
+  finite field, as in UOV and MAYO.
+\item[Isogenies] Finding maps between elliptic curves, as in SQIsign.
+\item[Zero-knowledge proofs] Signatures that prove knowledge of a key of
+  a symmetric primitive, such as FAEST.
+\end{description}
+Multivariate, isogeny and zero-knowledge signatures are candidates in
+NIST's process for additional signatures, in its third round since May
+2026, where a signature from codes also
+remains\autocite{NISTRound3News}.
+\Cref{tab:families} in \cref{sec:families} compares them all.
+
+\paragraph{The route through the chapter.}
+\Cref{sec:claim} states the claim precisely and compares its evidence
+with that for factoring.
+\Cref{sec:noise,sec:lattices,sec:worstcase} build the hard problem: noisy
+linear equations, the lattices behind them, and what the worst-case
+reductions prove.
+\Cref{sec:encryption,sec:rings,sec:standards} build the schemes, from a
+toy encryption scheme to ML-KEM and ML-DSA.
+\Cref{sec:quantum} returns to the question with all the pieces in hand:
+why Shor's algorithm does not apply, and what quantum algorithms do
+achieve.
+\Cref{sec:families,sec:practice} cover the other families and the
+practice.
+\Cref{sec:questions} collects questions that students may ask, with
+answers.
+
+
+\section{What \enquote{post-quantum} claims}
+\label{sec:claim}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOBelief}
+  (\cref{sec:design-belief}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the problem (factoring, \acs{LWE}) and the
+  attacker (classical, quantum).
+  \textbf{What stays invariant}: the kind of evidence asked for, proof or
+  failed attempts.
+  The try-first question \cref{ex:claim} asks the reader to fill in the
+  four cells before the text does; the misconception it targets is that
+  post-quantum security is proved while classical security is not.
+}%
+Before the details, it is worth asking what the claim is, since the
+answer decides what kind of evidence can support it.
+
+\begin{frame}
+  \begin{exercise}\label{ex:claim}
+    Take two problems, factoring a product of two large primes and the
+    lattice problem that ML-KEM rests on, and two attackers, one with a
+    classical and one with a quantum computer.
+    For each of the four cases, what is proved about how hard the problem
+    is, and what is only believed?
+  \end{exercise}
+\end{frame}
+
+The four cells differ less than one might expect.
+\Cref{tab:claim} fills them in.
+Only one of them holds a theorem: Shor's algorithm factors in polynomial
+time on a quantum computer with error correction, and its running time
+is proved, not estimated\autocite{Shor1997,Pilatte2026}.
+The other three hold beliefs.
+For factoring on a classical computer the belief rests on the absence
+of a known polynomial-time algorithm\autocite[Sec.~3.A]{BagourdEtAl2025}.
+For the lattice problem it rests on a shorter history, against both
+kinds of computer.
+In 2009 Regev wrote of the conjecture that no quantum algorithm
+approximates the lattice problems within polynomial factors that
+\textcquote[3]{Regev2009}{\textins*{t}he only evidence supporting this
+conjecture is that there are no known quantum algorithms for lattice
+problems that outperform classical algorithms, even though this is
+probably one of the most important open questions in the field of
+quantum computing}.
+Lattice problems have one advantage that factoring lacks: the
+worst-case reductions of \cref{sec:worstcase} prove that breaking the
+cryptographic version on random instances is as hard as solving a
+lattice problem on its hardest instances.
+That moves the belief from random instances to the worst case of
+standard lattice problems, but it does not turn it into a proof.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    What is proved and what is believed about two problems, against two
+    kinds of attacker, as of December 2026.
+    \enquote{Belief} means that no efficient algorithm is publicly known
+    and that the problem has resisted much effort; it is not a proof.
+    The structured case of the lattice problem has a quantum algorithm
+    that is faster than the classical ones asymptotically, not at the
+    sizes in use (\cref{sec:rings-cost}).%
+  }[tab:claim]
+    \footnotesize
+    \begin{tabular}{@{}p{0.24\linewidth}p{0.3\linewidth}p{0.3\linewidth}@{}}
+      \toprule
+      & Classical attacker & Quantum attacker \\
+      \midrule
+      Factoring & belief: no polynomial-time algorithm known &
+        theorem: polynomial time (Shor) \\
+      Lattice problem & belief: best known algorithms take exponential
+        time & belief: best known algorithms take exponential time,
+        with smaller constants \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\paragraph{The attacker model.}
+A post-quantum scheme assumes that honest users have ordinary
+computers and send ordinary bits.
+The attacker may have a quantum computer, but can use it only on what it
+sees or computes for itself: public keys, recorded ciphertexts, the
+answers that honest parties give to classical queries.
+This is the model that matters most in practice: a recorded ciphertext
+can be attacked later, whenever such a computer
+exists\autocite{NISTIR8547}.
+A stronger model lets the attacker send queries in superposition to a
+device that holds the key.
+Some symmetric constructions that are secure in the first model fall in
+the second\autocite{KaplanEtAl2016}.
+That stronger model is not the one the standards are designed for, and
+we leave it aside.
+
+\paragraph{Why the claim is about problems.}
+Every scheme in this chapter comes with a reduction: an attacker who
+breaks the scheme can be turned into an algorithm for a named problem.
+They move the whole question to the problem, provided that the
+reduction itself holds against a quantum attacker; for proofs that model
+a hash function as a random oracle, that has to be checked separately
+(\cref{sec:fo}).
+So the chapter spends most of its length on the problems, and on why
+they are believed hard; the schemes are then short.
+
+
+\section{Linear equations with and without noise}
+\label{sec:noise}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLONoise}
+  (\cref{sec:design-noise}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: only the noise vector, zero or small.
+  \textbf{What stays invariant}: the matrix, the secret, the modulus and
+  the method (Gaussian elimination).
+  The prediction \cref{ex:predict-elimination} comes first, so that the
+  reader commits to an expectation about how much a small error can
+  matter.
+}%
+Learning with errors is a system of linear equations with a small error
+added to each equation.
+The best way to see why that matters is to take one system and solve it
+twice, once without the errors and once with them.
+
+\begin{frame}
+  \begin{exercise}\label{ex:predict-elimination}
+    Take $n$ linear equations in $n$ unknowns modulo a prime $q$, with a
+    random invertible matrix $\matr{A}$ and a secret
+    $\vect{s}\in\Zq^n$.
+    Gaussian elimination recovers $\vect{s}$ from
+    $\vect{b} = \matr{A}\vect{s} \bmod q$.
+    Now add to each equation an error in $\{-2,\dots,2\}$, with
+    $q = 97$.
+    How far from $\vect{s}$ do you expect the answer of elimination to
+    be?
+  \end{exercise}
+\end{frame}
+
+A common first guess is that small errors give a slightly wrong answer.
+They do not, and the reason is how elimination works.
+Elimination multiplies rows by inverses modulo $q$ and subtracts them
+from each other.
+Those coefficients are as large as $q$, so an error of $1$ in one
+equation becomes an error of any size in the result.
+The program below takes one random system and solves it both ways.
+It uses a small module of helpers modulo $q$ that the later programs
+import too.
+
+<<[[modq.py]]>>=
+"""Helpers for the chapter's toy programs: arithmetic modulo q."""
+
+
+def centred(x, q):
+    """Return the representative of x mod q in (-q/2, q/2]."""
+    x %= q
+    return x - q if x > q // 2 else x
+
+
+def mat_vec(A, s, q):
+    """Return A s mod q, for a matrix given as a list of rows."""
+    return [sum(a * x for a, x in zip(row, s)) % q for row in A]
+
+
+def solve_mod(A, b, q):
+    """Solve A x = b (mod q) by Gauss-Jordan elimination.
+
+    A has at least as many rows as columns and full column rank, and q is
+    a prime.
+    """
+    n = len(A[0])
+    rows = [list(A[i]) + [b[i]] for i in range(len(A))]
+    for c in range(n):
+        p = next(r for r in range(c, len(rows)) if rows[r][c] % q)
+        rows[c], rows[p] = rows[p], rows[c]
+        inv = pow(rows[c][c], -1, q)
+        rows[c] = [x * inv % q for x in rows[c]]
+        for r in range(len(rows)):
+            if r != c and rows[r][c]:
+                f = rows[r][c]
+                rows[r] = [(x - f * y) % q for x, y in zip(rows[r], rows[c])]
+    return [rows[i][n] for i in range(n)]
+@
+
+The program draws $\matr{A}$, $\vect{s}$ and $\vect{e}$, solves
+$\matr{A}\vect{x} = \matr{A}\vect{s}$ and
+$\matr{A}\vect{x} = \matr{A}\vect{s} + \vect{e}$, and then checks both
+answers against forty fresh equations with the same secret and new small
+errors.
+The right secret explains every fresh equation up to the noise; a wrong
+one explains none of them.
+
+\begin{frame}[fragile]
+  \begin{example}[The same system, with and without noise]
+    \label{ex:elimination}
+    The program solves one system twice:
+<<[[elimination.py]]>>=
+"""Gaussian elimination mod q on A s and on A s + e."""
+
+import random
+
+from modq import centred, mat_vec, solve_mod
+
+Q = 97
+N = 6
+
+rng = random.Random(4)
+A = [[rng.randrange(Q) for _ in range(N)] for _ in range(N)]
+s = [rng.randrange(Q) for _ in range(N)]
+e = [rng.randint(-2, 2) for _ in range(N)]
+exact = mat_vec(A, s, Q)
+noisy = [(x + y) % Q for x, y in zip(exact, e)]
+guess = solve_mod(A, noisy, Q)
+print("secret          ", s)
+print("solved, no noise", solve_mod(A, exact, Q))
+print("noise           ", e)
+print("solved, noise   ", guess)
+print("guess - secret  ", [centred(g - x, Q) for g, x in zip(guess, s)])
+
+A2 = [[rng.randrange(Q) for _ in range(N)] for _ in range(40)]
+b2 = [(x + rng.randint(-2, 2)) % Q for x in mat_vec(A2, s, Q)]
+for name, x in [("secret", s), ("guess", guess)]:
+    res = [centred(b - r, Q) for b, r in zip(b2, mat_vec(A2, x, Q))]
+    print(name, "largest residual on 40 new equations:", max(map(abs, res)))
+assert solve_mod(A, exact, Q) == s and guess != s
+@
+    \runpython[showcommand, chdir]{examples/elimination.py}
+  \end{example}
+\end{frame}
+
+The errors are at most $2$, but the answer is wrong by up to half the
+modulus, and the wrong answer leaves residuals as large as on a random
+guess.
+Nothing in the result says how far it is from the secret: elimination
+gives a vector, and every vector is consistent with \emph{some} choice of
+errors.
+Without the errors, $n$ equations determine the secret; with them, they
+do not, and the attacker must use the fact that the true errors are
+small.
+That fact is exactly what makes the problem a question about lattices
+(\cref{sec:lattices}).
+
+The same observation has a second half, which the scheme of
+\cref{sec:encryption} rests on.
+Adding equations also adds their errors there, but with coefficients $0$
+and $1$, not with coefficients as large as $q$.
+A sum of a few hundred small errors stays small enough to be rounded
+away, as long as $q$ is chosen large enough for it.
+So the difference between the attacker and the honest user is not that
+one combines equations and the other does not; it is the size of the
+coefficients in the combination.
+
+\subsection{The problem}
+
+The definition takes the experiment and makes it a problem.
+
+\begin{frame}
+  \begin{definition}[Learning with errors]
+    Fix a dimension $n$, a modulus $q$ and an error distribution $\chi$
+    on $\ZZ$ that is concentrated on small integers.
+    For a secret $\vect{s}\in\Zq^n$, an \ac{LWE} sample is a pair
+    $(\vect{a}, b)$ with $\vect{a}$ uniform in $\Zq^n$ and
+    $b = \inner{\vect{a}}{\vect{s}} + e \bmod q$, where $e$ is drawn
+    from $\chi$.
+    \begin{description}
+    \item[Search-LWE] Given $m$ samples, find $\vect{s}$.
+    \item[Decision-LWE] Given $m$ pairs, decide whether they are
+      \ac{LWE} samples for a random secret or uniform in
+      $\Zq^n\times\Zq$.
+    \end{description}
+    In matrix form, $m$ samples are $(\matr{A}, \vect{b})$ with
+    $\vect{b} = \matr{A}\vect{s} + \vect{e}$.
+  \end{definition}
+\end{frame}
+
+The problem was defined by Regev, who also gave the first encryption
+scheme from it and the reduction from worst-case lattice
+problems\autocite{Regev2009}.
+His survey is the best short introduction to it\autocite{Regev2010Survey}.
+Four parameters matter, and each has a reason.
+
+\paragraph{Search and decision are equivalent.}
+Cryptography needs the decision version, since a ciphertext must look
+random, but the search version is the natural hard problem.
+For a prime modulus of polynomial size the two are equivalent, and the
+proof is short enough to give.
+Suppose that we can tell \ac{LWE} samples from uniform ones, and want
+the first coordinate $s_1$ of the secret.
+Guess a value $k\in\Zq$.
+Transform each sample $(\vect{a}, b)$ into
+$(\vect{a} + (r, 0, \dots, 0),\; b + rk)$ with a fresh uniform
+$r\in\Zq$.
+If $k = s_1$, the new pair is again an \ac{LWE} sample with the same
+secret and the same error, since
+$b + rk = \inner{\vect{a} + (r,0,\dots,0)}{\vect{s}} + e$.
+If $k\neq s_1$, the second component gains $r(k - s_1)$, which is uniform
+because $k - s_1$ is invertible modulo the prime $q$, so the pair is
+uniform.
+The distinguisher therefore tells us whether the guess is right, and
+$q$ guesses per coordinate find the secret\autocite[Lemma~4.2]{Regev2009}.
+The converse is immediate: whoever finds $\vect{s}$ can check
+whether $\vect{b} - \matr{A}\vect{s}$ is small.
+The proof uses that $q$ is prime and that there are only polynomially
+many guesses; for other moduli there are other proofs with more
+conditions\autocite[13]{Regev2010Survey}.
+
+\paragraph{The modulus.}
+The modulus must be large compared with the errors, or the errors fill
+$\Zq$ and the samples carry no information about the secret.
+It must also be large enough for decryption, where a sum of errors must
+stay below $q/4$ (\cref{sec:encryption}).
+On the other hand, the reductions of \cref{sec:worstcase} lose a factor
+that grows with $q$ divided by the error, so a smaller ratio gives a
+stronger guarantee.
+In Regev's theorem the error has standard deviation $\alpha q$, and the
+worst-case problem is approximated within a factor of about $n/\alpha$;
+a setting he suggests is $q$ of the order
+$n^2$\autocite[2--3]{Regev2009}.
+The standards use much smaller moduli: ML-KEM has $q = 3329$ for every
+parameter set\autocite[Table~2]{FIPS203}.
+
+\paragraph{The error distribution.}
+The theory uses a discrete Gaussian, because the reductions produce
+one.
+Implementations prefer distributions that are easier to sample in
+constant time, such as a centred binomial or a uniform distribution on a
+small interval; the hardness of \ac{LWE} with such errors has been
+proved under conditions, in particular a bound on the number of
+samples\autocite[26--27]{Peikert2016Decade}.
+The condition is not a technicality, as the next example shows.
+
+\paragraph{The number of samples.}
+More samples never make the problem harder, and for small errors they
+can make it much easier.
+Arora and Ge observed that if every error lies in a known set of $d$
+values, then each sample gives a polynomial equation that holds
+exactly.
+For errors in $\{0, 1\}$, the polynomial is $e(e-1) = 0$ with
+$e = b - \inner{\vect{a}}{\vect{s}}$.
+It has degree $2$ in the coordinates of $\vect{s}$, and it becomes a
+linear equation if each product $s_i s_j$ is treated as a new unknown.
+With enough samples, that linear system can be solved by elimination,
+noise and all, since the noise has been multiplied away.
+Peikert gives the cost as \textcquote[26]{Peikert2016Decade}{time and
+space roughly $2^{d^2}$, provided that the attacker is given sufficiently
+many LWE samples}.
+
+\begin{frame}[fragile]
+  \begin{example}[Errors in \texorpdfstring{$\{0,1\}$}{\{0,1\}}, solved
+    by linearisation]
+    \label{ex:arora-ge}
+    Each sample gives one linear equation in the products $s_i s_j$ and
+    the $s_i$:
+<<[[arora_ge.py]]>>=
+"""Arora and Ge on LWE with errors in {0, 1}: linearise e(e - 1) = 0."""
+
+import itertools
+import random
+
+from modq import solve_mod
+
+Q = 97
+N = 6
+PAIRS = list(itertools.combinations_with_replacement(range(N), 2))
+
+
+def linearised(a, b, q):
+    """Return one linear equation in the monomials s_i s_j and s_i.
+
+    (b - <a,s>)(b - <a,s> - 1) = 0 expands to
+    <a,s>^2 + (1 - 2b) <a,s> = b - b^2.
+    """
+    quad = [a[i] * a[j] * (1 if i == j else 2) % q for i, j in PAIRS]
+    lin = [(1 - 2 * b) * a[i] % q for i in range(len(a))]
+    return quad + lin, (b - b * b) % q
+
+
+rng = random.Random(5)
+s = [rng.randrange(Q) for _ in range(N)]
+unknowns = len(PAIRS) + N
+rows, rhs = [], []
+for _ in range(unknowns + 10):
+    a = [rng.randrange(Q) for _ in range(N)]
+    b = (sum(x * y for x, y in zip(a, s)) + rng.randint(0, 1)) % Q
+    row, c = linearised(a, b, Q)
+    rows.append(row)
+    rhs.append(c)
+y = solve_mod(rows, rhs, Q)
+print("unknowns after linearising:", unknowns, "samples:", len(rows))
+print("secret   ", s)
+print("recovered", y[len(PAIRS) :])
+assert y[len(PAIRS) :] == s
+@
+    \runpython[showcommand, chdir]{examples/arora_ge.py}
+  \end{example}
+\end{frame}
+
+With six unknowns and errors in $\{0,1\}$, the linearised system has $27$
+unknowns, and $37$ samples are enough.
+Errors in a set of $d$ values give a polynomial of degree $d$.
+By our own count, the number of monomials of degree at most $d$ in $n$
+variables is $\binom{n+d}{d}$, and the attack needs about that many
+samples; that is polynomial in $n$ for a fixed $d$, and grows
+exponentially once $d$ grows with $n$.
+For the Gaussian or binomial errors that schemes use, $d$ grows with
+$n$, and the attack is far from practical: the designers of Dilithium
+note that this family of algorithms is \textcquote[App.~C.4]{DilithiumSpec}{far
+from competitive} for their parameters.
+What the example shows is that the errors must not be too small, and
+that the number of samples an attacker gets is part of the problem.
+A scheme gives away a fixed number of samples in its public key, which is
+one reason the theorems are stated for a bounded number.
+
+\paragraph{Small secrets.}
+The secret need not be uniform.
+\ac{LWE} with the secret drawn from the error distribution, the
+\emph{normal form}, is at least as hard as with a uniform secret, up to
+a small loss in the number of samples\autocite[23]{Peikert2016Decade}.
+The reduction takes $n$ samples with an invertible matrix
+$\matr{A}_1$, and uses their error vector as the new secret.
+The schemes use this form throughout, since small secrets make the
+errors in decryption smaller.
+
+\subsection{Short solutions: the SIS problem}
+\label{sec:sis}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLONoise,LatLOLattice}.
+  \acs{SIS} is introduced as the dual of the elimination contrast: there
+  the noise made a solution wrong, here the norm bound makes a solution
+  hard to find.
+  It is needed for ML-DSA and for the lattice view of \cref{sec:lattices}.
+}%
+\ac{LWE} has a twin, which came first.
+Ajtai's short integer solution problem asks for a short vector in the
+kernel of a random matrix\autocite[18]{Peikert2016Decade}.
+
+\begin{frame}
+  \begin{definition}[Short integer solution]
+    Given a uniformly random $\matr{A}\in\Zq^{n\times m}$, find a nonzero
+    $\vect{z}\in\ZZ^m$ with $\norm{\vect{z}}\le\beta$ and
+    $\matr{A}\vect{z} = \vect{0} \bmod q$.
+  \end{definition}
+\end{frame}
+
+Without the bound on the norm, elimination solves it at once, which is
+the same contrast as before.
+With $m$ larger than $n\log_2 q$, a solution of norm at most $\sqrt m$
+exists by a pigeonhole argument: there are more vectors in
+$\{0,1\}^m$ than values $\matr{A}\vect{x}$, so two of them collide, and
+their difference is a solution with entries in
+$\{-1,0,1\}$\autocite[18--19]{Peikert2016Decade}.
+The same argument gives a hash function: $f_{\matr{A}}(\vect{x}) =
+\matr{A}\vect{x}$ on $\{0,1\}^m$ compresses $m$ bits to $n\log_2 q$
+bits, and a collision is a solution to \ac{SIS}.
+So collision resistance follows from the hardness of
+\ac{SIS}\autocite[19]{Peikert2016Decade}.
+\ac{SIS} gives one-way functions, hash functions and signatures, but not
+public-key encryption, which needs \ac{LWE}\autocite[18]{Peikert2016Decade}.
+ML-DSA rests on both: on \ac{MLWE} for its keys, and on a variant of
+\ac{SIS} for unforgeability\autocite[Sec.~3.2]{FIPS204}.
+
+\begin{frame}
+  \begin{remark}[The two problems]
+    \ac{LWE}: find $\vect{s}$ from
+    $\matr{A}\vect{s} + \vect{e}$, with $\vect{e}$ small.
+    \ac{SIS}: find $\vect{z}\neq\vect{0}$ with
+    $\matr{A}\vect{z} = \vect{0}$, with $\vect{z}$ small.
+    Without \enquote{small}, elimination solves both.
+  \end{remark}
+\end{frame}
