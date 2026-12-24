@@ -52,9 +52,11 @@
         \item How can Alice cheat now?
       \end{itemize}
     \end{question}
+  }
+\end{frame}
 
-    \pause
-
+\begin{frame}[fragile]
+  \only<presentation>{%
     \begin{solution}[Second attempt]
       \begin{itemize}
         \item Eve sends \(c = \Hash[\Encode[r, m]]\), with a long random \(r\).
@@ -81,8 +83,8 @@
 
     This pins Eve down \emph{if} we assume Eve cannot find a different
     \(m'\neq m\) with the same hash value.
-    Informally, this is the \emph{binding} property and corresponds to (second)
-    collision resistance.
+    Informally, this is the \emph{binding} property and corresponds to
+    collision resistance, since Eve chooses both messages.
 
     However, \(c=\Hash[m]\) is typically \emph{not} hiding when \(m\) is guessable.
     For example, if Eve is \enquote{thinking of a number between 1 and 1{,}000},
@@ -118,15 +120,9 @@
           but should've answered \(Y'\).}
         \item Eve says: \enquote{No, you asked \(X'\) and I answered \(Y\)
           correctly.}
-        \item \dots
-      \end{itemize}
-    \end{exercise}
-
-    \begin{question}
-      \begin{itemize}
         \item What are the properties we want?
       \end{itemize}
-    \end{question}
+    \end{exercise}
 
     \pause
 
@@ -270,7 +266,8 @@
     \begin{solution}[Outline: preserve order]
       \begin{itemize}
         \item Chain messages: include a digest of the previous message.
-        \item Keep the last digest: it covers the whole history.
+        \item Keep the last digest where the other can't change it: it covers
+          the whole history.
       \end{itemize}
     \end{solution}
 
@@ -452,6 +449,8 @@
       \]
       where \(r_i\) is a random value, chosen for each chunk and long enough
       that nobody can guess it, for instance 128 bits.
+      With 128 bits we rely on the random oracle model, as in the section on
+      commitments.
       Eve sends the values \(r_i\) to Alice together with the letter.
       (Using \(i\) is a simple form of domain separation: it prevents swapping
       equal-looking chunks between positions.)
@@ -464,6 +463,8 @@
       \paragraph{Signature.}
       Eve signs the root: \(\sigma = \Sign[_{\mathsf{sk}_E}][R]\). Alice stores
       \((R,\sigma)\) as the commitment to the whole letter.
+      Eve can sign the date together with \(R\). That shows which date she
+      stated, not that it is true.
 
       \paragraph{Selective disclosure (quote proof).}
       Years later, to reveal only the \(P=NP\) proof chunk \(D_j\), Alice publishes:
@@ -496,7 +497,17 @@
     It isn't enough that the hash function is preimage resistant, since that is
     about random inputs, and a short sentence isn't random.
   }
+\end{frame}
 
+\begin{frame}<presentation>
+  \begin{solution}[In the leaves]
+    \begin{itemize}
+      \item \(L_i = \Hash[\Encode[i, r_i, D_i]]\), with a long random \(r_i\)
+        for each part.
+      \item Without \(r_i\), anyone can test a guess of a hidden part.
+      \item To show part \(j\): \(D_j\), \(r_j\), the path and the signature.
+    \end{itemize}
+  \end{solution}
 \end{frame}
 
 \ltnote{%
