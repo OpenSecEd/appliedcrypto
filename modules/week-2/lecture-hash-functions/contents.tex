@@ -366,7 +366,7 @@
 \begin{frame}
   \begin{solution}[\Acl{HMAC}, \acs{HMAC}\footfullcite{HMAC}]
     \begin{itemize}
-      \item Let \(h\) be a one-way function.
+      \item Let \(h\) be a cryptographic hash function.
       \item Let \(c\) be the ciphertext, \(s\) our \ac{MA} secret.
 
         \pause{}
@@ -382,7 +382,7 @@
   \pause{}
 
   \begin{remark}
-    This is proven secure by \textcite{HMAC}!
+    This is proven secure in the paper, under assumptions on \(h\).
   \end{remark}
 \end{frame}
 
@@ -396,6 +396,7 @@
       \item[Check] From \(k\), \(m\) and \(t\), accept or reject.
     \end{description}
     The tag is \emph{valid} for \(m\) if the check accepts it.
+    Tags made with \(k\) are always valid.
   \end{definition}
 
   \pause{}
@@ -403,7 +404,7 @@
   \begin{definition}[Secure \acs{MAC}]
     Eve doesn't have \(k\).
     Even if she can get tags for messages that she chooses, it is infeasible 
-    for her to make a valid tag for any other message.
+    for her to make a new pair of a message and a valid tag.
   \end{definition}
 \end{frame}
 
@@ -431,10 +432,10 @@
   \begin{remark}[What the tag alone doesn't show]
     \begin{description}
       \item[Who] Alice and Bob can both make it.
-        Bob knows that he didn't, but he can't prove that to 
+        If Bob knows that he didn't, Alice did, but he can't prove that to 
         others.\footfullcite[Ch.~13]{BonehShoup2023}
       \item[When] Eve can send an old message and its tag again.
-      \item[Secrecy] The tag doesn't hide the message.
+      \item[Secrecy] The message is still sent in the clear.
     \end{description}
   \end{remark}
 \end{frame}

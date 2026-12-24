@@ -12,7 +12,7 @@ pub-key-slides.pdf: ${DEPENDS}
 beamer-didactic.sty: didactic.sty
 	${LN} $< $@
 
-../beamer-didactic/beamer-didactic.sty:
+../../../beamer-didactic/beamer-didactic.sty:
 	${MAKE} -C $(dir $@) $(notdir $@)
 
 bibliography.bib: crypto.bib
@@ -40,7 +40,7 @@ clean:
 .PHONY: distclean
 distclean:
 	${RM} beamer-didactic.sty
-	${MAKE} -C ../beamer-didactic clean distclean
+	${MAKE} -C ../../../beamer-didactic clean distclean
 	${RM} crypto.bib bibsp.sty
 
 

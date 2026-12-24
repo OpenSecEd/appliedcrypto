@@ -37,7 +37,7 @@ clean:
 .PHONY: distclean
 distclean:
 	${RM} ${DEPENDS}
-	${MAKE} -C ../beamer-didactic clean distclean
+	${MAKE} -C ../../../beamer-didactic clean distclean
 
 
 INCLUDE_MAKEFILES=../../../makefiles
