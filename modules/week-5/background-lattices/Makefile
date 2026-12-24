@@ -57,6 +57,8 @@ EXAMPLES+=	examples/toypke.py
 EXAMPLES+=	examples/failures.py
 EXAMPLES+=	examples/fo.py
 EXAMPLES+=	examples/cca.py
+EXAMPLES+=	examples/ring.py
+EXAMPLES+=	examples/negacyclic.py
 
 contents.tex: contents.nw
 

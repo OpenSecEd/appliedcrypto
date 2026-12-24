@@ -1766,3 +1766,283 @@ encapsulation key\autocite[Table~3]{FIPS203}.
 So ML-KEM replaces Diffie--Hellman as a key-establishment mechanism in
 protocols such as TLS, but not as a drop-in replacement wherever the
 non-interactive property is used.
+
+
+\section{Rings and modules}
+\label{sec:rings}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOStructure}
+  (\cref{sec:design-structure}).
+  \textbf{Variation pattern}: contrast between a plain matrix and a
+  structured one, the same product computed three ways in
+  \cref{ex:negacyclic} (schoolbook in the ring, the matrix of the
+  multiplication, the transform).
+  The section then separates what the structure costs on two
+  dimensions that the reader tends to merge: the ring degree and the
+  rank.
+}%
+The scheme of \cref{sec:encryption} has a public matrix with $n^2$
+entries.
+For $n = 768$ and $q = 3329$ that is more than half a million numbers of
+twelve bits each.
+The schemes in use avoid this by giving the matrix a structure that a few
+numbers determine.
+
+\begin{frame}
+  \begin{exercise}\label{ex:predict-ring}
+    Take the ring $R_q = \Zq[x]/(x^n + 1)$ and a fixed element $a$.
+    Multiplication by $a$ is a linear map on the $n$ coefficients.
+    What does its matrix look like, and how many numbers determine it?
+  \end{exercise}
+\end{frame}
+
+Multiplying by $x$ shifts the coefficients up by one place, and the
+coefficient that falls off the top comes back at the bottom with its sign
+changed, since $x^n = -1$.
+So the column $j$ of the matrix of multiplication by $a$ holds the
+coefficients of $x^j a$: each column is the previous one shifted down by
+one, with the wrapped entry negated.
+Such a matrix is called negacyclic, and its first column, the coefficients
+of $a$ itself, determines it.
+One ring element therefore stands for a whole $n\times n$ block of the
+matrix, and a ring-\ac{LWE} sample $(a, b = a s + e)$ is the same as $n$
+\ac{LWE} samples whose rows are related in this
+way\autocite[31]{Peikert2016Decade}.
+
+The module below holds the ring arithmetic of this section and of
+\cref{sec:standards}.
+It multiplies in three ways.
+The schoolbook product reduces $x^{i+j}$ with the rule $x^n = -1$.
+The matrix [[rot(a)]] is built column by column, multiplying by $x$ each
+time.
+The transform evaluates a polynomial at the $n$ roots of $x^n + 1$, which
+exist in $\Zq$ when $q \equiv 1 \pmod{2n}$; at the roots the product is
+pointwise, and interpolation brings it back.
+
+<<[[ring.py]]>>=
+"""Arithmetic in Z_q[x]/(x^n + 1): schoolbook, matrix, transform."""
+
+
+def polymul(a, b, q):
+    """Return the product of a and b modulo x^n + 1 and q."""
+    n = len(a)
+    c = [0] * n
+    for i in range(n):
+        for j in range(n):
+            sign = -1 if i + j >= n else 1
+            c[(i + j) % n] = (c[(i + j) % n] + sign * a[i] * b[j]) % q
+    return c
+
+
+def polyadd(a, b, q):
+    """Return a + b coefficient by coefficient."""
+    return [(x + y) % q for x, y in zip(a, b)]
+
+
+def rot(a, q):
+    """Return the n x n matrix whose column j holds x^j a."""
+    n = len(a)
+    cols, col = [], list(a)
+    for _ in range(n):
+        cols.append(col)
+        col = [(-col[-1]) % q] + col[:-1]
+    return [[cols[j][i] for j in range(n)] for i in range(n)]
+
+
+def ntt(a, q, psi):
+    """Evaluate a at the roots psi^(2i+1) of x^n + 1."""
+    n = len(a)
+    return [sum(a[j] * pow(psi, (2 * i + 1) * j, q) for j in range(n)) % q
+            for i in range(n)]
+
+
+def intt(values, q, psi):
+    """Interpolate the polynomial from its values at the roots."""
+    n = len(values)
+    ninv = pow(n, -1, q)
+    return [ninv * sum(v * pow(psi, -(2 * i + 1) * j, q)
+                       for i, v in enumerate(values)) % q
+            for j in range(n)]
+@
+
+\begin{frame}[fragile]
+  \begin{example}[One product, three ways]
+    \label{ex:negacyclic}
+    The program prints the matrix of multiplication by a random $a$ in
+    $\ZZ_{17}[x]/(x^8 + 1)$, checks that the three products agree, and
+    counts the numbers in the public matrix of a scheme with $768$
+    unknowns, plain and as a $3\times 3$ matrix over a ring of degree
+    $256$:
+<<[[negacyclic.py]]>>=
+"""The matrix of multiplication in a ring, and what it saves."""
+
+import random
+
+from ring import intt, ntt, polymul, rot
+
+Q, N, PSI = 17, 8, 3
+
+assert pow(PSI, N, Q) == Q - 1
+rng = random.Random(9)
+a = [rng.randrange(Q) for _ in range(N)]
+s = [rng.randrange(Q) for _ in range(N)]
+M = rot(a, Q)
+for row in M:
+    print(" ".join(f"{x:2}" for x in row))
+by_matrix = [sum(m * x for m, x in zip(row, s)) % Q for row in M]
+by_transform = intt([x * y % Q for x, y in zip(ntt(a, Q, PSI),
+                                              ntt(s, Q, PSI))], Q, PSI)
+assert polymul(a, s, Q) == by_matrix == by_transform
+print("a*s =", by_matrix)
+
+plain, module = 768 * 768, 3 * 3 * 256
+print("plain:", plain, "numbers,", plain * 12 // 8, "bytes")
+print("module:", module, "numbers,", module * 12 // 8, "bytes")
+
+MLKEM_Q = 3329
+assert pow(17, 128, MLKEM_Q) == MLKEM_Q - 1
+assert (MLKEM_Q - 1) % 512 != 0  # so no element has order 512
+@
+    \runpython[showcommand, chdir]{examples/negacyclic.py}
+  \end{example}
+\end{frame}
+
+Each row of the printed matrix is the row above it shifted right by one,
+with the entry that wraps around negated modulo $17$.
+The ring is a toy: degree $8$ and modulus $17$ protect nothing, and the
+transform is evaluated directly, in $n^2$ operations.
+With FFT-like techniques the transform, and hence ring multiplication,
+takes only quasi-linear time, $\tilde O(n)$\autocite[31]{Peikert2016Decade}.
+
+The module version stores $2304$ numbers instead of $589\,824$, and
+ML-KEM does not even store those: the encapsulation key holds a seed of
+$32$ bytes from which the matrix is expanded again whenever it is
+needed\autocite[30]{FIPS203}.
+
+There is one wrinkle in ML-KEM's ring.
+Its modulus $q = 3329$ has $q - 1 = 2^8\cdot 13$, so $\ZZ_{3329}$ contains
+a primitive $256$-th root of unity, $17$, but no $512$-th
+root\autocite[24]{FIPS203}; the last lines of \cref{ex:negacyclic} check
+both, the second because the order of an element divides $q - 1$.
+So $x^{256} + 1$ does not split into linear factors, and the transform of
+ML-KEM stops at $128$ factors of degree two; the product is computed in
+each of them\autocite[27]{FIPS203}.
+
+\subsection{Module-LWE}
+
+Ring-\ac{LWE} uses one ring element as the secret.
+Module-\ac{LWE} uses a vector of $k$ of them, with a $k\times k$ matrix of
+ring elements as the public matrix.
+For $k = 1$ it is ring-\ac{LWE}, and over the ring $\ZZ$, that is degree
+one, it is plain \ac{LWE} in dimension $k$\autocite[32]{Peikert2016Decade}.
+ML-KEM and ML-DSA fix the degree at $n = 256$ and choose the rank: ML-KEM
+has $k = 2, 3, 4$ for its three parameter sets\autocite[Table~2]{FIPS203}.
+The scheme of \cref{sec:encryption} carries over line by line, with ring
+elements for numbers; \cref{sec:standards} does it as a program.
+
+The worst-case guarantee carries over too, with a change of lattices.
+Lyubashevsky, Peikert and Regev proved that ring-\ac{LWE} over a
+cyclotomic ring is at least as hard as quantumly solving SVP$_\gamma$ on
+arbitrary ideal lattices in the ring, for some $\gamma =
+\poly(n)/\alpha$; Langlois and Stehlé extended it to module-\ac{LWE} and
+module lattices\autocite[32]{Peikert2016Decade}.
+So the guarantee for the standards rests on module lattices, not on all
+lattices, and there is no classical counterpart for rings: according to
+Peikert, \textcquote[75]{Peikert2016Decade}{no meaningful analogue of the
+classical LWE hardness reduction of [Pei09] is known, because GapSVP for
+ideal lattices is easy for the relevant polynomial approximation
+factors}.
+The original paper of Langlois and Stehlé was not obtained; the statement
+is taken from Peikert's survey.
+
+\subsection{What the structure may cost}
+\label{sec:rings-cost}
+
+Structure is a risk as well as a saving.
+An attacker has the same algorithms as for plain lattices and possibly
+others that use the ring.
+Four kinds of results are known, and it helps to keep them apart.
+
+\paragraph{Insecure instantiations.}
+Some instantiations of ring-\ac{LWE} have been broken by simple attacks.
+Peikert's analysis shows that all of them used errors that were too narrow
+and of the wrong shape relative to the ring, of a kind that the hardness
+theorems do not support and that had never been proposed for cryptographic
+use\autocite[1]{PeikertInst2016}.
+The lesson is that the error distribution matters, not that the rings are
+weak.
+
+\paragraph{Ideal lattices.}
+For principal ideals and then for all ideals in cyclotomic rings, quantum
+algorithms find vectors within a factor $\exp(\tilde O(\sqrt n))$ of the
+shortest in polynomial time, which Cramer, Ducas and Wesolowski call
+\textcquote[324]{CDW2017}{an unexpected hardness gap between general
+lattices and some structured ones}; they add that
+\textcquote[324]{CDW2017}{it does not seem that the security of Ring-LWE
+based cryptosystems is directly affected}.
+The factor is subexponential, far above the polynomial factors that the
+reductions use, and the result is about ideal lattices, not about
+ring-\ac{LWE} samples.
+
+\paragraph{Classical attacks on the standard.}
+For the parameters of ML-KEM a refereed study finds that the ring
+structure lowers the hardness of module-\ac{LWE} by about one bit compared
+with plain \ac{LWE}, against known classical attacks\autocite{Hou2026Ring}.
+
+\paragraph{The result of November 2026.}
+In November 2026 a quantum algorithm was published that solves
+module-\ac{LWE} much faster than was thought possible when the degree of
+the ring grows, with the rank held small\autocite{Anthropic2026Lattices}.
+Anthropic, the authors, also make the AI model that helped to write this
+chapter, so the judgement of the result is taken from others.
+The Cryptography Incident Review Group, academic and industrial
+cryptographers independent of the authors though briefed by them, write
+that
+\textcquote{CIRG2026Lattices}{Anthropic's attack algorithm requires vastly
+more computation than the best previously known attacks}, and that
+\textcquote{CIRG2026Lattices}{\textins*{i}t is reasonable to expect that
+the attack will be improved in the near future}.
+The designers of Kyber and Dilithium say that
+\textcquote{CRYSTALS2026Statement}{\textins*{a}t present, this attack is
+far less efficient than the best-known classical attacks against ML-KEM
+and ML-DSA}, and that its ultimate impact remains unclear.
+NIST \textcquote{NISTStatement2026}{remains confident in the security of
+our post-quantum cryptography standards}.
+So the result does not break ML-KEM, and it is not without consequence
+either.
+The review group notes that \textcquote{CIRG2026Lattices}{\textins*{t}his
+asymptotic improvement comes from exploiting the kind of algebraic
+structure used in these standards}, and the authors' own bounds are
+asymptotic, so nobody yet knows how far it can be pushed at the sizes in
+use.
+
+\begin{frame}
+  \begin{exercise}\label{ex:degree-rank}
+    The result is quasi-polynomial in the degree $n$ when the rank $k$ is
+    at most polylogarithmic in $n$.
+    The standards fix $n = 256$ and raise the security level by raising
+    $k$.
+    Does the result say anything about plain \ac{LWE}, and what does it
+    suggest about the choice of parameter set?
+  \end{exercise}
+\end{frame}
+
+The authors state the dependence themselves.
+Their bounds are quasi-polynomial in $n$ if and only if $k \le \log^{O(1)}
+n$, and for lattices without a module structure, the case $n = 1$,
+\textcquote[49]{Anthropic2026Lattices}{they give no sub-exponential bound
+for LWE and SIS}.
+So for plain \ac{LWE}, the rank-only end of the scale, the algorithm
+gives nothing better than exponential time.
+The standards sit at the other end in one respect, the degree, but they
+\textcquote{CIRG2026Lattices}{reach higher security levels by increasing
+the number of components (the rank k ) while keeping n =256 fixed}, and
+at $n = 256$ an asymptotic statement in $n$ gives no cost by itself.
+The review group estimates that $2^{1000}$ quantum operations would be far
+below the cost for the smallest parameter sets, ML-KEM-512 and
+ML-DSA-44\autocite{CIRG2026Lattices}, and recommends to
+\textcquote{CIRG2026Lattices}{choose the highest security level each
+application can support}.
+That advice is about a margin against improvements, not about a known
+attack on the lower levels.
