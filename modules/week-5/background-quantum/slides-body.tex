@@ -47,6 +47,11 @@
 % \deftranslation[to=Swedish]{Summary}{Sammanfattning}
 
 \usetheme{Berlin}
+% Berlin's compress option, set directly since didactic has loaded the
+% theme already (a second \usetheme with options clashes): one headline
+% row of frame dots per section, where otherwise every subsection adds a
+% row and the long sections push the frames off the slide.
+\makeatletter\beamer@compresstrue\makeatother
 \setbeamertemplate{footline}%{miniframes theme}
 {%
   \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}
@@ -71,7 +76,15 @@
 
 \AtBeginSection[]{%
   \begin{frame}<beamer>
-    \tableofcontents[currentsection]
+    \tableofcontents[currentsection,hideothersubsections]
+  \end{frame}
+}
+% didactic's frame at each subsection lists every section; with ten
+% sections that runs off the slide, so show the current section only.
+\AtBeginSubsection[]{%
+  \begin{frame}<beamer>
+    \tableofcontents[currentsection,sectionstyle=show/hide,
+                     subsectionstyle=show/shaded/hide]
   \end{frame}
 }
 

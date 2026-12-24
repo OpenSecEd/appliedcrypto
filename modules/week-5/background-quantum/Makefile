@@ -53,6 +53,20 @@ EXAMPLES+=	examples/simulator.py
 EXAMPLES+=	examples/bell.py
 EXAMPLES+=	examples/garbage.py
 EXAMPLES+=	examples/memory.py
+EXAMPLES+=	examples/one_query.py
+EXAMPLES+=	examples/bernstein_vazirani.py
+EXAMPLES+=	examples/simon.py
+EXAMPLES+=	examples/even_mansour.py
+EXAMPLES+=	examples/useful.py
+EXAMPLES+=	examples/peaks.py
+EXAMPLES+=	examples/qft.py
+EXAMPLES+=	examples/convergents.py
+EXAMPLES+=	examples/shor.py
+EXAMPLES+=	examples/dlog.py
+EXAMPLES+=	examples/dihedral.py
+EXAMPLES+=	examples/combine.py
+EXAMPLES+=	examples/sieve.py
+EXAMPLES+=	examples/grover.py
 
 contents.tex: contents.nw
 

@@ -1634,3 +1634,437 @@
   eprinttype = {arxiv},
 }
 
+% === provenance: Regev2025 ===
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib, 2026-12-25; the search is documented in that deck's appendices.
+% CLAIM: A variant with fewer gates per run exists; it is not clear that it helps in
+%   practice.
+% FOUND-VIA: scholar search, query C1 '(factoring OR ...) AND classical AND ... AND
+%   quantum' (session tilkry-pq-shor-thm); read as arXiv 2308.06572
+% PICKED: the primary source of the variant.
+% QUOTE (Abstract): "It is currently not clear if the algorithm can lead to improved
+%   physical implementations in practice."
+% VERIFIED: full-text; arXiv version of January 2024 read.
+% COUNTER: see Shor1997
+% DATE: 2026-12-23
+@article{Regev2025,
+  author  = {Regev, Oded},
+  title   = {An Efficient Quantum Factoring Algorithm},
+  journal = {Journal of the ACM},
+  volume  = {72},
+  number  = {1},
+  pages   = {1--13},
+  year    = {2025},
+  doi     = {10.1145/3708471},
+  eprint  = {2308.06572},
+  eprinttype = {arxiv},
+}
+
+
+% === provenance: ChildsNotes2025 ===
+% CLAIM: The dihedral HSP: its coset states, Fourier sampling over Z_N,
+%   Kuperberg's combination of two samples and his sieve, with its cost
+%   2^{O(sqrt(log|G|))}, and no known efficient way to use the samples.
+% FOUND-VIA: known item, the standard lecture notes on quantum algorithms;
+%   fetched with scholar pdf fetch --text from
+%   https://www.cs.umd.edu/~amchilds/qa/qa.pdf (version of 17 April 2025),
+%   2026-12-24
+% PICKED: the clearest textbook account of the dihedral HSP and of
+%   Kuperberg's sieve, by an author of the field's main survey; de Wolf's
+%   notes do not treat the sieve.
+% QUOTE (Ch. 13, opening): "Kuperberg gave a quantum algorithm that runs in
+%   subexponential (though superpolynomial) time—specifically, it runs in
+%   time 2^{O(sqrt(log |G|))}"
+% QUOTE (Sec. 10.1): "So far, only the symmetric and dihedral hidden
+%   subgroup problems are known to have significant applications."
+% QUOTE (Sec. 13.3, after Eq. 13.13): "a measurement on the second qubit
+%   leaves the first qubit in the state |ψp±q⟩ (up to an irrelevant global
+%   phase)"
+% QUOTE (Sec. 13.5): "we see that ℓ ≈ 4 sqrt(n) suffices"
+% QUOTE (Sec. 13.5): "Regev showed how to make the space requirement
+%   polynomial with only a slight increase in the running time"
+% QUOTE (Sec. 13.6): "no efficient (or even subexponential time) classical
+%   (or even quantum) algorithm for doing so is known."
+% VERIFIED: full-text; Ch. 13 and Sec. 10.1 read, the derivations of Sec.
+%   13.2 and 13.3 checked by the programs dihedral.py and combine.py.
+% COUNTER: scholar search C1 '("dihedral hidden subgroup" OR "dihedral
+%   coset" OR "hidden shift") AND (...)' (session tilkry-bg-q-dihedral,
+%   2026-12-24) -- not yet screened; the state of the problem is the
+%   subject of the appendix on the dihedral group.
+% DATE: 2026-12-25
+@book{ChildsNotes2025,
+  author    = {Childs, Andrew M.},
+  title     = {Lecture Notes on Quantum Algorithms},
+  publisher = {University of Maryland},
+  year      = {2025},
+  note      = {Version of 17 April 2025},
+  url       = {https://www.cs.umd.edu/~amchilds/qa/qa.pdf},
+  urldate   = {2026-12-24},
+}
+
+% === provenance: EttingerHoyer2000 ===
+% CLAIM: For the dihedral group a linear number of queries determines the
+%   hidden subgroup; computing it from the outcomes is the difficulty.
+% FOUND-VIA: known item, cited for this result by ChildsNotes2025 (Sec.
+%   13.1 and 13.6) and by Regev2004lattices (Sec. 1); Crossref
+%   10.1006/aama.2000.0699; read as arXiv quant-ph/9807029
+% PICKED: the primary source of the query-efficient algorithm.
+% QUOTE (Abstract): "We present a quantum algorithm for the special case of
+%   dihedral groups which determines the hidden subgroup in a linear number
+%   of calls to the input function. We also explore the difficulties of
+%   developing an algorithm to process the data to explicitly calculate a
+%   generating set for the subgroup."
+% VERIFIED: full-text; arXiv version of July 1998 read (abstract and Sec.
+%   1).
+% COUNTER: see ChildsNotes2025
+% DATE: 2026-12-25
+@article{EttingerHoyer2000,
+  author  = {Ettinger, Mark and H{\o}yer, Peter},
+  title   = {On Quantum Algorithms for Noncommutative Hidden Subgroups},
+  journal = {Advances in Applied Mathematics},
+  volume  = {25},
+  number  = {3},
+  pages   = {239--251},
+  year    = {2000},
+  doi     = {10.1006/aama.2000.0699},
+  eprint  = {quant-ph/9807029},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Regev2004lattices ===
+% CLAIM: An algorithm that solves the dihedral HSP by coset sampling would
+%   give a quantum algorithm for poly(n)-unique-SVP; the hypothesis asks
+%   for poly(log N) registers.
+% FOUND-VIA: known item, cited for this result by ChildsNotes2025 (Sec.
+%   10.1); Crossref 10.1137/s0097539703440678; read as arXiv cs/0304005
+% PICKED: the primary source of the reduction.
+% QUOTE (Abstract): "we show a solution to the Unique Shortest Vector
+%   Problem (SVP) under the assumption that there exists an algorithm that
+%   solves the hidden subgroup problem on the dihedral group by coset
+%   sampling."
+% QUOTE (Corollary 1.2): "If there exists a solution to the dihedral HSP
+%   that samples cosets (e.g., any solution using the 'standard method')
+%   then there exists a quantum algorithm that solves poly(n)-unique-SVP."
+% QUOTE (Definition 2.1): "The input to the DCP with failure parameter f
+%   consists of poly(log N) registers."
+% QUOTE (Sec. 1): "Ajtai and Dwork's cryptosystem [2] and the recent
+%   cryptosystem by Regev [22] are based on the hardness of this lattice
+%   problem."
+% VERIFIED: full-text; arXiv version of April 2003 read (Sec. 1, Theorem
+%   1.1, Corollary 1.2, Definition 2.1). The reduction's proof was not
+%   checked.
+% COUNTER: see ChildsNotes2025
+% DATE: 2026-12-25
+@article{Regev2004lattices,
+  author  = {Regev, Oded},
+  title   = {Quantum Computation and Lattice Problems},
+  journal = {SIAM Journal on Computing},
+  volume  = {33},
+  number  = {3},
+  pages   = {738--760},
+  year    = {2004},
+  doi     = {10.1137/S0097539703440678},
+  eprint  = {cs/0304005},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Regev2004dihedral ===
+% CLAIM: Kuperberg's sieve can be run in polynomial space and still
+%   subexponential time.
+% FOUND-VIA: known item, cited for this result by ChildsNotes2025 (Sec.
+%   13.5); arXiv record quant-ph/0406151 (no journal reference)
+% PICKED: the primary source; the notes cite it for exactly this.
+% QUOTE (Abstract): "We describe a modified algorithm whose running time is
+%   still subexponential and whose space requirement is only polynomial."
+% VERIFIED: full-text; arXiv version of June 2004 read (abstract and Sec.
+%   1).
+% COUNTER: see ChildsNotes2025
+% DATE: 2026-12-25
+@online{Regev2004dihedral,
+  author     = {Regev, Oded},
+  title      = {A Subexponential Time Algorithm for the Dihedral Hidden
+                Subgroup Problem with Polynomial Space},
+  year       = {2004},
+  eprint     = {quant-ph/0406151},
+  eprinttype = {arxiv},
+}
+
+% === provenance: BBHT1998 ===
+% CLAIM: Grover's search works with an unknown number t of solutions, in an
+%   expected O(sqrt(N/t)) queries, by trying growing numbers of iterates.
+% FOUND-VIA: known item, cited for this variant by deWolf2026 (Sec. 7.2,
+%   reference [64]); Crossref
+%   10.1002/(sici)1521-3978(199806)46:4/5<493::aid-prop493>3.0.co;2-p;
+%   read as arXiv quant-ph/9605034
+% PICKED: the primary source of the variant and of the closed form that
+%   de Wolf quotes.
+% QUOTE (Abstract): "we provide a new algorithm to find such an element
+%   even when the number of solutions is not known ahead of time."
+% QUOTE (Sec. 4, Theorem 3): "This algorithm finds a solution in expected
+%   time in O(sqrt(N/t))." (square root as typeset in the PDF)
+% VERIFIED: full-text; arXiv version of May 1996 read (abstract and
+%   Sec. 4, on an unknown number of solutions).
+% COUNTER: not searched: settled mathematics, proved in the source and in
+%   the textbook deWolf2026; the brief allows one good source for it.
+% DATE: 2026-12-25
+@article{BBHT1998,
+  author  = {Boyer, Michel and Brassard, Gilles and H{\o}yer, Peter and
+             Tapp, Alain},
+  title   = {Tight Bounds on Quantum Searching},
+  journal = {Fortschritte der Physik},
+  volume  = {46},
+  number  = {4--5},
+  pages   = {493--505},
+  year    = {1998},
+  doi     = {10.1002/(SICI)1521-3978(199806)46:4/5<493::AID-PROP493>3.0.CO;2-P},
+  eprint  = {quant-ph/9605034},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Zhandry2015 ===
+% CLAIM: Finding a collision in a random function with N outputs takes
+%   order N^{1/3} quantum queries, for all interesting domain and range
+%   sizes.
+% FOUND-VIA: known item, the paper that extends the collision lower bound
+%   to random functions; Crossref 10.26421/qic15.7-8-2; read as arXiv
+%   1312.1027v3
+% PICKED: the primary source for random functions, the case that matters
+%   for hash functions; the earlier bounds are for r-to-1 functions.
+% QUOTE (Abstract): "we prove that, as expected, a quantum query complexity
+%   of Θ(N^{1/3}) holds for all interesting domain and range sizes."
+% VERIFIED: full-text; arXiv version 3 read (abstract and Sec. 1).
+% COUNTER: not searched: a proved query bound, cited for the bound only;
+%   its cost in hardware is the subject of Bernstein2009.
+% DATE: 2026-12-25
+@article{Zhandry2015,
+  author  = {Zhandry, Mark},
+  title   = {A Note on the Quantum Collision and Set Equality Problems},
+  journal = {Quantum Information and Computation},
+  volume  = {15},
+  number  = {7\&8},
+  pages   = {557--567},
+  year    = {2015},
+  doi     = {10.26421/QIC15.7-8-2},
+  eprint  = {1312.1027},
+  eprinttype = {arxiv},
+}
+
+% === provenance: BonehEtAl2011 ===
+% CLAIM: Post-quantum security proofs in the random oracle model must let
+%   the adversary query the oracle in superposition, since a concrete hash
+%   function can be evaluated on quantum states; some schemes secure with
+%   classical access are insecure with quantum access.
+% FOUND-VIA: known item, the paper that introduced the quantum random
+%   oracle model; Crossref 10.1007/978-3-642-25385-0_3; read as arXiv
+%   1008.0931v2
+% PICKED: the primary source of the model and of the separation.
+% QUOTE (Abstract): "We argue that to prove post-quantum security one needs
+%   to prove security in the quantum-accessible random oracle model where
+%   the adversary can query the random oracle with quantum states."
+% QUOTE (Abstract): "presenting a scheme that is secure when the adversary
+%   is given classical access to the random oracle, but is insecure when
+%   the adversary can make quantum oracle queries."
+% QUOTE (Sec. 1): "the random oracle is eventually replaced by a concrete
+%   hash function thereby enabling a quantum attacker to evaluate this hash
+%   function on quantum states."
+% VERIFIED: full-text; arXiv version 2 read (abstract and Sec. 1).
+% COUNTER: not searched: the model is a definition, cited as such; whether
+%   particular schemes are secure in it is not claimed.
+% DATE: 2026-12-25
+@inproceedings{BonehEtAl2011,
+  author    = {Boneh, Dan and Dagdelen, {\"O}zg{\"u}r and Fischlin, Marc and
+               Lehmann, Anja and Schaffner, Christian and Zhandry, Mark},
+  title     = {Random Oracles in a Quantum World},
+  booktitle = {Advances in Cryptology -- ASIACRYPT 2011},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {41--69},
+  year      = {2011},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-642-25385-0_3},
+  eprint    = {1008.0931},
+  eprinttype = {arxiv},
+}
+% === provenance: JangEtAl2025 ===
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib, 2026-12-25; the search is documented in that deck's appendices.
+% CLAIM: Estimates of 2025 put gates times depth for AES-128, AES-192 and AES-256
+%   at about 2^156, 2^222 and 2^286, close to NIST's 2^157, 2^221 and 2^285.
+% FOUND-VIA: scholar search '("quantum circuit" OR "quantum circuits" OR "quantum
+%   implementation" OR "quantum implementations" OR "quantum analysis") AND (AES
+%   OR "Advanced Encryption Standard")' -p openalex --in title-abstract -l 0
+%   (session tilkry-pq-grover)
+% PICKED: the newest refereed estimate read that covers all three key lengths and
+%   corrects the earlier ones.
+% QUOTE (Abstract): "we estimate the currently best-known quantum attack
+%   complexities for AES-128"
+% QUOTE (Sec. 2): "Currently, NIST has defined new quantum attack costs for AES-128"
+% VERIFIED: full-text; the exponents 156.2630, 221.5801 and 286.0731 read in the PDF.
+% COUNTER: forward chaining (OpenAlex cites:W4409253421, 2026-12-23) -- cheaper
+%   circuits exist (Quantum Circuit Synthesis for AES with Low DW-Cost,
+%   10.1007/978-981-95-5096-8_15, abstract read); they lower the cost of one AES
+%   circuit by about half, not the exponent's order.
+% DATE: 2026-12-23
+@article{JangEtAl2025,
+  author  = {Jang, Kyungbae and Baksi, Anubhab and Kim, Hyunji and Song, Gyeongju
+             and Seo, Hwajeong and Chattopadhyay, Anupam},
+  title   = {Quantum Analysis of {AES}},
+  journal = {IACR Communications in Cryptology},
+  volume  = {2},
+  number  = {1},
+  year    = {2025},
+  doi     = {10.62056/ay11zo-3y},
+}
+
+% === provenance: NISTCall2022 ===
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib, 2026-12-25; the search is documented in that deck's appendices.
+% CLAIM: NIST measures quantum attacks with a limit on circuit depth, since long
+%   serial computations are hard; AES-128 costs 2^157/MAXDEPTH quantum gates or
+%   2^143 classical gates.
+% FOUND-VIA: known item, NIST's call for additional signatures, cited by
+%   JangEtAl2025 for the revised costs; read at csrc.nist.gov, 2026-12-23
+% PICKED: the newer of NIST's two statements of the costs (the call of 2016 has
+%   2^170/MAXDEPTH).
+% QUOTE (Sec. 4.B.4): "long-running serial computation, which is difficult to
+%   implement in practice."
+% QUOTE (Sec. 4.B.4, last sentence before the note): "which makes the quantum speedup less dramatic."
+% VERIFIED: full-text; the table and MAXDEPTH values 2^40, 2^64 and 2^96 read in the PDF.
+% COUNTER: scholar search '(Grover OR "quantum search" OR ...) AND (parallel OR
+%   ... OR MAXDEPTH) AND (key OR cipher OR ...)' (session tilkry-pq-grover) --
+%   BanegasBernstein2018 hold that the categories must be revised for attacks on
+%   many keys at once; cited.
+% DATE: 2026-12-23
+@techreport{NISTCall2022,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Call for Additional Digital Signature Schemes for the Post-Quantum
+                 Cryptography Standardization Process},
+  institution = {National Institute of Standards and Technology},
+  year        = {2022},
+  month       = oct,
+  url         = {https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/call-for-proposals-dig-sig-sept-2022.pdf},
+  urldate     = {2026-12-23},
+}
+
+% === provenance: BonnetainNayaSchrottenloher2019 ===
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib, 2026-12-25; the search is documented in that deck's appendices.
+% CLAIM: No known quantum attack that uses the structure of AES does better than
+%   exhaustive search on the full cipher.
+% FOUND-VIA: scholar search '("quantum attack" OR "quantum attacks" OR "quantum
+%   cryptanalysis" OR ...) AND (AES OR "symmetric cryptography" OR ...)' -p
+%   openalex --in title-abstract -l 0 (session tilkry-pq-grover)
+% PICKED: the dedicated analysis of AES itself.
+% QUOTE (Abstract): "AES seems a resistant primitive in the post-quantum world as
+%   well as in the classical one, with a bigger security margin with respect to
+%   quantum generic attacks."
+% VERIFIED: full-text; the open publisher's PDF read.
+% COUNTER: scholar search as in FOUND-VIA, which is the counter-query C1 --
+%   structural attacks reach reduced rounds of AES only; later work of the same
+%   kind (10.1007/s11128-022-03412-0 and others) says so too.
+% DATE: 2026-12-23
+@article{BonnetainNayaSchrottenloher2019,
+  author  = {Bonnetain, Xavier and Naya-Plasencia, María and Schrottenloher, André},
+  title   = {Quantum Security Analysis of {AES}},
+  journal = {IACR Transactions on Symmetric Cryptology},
+  volume  = {2019},
+  number  = {2},
+  pages   = {55--93},
+  year    = {2019},
+  doi     = {10.46586/tosc.v2019.i2.55-93},
+}
+
+
+% === provenance: Beals2001 ===
+% CLAIM: For total Boolean functions, quantum query algorithms give at most
+%   a polynomial speed-up: T quantum queries can be replaced by O(T^6)
+%   deterministic classical ones; exponential speed-ups need a promise.
+% FOUND-VIA: known item, the primary source of the polynomial method in
+%   quantum query complexity, cited for it by deWolf2026 (Sec. 11.2) and
+%   AaronsonStructure2022 (Sec. 7); Crossref 10.1145/502090.502097; read as
+%   arXiv quant-ph/9802049v3
+% PICKED: the primary source; the journal version of the FOCS 1998 paper.
+% QUOTE (Abstract): "the exponential quantum speed-up obtained for partial
+%   functions (i.e. problems involving a promise on the input) by Deutsch
+%   and Jozsa and by Simon cannot be obtained for any total function"
+% QUOTE (Abstract): "there is a classical deterministic algorithm that
+%   computes f exactly with O(T^6) queries." (exponent as typeset)
+% VERIFIED: full-text; arXiv version 3 read (abstract and Sec. 1).
+% COUNTER: not searched: a proved theorem, settled mathematics; its later
+%   improvement to the fourth power is cited from AaronsonStructure2022.
+% DATE: 2026-12-25
+@article{Beals2001,
+  author  = {Beals, Robert and Buhrman, Harry and Cleve, Richard and
+             Mosca, Michele and de Wolf, Ronald},
+  title   = {Quantum Lower Bounds by Polynomials},
+  journal = {Journal of the ACM},
+  volume  = {48},
+  number  = {4},
+  pages   = {778--797},
+  year    = {2001},
+  doi     = {10.1145/502090.502097},
+  eprint  = {quant-ph/9802049},
+  eprinttype = {arxiv},
+}
+
+% === provenance: AaronsonStructure2022 ===
+% CLAIM: Exponential quantum speed-ups in the query model need structure:
+%   for total functions the speed-up is polynomial (power 6, improved to a
+%   tight 4); problems sort into a hierarchy (no structure, two-to-one,
+%   non-abelian group, abelian group) where only the top gives exponential
+%   speed-ups; the Aaronson-Ambainis conjecture was open in 2022, and
+%   Yamakawa and Zhandry found exponential speed-ups for search problems
+%   relative to random oracles.
+% FOUND-VIA: known item, a survey by a researcher of the field, read for
+%   the claim of the brief (Q.md, section 8) that structure can be made
+%   precise; read as arXiv 2209.06930v1 (no journal reference in the arXiv
+%   record, checked 2026-12-25)
+% PICKED: a survey that states the results with their references and is
+%   readable without the query-complexity literature; the results it
+%   reports on others' work are cited from it as such.
+% QUOTE (Sec. 7): "They can differ by at most a power of 6. That was
+%   recently improved to a power of 4 [5], which we now also know is tight
+%   [10]."
+% QUOTE (Sec. 7): "You need to be promised that your function is periodic,
+%   or that it does satisfy the Simon property."
+% QUOTE (Sec. 7): "Here we’ve seen that quantum computers can give
+%   polynomial speedups only."
+% QUOTE (Sec. 7): "Despite significant effort by experts, this
+%   “Aaronson-Ambainis Conjecture” remains open a decade later"
+% QUOTE (Sec. 7): "For those, it turns out that you can get exponential
+%   quantum speedups on random oracles."
+% VERIFIED: full-text; Secs. 1 and 7 read in the arXiv version.
+% COUNTER: not searched: a survey cited for what it reports; the one
+%   statement of status (the conjecture open in 2022) is dated as such in
+%   the text.
+% DATE: 2026-12-25
+@online{AaronsonStructure2022,
+  author  = {Aaronson, Scott},
+  title   = {How Much Structure Is Needed for Huge Quantum Speedups?},
+  year    = {2022},
+  eprint  = {2209.06930},
+  eprinttype = {arxiv},
+  note    = {Edited transcript of a talk at the 28th Solvay Physics
+             Conference, May 2022},
+}
+% === provenance: Luo2026 ===
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib, 2026-12-25; the search is documented in that deck's appendices.
+% CLAIM: One preprint claims a polynomial quantum attack on ML-KEM; it has not been
+%   confirmed.
+% FOUND-VIA: the counter-query of CastryckDecru2023 (session tilkry-pq-confidence)
+% PICKED: the strongest claim against the standards that the search returned; reported, not
+%   relied on.
+% QUOTE (abstract): "We present a quantum attack on ML-KEM and related 2-power cyclotomic
+%   lattice schemes."
+% VERIFIED: full-text of the abstract and introduction; the proof was not checked.
+% COUNTER: WebSearch '"Module Lattice Security" Part IV polynomial quantum attack
+%   Module-LWE 2-power cyclotomics arXiv 2605.17412 error flaw comment cryptographers' --
+%   neither confirmation nor refutation found; CIRG2026Lattices (November 2026) calls the
+%   best known attacks far beyond practical reach.
+% DATE: 2026-12-23
+@report{Luo2026,
+  author      = {Luo, Ming-Xing},
+  title       = {Module Lattice Security (Part {IV}): Probabilistic Polynomial Quantum
+                 Attack on {Module-LWE} over 2-Power Cyclotomics},
+  type        = {Preprint},
+  institution = {arXiv},
+  number      = {2605.17412},
+  year        = {2026},
+  url         = {https://arxiv.org/pdf/2605.17412},
+}
+
