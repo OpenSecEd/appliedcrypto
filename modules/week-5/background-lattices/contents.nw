@@ -1587,6 +1587,7 @@ adversary as well, provided that decision-\ac{LWE} is hard for quantum
 algorithms.
 
 \subsection{Why passive security is not enough}
+\label{sec:fo}
 
 An \ac{IND-CPA} scheme may still fall to an attacker who can ask for
 decryptions, and this one falls completely.
@@ -2033,12 +2034,13 @@ Their bounds are quasi-polynomial in $n$ if and only if $k \le \log^{O(1)}
 n$, and for lattices without a module structure, the case $n = 1$,
 \textcquote[49]{Anthropic2026Lattices}{they give no sub-exponential bound
 for LWE and SIS}.
-So for plain \ac{LWE}, the rank-only end of the scale, the algorithm
-gives nothing better than exponential time.
-The standards sit at the other end in one respect, the degree, but they
-\textcquote{CIRG2026Lattices}{reach higher security levels by increasing
-the number of components (the rank k ) while keeping n =256 fixed}, and
-at $n = 256$ an asymptotic statement in $n$ gives no cost by itself.
+So for plain \ac{LWE}, the rank-only end of the scale, the bounds are no
+better than exponential.
+The standards have a large degree and a small rank, the shape the
+algorithm needs, but they \textcquote{CIRG2026Lattices}{reach higher
+security levels by increasing the number of components (the rank
+$k$) while keeping $n = 256$ fixed}, and at a fixed $n$ an asymptotic
+statement in $n$ gives no cost by itself.
 The review group estimates that $2^{1000}$ quantum operations would be far
 below the cost for the smallest parameter sets, ML-KEM-512 and
 ML-DSA-44\autocite{CIRG2026Lattices}, and recommends to
@@ -2046,3 +2048,373 @@ ML-DSA-44\autocite{CIRG2026Lattices}, and recommends to
 application can support}.
 That advice is about a margin against improvements, not about a known
 attack on the lower levels.
+
+
+\section{The standards: ML-KEM, ML-DSA and what came before}
+\label{sec:standards}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOStandards}
+  (\cref{sec:design-standards}).
+  \textbf{Variation pattern}: generalisation first, the scheme of
+  \cref{sec:encryption} again over a ring and with compression
+  (\cref{ex:toykem}); then contrast, Schnorr against the lattice
+  response with and without aborts (\cref{tab:schnorr,ex:aborts}),
+  after the reader has predicted the leak (\cref{ex:predict-leak}).
+}%
+The standards add engineering to the schemes of the last two sections,
+not new ideas.
+This section rebuilds ML-KEM as a toy from the parts already written, then
+turns to signatures, where the lattice version of Schnorr's scheme needs
+one idea of its own.
+
+\subsection{A toy ML-KEM}
+
+ML-KEM is the scheme of Lindner and Peikert over the ring
+$\ZZ_{3329}[x]/(x^{256} + 1)$, with a $k\times k$ matrix of ring elements,
+the Fujisaki--Okamoto transform of \cref{sec:fo}, and one more step:
+compression.
+The ciphertext components are rounded to $d_u$ and $d_v$ bits per
+coefficient with
+\[
+  \mathrm{Compress}_d(x) = \round{(2^d/q)\cdot x} \bmod 2^d,
+  \qquad
+  \mathrm{Decompress}_d(y) = \round{(q/2^d)\cdot y},
+\]
+where $\round{\cdot}$ rounds halves up\autocite[21]{FIPS203}.
+Rounding throws away the low bits, and the error it makes is one more
+small term in the sum of \cref{sec:encryption}; the parameters leave room
+for it.
+The message bit is encoded with $\mathrm{Decompress}_1$, which maps $1$ to
+$\round{q/2}$, and decoded with $\mathrm{Compress}_1$, which is the
+rounding of \cref{tab:elgamal}.
+
+The toy below has degree $16$, rank $2$, and the compression parameters of
+ML-KEM-512, $d_u = 10$ and $d_v = 4$.
+It reuses [[polymul]] from [[ring.py]] and the transform of [[fo.py]]
+without change; only the encryption is new.
+It differs from ML-KEM in more than its size: the matrix is drawn
+directly instead of from a seed, the small values are uniform on
+$\{-2,\dots,2\}$ instead of centred binomial, nothing is encoded as bytes,
+and the ring arithmetic is schoolbook.
+
+<<[[toykem.py]]>>=
+"""A toy module-LWE KEM in the shape of ML-KEM, at degree 16."""
+
+from fractions import Fraction
+import math
+
+from ring import polyadd, polymul
+
+Q, N, K, ETA, DU, DV = 3329, 16, 2, 2, 10, 4
+
+
+<<compression>>
+<<toy module-LWE encryption>>
+@
+
+The compression functions follow the definitions above, in integer
+arithmetic; the assertion checks them against the rational definition for
+every input.
+
+<<compression>>=
+def compress(x, d):
+    """Round x * 2^d / Q to the nearest integer, modulo 2^d."""
+    return ((x % Q) * 2**d + Q // 2) // Q % 2**d
+
+
+def decompress(y, d):
+    """Round y * Q / 2^d to the nearest integer, halves up."""
+    return (y * Q + 2 ** (d - 1)) // 2**d
+
+
+def rounded(x, d):
+    """The rational definition: floor(2^d x / Q + 1/2) mod 2^d."""
+    return math.floor(Fraction(2**d * x, Q) + Fraction(1, 2)) % 2**d
+
+
+assert all(
+    compress(x, d) == rounded(x, d) for d in (1, DV, DU) for x in range(Q)
+)
+@
+
+The encryption is the scheme of \cref{tab:elgamal} with ring elements:
+[[t]] plays $\vect{b}$, and the products are sums of ring products.
+
+<<toy module-LWE encryption>>=
+def small(rng):
+    return [rng.randint(-ETA, ETA) % Q for _ in range(N)]
+
+
+def keygen(rng):
+    """Return (A, t = A s + e) and the secret s."""
+    A = [[[rng.randrange(Q) for _ in range(N)] for _ in range(K)]
+         for _ in range(K)]
+    s, t = [small(rng) for _ in range(K)], [small(rng) for _ in range(K)]
+    for i in range(K):
+        for j in range(K):
+            t[i] = polyadd(t[i], polymul(A[i][j], s[j], Q), Q)
+    return (A, t), s
+
+
+def encrypt(pk, m, rng):
+    """Return compressed u = A^t r + e1 and v = t^t r + e2 + encode(m)."""
+    A, t = pk
+    r, u = [small(rng) for _ in range(K)], [small(rng) for _ in range(K)]
+    v = polyadd(small(rng), [decompress(bit, 1) for bit in m], Q)
+    for i in range(K):
+        v = polyadd(v, polymul(t[i], r[i], Q), Q)
+        for j in range(K):
+            u[j] = polyadd(u[j], polymul(A[i][j], r[i], Q), Q)
+    return ([[compress(x, DU) for x in p] for p in u],
+            [compress(x, DV) for x in v])
+
+
+def decrypt(s, ct):
+    """Decode v - s^t u by rounding to one bit per coefficient."""
+    cu, cv = ct
+    w = [decompress(x, DV) for x in cv]
+    for i in range(K):
+        u = [decompress(x, DU) for x in cu[i]]
+        w = polyadd(w, [(-x) % Q for x in polymul(s[i], u, Q)], Q)
+    return [compress(x, 1) for x in w]
+@
+
+\begin{frame}[fragile]
+  \begin{example}[A toy ML-KEM, and the sizes of the real one]
+    \label{ex:toykem}
+    The program runs $200$ encapsulations through the transform and
+    computes the sizes of ML-KEM from the parameter sets:
+<<[[kem.py]]>>=
+"""Run the toy KEM, and compute the sizes of ML-KEM."""
+
+import random
+
+import fo
+from toykem import N, decrypt, encrypt, keygen
+
+rng = random.Random(11)
+pk, s = keygen(rng)
+z = rng.randbytes(32)
+agreed = 0
+for _ in range(200):
+    key, ct = fo.encaps(pk, encrypt, rng, N)
+    agreed += fo.decaps(pk, s, z, ct, encrypt, decrypt) == key
+print("agreed", agreed, "of 200")
+
+for name, k, du, dv in [("512", 2, 10, 4), ("768", 3, 10, 4),
+                        ("1024", 4, 11, 5)]:
+    ek, ct = 384 * k + 32, 32 * (du * k + dv)
+    print(f"ML-KEM-{name}: encapsulation key {ek}, ciphertext {ct} bytes")
+@
+    \runpython[showcommand, chdir]{examples/kem.py}
+  \end{example}
+\end{frame}
+
+The sizes follow from the parameters: twelve bits for each of the $256k$
+coefficients of [[t]] plus a seed of $32$ bytes, and $d_u$ bits for each
+coefficient of [[u]] and $d_v$ for each of [[v]]\autocite[Table~3]{FIPS203}.
+Compression is what keeps the ciphertext of ML-KEM-512 at $768$ bytes
+instead of $1152$.
+
+\subsection{Signatures: Schnorr with aborts}
+
+Schnorr's identification scheme and the signatures made from it have a
+simple lattice analogue, and its one difficulty is instructive.
+\Cref{tab:schnorr} puts them side by side.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Schnorr's scheme and its lattice analogue, with one secret and a
+    challenge $c$ from the hash of the commitment and the message.
+    Schnorr's response is reduced modulo the group order, which hides
+    the secret; the lattice response must stay short for verification to
+    work, so it is computed over the integers, and nothing hides the
+    secret unless the signer rejects some responses.%
+  }[tab:schnorr]
+    \footnotesize
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      & Schnorr & lattice (Dilithium style) \\
+      \midrule
+      secret & $x\in\ZZ_p$ & short $\vect{s}$ \\
+      public & $h = g^x$ & $\vect{t} = \matr{A}\vect{s}$ (+ small) \\
+      commit & $g^y$, random $y$ & $\matr{A}\vect{y}$, short $\vect{y}$ \\
+      respond & $z = y + c x \bmod p$ & $\vect{z} = \vect{y} + c\vect{s}$,
+        over $\ZZ$ \\
+      verify & $g^z = g^y h^c$ &
+        $\matr{A}\vect{z} \approx \matr{A}\vect{y} + c\vect{t}$,
+        $\vect{z}$ short \\
+      hides $x$ & $z$ is uniform & only with rejection \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\begin{frame}
+  \begin{exercise}\label{ex:predict-leak}
+    In the lattice column the signer outputs $\vect{z} = \vect{y} +
+    c\vect{s}$ with $\vect{y}$ uniform in a box $[-\gamma, \gamma]^n$ and
+    $c = \pm 1$, and an attacker collects many pairs $(c, \vect{z})$.
+    What can the attacker compute from them?
+  \end{exercise}
+\end{frame}
+
+The average of $c\vect{z}$ is the average of $c\vect{y}$, which is zero,
+plus the average of $c^2\vect{s} = \vect{s}$.
+So averaging the signatures reveals the secret, and the remedy is
+rejection sampling.
+In the words of the Dilithium designers, \textcquote[4]{DilithiumSpec}{if
+z were directly output at this point, then the signature scheme would be
+insecure due to the fact that the secret key would be leaked}, so they
+reject and restart whenever a coefficient of $\vect{z}$ exceeds
+$\gamma_1 - \beta$, where $\beta$ bounds the coefficients of
+$c\vect{s}_1$.
+Why that works is a short argument.
+For a fixed $c$ and $\vect{s}$, every $\vect{z}$ in the smaller box
+$[-(\gamma - \beta), \gamma - \beta]^n$ comes from exactly one $\vect{y}$
+in the large box, and every $\vect{y}$ is equally likely.
+So the accepted $\vect{z}$ are uniform on the smaller box, whatever
+$\vect{s}$ is.
+
+The program draws $20\,000$ signatures of a toy with four coefficients,
+$\gamma = 20$ and $\beta = 2$, once without and once with the rejection,
+and averages $c\vect{z}$.
+It is a toy: there is no hash, no matrix and no verification, only the
+response, which is the part that leaks.
+
+\begin{frame}[fragile]
+  \begin{example}[The response with and without aborts]
+    \label{ex:aborts}
+    The average of $c\vect{z}$ estimates the secret without aborts, and
+    estimates nothing with them:
+<<[[aborts.py]]>>=
+"""Schnorr's response over the integers, with and without aborts."""
+
+import random
+
+N, GAMMA, BETA, SIGS = 4, 20, 2, 20000
+
+
+def responses(s, abort, rng):
+    """Return SIGS pairs (c, z), z = y + c s, and the number of tries."""
+    out, tries = [], 0
+    while len(out) < SIGS:
+        tries += 1
+        y = [rng.randint(-GAMMA, GAMMA) for _ in range(N)]
+        c = rng.choice([-1, 1])
+        z = [yi + c * si for yi, si in zip(y, s)]
+        if abort and max(map(abs, z)) > GAMMA - BETA:
+            continue
+        out.append((c, z))
+    return out, tries
+
+
+def estimate(pairs):
+    """Average c z: y averages out and c^2 = 1 keeps s."""
+    return [round(sum(c * z[i] for c, z in pairs) / len(pairs), 2)
+            for i in range(N)]
+
+
+rng = random.Random(10)
+s = [rng.randint(-BETA, BETA) for _ in range(N)]
+plain, _ = responses(s, False, rng)
+aborted, tries = responses(s, True, rng)
+print("secret       ", s)
+print("no aborts    ", estimate(plain))
+print("with aborts  ", estimate(aborted))
+print("accepted     ", round(SIGS / tries, 3), "of the tries")
+print("predicted    ", round(((2 * (GAMMA - BETA) + 1) / (2 * GAMMA + 1))
+                            ** N, 3))
+assert max(abs(e) for e in estimate(aborted)) < 0.5
+@
+    \runpython[showcommand, chdir]{examples/aborts.py}
+  \end{example}
+\end{frame}
+
+Without aborts the estimate is the secret up to rounding.
+With them it is noise around zero, and about a third of the attempts are
+thrown away, as the count of the smaller box against the larger
+predicts.
+In ML-DSA the challenge is a polynomial with $\tau$ coefficients $\pm 1$,
+so that $\beta = \tau\eta$, a second check rejects responses that would
+spoil correctness, and the parameters keep the expected number of
+repetitions around four\autocite[4]{DilithiumSpec}.
+Unforgeability rests on more than module-\ac{LWE}: FIPS~204 states that
+the security of ML-DSA is based on module-\ac{LWE} and on a nonstandard
+variant of module-\ac{SIS} called SelfTargetMSIS\autocite[9]{FIPS204}.
+The idea is that of \cref{sec:sis}, in our own sketch: as for Schnorr,
+two responses $\vect{z}, \vect{z}'$ to one commitment with challenges
+$c\ne c'$ give a short vector $\vect{z} - \vect{z}'$ with
+$\matr{A}(\vect{z} - \vect{z}') \approx (c - c')\vect{t}$, a short
+solution of a linear system in the public key.
+
+\subsection{Hash-and-sign: GPV, Falcon and NTRU}
+
+The other way to sign with lattices uses the good basis of
+\cref{fig:bases} directly: hash the message to a point and sign with a
+nearby lattice point, found with the secret good basis.
+The early schemes of this kind, GGH and NTRUSign, rounded
+deterministically, and their signatures leaked the shape of the secret
+basis; Nguyen and Regev \textcquote[2]{GPV2008}{showed how to recover the
+entire secret key (or its equivalent) from a transcript of signatures}.
+The repair of Gentry, Peikert and Vaikuntanathan is again a matter of
+distributions: their signer samples a lattice point from a discrete
+Gaussian around the target, with an algorithm \textcquote[1]{GPV2008}{whose
+output distribution is oblivious to the particular geometry of the given
+basis}.
+Rejection in Dilithium and Gaussian sampling here solve the same problem,
+a signature that must not depend on the secret.
+
+Falcon is, in its designers' summary, \textcquote[5]{FalconSpec}{GPV
+framework + NTRU lattices + Fast Fourier sampling}.
+NTRU lattices come from the NTRU cryptosystem of Hoffstein, Pipher and
+Silverman, one of the first lattice-based proposals, whose public key is a
+quotient of two short ring elements; the problem behind it is to tell such
+quotients from uniform ones\autocite[32]{Peikert2016Decade}.
+Falcon's signatures are much shorter than ML-DSA's, $666$ bytes for
+Falcon-512 against $2420$ for ML-DSA-44\autocite[51]{FalconSpec}.
+The designers name the price themselves: key generation and sampling are
+\textcquote[20]{FalconSpec}{non-trivial to understand and delicate to
+implement}, and signing uses floating-point arithmetic with 53 bits of
+precision, which \textcquote[20]{FalconSpec}{may prove to be a major
+limitation} on devices without a floating-point unit.
+NIST has selected it as FN-DSA, and as of 23 December 2026 FN-DSA is not
+published, not even as a draft\autocite{Perlner2026FNDSA}.
+
+\subsection{Sizes}
+
+\Cref{tab:sizes} gathers the sizes, against the elliptic-curve schemes
+they replace.
+The price of lattices is size, not speed.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Sizes in bytes.
+    ML-KEM \parencite[Table~3]{FIPS203}, ML-DSA \parencite[Table~2]{FIPS204},
+    Falcon as submitted, not yet a standard \parencite[51]{FalconSpec},
+    X25519 \parencite[Sec.~5]{RFC7748}, ECDSA with P-256
+    \parencite[Sec.~3.4]{RFC7518}.
+    A key exchange with ML-KEM-768 sends $1184 + 1088 = 2272$ bytes,
+    against $64$ for X25519.%
+  }[tab:sizes]
+    \footnotesize
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      scheme & public key & ciphertext or signature \\
+      \midrule
+      ML-KEM-512 & 800 & 768 \\
+      ML-KEM-768 & 1184 & 1088 \\
+      ML-KEM-1024 & 1568 & 1568 \\
+      X25519 & 32 & 32 \\
+      \midrule
+      ML-DSA-44 & 1312 & 2420 \\
+      ML-DSA-65 & 1952 & 3309 \\
+      ML-DSA-87 & 2592 & 4627 \\
+      Falcon-512 & 897 & 666 \\
+      Falcon-1024 & 1793 & 1280 \\
+      ECDSA P-256 & & 64 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}

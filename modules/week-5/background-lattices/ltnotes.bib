@@ -1863,3 +1863,72 @@
   year      = {2017},
   doi       = {10.1007/978-3-319-56620-7_12}
 }
+
+% === provenance: GPV2008 ===
+% CLAIM: GGH-style signatures leaked the secret basis (Nguyen and Regev
+%   recovered the key from a transcript); the GPV sampler's output is
+%   oblivious to the geometry of the secret basis.
+% FOUND-VIA: known item; authors' version of 25 August 2008, downloaded by
+%   the chapter's first writer on 24 December 2026 (src/GPV.pdf); metadata
+%   from Crossref works/10.1145/1374376.1374407, read 2026-12-25.
+% PICKED: the paper that introduced hash-and-sign from lattice trapdoors;
+%   it also reports the attack on its predecessors.
+% QUOTE (p. 2): "Nguyen and Regev [NR06] showed how to recover the entire
+%   secret key (or its equivalent) from a transcript of signatures."
+% QUOTE (abstract, p. 1): "A crucial security property is that the output
+%   distribution of the algorithm is oblivious to the particular geometry
+%   of the given basis."
+% VERIFIED: full-text, abstract and introduction read 2026-12-25. Page
+%   numbers are those of the authors' version.
+% COUNTER: not counter-searched; the Nguyen-Regev attack is reported as
+%   GPV report it, the original (EUROCRYPT 2006) was not opened.
+% DATE: 2026-12-25
+@inproceedings{GPV2008,
+  author    = {Gentry, Craig and Peikert, Chris and Vaikuntanathan, Vinod},
+  title     = {Trapdoors for Hard Lattices and New Cryptographic
+               Constructions},
+  booktitle = {Proceedings of the 40th Annual {ACM} Symposium on Theory of
+               Computing ({STOC} 2008)},
+  pages     = {197--206},
+  publisher = {ACM},
+  year      = {2008},
+  doi       = {10.1145/1374376.1374407}
+}
+
+% === provenance: FalconSpec ===
+% CLAIM: Falcon is GPV with NTRU lattices and fast Fourier sampling; its
+%   signatures are 666 and 1280 bytes and its public keys 897 and 1793
+%   bytes; its implementation is delicate and signing uses floating point.
+% FOUND-VIA: known item; the round-3 submission document (specification
+%   v1.2 of 1 October 2020), downloaded by the chapter's first writer on
+%   24 December 2026 (src/Falcon.pdf); https://falcon-sign.info/
+% PICKED: the designers' specification; FN-DSA, the standard to come, is
+%   not published (Perlner2026FNDSA), so the submission's sizes are the
+%   ones available, labelled as such in the text.
+% QUOTE (p. 5): "Falcon = GPV framework + NTRU lattices + Fast Fourier
+%   sampling"
+% QUOTE (Table 3.3, p. 51): Falcon-512 and Falcon-1024 have public key
+%   bytelength 897 and 1793 and signature bytelength 666 and 1280.
+% QUOTE (p. 20): "both the key generation procedure and the fast Fourier
+%   sampling are non-trivial to understand and delicate to implement"
+% QUOTE (p. 20): "it may prove to be a major limitation when implementation
+%   on constrained devices"
+% VERIFIED: full-text, pp. 5, 20 and 51 read 2026-12-25.
+% COUNTER: the same page says side-channel resistance is "much less" a
+%   limitation than before, with constant-time implementations; the text
+%   therefore does not call Falcon hard to make constant-time.
+% DATE: 2026-12-25
+@techreport{FalconSpec,
+  author      = {Fouque, Pierre-Alain and Hoffstein, Jeffrey and Kirchner,
+                 Paul and Lyubashevsky, Vadim and Pornin, Thomas and Prest,
+                 Thomas and Ricosset, Thomas and Seiler, Gregor and Whyte,
+                 William and Zhang, Zhenfei},
+  title       = {Falcon: Fast-{Fourier} Lattice-based Compact Signatures
+                 over {NTRU}},
+  type        = {Specification v1.2, submission to the {NIST}
+                 post-quantum cryptography standardization},
+  institution = {NIST},
+  year        = {2020},
+  month       = oct,
+  url         = {https://falcon-sign.info/}
+}

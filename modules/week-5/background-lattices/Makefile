@@ -59,6 +59,9 @@ EXAMPLES+=	examples/fo.py
 EXAMPLES+=	examples/cca.py
 EXAMPLES+=	examples/ring.py
 EXAMPLES+=	examples/negacyclic.py
+EXAMPLES+=	examples/toykem.py
+EXAMPLES+=	examples/kem.py
+EXAMPLES+=	examples/aborts.py
 
 contents.tex: contents.nw
 
