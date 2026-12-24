@@ -2030,8 +2030,8 @@ use.
 \end{frame}
 
 The authors state the dependence themselves.
-Their bounds are quasi-polynomial in $n$ if and only if $k \le \log^{O(1)}
-n$, and for lattices without a module structure, the case $n = 1$,
+The running times they prove are quasi-polynomial in $n$ exactly when
+$k \le \log^{O(1)} n$, and for lattices without a module structure, the case $n = 1$,
 \textcquote[49]{Anthropic2026Lattices}{they give no sub-exponential bound
 for LWE and SIS}.
 So for plain \ac{LWE}, the rank-only end of the scale, the bounds are no
@@ -2418,3 +2418,112 @@ The price of lattices is size, not speed.
     \end{tabular}
   \end{sidecaption}
 \end{table}
+
+
+\section{Why the known quantum algorithms do not apply}
+\label{sec:quantum}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOQuantum}
+  (\cref{sec:design-quantum}).
+  \textbf{Variation pattern}: contrast between a function with an exact
+  period, which Shor's method needs, and the noisy equations of
+  \cref{sec:noise}; then generalisation over the attempts to close the
+  gap (Regev's reduction, Kuperberg, the claims that were withdrawn).
+  The try-first question \cref{ex:hsp} asks the reader to look for the
+  period before being told why there is none.
+}%
+The chapter on quantum computers explains Shor's algorithm as an instance
+of the hidden subgroup problem.
+A function on a group is constant on the cosets of an unknown subgroup and
+distinct on different cosets, and the task is to find the subgroup.
+For factoring, the group is $\ZZ$, the function is $x\mapsto a^x \bmod N$,
+and the subgroup is $r\ZZ$, where $r$ is the period.
+As Regev noted in 2003, almost all quantum algorithms with a
+super-polynomial speed-up solve this problem on abelian
+groups\autocite[2]{Regev2004}.
+
+\begin{frame}
+  \begin{exercise}\label{ex:hsp}
+    Shor's method needs a function that one can compute and that repeats
+    exactly on the cosets of the hidden subgroup.
+    Try to find such a function for \ac{LWE}, whose secret you would
+    like to be the period.
+    What goes wrong?
+  \end{exercise}
+\end{frame}
+
+Without noise there is a function of this kind, and no need for it: the
+map $\vect{s}\mapsto\matr{A}\vect{s} \bmod q$ is linear, and Gaussian
+elimination finds $\vect{s}$ classically (\cref{ex:elimination}).
+With noise the samples are not values of a function that repeats exactly
+on anything.
+The secret is hidden by an error that is small but has no algebraic
+structure, and the reductions of \cref{sec:worstcase} turn it into a
+lattice problem in which one wants a short vector, which is a geometric
+property and not a subgroup.
+This is our explanation, not a theorem; the honest summary is that nobody
+has found a way to phrase the problems as an abelian hidden subgroup
+problem.
+
+The closest connection known goes through a non-abelian group.
+Regev showed that an algorithm for the hidden subgroup problem in
+the dihedral group $D_N$, of the kind that samples cosets, would give a
+quantum algorithm for unique-SVP with a polynomial gap\autocite[2,
+Corollary~1.2]{Regev2004}.
+The direction matters: this makes the dihedral problem sufficient for
+unique-SVP, not necessary, and unique-SVP is a special case of the
+lattice problems that cryptography uses.
+For the dihedral problem itself Kuperberg found a quantum algorithm with
+time $2^{O(\sqrt{\log N})}$\autocite[1]{Kuperberg2005}, which is
+subexponential in $\log N$.
+It does not give a subexponential attack on lattices through Regev's
+reduction.
+The reduction produces a dihedral problem whose modulus has a bit length
+of the order of $n^2$, with an inverse-polynomial fraction of wrong
+states\autocite[21]{Anthropic2026Lattices}, and with $\log N \approx n^2$
+Kuperberg's bound is $2^{O(n)}$, of the same exponential form as classical
+sieving; by our arithmetic, the route gains nothing.
+
+\subsection{What quantum computers do give}
+
+As of 2016, Peikert wrote that the best known algorithms for the lattice
+problems \textcquote[8]{Peikert2016Decade}{also represent\textins{} the
+state of the art for quantum algorithms, though in some cases the hidden
+constant factors in the exponents are somewhat smaller}.
+For the sieving at the heart of \ac{BKZ} those constants are the exponents
+of \cref{tab:coresvp}, $0.265$ against $0.292$, which is why the quantum
+column of that table is $11$ to $24$ bits below the classical one.
+That is a real speed-up, but a gain in the constant of the exponent: the
+attack stays exponential in the block size.
+
+Since November 2026 there is more.
+The result of \cref{sec:rings-cost} is a quantum algorithm for structured
+lattices whose bounds are quasi-polynomial in the ring degree at small
+rank.
+So the sentence \enquote{no quantum speed-up is known for lattice
+problems} is not true.
+For plain lattices the quantum gains in the sources we read are in the
+constant of the exponent; for module lattices of large degree and small
+rank an asymptotic gain is known, which the independent assessments
+cited there find impractical at the parameters in use.
+
+\subsection{Claimed algorithms that did not hold}
+
+Announcements of quantum algorithms for lattice problems have come and
+gone.
+A preprint by Chen in 2024 claimed a quantum algorithm for lattice
+problems, and soon after
+\textcquote{Fernandez2026}{the author reported a bug in Step 9 of the
+algorithm}.
+A claim by Simon in 2026 of a polynomial-time quantum algorithm for the
+dihedral coset problem, which through Regev's reduction would reach
+unique-SVP, \textcquote{Fernandez2026}{did not survive scrutiny}; the
+claim is disputed, and a revision of November 2026 contains a reply to
+the objection\autocite[52]{Anthropic2026Lattices}.
+One more preprint claims a quantum attack on ML-KEM itself, and as of
+23 December 2026 it has been neither confirmed nor
+refuted\autocite{Luo2026}.
+A teacher can use these cases for a point that cuts both ways: a claimed
+attack is not an attack until others have checked it, and a scheme that
+survives such claims is not thereby proved secure.
