@@ -1990,3 +1990,211 @@
   year    = {2005},
   doi     = {10.1137/S0097539703436345}
 }
+
+% === provenance: CMspec ===
+% CLAIM: In Classic McEliece the public key is the matrix T of the parity
+%   check matrix H = (I_mt | T), a ciphertext is He for a weight-t vector,
+%   k = n - mt, and mceliece348864 has m = 12, n = 3488, t = 64.
+% FOUND-VIA: known item; the specification of 23 October 2022, downloaded
+%   by the chapter's first writer on 24 December 2026 (src/CMspec.pdf),
+%   https://classic.mceliece.org/
+% PICKED: the designers' specification; the sizes are computed from its
+%   parameters in the text.
+% QUOTE (p. 5): "A positive integer t >= 2 with mt < n. This also defines
+%   a parameter k = n - mt."
+% QUOTE (p. 7): "C = He with H = (I_mt | T)"
+% QUOTE (p. 15): "Parameter set mceliece348864 KEM with m = 12, n = 3488,
+%   t = 64."
+% VERIFIED: full-text, pp. 5, 7 and 15 read 2026-12-25.
+% COUNTER: BSIMcEliece2026 advises against new use; cited beside it.
+% DATE: 2026-12-25
+@techreport{CMspec,
+  author      = {Bernstein, Daniel J. and others},
+  title       = {Classic {McEliece}: Conservative Code-Based Cryptography:
+                 Cryptosystem Specification},
+  institution = {Classic McEliece team},
+  year        = {2022},
+  month       = oct,
+  url         = {https://classic.mceliece.org/}
+}
+
+% === provenance: HQCspec ===
+% CLAIM: HQC's security rests on quasi-cyclic syndrome decoding; syndrome
+%   decoding is NP-complete in the Hamming metric and can be seen as LPN
+%   with a fixed number of samples.
+% FOUND-VIA: known item; the HQC specification of 22 August 2025,
+%   downloaded by the chapter's first writer on 24 December 2026
+%   (src/HQCspec.pdf), https://pqc-hqc.org/
+% PICKED: the designers' specification.
+% QUOTE (p. 6): "security is based on the Quasi-Cyclic Syndrome Decoding
+%   (QCSD) problem."
+% QUOTE (p. 9): "For the Hamming distance, the SD problem has been proven
+%   NP-complete [7]. This problem can also be seen as the Learning Parity
+%   with Noise (LPN) problem with a fixed number of samples [3]."
+% VERIFIED: full-text, pp. 6 and 9 read 2026-12-25.
+% COUNTER: not counter-searched; definitions and a cited theorem.
+% DATE: 2026-12-25
+@techreport{HQCspec,
+  author      = {Gaborit, Philippe and others},
+  title       = {Hamming Quasi-Cyclic ({HQC})},
+  institution = {HQC team},
+  year        = {2025},
+  month       = aug,
+  url         = {https://pqc-hqc.org/}
+}
+
+% === provenance: MAYOspec ===
+% CLAIM: MAYO is a variant of Oil and Vinegar; solving multivariate
+%   quadratic systems is NP-hard in general and considered a good basis
+%   for post-quantum cryptography; Oil and Vinegar has withstood the test
+%   of time.
+% FOUND-VIA: known item; round-2 specification, downloaded by the
+%   chapter's first writer on 24 December 2026 (src/MAYOspec.pdf),
+%   https://pqmayo.org/
+% PICKED: the designers' summary of the family.
+% QUOTE (p. 1): "It is a variant of the Oil and Vinegar signature scheme
+%   proposed in 1997 by Patarin [Pat97]."
+% QUOTE (p. 1): "The general problem of solving such a set of equations is
+%   NP-hard and considered a good basis for post-quantum cryptography."
+% QUOTE (p. 1): "has withstood the test of time remarkably well, despite
+%   considerable cryptanalytic efforts."
+% VERIFIED: full-text, chapter 1 read 2026-12-25.
+% COUNTER: Beullens2022 (Rainbow) is cited beside it.
+% DATE: 2026-12-25
+@techreport{MAYOspec,
+  author      = {Beullens, Ward and Campos, Fabio and Celi, Sof{\'i}a and
+                 Hess, Basil and Kannwischer, Matthias J.},
+  title       = {{MAYO}: Round 2 Specification},
+  institution = {MAYO team},
+  year        = {2025},
+  url         = {https://pqmayo.org/}
+}
+
+% === provenance: UOVspec ===
+% CLAIM: The classic version of UOV has a 272 KB public key at NIST level
+%   1; variants reduce it to 43 KB at a cost in verification speed.
+% FOUND-VIA: known item; specification version 2.0 of 5 February 2025,
+%   downloaded by the chapter's first writer on 24 December 2026
+%   (src/UOVspec.pdf), https://www.uovsig.org
+% PICKED: the designers' specification.
+% QUOTE (p. 4): "for NIST security level 1, the classic version of UOV has
+%   a public key of 272 KB"
+% QUOTE (p. 4): "new versions of UOV with smaller keys (e.g., 43 KB at NIST
+%   security level 1), albeit at the cost of verification speed."
+% VERIFIED: full-text, introduction read 2026-12-25.
+% COUNTER: not counter-searched; sizes from the designers.
+% DATE: 2026-12-25
+@techreport{UOVspec,
+  author      = {Beullens, Ward and others},
+  title       = {{UOV}: Unbalanced Oil and Vinegar, Algorithm Specifications
+                 and Supporting Documentation, Version 2.0},
+  institution = {UOV team},
+  year        = {2025},
+  month       = feb,
+  url         = {https://www.uovsig.org}
+}
+
+% === provenance: SQIspec ===
+% CLAIM: SQIsign at NIST level I has a 65-byte public key and a 148-byte
+%   signature.
+% FOUND-VIA: known item; specification version 2.0, downloaded by the
+%   chapter's first writer on 24 December 2026 (src/SQIspec.pdf),
+%   https://sqisign.org/
+% PICKED: the designers' specification.
+% QUOTE (Table 1, p. 5): public key 65, 97, 129 and signature 148, 224, 292
+%   bytes for NIST-I, III and V.
+% VERIFIED: full-text, Table 1 read 2026-12-25.
+% COUNTER: NISTIR8610 on its novel assumptions is cited beside it.
+% DATE: 2026-12-25
+@techreport{SQIspec,
+  author      = {Aardal, Marius A. and others},
+  title       = {{SQIsign}: Algorithm Specifications and Supporting
+                 Documentation, Version 2.0},
+  institution = {SQIsign team},
+  year        = {2025},
+  url         = {https://sqisign.org/}
+}
+
+% === provenance: CSIDH2018 ===
+% CLAIM: CSIDH is a commutative group action giving a non-interactive key
+%   exchange with 64-byte public keys; Kuperberg's algorithm solves the
+%   abelian hidden-shift problem in 2^{O(sqrt(log N))}.
+% FOUND-VIA: known item; the authors' version, downloaded by the chapter's
+%   first writer on 24 December 2026 (src/CSIDH.pdf); metadata from
+%   Crossref works/10.1007/978-3-030-03332-3_15, read 2026-12-25.
+% PICKED: the primary source.
+% QUOTE (abstract, p. 1): "has public keys of only 64 bytes at a conjectured
+%   AES-128 security level"
+% QUOTE (p. 21): "A crucial result by Kuperberg [44] is an algorithm to
+%   solve the hidden-shift problem with time, query and space complexity
+%   2^{O(sqrt(log N))} in an abelian group H of order N."
+% VERIFIED: full-text, abstract and the section on quantum attacks read
+%   2026-12-25. Page numbers are those of the authors' version.
+% COUNTER: not searched for later analyses of the concrete quantum cost of
+%   CSIDH; the chapter states only that the attack is subexponential.
+% DATE: 2026-12-25
+@inproceedings{CSIDH2018,
+  author    = {Castryck, Wouter and Lange, Tanja and Martindale, Chloe and
+               Panny, Lorenz and Renes, Joost},
+  title     = {{CSIDH}: An Efficient Post-Quantum Commutative Group Action},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2018},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {11274},
+  pages     = {395--427},
+  publisher = {Springer},
+  year      = {2018},
+  doi       = {10.1007/978-3-030-03332-3_15}
+}
+
+% === provenance: FAESTspec ===
+% CLAIM: In FAEST the public key is (x, y) with E_k(x) = y and the signature
+%   is a non-interactive argument of knowledge of k; it uses
+%   VOLE-in-the-head, closer to two-party computation than MPCitH, made
+%   non-interactive with Fiat-Shamir.
+% FOUND-VIA: known item; FAEST v2 specification, downloaded by the
+%   chapter's first writer on 24 December 2026 (src/FAESTspec.pdf),
+%   https://faest.info/
+% PICKED: the designers' specification.
+% QUOTE (Sec. 1): "pk = (x, y) and sk = k such that E_k(x) = y"
+% QUOTE (Sec. 1): "both can be seen as initially creating an N-out-of-N
+%   secret sharing of the witness"
+% QUOTE (Sec. 1): "VOLEitH is closer to secure two-party computation"
+% QUOTE (Sec. 1): "is made non-interactive by the Fiat-Shamir transform"
+% VERIFIED: full-text, section 1 read 2026-12-25.
+% COUNTER: NISTIR8610 on intricate proofs is cited beside it.
+% DATE: 2026-12-25
+@techreport{FAESTspec,
+  author      = {Baum, Carsten and others},
+  title       = {{FAEST} v2: Algorithm Specifications, Version 2.0},
+  institution = {FAEST team},
+  year        = {2025},
+  url         = {https://faest.info/}
+}
+
+% === provenance: NISTIR8610 ===
+% CLAIM: NIST sees MPCitH schemes as based on conservative assumptions with
+%   intricate designs and complex proofs, and the novel assumptions of HAWK
+%   and SQIsign as their main challenge.
+% FOUND-VIA: known item; linked from NISTRound3News; downloaded by the
+%   chapter's first writer on 24 December 2026 (src/IR8610.pdf); metadata
+%   from Crossref works/10.6028/NIST.IR.8610, read 2026-12-25.
+% PICKED: NIST's own report on the second round.
+% QUOTE (p. 5): "generally based on conservative security assumptions, but
+%   they have intricate designs and complex security proofs."
+% QUOTE (p. 5): "A primary challenge for HAWK and SQIsign will be a more
+%   complete understanding of their relatively novel security assumptions."
+% VERIFIED: full-text, section 2 read 2026-12-25.
+% COUNTER: not counter-searched; NIST's own assessment, reported as such.
+% DATE: 2026-12-25
+@report{NISTIR8610,
+  author      = {Alagic, Gorjan and others},
+  title       = {Status Report on the Second Round of the Additional Digital
+                 Signature Schemes for the {NIST} Post-Quantum Cryptography
+                 Standardization Process},
+  type        = {NIST Internal Report},
+  number      = {8610},
+  institution = {National Institute of Standards and Technology},
+  year        = {2026},
+  month       = may,
+  doi         = {10.6028/NIST.IR.8610}
+}

@@ -62,6 +62,7 @@ EXAMPLES+=	examples/negacyclic.py
 EXAMPLES+=	examples/toykem.py
 EXAMPLES+=	examples/kem.py
 EXAMPLES+=	examples/aborts.py
+EXAMPLES+=	examples/lamport.py
 
 contents.tex: contents.nw
 

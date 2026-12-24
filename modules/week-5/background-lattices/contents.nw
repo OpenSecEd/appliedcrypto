@@ -2527,3 +2527,258 @@ refuted\autocite{Luo2026}.
 A teacher can use these cases for a point that cuts both ways: a claimed
 attack is not an attack until others have checked it, and a scheme that
 survives such claims is not thereby proved secure.
+
+
+\section{The other families}
+\label{sec:families}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOFamilies}
+  (\cref{sec:design-families}).
+  \textbf{Variation pattern}: generalisation; the question \enquote{which
+  problem, believed hard for which reason, at which size} stays
+  invariant while the family varies, and \cref{tab:families} puts the
+  answers side by side.
+  Only the hash-based family gets a program (\cref{ex:lamport}), since it
+  is the one whose security argument a cryptographer can check in a few
+  lines.
+}%
+Lattices are one of five families, and the others matter for two reasons:
+they rest on different problems, which is the point of a hybrid of two
+post-quantum schemes, and some of them trade size in a different way.
+For each family the questions are the same as for lattices: which
+problem, why it is believed hard, and what it costs.
+
+\subsection{Hash functions}
+
+A hash-based signature needs nothing but a hash function, and the oldest
+one fits on a slide.
+
+\begin{frame}
+  \begin{exercise}\label{ex:lamport}
+    In Lamport's scheme the secret key is two random strings per message
+    bit, the public key is their hashes, and a signature reveals one string
+    per bit, chosen by the bit.
+    After seeing the signatures of two different messages, which messages
+    can an attacker sign?
+  \end{exercise}
+\end{frame}
+
+The program answers for messages of eight bits.
+
+\begin{frame}[fragile]
+  \begin{example}[One key, one, then two signatures]
+    The program counts the messages that the revealed strings let anyone
+    sign:
+<<[[lamport.py]]>>=
+"""Lamport one-time signatures on 8-bit messages."""
+
+import hashlib
+import random
+
+BITS = 8
+
+
+def H(x):
+    return hashlib.sha256(x).digest()
+
+
+def keygen(rng):
+    sk = [[rng.randbytes(32) for _ in range(2)] for _ in range(BITS)]
+    return sk, [[H(x) for x in pair] for pair in sk]
+
+
+def bits(m):
+    return [(m >> i) & 1 for i in range(BITS)]
+
+
+def sign(sk, m):
+    return [sk[i][b] for i, b in enumerate(bits(m))]
+
+
+def verify(pk, m, sig):
+    return all(H(x) == pk[i][b] for i, (x, b) in enumerate(zip(sig, bits(m))))
+
+
+def forgeable(seen):
+    """The messages whose every bit has a revealed string."""
+    known = {(i, b) for m, _ in seen for i, b in enumerate(bits(m))}
+    return [m for m in range(2**BITS)
+            if all((i, b) in known for i, b in enumerate(bits(m)))]
+
+
+rng = random.Random(12)
+sk, pk = keygen(rng)
+seen = []
+for m in [0b10110010, 0b01101100]:
+    seen.append((m, sign(sk, m)))
+    assert verify(pk, m, seen[-1][1])
+    print("after", len(seen), "signature(s):", len(forgeable(seen)),
+          "messages can be signed")
+@
+    \runpython[showcommand, chdir]{examples/lamport.py}
+  \end{example}
+\end{frame}
+
+One signature reveals one string per bit, so only the signed message can
+be signed again; a forger would have to invert the hash.
+The two messages differ in six of their eight bits, so after two
+signatures both strings of those six bits are known and $2^6 = 64$
+messages can be signed.
+The key must be used once.
+The toy is not a usable scheme: it signs eight bits instead of the hash
+of a message.
+
+A Merkle tree turns many one-time keys into one public key: the one-time
+public keys are the leaves of a hash tree, its root is the public key, and
+a signature carries a one-time signature and the authentication path from
+its leaf to the root.
+Such a scheme must remember which leaves are used.
+SLH-DSA, the standard made from SPHINCS+, is stateless: conceptually its
+key pair is a very large set of few-time key pairs, one of which is
+selected pseudorandomly from the hash of the message, and a tree of
+Merkle trees authenticates it\autocite[7]{FIPS205}.
+It relies only on \textcquote[1]{FIPS205}{the presumed difficulty of
+finding preimages for hash functions as well as several related properties
+of the same hash functions}, and the price is size: signatures of $7856$
+bytes at the smallest parameter set and up to $49\,856$, with public keys
+of $32$ to $64$ bytes\autocite[Table~2]{FIPS205}.
+Against a hash function treated as a black box, Grover's search finds a
+preimage in about the square root of the classical number of
+steps\autocite{Grover1996}, and no black-box quantum search does
+better\autocite{BBBV1997}.
+
+\subsection{Error-correcting codes}
+
+McEliece's idea of 1978 is to hide a code that one can decode
+efficiently, a binary Goppa code, behind a random-looking parity-check
+matrix.
+In Classic McEliece the public key is that matrix $\matr{H} =
+(\matr{I}_{mt}\mid\matr{T})$, a ciphertext is $\matr{H}\vect{e}$ for a
+random vector $\vect{e}$ of weight $t$, and only the holder of the Goppa
+structure can find $\vect{e}$ again\autocite[7]{CMspec}.
+Decoding a random linear code is the code-based relative of \ac{LWE}:
+the syndrome decoding problem
+\textcquote[9]{HQCspec}{can also be seen as the Learning Parity with Noise
+(LPN) problem with a fixed number of samples}; in the Hamming metric it is
+NP-complete in the worst case\autocite[9]{HQCspec}.
+The price is the public key: for the smallest parameter set, $m = 12$, $n = 3488$ and $t = 64$
+give a matrix $\matr{T}$ of $mt\times(n - mt) = 768\times 2720$ bits,
+$261\,120$ bytes, against a ciphertext of $mt$ bits, $96$
+bytes\autocite[5, 15]{CMspec}.
+Germany's BSI nevertheless advised in October 2026 that
+\textcquote[1]{BSIMcEliece2026}{Classic McEliece should currently no
+longer be used in new developments or when planning new cryptographic
+applications}, while stating that
+\textcquote[3]{BSIMcEliece2026}{the results do not enable a practical
+attack on Classic McEliece with the parameter sets recommended in
+TR-02102-1}.
+HQC rests on syndrome decoding for quasi-cyclic codes\autocite[6]{HQCspec},
+a structure that plays the part of the rings of \cref{sec:rings}, and its
+smallest set has an encapsulation key of $2249$ bytes and a ciphertext of
+$4497$\autocite[Table~7]{NISTIR8545}; NIST selected it as a second
+\ac{KEM} because it \textcquote[Sec.~3.1]{NISTIR8545}{would provide a good
+complement to ML-KEM}, and as of 23 December 2026 its standard is not
+published.
+
+\subsection{Multivariate equations}
+
+The public key of a multivariate scheme is a system of quadratic
+equations over a small field, with a hidden structure that lets the
+signer solve it.
+Solving such a system is NP-hard in general and
+\textcquote[1]{MAYOspec}{considered a good basis for post-quantum
+cryptography}, and the Oil and Vinegar scheme of 1997
+\textcquote[1]{MAYOspec}{has withstood the test of time remarkably
+well}.
+Its signatures are short and its public keys large: the classic version
+of UOV has a public key of 272 KB at the lowest level, and variants
+reduce it to 43 KB at a cost in verification speed\autocite[4]{UOVspec}.
+The family also has the clearest example of a scheme that fell late:
+Rainbow, from 2005 and late in NIST's process, had its lowest level
+broken in 2022 by an attack that \textcquote{Beullens2022}{returns the
+corresponding secret key after on average 53 h (one weekend) of
+computation time on a standard laptop}.
+UOV and MAYO, a variant of Oil and Vinegar\autocite[1]{MAYOspec}, are in
+the third round of NIST's additional signatures.
+
+\subsection{Isogenies}
+
+Isogeny-based schemes work with maps between elliptic curves.
+SIKE, a key exchange from a protocol of 2011, fell in 2022 to a classical
+attack that \textcquote{CastryckDecru2023}{breaks SIKEp434, which aims at
+security level 1, in about ten minutes on a single core}.
+Two other isogeny schemes show the range of the family.
+CSIDH is a commutative group action and gives a non-interactive key
+exchange with public keys of $64$ bytes\autocite[1]{CSIDH2018}, the
+small \ac{NIKE} that lattices lack (\cref{sec:encryption}); but a
+commutative group action exposes it to Kuperberg's quantum algorithm for
+the abelian hidden-shift problem, with complexity $2^{O(\sqrt{\log N})}$
+in a group of order $N$\autocite[21]{CSIDH2018}, a subexponential attack
+that its parameters must be chosen against.
+SQIsign has the smallest signatures of all, $148$ bytes with a public key
+of $65$ at the lowest level\autocite[5]{SQIspec}.
+NIST writes that a primary challenge for SQIsign, as for HAWK, is
+\textcquote[5]{NISTIR8610}{a more complete understanding of their
+relatively novel security assumptions}.
+
+\subsection{Proofs of knowledge: MPC and VOLE in the head}
+
+The last family turns a symmetric primitive into a signature.
+The public key is a pair $(x, y)$ with $E_k(x) = y$ for a block cipher
+$E$, the secret key is $k$, and a signature is a non-interactive proof of
+knowledge of $k$\autocite[Sec.~1]{FAESTspec}.
+Picnic did this with MPC-in-the-head, in which the prover secret-shares
+the key among simulated parties; FAEST uses AES and a newer proof system,
+VOLE-in-the-head, which starts with the same kind of sharing but whose
+proof phase is \textcquote[Sec.~1]{FAESTspec}{closer to secure two-party
+computation}, and makes it non-interactive with the Fiat--Shamir
+transform.
+NIST describes the schemes of this category as
+\textcquote[5]{NISTIR8610}{generally based on conservative security
+assumptions, but they have intricate designs and complex security
+proofs}.
+
+\subsection{Comparison and status}
+
+\Cref{tab:families} summarises the families as of 24 December 2026.
+In May 2026 NIST advanced nine candidates to the third round of its
+additional signatures: FAEST, HAWK, MAYO, MQOM, QR-UOV, SDitH, SNOVA,
+SQIsign and UOV, for a round expected to last about two
+years\autocite{NISTRound3News}.
+HAWK, a lattice signature, has since been withdrawn by its team after an
+attack that \textcquote{HawkWithdrawal2026}{approximately halves the block
+size required in lattice reduction to recover an (equivalent) private
+key}.
+That attack also came from Anthropic, and its assessment here is the
+designers' own: larger parameters would make HAWK uncompetitive with the
+standardised lattice schemes\autocite{HawkWithdrawal2026}.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The families, their problems and their standing on 24 December 2026.
+    Sizes in bytes at the lowest security level, from the sources cited
+    in \cref{sec:standards,sec:families}; HQC, FN-DSA and the third-round
+    signatures are not standards.%
+  }[tab:families]
+    \footnotesize
+    \begin{tabular}{@{}p{0.17\linewidth}p{0.3\linewidth}p{0.42\linewidth}@{}}
+      \toprule
+      family & problem & standing, sizes \\
+      \midrule
+      lattices & module-\acs{LWE}, -\acs{SIS}, NTRU &
+        ML-KEM, ML-DSA standard; FN-DSA selected; 800 and 1312 B keys \\
+      hash & preimages and related &
+        SLH-DSA standard; 32 B key, 7856 B signature \\
+      codes & decoding random codes &
+        HQC selected; Classic McEliece 261\,120 B key, 96 B ciphertext \\
+      multivariate & quadratic systems &
+        UOV, MAYO in round 3; Rainbow broken in 2022 \\
+      isogenies & maps between curves &
+        SQIsign in round 3, 148 B signature; SIKE broken in 2022 \\
+      MPC, VOLE in the head & a block cipher's key &
+        FAEST and others in round 3 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
