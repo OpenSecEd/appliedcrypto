@@ -2782,3 +2782,85 @@ standardised lattice schemes\autocite{HawkWithdrawal2026}.
     \end{tabular}
   \end{sidecaption}
 \end{table}
+
+
+\section{Practice: hybrids, side channels and sizes}
+\label{sec:practice}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOPractice}
+  (\cref{sec:design-practice}).
+  This section is told, not varied: it gathers the facts a teacher needs
+  when students ask what is deployed and what has gone wrong, each with
+  its date.
+}%
+Three things decide how the schemes of this chapter behave once they
+leave the paper: whether they are used alone, how they are implemented,
+and what their sizes do to protocols.
+
+\paragraph{Hybrids.}
+A hybrid key exchange runs a classical and a post-quantum scheme and
+combines both secrets, so that an attacker must break both.
+The generic result is that suitable combiners
+\textcquote{Giacon2018}{yield a new KEM that is (CCA) secure as long as at
+least one of the ingredient KEMs is}.
+In TLS~1.3 the hybrid X25519MLKEM768 is a standard group since August
+2026; its client share is $1216$ bytes, and
+\textcquote[Sec.~4]{RFC10024}{the shared secret is the concatenation of
+the ML-KEM shared secret and the X25519 shared secret}, with the warning
+that \textcquote[Sec.~6]{RFC10024}{one cannot assume a similar
+hybridization is secure in other protocols}.
+NIST sees hybrids as \textcquote[Sec.~3.2]{NISTIR8547}{often utilized as a
+hedge against a cryptographic or implementation flaw in one of the
+underlying component algorithms}, but also notes that they
+\textcquote[Sec.~3.2]{NISTIR8547}{add complexity to implementations and
+architectures, which can increase security risks and costs during the
+transition to PQC}, and leaves the choice to the application.
+Germany's BSI recommends hybrids where possible\autocite{BSIPostQuantum}.
+A hybrid with a classical scheme protects against a broken post-quantum
+part only until a quantum computer breaks the classical part.
+For that case the review group of \cref{sec:rings-cost} also
+\textcquote{CIRG2026Lattices}{encourage\textins{s} hybrids that combine
+schemes based on different mathematical foundations}.
+
+\paragraph{Side channels.}
+The schemes do arithmetic on secret polynomials, and constant-time code at
+the source level is not enough.
+In KyberSlash, a division by a constant in Kyber's reference code and in
+other implementations became, with some compilers, an instruction with
+variable time, and \textcquote{KyberSlash2025}{Kyber secret keys are reliably
+recovered within minutes for KyberSlash2 and a few hours for KyberSlash1},
+although \textcquote[Sec.~1]{KyberSlash2025}{all these implementations are
+carefully designed to be constant-time at the level of source code}.
+In 2024 \textcquote{Purnal2024Clang}{recent versions of Clang (15-18) can
+produce a secret-dependent branch in the Kyber / ML-KEM reference
+implementation}.
+Against power analysis the defence is masking, and it is costly: a
+first-order masked decapsulation was a \textcquote{Bos2021Masking}{factor
+3.5 overhead compared to the unprotected optimized implementation} on a
+Cortex-M4F, and from a single power trace of a masked implementation
+\textcquote{WangDubrova2024}{a full shared key can be recovered with a 91\%
+probability on average}.
+Decryption failures (\cref{ex:failures}) and the re-encryption check of
+the transform (\cref{ex:cca}) are further places where timing can leak.
+That last sentence is our inference from the structure of the schemes,
+not a reported attack.
+
+\paragraph{Sizes in protocols.}
+The cost of the lattice schemes in TLS is mainly bandwidth:
+\textcquote{Demir2026}{server-to-client handshake traffic increases from a
+few kilobytes in classical TLS to roughly 8–15 kB under PQC}.
+Key exchange has moved fast.
+In September 2026 \textcquote{CloudflareVisibility2026}{about 70\% of
+browser-generated traffic hitting Cloudflare's network} used hybrid
+ML-KEM, but \textcquote{CloudflareVisibility2026}{just about 15\% of
+origins that Cloudflare connects to}.
+A measurement of the top million domains found that by March 2026 the
+share negotiating a hybrid group by default had risen
+\textcquote[Sec.~5.1]{Wickramasinghe2026}{further to 49.22\%}, and that
+\textcquote[Sec.~5.1]{Wickramasinghe2026}{we do not observe any successful
+negotiation of PQ signature algorithms}.
+In a certificate chain several signatures and public keys of
+\cref{tab:sizes} add up, and NIST calls the transition of signatures
+urgent \textcquote[Sec.~3]{NISTIR8547}{due to the longer duration and
+greater complexity of the transition process}.
