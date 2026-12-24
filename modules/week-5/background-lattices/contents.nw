@@ -1346,3 +1346,423 @@ argument of theirs\autocite[1]{AharonovRegev2005}.
 So the worst-case problems of cryptography are in the same complexity
 territory as factoring: not believed NP-hard, and believed hard all the
 same.
+
+
+\section{Encryption from noisy equations}
+\label{sec:encryption}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOEncrypt}
+  (\cref{sec:design-encrypt}).
+  \textbf{Variation pattern}: contrast, three times.
+  First the group (\cref{tab:elgamal}): ElGamal and the \acs{LWE} scheme
+  line by line, the shape invariant.
+  Then the noise (\cref{ex:failures}): the scheme invariant, the error
+  width varying.
+  Then the decryption oracle (\cref{ex:cca}): the same crafted
+  ciphertexts, the scheme with and without the transform.
+  The try-first question \cref{ex:derive} asks the reader to build the
+  scheme from ElGamal before seeing it; a cryptographer can do it.
+}%
+The schemes are short once the problem is in place.
+The best way in is to start from the scheme every cryptographer knows.
+
+\begin{frame}
+  \begin{exercise}\label{ex:derive}
+    In ElGamal the public key is $h = g^x$, and a ciphertext is
+    $(g^r, h^r m)$.
+    Replace the group by noisy linear equations: the public key is
+    $(\matr{A}, \vect{b} = \matr{A}\vect{s} + \vect{e})$ with small
+    $\vect{s}$ and $\vect{e}$.
+    What should a ciphertext of one bit be, and how does the holder of
+    $\vect{s}$ decrypt it?
+  \end{exercise}
+\end{frame}
+
+In ElGamal the sender picks an ephemeral secret $r$, sends $g^r$, and
+masks the message with $h^r = g^{xr}$, which the receiver recomputes from
+$g^r$ and $x$.
+The lattice analogue picks a small ephemeral vector $\vect{r}$, sends
+$\vect{u} = \matr{A}^t\vect{r} + \vect{e}_1$, and masks the bit with
+$\vect{b}^t\vect{r} + e_2$.
+The receiver computes $\vect{s}^t\vect{u}$, which is close to the mask:
+\begin{align*}
+  v - \vect{s}^t\vect{u}
+  &= (\matr{A}\vect{s} + \vect{e})^t\vect{r} + e_2
+     + \mu\lfloor q/2\rfloor
+     - \vect{s}^t(\matr{A}^t\vect{r} + \vect{e}_1) \\
+  &= \mu\lfloor q/2\rfloor
+     + \underbrace{\vect{e}^t\vect{r} + e_2 - \vect{s}^t\vect{e}_1}_{
+       \text{small}},
+\end{align*}
+where $\mu\in\{0,1\}$ is the bit.
+The terms $\vect{s}^t\matr{A}^t\vect{r}$ cancel exactly, as $g^{xr}$
+cancels in ElGamal; what is left is the bit times $\lfloor q/2\rfloor$
+plus a small error, and the receiver rounds: the bit is $1$ if the result
+is closer to $q/2$ than to $0$.
+This is the scheme of Lindner and Peikert\autocite[7]{LindnerPeikert2011},
+written in the sign convention that Kyber uses.
+\Cref{tab:elgamal} puts the two side by side.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    ElGamal and the \acs{LWE} encryption scheme of Lindner and Peikert,
+    line by line.
+    The shape is the same: a public key, an ephemeral key sent with the
+    ciphertext, and a mask that the receiver recomputes.
+    What differs is that the lattice mask is recomputed only
+    approximately, so the message is encoded far from the other values
+    and recovered by rounding.%
+  }[tab:elgamal]
+    \footnotesize
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      & ElGamal & Lindner--Peikert \\
+      \midrule
+      secret key & $x$ & small $\vect{s}$ \\
+      public key & $h = g^x$ &
+        $\matr{A}$, $\vect{b} = \matr{A}\vect{s} + \vect{e}$ \\
+      ephemeral & $r$ & small $\vect{r}$, $\vect{e}_1$, $e_2$ \\
+      ciphertext & $c_1 = g^r$ &
+        $\vect{u} = \matr{A}^t\vect{r} + \vect{e}_1$ \\
+      & $c_2 = h^r\cdot m$ &
+        $v = \vect{b}^t\vect{r} + e_2 + \mu\lfloor q/2\rfloor$ \\
+      decryption & $m = c_2 / c_1^x$ &
+        $\mu = $ round $(v - \vect{s}^t\vect{u})$ \\
+      security & decision DH & decision-\acs{LWE}, twice \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+Regev's original scheme is the same idea in a different form.
+Its public key is $m$ \ac{LWE} samples $(\vect{a}_i, b_i)$, and a bit is
+encrypted as the sum of a random subset of them, with $\lfloor q/2\rfloor$
+added to the second component for a one\autocite[32]{Regev2009}.
+Choosing a random subset is choosing a vector $\vect{r}\in\{0,1\}^m$, so
+Regev's ciphertext is $(\matr{A}^t\vect{r}, \vect{b}^t\vect{r} + \mu\lfloor
+q/2\rfloor)$ without the extra errors.
+Lindner and Peikert make $\vect{r}$ an \ac{LWE} secret instead of a
+subset, add the errors $\vect{e}_1$ and $e_2$ so that the ciphertext is a
+set of \ac{LWE} samples, and take the secret key from the error
+distribution; that lets the matrix be square and much
+smaller\autocite[1--2]{LindnerPeikert2011}.
+
+\subsection{Correctness and decryption failures}
+
+Decryption is correct as long as the accumulated error
+$\vect{e}^t\vect{r} + e_2 - \vect{s}^t\vect{e}_1$ stays below $q/4$ in
+absolute value.
+It is a sum of about $2n$ products of small numbers with random signs, so
+it grows roughly like the square root of $n$ times the square of the
+error width.
+That is the other half of the observation in \cref{sec:noise}: the honest
+user also adds equations, but with small coefficients, and chooses $q$
+large enough for the sum.
+
+The toy scheme below has $n = 32$, $q = 3329$ (the modulus of ML-KEM) and
+encrypts sixteen bits at once, with one column of $\matr{S}$ and of
+$\matr{E}$ per bit, so that $\matr{B} = \matr{A}\matr{S} + \matr{E}$.
+All small values are uniform on $\{-\eta,\dots,\eta\}$.
+It is a toy: the dimension is far too small for security, and there is no
+compression and no transform yet.
+
+<<[[toypke.py]]>>=
+"""Toy LWE encryption in the form of Lindner and Peikert."""
+
+from modq import centred
+
+Q = 3329
+N = 32
+BITS = 16
+ETA = 2
+
+
+def small(rng, k, eta):
+    return [rng.randint(-eta, eta) for _ in range(k)]
+
+
+def keygen(rng, eta=ETA):
+    """Return the public key (A, B) and the secret S, B = A S + E."""
+    A = [[rng.randrange(Q) for _ in range(N)] for _ in range(N)]
+    S = [small(rng, BITS, eta) for _ in range(N)]
+    E = [small(rng, BITS, eta) for _ in range(N)]
+    B = [[(sum(A[i][k] * S[k][j] for k in range(N)) + E[i][j]) % Q
+          for j in range(BITS)] for i in range(N)]
+    return (A, B), S
+
+
+def encrypt(pk, bits, rng, eta=ETA):
+    """Return u = A^t r + e1 and v = B^t r + e2 + bits * (Q // 2)."""
+    A, B = pk
+    r, e1, e2 = small(rng, N, eta), small(rng, N, eta), small(rng, BITS, eta)
+    u = [(sum(A[k][i] * r[k] for k in range(N)) + e1[i]) % Q
+         for i in range(N)]
+    v = [(sum(B[k][j] * r[k] for k in range(N)) + e2[j] + bits[j] * (Q // 2))
+         % Q for j in range(BITS)]
+    return u, v
+
+
+def decrypt(S, ct):
+    """Round v - S^t u: a bit is 1 if it is closer to Q/2 than to 0."""
+    u, v = ct
+    d = [centred(v[j] - sum(S[k][j] * u[k] for k in range(N)), Q)
+         for j in range(BITS)]
+    return [int(abs(x) > Q // 4) for x in d]
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Decryption failures as the noise grows]
+    \label{ex:failures}
+    The program encrypts random messages with one key per width $\eta$
+    and counts the wrong bits:
+<<[[failures.py]]>>=
+"""How often the toy scheme decrypts a bit wrongly, per error width."""
+
+import random
+
+from toypke import BITS, decrypt, encrypt, keygen
+
+TRIALS = 200
+
+rng = random.Random(7)
+for eta in [2, 6, 10, 14, 20]:
+    pk, S = keygen(rng, eta)
+    wrong = 0
+    for _ in range(TRIALS):
+        m = [rng.randrange(2) for _ in range(BITS)]
+        c = decrypt(S, encrypt(pk, m, rng, eta))
+        wrong += sum(a != b for a, b in zip(m, c))
+    print(f"eta={eta:2}: {wrong:4} of {TRIALS * BITS} bits wrong")
+@
+    \runpython[showcommand, chdir]{examples/failures.py}
+  \end{example}
+\end{frame}
+
+With $\eta = 2$ no bit is wrong; from $\eta = 10$ some are, and at
+$\eta = 20$ decryption is little better than guessing.
+The error width is pulled from two sides.
+Security wants it large, since small errors make \ac{LWE} easier
+(\cref{ex:arora-ge}, and the gap that the attack of \cref{ex:primal}
+uses).
+Correctness wants it small.
+Real schemes choose the parameters so that a failure is very rare but
+not impossible: FIPS~203 gives the decapsulation failure rates of ML-KEM
+as $2^{-138.8}$, $2^{-164.8}$ and $2^{-174.8}$ for the three parameter
+sets\autocite[Table~1]{FIPS203}.
+Failures are not only an inconvenience.
+A ciphertext that fails to decrypt tells its maker something about the
+secret key, and the Kyber designers discuss attacks that exploit
+failures\autocite[Sec.~5.5]{KyberSpec}.
+
+\subsection{Security against passive attackers}
+
+The scheme is \ac{IND-CPA} secure if decision-\ac{LWE} is hard, and the
+proof is two game hops\autocite[9, Theorem~3.2]{LindnerPeikert2011}.
+
+\begin{description}
+\item[Game 0] The real \ac{IND-CPA} game: the adversary gets
+  $(\matr{A}, \vect{b})$ and an encryption $(\vect{u}, v)$ of $\mu_\beta$
+  for a random $\beta$, and guesses $\beta$.
+\item[Game 1] The public key $\vect{b}$ is replaced by a uniform vector.
+  The difference is the advantage of a distinguisher for decision-\ac{LWE}
+  with secret $\vect{s}$, matrix $\matr{A}$ and $n$ samples.
+\item[Game 2] The ciphertext $(\vect{u}, v - \mu_\beta\lfloor q/2\rfloor)$
+  is replaced by a uniform vector.
+  Now $\begin{pmatrix}\vect{u}\\ v - \mu_\beta\lfloor q/2\rfloor
+  \end{pmatrix} = \begin{pmatrix}\matr{A}^t\\ \vect{b}^t\end{pmatrix}
+  \vect{r} + \begin{pmatrix}\vect{e}_1\\ e_2\end{pmatrix}$ with a uniform
+  matrix, after Game 1: these are $n+1$ \ac{LWE} samples with secret
+  $\vect{r}$, and the difference is again a decision-\ac{LWE} advantage.
+  In Game 2 the ciphertext is independent of $\beta$, so the advantage is
+  zero.
+\end{description}
+
+The point to notice is the step from Game 1 to Game 2.
+It needs the public key to be uniform, because the matrix of the second
+\ac{LWE} instance contains it; that is why the first hop comes first.
+By our own reading, the proof uses the adversary only as a black box, once,
+without rewinding or random oracles, so it holds against a quantum
+adversary as well, provided that decision-\ac{LWE} is hard for quantum
+algorithms.
+
+\subsection{Why passive security is not enough}
+
+An \ac{IND-CPA} scheme may still fall to an attacker who can ask for
+decryptions, and this one falls completely.
+
+\begin{frame}
+  \begin{exercise}\label{ex:predict-cca}
+    Suppose you can submit ciphertexts $(\vect{u}, v)$ of your choice and
+    learn the decrypted bits.
+    Which ciphertexts would you send to learn the secret $\matr{S}$, and
+    how many would you need?
+  \end{exercise}
+\end{frame}
+
+Take $\vect{u} = \vect{e}_k$, the $k$-th unit vector, and every entry of
+$\vect{v}$ equal to $t$.
+Then the $j$-th bit decrypts $t - S_{kj}$, and the output bit flips from
+$0$ to $1$ exactly when $t - S_{kj}$ passes $q/4$.
+Stepping $t$ through the few values around $\lfloor q/4\rfloor$ finds every
+entry of row $k$ at once.
+With $n = 32$ rows and six values of $t$, $192$ decryptions give the whole
+key.
+
+That this works is no defect of the toy.
+The ciphertexts are not encryptions of anything; the attack only needs the
+decryption algorithm to answer them.
+The standard remedy is the Fujisaki--Okamoto transform, which turns the
+scheme into a \ac{KEM}.
+Encapsulation picks a random message $m$ and derives the encryption
+randomness from it with a hash, $\mathit{coins} = G(m, \mathit{pk})$, so
+that the ciphertext is a deterministic function of $m$.
+Decapsulation decrypts to $m'$, encrypts $m'$ again with
+$G(m', \mathit{pk})$, and accepts only if the result is the ciphertext it
+received.
+A ciphertext that the attacker crafted fails this check unless the
+attacker knew its message, in which case decrypting it teaches nothing.
+On rejection ML-KEM does not return an error but a key derived from a
+secret value $z$ and the ciphertext, the so-called implicit rejection, so
+that the answer looks the same as for an accepted
+ciphertext\autocite[Algorithm~18]{FIPS203}.
+The transform is generic, and the module below takes the encryption and
+decryption algorithms as arguments, so that \cref{sec:standards} can
+reuse it.
+
+<<[[fo.py]]>>=
+"""A toy Fujisaki-Okamoto transform over any deterministic encryption."""
+
+import hashlib
+import random
+
+
+def H(*parts):
+    """Hash any printable values to 32 bytes."""
+    return hashlib.sha3_256(repr(parts).encode()).digest()
+
+
+def coins(m, pk):
+    """The encryption randomness, derived from the message."""
+    return random.Random(H("G", m, pk))
+
+
+def encaps(pk, encrypt, rng, bits):
+    """Return a key and a ciphertext for a random message of `bits` bits."""
+    m = [rng.randrange(2) for _ in range(bits)]
+    return H("K", m, pk), encrypt(pk, m, coins(m, pk))
+
+
+def decaps(pk, sk, z, ct, encrypt, decrypt):
+    """Decrypt, re-encrypt and compare; reject implicitly with z."""
+    m = decrypt(sk, ct)
+    if encrypt(pk, m, coins(m, pk)) == ct:
+        return H("K", m, pk)
+    return H("J", z, ct)
+@
+
+The program runs the attack twice with the same crafted ciphertexts.
+The first time the oracle is plain decryption.
+The second time it is decapsulation, and the attacker sees only the keys
+it returns; the program checks whether any of them is the key of an honest
+encapsulation, which is what acceptance would mean.
+
+\begin{frame}[fragile]
+  \begin{example}[The same queries, with and without the transform]
+    \label{ex:cca}
+    The attack recovers the key from plain decryption, and decapsulation
+    accepts none of its ciphertexts:
+<<[[cca.py]]>>=
+"""Key recovery with a decryption oracle, and the same queries after FO."""
+
+import random
+
+import fo
+from toypke import BITS, ETA, N, Q, decrypt, encrypt, keygen
+
+
+def crafted():
+    """The queries: u a unit vector, v = (t, ..., t) around Q / 4."""
+    for k in range(N):
+        for t in range(Q // 4 - ETA, Q // 4 + ETA + 2):
+            yield k, t, ([int(i == k) for i in range(N)], [t] * BITS)
+
+
+def recover(answers):
+    """The first t for which bit j is 1 gives S[k][j] = t - (Q // 4 + 1)."""
+    S = [[None] * BITS for _ in range(N)]
+    for k, t, bits in answers:
+        for j in range(BITS):
+            if S[k][j] is None and bits[j]:
+                S[k][j] = t - (Q // 4 + 1)
+    return S
+
+
+rng = random.Random(8)
+pk, S = keygen(rng)
+answers = [(k, t, decrypt(S, ct)) for k, t, ct in crafted()]
+print("queries:", len(answers), "key recovered:", recover(answers) == S)
+assert recover(answers) == S
+
+z = rng.randbytes(32)
+key, ct = fo.encaps(pk, encrypt, rng, BITS)
+assert fo.decaps(pk, S, z, ct, encrypt, decrypt) == key
+keys = [fo.decaps(pk, S, z, c, encrypt, decrypt) for _, _, c in crafted()]
+accepted = sum(k == fo.H("K", decrypt(S, c), pk)
+               for k, (_, _, c) in zip(keys, crafted()))
+print("after FO: crafted ciphertexts accepted:", accepted, "of", len(keys))
+assert accepted == 0
+@
+    \runpython[showcommand, chdir]{examples/cca.py}
+  \end{example}
+\end{frame}
+
+The transform makes the toy a toy \ac{KEM}, and the toy still differs
+from the real one.
+Its message has sixteen bits, so an attacker could simply try all of
+them, while ML-KEM's has $256$; its hash-derived randomness uses Python's
+random-number generator seeded with SHA3, which is not a cryptographic
+construction; and the real decapsulation derives the key and the
+randomness together from the message and a hash of the encapsulation
+key\autocite[Algorithm~18]{FIPS203}.
+
+The security of the transform is a theorem in the random-oracle model:
+an \ac{IND-CPA} scheme with rare decryption failures becomes an
+\ac{IND-CCA} \ac{KEM}.
+The proofs for quantum adversaries must model the hash functions as
+quantum random oracles, which the adversary can query in superposition,
+and the bounds for Kyber are not tight there.
+The Kyber designers' bound for a quantum adversary making $q_{\mathrm{RO}}$
+oracle queries contains the terms
+$4q_{\mathrm{RO}}\sqrt{\mathrm{Adv}^{\mathrm{mlwe}}}$ and
+$8q_{\mathrm{RO}}^2\delta$, where $\delta$ is the failure probability,
+and they write that it \textcquote[20]{KyberSpec}{can only serve as an
+asymptotic indication of Kyber.CCAKEM's CCA-security in the quantum
+random oracle model}.
+That is one reason why the failure probability is kept so far below the
+security level.
+
+\subsection{No drop-in Diffie--Hellman}
+
+ElGamal comes from Diffie--Hellman, and the side-by-side table may
+suggest that the lattice scheme gives a lattice Diffie--Hellman.
+It does not, at least not with the same efficiency.
+In Diffie--Hellman both parties compute the same group element $g^{xy}$.
+In the lattice version each party ends with $\vect{s}_A^t\matr{A}
+\vect{s}_B$ plus a different small error, so the two values agree only
+approximately, and rounding them may give different bits.
+Interactive protocols repair this.
+In a \ac{KEM} the sender chooses the bit and sends it masked, as above;
+in the reconciliation of Peikert, used in NewHope, one party sends a short
+hint that lets both derive the same key from the approximately agreed
+value\autocite[329]{AlkimEtAl2016NewHope}.
+Either way, one party's message depends on the other's, so the protocol is
+not non-interactive in the way that Diffie--Hellman is.
+A non-interactive lattice key exchange does exist, but needs parameters
+that make the two values agree with overwhelming probability; Swoosh, a
+2024 design based on module-\ac{LWE}, has public keys of about
+220 KB\autocite[487]{GajlandEtAl2024Swoosh}, against 1184 bytes for an ML-KEM-768
+encapsulation key\autocite[Table~3]{FIPS203}.
+So ML-KEM replaces Diffie--Hellman as a key-establishment mechanism in
+protocols such as TLS, but not as a drop-in replacement wherever the
+non-interactive property is used.

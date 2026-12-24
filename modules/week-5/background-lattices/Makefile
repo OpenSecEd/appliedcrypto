@@ -53,6 +53,10 @@ EXAMPLES+=	examples/arora_ge.py
 EXAMPLES+=	examples/lattice.py
 EXAMPLES+=	examples/bases.py
 EXAMPLES+=	examples/primal.py
+EXAMPLES+=	examples/toypke.py
+EXAMPLES+=	examples/failures.py
+EXAMPLES+=	examples/fo.py
+EXAMPLES+=	examples/cca.py
 
 contents.tex: contents.nw
 
