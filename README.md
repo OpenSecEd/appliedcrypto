@@ -12,12 +12,13 @@ this README, there are the sources for the material.
 
 The recommended order for the lectures:
 
-  1. intro
-  2. shared-key
-  3. one-way
-  4. pub-key
-  5. zkp-smc
-  6. sidechannels
+  1. `modules/week-1/lecture-intro`
+  2. `modules/week-1/lecture-ciphers`
+  3. `modules/week-2/lecture-hash-functions`
+  4. `modules/week-2/lecture-asymmetric-crypto`
+  5. `modules/week-2/lecture-applied-hash`
+  6. `modules/week-3/lecture-zk`
+  7. `sidechannels`
 
 
 ## File Structure and Building

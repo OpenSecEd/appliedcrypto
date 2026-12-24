@@ -2,7 +2,7 @@ SUBDIR+=	modules
 #SUBDIR+= 	shared-key
 SUBDIR+= 	sidechannels
 
-SUBDIR+= 	labs
+SUBDIR+= 	labs/spuriouslab
 
 #SUBDIR+=	cryptoproofs
 

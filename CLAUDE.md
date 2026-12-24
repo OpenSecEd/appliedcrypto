@@ -9,8 +9,9 @@ code in this repository.
 # Initialize submodules (required before first build)
 git submodule update --recursive --init
 
-# Build all modules from repository root
-make
+# Build everything from the repository root (plain `make` only enters
+# modules/overview)
+make all
 
 # Build a specific lecture module
 cd modules/week-1/lecture-intro && make
@@ -67,10 +68,12 @@ modules/
 └── week-labweek/       # Laboratory week
 ```
 
-**Legacy Topic Modules** (migration source, still functional):
-- `intro/` - Introduction to cryptography
-- `shared-key/` - Symmetric key encryption (ciphers)
-- `sidechannels/` - Side-channel attacks
+**Legacy Topic Modules** (migration source):
+- `intro/` - Introduction to cryptography (can't be built any more; replaced
+  by `modules/week-1/lecture-intro`)
+- `shared-key/` - Symmetric key encryption (can't be built any more; replaced
+  by `modules/week-1/lecture-ciphers`)
+- `sidechannels/` - Side-channel attacks (still built)
 
 **Supporting Directories**:
 - `project/` - Student assignments (INL1Written scenario problems)
