@@ -37,6 +37,9 @@ the following from this round of the course in the research:
   and oral presentations, with the feedback you were given, and your grade
   in the course.
 
+Some quiz questions exist in two versions that test the same thing. Chance
+decides which one you get, whether you participate or not.
+
 Work that you handed in jointly with others is used only if all of you have
 said yes. A peer review is used only if both the reviewer and the author of
 the reviewed text have said yes.
@@ -84,7 +87,9 @@ here.
 - You could still be recognised from what you wrote. We therefore protect what
   we fetch as personal data, and don't publish it.
 - **Everything is anonymous in publications.** Results are published for
-  groups, and quotations only when they can't be traced to you.
+  groups, and quotations only when they can't be traced to you. If something
+  occurs with fewer than five students, such as a misunderstanding, we may
+  write that we saw it, but not how many they were.
 - Texts may be analysed with the help of a language model (AI). That
   happens only after they have been anonymised, so no personal data is sent
   to the model.
@@ -122,4 +127,4 @@ protection officer (dataskyddsombud@kth.se). You also have the right to
 lodge a complaint with the Swedish Authority for Privacy Protection,
 Integritetsskyddsmyndigheten (imy.se).
 
-*Version 2026-12-23.*
+*Version 2026-12-24.*
