@@ -148,22 +148,22 @@
 \begin{frame}
   \begin{definition}[Preimage resistance]
     \begin{description}
-      \item[Input] hash function~\(H\), value~\(y\).
-      \item[Output] Any \(x\) such that \(H(x) = y\).
+      \item[Given] a hash function~\(H\) and \(y = H(x)\) for a random \(x\).
+      \item[Hard to find] any \(x'\) such that \(H(x') = y\).
     \end{description}
   \end{definition}
 
   \begin{definition}[Second preimage resistance]
     \begin{description}
-      \item[Input] hash function~\(H\), value \(x\).
-      \item[Output] Any value \(x'\) such that \(H(x) = H(x')\).
+      \item[Given] a hash function~\(H\) and a random \(x\).
+      \item[Hard to find] any \(x' \neq x\) such that \(H(x') = H(x)\).
     \end{description}
   \end{definition}
 
   \begin{definition}[Collision resistance]
     \begin{description}
-      \item[Input] hash function~\(H\).
-      \item[Output] Any two \(x, x'\) such that \(H(x) = H(x')\).
+      \item[Given] a hash function~\(H\).
+      \item[Hard to find] any two \(x \neq x'\) such that \(H(x) = H(x')\).
     \end{description}
   \end{definition}
 \end{frame}
@@ -193,7 +193,9 @@
     \begin{itemize}
       \item We can prove similar results for second-preimage and collision 
         resistance.
-      \item Collision resistance implies the other two.
+      \item Collision resistance implies second-preimage resistance.
+      \item If \(H\) also compresses a lot, second-preimage resistance implies 
+        preimage resistance.\footfullcite[Sect.~8.11.1]{BonehShoup2023}
     \end{itemize}
   \end{remark}
 \end{frame}
@@ -381,6 +383,59 @@
 
   \begin{remark}
     This is proven secure by \textcite{HMAC}!
+  \end{remark}
+\end{frame}
+
+\begin{frame}
+  \begin{definition}[{\Acl{MAC}, 
+    \acs{MAC}\footfullcite[Sect.~6.1]{BonehShoup2023}}]
+    Alice and Bob share a secret key \(k\).
+    \begin{description}
+      \item[Make] From \(k\) and a message \(m\), compute a \emph{tag} 
+        \(t\).
+      \item[Check] From \(k\), \(m\) and \(t\), accept or reject.
+    \end{description}
+    The tag is \emph{valid} for \(m\) if the check accepts it.
+  \end{definition}
+
+  \pause{}
+
+  \begin{definition}[Secure \acs{MAC}]
+    Eve doesn't have \(k\).
+    Even if she can get tags for messages that she chooses, it is infeasible 
+    for her to make a valid tag for any other message.
+  \end{definition}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}
+    \begin{itemize}
+      \item Alice and Bob share the key of a secure \ac{MAC}.
+      \item Bob gets \enquote{Pay the invoice} with a valid tag.
+      \item What does Bob know now?
+        What doesn't he know?
+    \end{itemize}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{solution}
+    \begin{description}
+      \item[Shown] Somebody who has the key has made a tag for exactly this 
+        message.
+    \end{description}
+  \end{solution}
+
+  \pause{}
+
+  \begin{remark}[What the tag alone doesn't show]
+    \begin{description}
+      \item[Who] Alice and Bob can both make it.
+        Bob knows that he didn't, but he can't prove that to 
+        others.\footfullcite[Ch.~13]{BonehShoup2023}
+      \item[When] Eve can send an old message and its tag again.
+      \item[Secrecy] The tag doesn't hide the message.
+    \end{description}
   \end{remark}
 \end{frame}
 

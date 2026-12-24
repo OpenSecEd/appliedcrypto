@@ -164,24 +164,28 @@
   \only<article>{%
     Try-first discussion:
 
-    \emph{Hiding} looks good for the same reason as in the hash+randomness scheme:
-    without knowing the fresh key \(r\), Alice cannot check a message guess \(m_0\)
-    by herself.
+    It depends on the \ac{MAC}.
+    That a \ac{MAC} is secure means that somebody \emph{without} the key can't 
+    make a valid tag for a new message.
+    That says nothing about Eve, since she chooses the key.
 
-    \emph{Binding} is more subtle. If \(\Mac\) is a secure MAC (unforgeable under
-    chosen-message attack), then after committing with \(t = \Mac[r][m]\), Eve
-    should not be able to later open the same \(t\) to a different message \(m'\neq
-    m\): that would require producing a valid tag for a new message under the same
-    secret key \(r\).
+    \emph{Binding}: Eve looks for another pair \((m', r')\) with
+    \(\Mac[r'][m'] = t\).
+    With AES-CMAC, a standardized \ac{MAC}, she can compute one directly: she 
+    knows the key, so she can decrypt with AES and solve for the last block of 
+    \(m'\).
+    She can choose the other blocks as she likes.
+    With \ac{HMAC}, such a pair gives a collision in the hash function, so 
+    \ac{HMAC} binds if the hash function is collision resistant.
 
-    But note the caveat: in this commitment protocol, the verifier sees only one
-    tag (on one message) and learns \(r\) only at the end. So we never need
-    \emph{multi-use} security or many-message authentication; a one-time or standard
-    MAC is enough here.
+    \emph{Hiding}: unforgeability isn't enough here either.
+    A \ac{MAC} that adds the whole message to its tag is as hard to forge as 
+    before, but hides nothing.
+    We need that the tag looks random to those who don't have the key.
 
-    Practical note: this construction is essentially a \emph{message authentication}
-    problem in disguise; in practice one can also implement commitments using a
-    secret AEAD/MAC key that is revealed only at opening.
+    The same warning holds for encryption: to send a ciphertext now and the key 
+    later isn't always binding, not even with a secure 
+    cipher~\footfullcite[Remark 8.1]{BonehShoup2023}.
   }
 \end{frame}
 
@@ -193,9 +197,25 @@
     Later, Eve reveals \((m,r)\). Alice checks \(\Mac[r][m] \stackrel?= t\).
   \end{block}
   \begin{description}
-    \item[Hiding] Alice cannot test guesses without knowing \(r\).
-    \item[Binding] Eve cannot easily find \(m'\neq m\) with the same tag.
+    \item[AES-CMAC] Not binding: Eve knows \(r\) and can compute an \(m'\neq m\) 
+      with the same tag.
+    \item[\acs{HMAC}] Binding, if the hash function is collision resistant.
   \end{description}
+
+  \begin{remark}
+    A secure \ac{MAC} stops those who \emph{don't} have the key.
+    Eve chose it.
+  \end{remark}
+
+  \ltnote{%
+    \textbf{Variation pattern}: Contrast.
+    \textbf{What varies}: the \ac{MAC}, one built on a block cipher and one on 
+    a hash function.
+    \textbf{What stays invariant}: the protocol, and that both are secure as
+    \acp{MAC}.
+    The misconception we target is that a secure primitive is secure for 
+    every use.
+  }
 \end{frame}
 
 \begin{frame}

@@ -70,3 +70,26 @@
   doi     = {10.1561/3300000030},
   url     = {https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf}
 }
+
+% === provenance: BonehShoup2023 ===
+% CLAIM: Sending a ciphertext now and the key later is not always binding, not
+%   even with a secure cipher.
+% FOUND-VIA: known item, the textbook's own page (toc.cryptobook.us)
+% PICKED: textbook with the definition of commitments and this warning.
+% QUOTE (Remark 8.1): "The commitment scheme is clearly hiding, because the
+%   cipher is semantically secure, so this is not where the problem lies.
+%   However, the scheme may not be binding, and this breaks security."
+% VERIFIED: full-text (section 8.12). That AES-CMAC does not bind is our own
+%   result: with a chosen key, another message with the same tag was computed
+%   in 1000 of 1000 trials. That HMAC binds follows from its definition: equal
+%   tags for two messages give a collision in the outer or the inner hash.
+% COUNTER: none made; the claim is that it can fail, and the remark gives the
+%   one-time pad as an example.
+% DATE: 2026-12-24
+@book{BonehShoup2023,
+  author       = {Boneh, Dan and Shoup, Victor},
+  title        = {A Graduate Course in Applied Cryptography},
+  edition      = {Version 0.6},
+  year         = {2023},
+  url          = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
