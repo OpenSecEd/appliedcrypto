@@ -1,0 +1,780 @@
+\mode*
+
+\section{The short answer, and a map}
+\label{sec:map}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: all of them, from
+  \cref{QuantumLOAmplitudes} to \cref{QuantumLOMachines}.
+
+  The whole comes before the parts (\cref{sec:design-order}): the
+  reader gets the verdict on each primitive before any mechanism, so
+  that every later section answers a question the reader already holds.
+  The table is the one place where all the speed-ups stand side by
+  side; the sections then open its rows one at a time.
+}%
+A cryptographer asks two things about quantum computers: what they
+break, and why that and not the rest.
+The first question has a short answer, given in this section.
+The second needs a model of computation, and most of the chapter builds
+it.
+
+\paragraph{What breaks.}
+A large quantum computer with error correction would factor integers
+and compute discrete logarithms in polynomial time.
+That is Shor's algorithm.\autocite{Shor1997,Cai2024}
+It works for elliptic curves too.\autocite{ProosZalka2003,RoettelerEtAl2017}
+So RSA, finite-field and elliptic-curve Diffie-Hellman, ElGamal,
+DSA, Schnorr and ECDSA all fall to the same machine, and so do the
+short zero-knowledge proofs built on pairings.\autocite{BenSasson2019}
+Larger keys are not a realistic way out.\autocite{RoettelerEtAl2017}
+
+\paragraph{What does not break.}
+For a block cipher the best known quantum attack is a generic search,
+Grover's algorithm.
+It finds a key among $2^n$ in about $2^{n/2}$ evaluations of the
+cipher,\autocite{Grover1996} no algorithm that treats the cipher as a
+black box does better,\autocite{BBBV1997,Zalka1999} and the search
+parallelises badly.\autocite{Zalka1999}
+\Ac{NIST} answers no to the question whether \ac{AES} keys must be
+doubled.\autocite{NISTPQCFAQ}
+For hash functions the square root applies to preimages; for collisions
+the quantum algorithm with fewer queries is not cheaper than classical
+search once its hardware is counted.\autocite{BHT1998,Bernstein2009}
+
+\paragraph{What is believed.}
+Quantum computers are not believed to solve NP-complete problems
+efficiently, but that is not proved.\autocite[Sec.~13.2]{deWolf2026}
+Post-quantum cryptography rests on problems, most of them about
+lattices, for which no efficient quantum algorithm is known.
+That is a belief of the same kind as the classical belief that
+factoring is hard.
+In November 2026 a quantum algorithm for structured lattices was
+published; it is far slower than known attacks at the sizes in
+use.\autocite{Anthropic2026Lattices,CIRG2026Lattices}
+
+\Cref{tab:map} puts these rows together, with the section that opens
+each of them.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The short answer.
+    For each problem, the quantum algorithm that this chapter derives,
+    its cost, and what follows for the cryptography built on it.
+    \enquote{Polynomial} is in the size of the input, $\log N$;
+    $n$ is the number of key or output bits.
+    The classical side is the best algorithm publicly known, which is
+    not a proof of hardness.
+  }[tab:map]
+    \small
+    \begin{tabular}{>{\raggedright}p{0.2\linewidth}
+                    >{\raggedright}p{0.22\linewidth}
+                    >{\raggedright\arraybackslash}p{0.36\linewidth}}
+      \toprule
+      Problem & Quantum algorithm & What follows \\
+      \midrule
+      Factoring, discrete logarithms, also on curves
+        & Shor, polynomial time (\cref{sec:shor})
+        & RSA, Diffie-Hellman, ElGamal, Schnorr, ECDSA and pairing-based
+          proofs break \\
+      Searching $2^n$ keys
+        & Grover, about $2^{n/2}$ evaluations (\cref{sec:grover})
+        & \ac{AES} stays usable; parallel search gains only the
+          square root of the number of machines \\
+      Preimage of an $n$-bit hash
+        & Grover, about $2^{n/2}$
+        & the same square root \\
+      Collision of an $n$-bit hash
+        & about $2^{n/3}$ queries, with as much memory
+        & no gain over classical search when hardware is counted \\
+      Hidden periods in keyed devices
+        & Simon, $O(n)$ queries (\cref{sec:queries})
+        & breaks some modes only if the device answers queries in
+          superposition \\
+      NP-complete problems
+        & no more than Grover's square root known
+          (\cref{sec:limits})
+        & believed hard, not proved \\
+      Lattice problems
+        & no efficient algorithm known (\cref{sec:hsp,sec:limits})
+        & the basis of post-quantum cryptography, as a belief \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\paragraph{The one idea.}
+The rest of the chapter explains these rows from one idea.
+A quantum computer is a probabilistic computer in which the
+probabilities are replaced by \emph{amplitudes}: numbers that can be
+negative, or complex, and therefore can cancel.
+A computation is a sequence of steps that make amplitudes cancel on
+wrong answers and add up on right ones.
+Where a problem has a structure that lets us arrange this, as a hidden
+period has, the gain can be exponential.
+Where it has none, as an unstructured key space has, the gain is a
+square root, and that is proved.
+
+\paragraph{The route.}
+\Cref{sec:amplitudes} replaces probabilities by amplitudes on a single
+bit, and \cref{sec:qubits} extends this to many bits, with a small
+simulator that runs every example later.
+\Cref{sec:queries} shows what one query on a superposition gives, and
+what it does not, ending with Simon's algorithm and its use against
+symmetric constructions.
+\Cref{sec:shor} derives Shor's algorithms, \cref{sec:hsp} puts them
+under the roof of the \ac{HSP} and shows where the roof ends, and
+\cref{sec:grover} treats Grover's algorithm.
+\Cref{sec:limits} says what quantum computers are not believed to do,
+and \cref{sec:machines} what is known about building one.
+\Cref{sec:questions} collects questions that students may ask.
+
+\section{From probabilities to amplitudes}
+\label{sec:amplitudes}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOAmplitudes}.
+
+  Critical aspects (\cref{sec:design-amplitudes}): an amplitude is not
+  a probability, it can cancel; a measurement gives one outcome and
+  destroys the rest; a relative phase matters and a global phase does
+  not.
+
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the kind of number in the matrix, non-negative
+  probabilities in \cref{ex:coin-flip} against signed amplitudes in
+  \cref{ex:hadamard}.
+  \textbf{What stays invariant}: the shape of the step, the starting
+  bit and the question asked of it, what two steps give.
+  The try-first question in \cref{ex:undo-coin} is one a cryptographer
+  can settle with two lines of algebra, and the impossibility it finds
+  is what the negative entry then removes.
+}%
+We start with one bit and a machine that may flip coins.
+This is a computer every cryptographer knows: the adversary in a
+security game is one.
+Its state after some steps is a probability distribution, so for one
+bit it is a vector $(p_0, p_1)$ with non-negative entries that sum to
+one.
+A step that may depend on coin flips is a matrix that maps such vectors
+to such vectors: a stochastic matrix, whose columns are distributions.
+Flipping a fair coin into the bit, whatever it held, is the step
+\begin{equation*}
+  C = \frac{1}{2}
+  \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}.
+\end{equation*}
+
+\begin{frame}
+  \begin{exercise}[A step that undoes a coin flip]\label{ex:undo-coin}
+    The bit starts as a certain 0, the vector $(1, 0)$.
+    Is there a stochastic matrix $M$ such that one step of $M$ makes the
+    bit a fair coin, $(1/2, 1/2)$, and a second step of the same $M$
+    makes it a certain 0 again?
+  \end{exercise}
+\end{frame}
+
+There is none.
+The first step fixes the first column of $M$: $M(1, 0)^\top$ is that
+column, so it is $(1/2, 1/2)^\top$.
+Write the second column as $(c, 1 - c)^\top$ with $0 \le c \le 1$.
+The second step gives
+$M(1/2, 1/2)^\top = (1/4 + c/2,\; 3/4 - c/2)^\top$,
+and for that to be $(1, 0)^\top$ we need $c = 3/2$, which is not a
+probability.
+A random step cannot make a fair coin certain again: a distribution
+that is spread out stays spread out, whatever stochastic matrix comes
+next.
+(The algebra is our own; it is the two-line case of the fact that a
+column-stochastic matrix maps the uniform vector to an average of its
+columns.)
+
+Now allow one entry to be negative, and scale the matrix so that it
+keeps the sum of \emph{squares} instead of the sum of entries:
+\begin{equation*}
+  H = \frac{1}{\sqrt{2}}
+  \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}.
+\end{equation*}
+This is the Hadamard gate.
+\Cref{ex:coin-flip,ex:hadamard} apply each matrix twice to the same
+starting bit.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Two steps of each matrix]\label{ex:coin-flip}
+    The program applies $C$ and $H$ once and twice to the vector
+    $(1, 0)$, and prints the vectors.
+<<[[coin.py]]>>=
+import numpy as np
+
+coin = np.array([[1, 1], [1, 1]]) / 2
+hadamard = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+start = np.array([1, 0])
+
+for name, step in [("coin", coin), ("H", hadamard)]:
+    once = step @ start
+    twice = step @ once
+    print(f"{name:4}  once {once.round(3)}  twice {twice.round(3)}")
+    <<check the two runs>>
+@
+    \runpython[showcommand, chdir]{examples/coin.py}
+  \end{example}
+\end{frame}
+
+The program checks what it prints, so the build fails if the numbers
+change:
+
+<<check the two runs>>=
+if name == "coin":
+    assert np.allclose(twice, [0.5, 0.5])
+else:
+    assert np.allclose(twice, [1, 0])
+@
+
+After one step the two vectors differ only in what the numbers mean.
+The coin gives $(0.5, 0.5)$, two probabilities.
+The Hadamard gate gives $(0.707, 0.707)$, two amplitudes, and the
+probability of each outcome is the square, again $0.5$.
+If we looked at the bit now we could not tell the two machines apart.
+After the second step they differ: the coin is still fair, and the
+Hadamard gate has made the bit a certain 0.
+
+\begin{frame}
+  \begin{example}[Where the 1 went]\label{ex:hadamard}
+    Write $\ket{0}$ and $\ket{1}$ for the vectors $(1, 0)$ and $(0, 1)$.
+    One step of $H$ gives
+    $\frac{1}{\sqrt{2}}\ket{0} + \frac{1}{\sqrt{2}}\ket{1}$.
+    The second step sends $\ket{0}$ to
+    $\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and $\ket{1}$ to
+    $\frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$, so the state becomes
+    \begin{equation*}
+      \tfrac{1}{2}(\ket{0} + \ket{1}) + \tfrac{1}{2}(\ket{0} - \ket{1})
+      = \ket{0}.
+    \end{equation*}
+  \end{example}
+\end{frame}
+
+The two paths that lead to $\ket{1}$ carry the amplitudes $+1/2$ and
+$-1/2$, and they cancel.
+The two paths to $\ket{0}$ carry $+1/2$ each, and they add.
+\Textcite[Sec.~1.4]{deWolf2026} puts it this way:
+\textcquote[Sec.~1.4]{deWolf2026}{The positive and negative amplitudes
+for $\ket{1}$ have canceled each other out! This effect is called
+interference}.
+With probabilities, two paths to the same outcome can only add, which
+is why \cref{ex:undo-coin} has no solution.
+Everything a quantum computer does that a probabilistic one cannot
+comes from this cancellation: in de Wolf's words,
+\textcquote[Sec.~1.3]{deWolf2026}{quantum states are much more powerful
+than distributions, because amplitudes may have negative (or even
+complex) parts which can lead to interference effects. Amplitudes only
+become probabilities when we square them.}
+
+\subsection{Measurement}
+
+Looking at the bit is a measurement, and it is the only way to get
+anything out.
+The rule for it is \emph{Born's rule}: a state with amplitudes
+$\alpha_j$ gives outcome $j$ with probability $|\alpha_j|^2$, and
+afterwards the state is $\ket{j}$.
+De Wolf stresses what is lost:
+\textcquote[Sec.~1.2]{deWolf2026}{observing $\ket{\phi}$
+\enquote{collapses} the quantum superposition $\ket{\phi}$ to the
+classical state $\ket{j}$ that we saw, and all \enquote{information}
+that might have been contained in the amplitudes $\alpha_i$ is gone.}
+So a measurement in the middle of \cref{ex:coin-flip} would have
+turned the Hadamard machine into the coin: after it, the bit is
+$\ket{0}$ or $\ket{1}$, each with probability one half, and the second
+step makes a fair coin of either.
+Every algorithm in this chapter therefore measures at the end, once the
+interference has done its work.
+
+\subsection{Phase}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOAmplitudes}, the
+  aspect of phase (\cref{sec:design-amplitudes}).
+
+  \textbf{Variation pattern}: contrast, then generalisation.
+  \textbf{What varies}: the sign pattern of the amplitudes, $\ket{+}$
+  against $\ket{-}$ (a relative phase), then $\ket{-}$ against
+  $-\ket{-}$ (a global one).
+  \textbf{What stays invariant}: the measured distribution, which is
+  the same in all three, and the one step of $H$ before the second
+  measurement.
+}%
+Amplitudes that give the same probabilities need not be the same
+state.
+The states
+$\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and
+$\ket{-} = \frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$ both give a fair
+coin when measured.
+One step of $H$ tells them apart: it sends $\ket{+}$ to $\ket{0}$ and
+$\ket{-}$ to $\ket{1}$.
+\Cref{ex:phase} measures three states, with and without that step.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Three states that look alike]\label{ex:phase}
+    The program prints the distribution of $\ket{+}$, $\ket{-}$ and
+    $-\ket{-}$ when measured at once, and after one step of $H$.
+<<[[phase.py]]>>=
+import numpy as np
+
+hadamard = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+plus = np.array([1, 1]) / np.sqrt(2)
+minus = np.array([1, -1]) / np.sqrt(2)
+
+for name, state in [("+", plus), ("-", minus), ("minus -", -minus)]:
+    direct = abs(state) ** 2
+    after = abs(hadamard @ state) ** 2
+    print(f"{name:7}  measured now: {direct.round(3)}", end="  ")
+    print(f"after H: {after.round(3)}")
+
+assert np.allclose(abs(plus) ** 2, abs(minus) ** 2)
+assert np.allclose(abs(hadamard @ minus) ** 2, [0, 1])
+assert np.allclose(abs(hadamard @ -minus) ** 2, [0, 1])
+@
+    \runpython[showcommand, chdir]{examples/phase.py}
+  \end{example}
+\end{frame}
+
+The sign between the two amplitudes of $\ket{-}$ is a \emph{relative
+phase}.
+It cannot be seen by measuring, but one more gate turns it into a
+difference that can.
+The sign in front of all of $-\ket{-}$ is a \emph{global phase}, and
+nothing can turn it into anything: the third state behaves as the
+second after every step, since every step is linear.
+\Textcite[Sec.~1.2]{deWolf2026} says that \textcquote[Sec.~1.2]{deWolf2026}{the
+\enquote{global phase} $e^{i\theta}$ has no physical significance.}
+Phases are complex in general, $e^{i\theta}$ rather than $\pm 1$; the
+Fourier transform of \cref{sec:shor} uses them.
+Most algorithms work by writing information into relative phases and
+then turning the phases into amplitudes that can be measured.
+
+\begin{frame}
+  \begin{definition}[A qubit, a gate, a measurement]\label{def:qubit}
+    A \emph{qubit} is a unit vector $\alpha_0\ket{0} + \alpha_1\ket{1}$
+    in $\mathbb{C}^2$, with $|\alpha_0|^2 + |\alpha_1|^2 = 1$.
+    A \emph{gate} is a unitary matrix $U$, one with
+    $U^\dagger U = I$; it keeps the sum of squares and can be undone by
+    $U^\dagger$.
+    A \emph{measurement} gives $j$ with probability $|\alpha_j|^2$ and
+    leaves the state $\ket{j}$.
+  \end{definition}
+\end{frame}
+
+The definition is the probabilistic bit with one change, the kind of
+number, and the condition that keeps the numbers meaningful changes
+with it: from columns that sum to one to a matrix that keeps the
+length of the vector.
+Unitary matrices are invertible, so every gate can be undone; a
+stochastic matrix such as $C$ cannot.
+That will matter in \cref{sec:qubits}, when a quantum computer has to
+compute an ordinary function.
+
+\section{Many qubits}
+\label{sec:qubits}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOCircuits}.
+
+  Critical aspects (\cref{sec:design-circuits}): $n$ qubits are $2^n$
+  amplitudes, and some of these states are not made of $n$ separate
+  qubits; a classical function must be computed reversibly; garbage
+  left behind destroys interference; a state cannot be copied.
+
+  The simulator is written once here and used by every later program,
+  so that the reader meets each later algorithm as a few lines on top
+  of a tool already understood.
+}%
+Two probabilistic bits have four outcomes, so their state is a
+distribution on four values.
+Two qubits likewise have four amplitudes, one for each of the basis
+states $\ket{00}$, $\ket{01}$, $\ket{10}$ and $\ket{11}$, and $n$
+qubits have $2^n$.
+Two qubits prepared apart, $a_0\ket{0} + a_1\ket{1}$ and
+$b_0\ket{0} + b_1\ket{1}$, have the amplitudes
+$a_0b_0, a_0b_1, a_1b_0, a_1b_1$: the \emph{tensor product} of the two
+vectors, which numpy calls [[np.kron]].
+This is the same rule as for two independent random bits, whose joint
+distribution is the product of the two.
+
+A gate on one qubit of many acts on that qubit's index and leaves the
+others alone.
+We need a program that does this for any number of qubits, since every
+later example runs on it.
+
+\subsection{A small simulator}
+
+The simulator keeps the $2^n$ amplitudes in a numpy vector.
+Qubit 0 is the leftmost bit of the index, so in $\ket{01}$ qubit 0 is
+0 and qubit 1 is 1.
+A toy of this kind is the standard way to check small quantum
+algorithms; it is not a quantum computer, and \cref{sec:simulation-cost}
+says what its cost does and does not show.
+
+<<[[simulator.py]]>>=
+"""A state-vector simulator: n qubits are 2**n amplitudes.
+
+Qubit 0 is the leftmost bit of the index.
+"""
+
+import numpy as np
+
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+
+<<simulator functions>>
+@
+
+A computation starts in a basis state, most often all zeros.
+
+<<simulator functions>>=
+def basis(n, x):
+    """Return the state |x> of n qubits."""
+    state = np.zeros(2**n, dtype=complex)
+    state[x] = 1
+    return state
+@
+
+To apply a gate to some of the qubits we view the vector as an array
+with one axis of length two per qubit.
+Moving the gate's qubits to the front makes the gate a matrix that
+multiplies the first axes, whatever the other qubits hold; moving them
+back restores the order.
+That is exactly the rule that a gate acts on its qubits and leaves the
+others alone.
+
+<<simulator functions>>=
+def apply(gate, state, *qubits):
+    """Apply a gate, a unitary matrix, to the given qubits."""
+    n, k = len(state).bit_length() - 1, len(qubits)
+    front = range(k)
+    tensor = np.moveaxis(state.reshape([2] * n), qubits, front)
+    result = gate @ tensor.reshape(2**k, -1)
+    tensor = result.reshape([2] * n)
+    return np.moveaxis(tensor, front, qubits).reshape(-1)
+
+
+def hadamards(state, *qubits):
+    """Apply H to each of the given qubits."""
+    for qubit in qubits:
+        state = apply(H, state, qubit)
+    return state
+@
+
+A measurement of some qubits needs the probability of each of their
+values, summed over the values of the other qubits, and then the state
+that is left: the part with the value seen, scaled back to length one.
+
+<<simulator functions>>=
+def distribution(state, *qubits):
+    """Return the probability of each value of the given qubits."""
+    n, k = len(state).bit_length() - 1, len(qubits)
+    squares = abs(state.reshape([2] * n)) ** 2
+    front = np.moveaxis(squares, qubits, range(k))
+    return front.reshape(2**k, -1).sum(axis=1)
+
+
+def measure(state, rng, *qubits):
+    """Measure the qubits: return the value and the state left."""
+    n, k = len(state).bit_length() - 1, len(qubits)
+    odds = distribution(state, *qubits)
+    value = int(rng.choice(2**k, p=odds / odds.sum()))
+    tensor = np.moveaxis(state.reshape([2] * n), qubits, range(k))
+    kept = np.zeros((2**k, 2 ** (n - k)), dtype=complex)
+    kept[value] = tensor.reshape(2**k, -1)[value]
+    kept /= np.sqrt(odds[value])
+    tensor = np.moveaxis(kept.reshape([2] * n), range(k), qubits)
+    return value, tensor.reshape(-1)
+@
+
+\subsection{Entanglement}
+
+The controlled-not gate, CNOT, flips its second qubit when the first is
+1: it maps $\ket{a, b}$ to $\ket{a, b \oplus a}$.
+On basis states it is an ordinary, reversible, classical gate.
+\Cref{ex:bell} applies $H$ to the first of two qubits and then CNOT.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Two qubits that agree]\label{ex:bell}
+    The program prepares the state, prints its amplitudes, and measures
+    both qubits of a fresh copy twelve times.
+<<[[bell.py]]>>=
+import numpy as np
+from simulator import apply, basis, hadamards, measure
+
+CNOT = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]])
+
+pair = apply(CNOT, hadamards(basis(2, 0), 0), 0, 1)
+print("H, then CNOT:", pair.real.round(3))
+
+rng = np.random.default_rng(1)
+seen = []
+for _ in range(12):
+    first, rest = measure(pair, rng, 0)
+    second, _ = measure(rest, rng, 1)
+    seen.append(f"{first}{second}")
+print("measured:    ", *seen)
+assert set(seen) == {"00", "11"}
+@
+    \runpython[showcommand, chdir]{examples/bell.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Two qubits or one pair]\label{ex:product}
+    The state of \cref{ex:bell} is
+    $\frac{1}{\sqrt{2}}(\ket{00} + \ket{11})$.
+    Could it be the state of two qubits prepared apart, each in some
+    state of its own?
+  \end{exercise}
+\end{frame}
+
+It cannot.
+Two qubits prepared apart have the amplitudes
+$a_0b_0, a_0b_1, a_1b_0, a_1b_1$, and so the product of the first and
+last equals the product of the middle two: both are $a_0a_1b_0b_1$.
+Here the first and last are $1/\sqrt{2}$ and the middle two are 0, and
+$1/2 \ne 0$.
+A state that is not a tensor product of states of its parts is
+\emph{entangled}.
+The measurements in \cref{ex:bell} show what it means: each qubit alone
+is a fair coin, but the two always agree.
+For probabilities this is nothing strange, two bits that are equal and
+random; the point is that the amplitudes of an entangled state are not
+products, so later gates on one qubit interfere with paths that run
+through the other.
+The comparison with probabilities is de Wolf's: product states are the
+analogue of independent random variables.\autocite[Sec.~1.3]{deWolf2026}
+
+\subsection{Circuits and a universal set of gates}
+
+A quantum algorithm is a \emph{circuit}: a sequence of gates, each on
+one or two qubits, followed by a measurement.
+Its cost is the number of gates.
+A small fixed set of gates suffices for everything, up to any precision
+we ask for.
+De Wolf lists three such sets.
+\textcquote[Sec.~2.2]{deWolf2026}{The set consisting of CNOT, Hadamard,
+and the phase-gate $T = R_{\pi/4}$ is universal in the sense of
+approximation, meaning that any other unitary can be arbitrarily well
+approximated using circuits of only these gates.}
+The cost of the approximation is small: by the Solovay-Kitaev theorem,
+error $\varepsilon$ costs $\operatorname{polylog}(1/\varepsilon)$ gates
+from the set.\autocite[Sec.~2.2]{deWolf2026}
+And if only real amplitudes are wanted, Hadamard and the Toffoli gate,
+which flips its third bit when the first two are 1, are
+enough.\autocite[Sec.~2.2]{deWolf2026}
+So the cost of a quantum algorithm is a count of gates from a fixed
+set, as the cost of a classical algorithm is a count of Boolean gates,
+and the two can be compared.
+
+\subsection{Computing a classical function}
+\label{sec:reversible}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOCircuits}, the aspect of
+  garbage (\cref{sec:design-circuits}).
+
+  \textbf{Variation pattern}: contrast with three values.
+  \textbf{What varies}: what happens to the qubit that holds $f(x)$,
+  never written, left behind, and uncomputed.
+  \textbf{What stays invariant}: the input qubit, the two Hadamard
+  gates around the computation and the probability asked for.
+  The three runs of \cref{ex:garbage} differ in one line each, and the
+  middle one loses the interference.
+}%
+Every algorithm later in the chapter computes an ordinary function on
+a superposition of inputs, so we need a quantum circuit for a classical
+function $f$.
+Gates are reversible, and $x \mapsto f(x)$ in general is not, so the
+circuit keeps its input and adds the value into a second register:
+\begin{equation*}
+  U_f\colon \ket{x, a} \mapsto \ket{x, a \oplus f(x)}.
+\end{equation*}
+This is reversible, since applying it twice gives back $\ket{x, a}$.
+Any classical circuit can be made into one of this form, because the
+Toffoli gate computes AND and NOT reversibly when some of its inputs
+are fixed: it \textcquote[Sec.~2.1]{deWolf2026}{is complete for classical
+reversible computation: any classical computation can be implemented
+by a circuit of Toffoli gates.}
+The price is extra qubits, which hold the intermediate values of the
+classical circuit; for a circuit of $s$ gates that is at most $s$ of
+them, by our own count of one Toffoli gate per classical gate.
+
+Those extra qubits are a problem.
+The simulator applies a classical function to the basis states as a
+permutation of them:
+
+<<simulator functions>>=
+def compute(g, state):
+    """Apply |x> -> |g(x)>, where g permutes the basis states."""
+    assert len({g(x) for x in range(len(state))}) == len(state)
+    result = np.zeros_like(state)
+    for x, amplitude in enumerate(state):
+        result[g(x)] += amplitude
+    return result
+
+
+def oracle(f, m):
+    """Make |x, a> -> |x, a XOR f(x)>, where a has m bits."""
+
+    def g(index):
+        x, a = index >> m, index % 2**m
+        return x << m | a ^ f(x)
+
+    return g
+@
+
+\begin{frame}
+  \begin{exercise}[A copy left behind]\label{ex:garbage-question}
+    One qubit starts in $\ket{0}$ and gets $H$, so it is $\ket{+}$.
+    Then $U_f$ for $f(x) = x$ adds its value into a second qubit, which
+    starts in $\ket{0}$.
+    Then the first qubit gets $H$ again.
+    What is the probability that the first qubit is now 0?
+    Without $U_f$ it would be 1, as in \cref{ex:coin-flip}.
+  \end{exercise}
+\end{frame}
+
+\Cref{ex:garbage} runs three versions: without $U_f$, with $U_f$, and
+with $U_f$ applied a second time before the last $H$.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Garbage stops interference]\label{ex:garbage}
+    The program prints the probability for each version.
+<<[[garbage.py]]>>=
+from simulator import basis, compute, distribution, hadamards, oracle
+
+write_f = oracle(lambda x: x, 1)
+start = hadamards(basis(2, 0), 0)
+
+print("chance that the first qubit is 0 after the second H")
+clean = hadamards(start, 0)
+print("  nothing written:  ", distribution(clean, 0)[0].round(3))
+
+written = compute(write_f, start)
+dirty = hadamards(written, 0)
+print("  f(x) left behind: ", distribution(dirty, 0)[0].round(3))
+
+erased = compute(write_f, written)
+again = hadamards(erased, 0)
+print("  f(x) uncomputed:  ", distribution(again, 0)[0].round(3))
+
+assert round(distribution(dirty, 0)[0], 9) == 0.5
+assert round(distribution(again, 0)[0], 9) == 1
+@
+    \runpython[showcommand, chdir]{examples/garbage.py}
+  \end{example}
+\end{frame}
+
+With $f(x)$ left behind the state before the last $H$ is
+$\frac{1}{\sqrt{2}}(\ket{00} + \ket{11})$, the pair of
+\cref{ex:bell}.
+The two paths that met in $\ket{0}$ before now end in $\ket{00}$ and
+$\ket{01}$, different basis states, and amplitudes on different basis
+states do not cancel.
+The second qubit records which path was taken, and a record of the path
+is as good as a measurement of it.
+Applying $U_f$ once more sets the second qubit back to 0 on both paths,
+the paths meet again, and the interference returns.
+This is \emph{uncomputing}, and every algorithm does it with its
+scratch qubits: compute $f$ with its intermediate values, copy the
+result into a fresh register with CNOT, then run the computation
+backwards.
+De Wolf's comment on an exercise of the same kind says why:
+\textcquote[Exercise 2.11]{deWolf2026}{the unintended entanglement
+between the address and workspace registers can thwart the intended
+interference effects.}
+
+\subsection{No copies}
+
+A classical adversary can copy its state and try two continuations.
+A quantum one cannot.
+Suppose a unitary $U$ maps $\ket{\psi}\ket{0}$ to
+$\ket{\psi}\ket{\psi}$ for every state $\ket{\psi}$.
+Unitaries keep inner products, so for two states $\ket{\psi}$ and
+$\ket{\phi}$ we get
+$\braket{\phi}{\psi} = \braket{\phi}{\psi}^2$, and the inner product is
+0 or 1.
+So $U$ can copy only states that are equal or orthogonal, such as the
+basis states, and no unitary copies all states.
+This is the no-cloning theorem, which de Wolf sets as an exercise:
+\textcquote[Exercise 1.12]{deWolf2026}{there does not exist a 2-qubit
+unitary U that maps $\ket{\phi}\ket{0} \mapsto \ket{\phi}\ket{\phi}$ for
+every qubit $\ket{\phi}$.}
+(The proof here is the standard one, written out by us.)
+CNOT copies $\ket{0}$ and $\ket{1}$, and applied to $\ket{+}$ it makes
+the entangled pair of \cref{ex:bell}, not two copies of $\ket{+}$.
+For a cryptographer the consequence is that the $2^n$ amplitudes of a
+state cannot be read out one by one: a measurement gives $n$ bits and
+destroys the rest, and there is no second copy to measure
+differently.
+That $n$ qubits can give no more than $n$ bits of information is
+Holevo's theorem.\autocite[Sec.~15.2]{deWolf2026}
+
+\subsection{What a simulation costs, and what that shows}
+\label{sec:simulation-cost}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOCircuits}.
+
+  This subsection is told, not varied: the size of the state vector is
+  one computation, and the two caveats after it are facts from the
+  sources.
+  They are there because \enquote{a classical computer cannot even
+  store the state} is the most common argument for quantum advantage,
+  and it is not one.
+}%
+The simulator stores $2^n$ complex numbers of 16 bytes each.
+\Cref{ex:memory} prints what that comes to.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[The size of a state vector]\label{ex:memory}
+    The program prints the memory for the amplitudes of $n$ qubits.
+<<[[memory.py]]>>=
+units = ["bytes", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
+
+for n in (10, 20, 30, 40, 50, 60):
+    size, unit = 16 * 2**n, 0
+    while size >= 1024:
+        size, unit = size / 1024, unit + 1
+    print(f"{n} qubits: {size:4.0f} {units[unit]}")
+@
+    \runpython[showcommand, chdir]{examples/memory.py}
+  \end{example}
+\end{frame}
+
+At fifty qubits the vector alone takes 16 PiB.
+That is a fact about this method of simulation, and it is tempting to
+read it as a proof that quantum computers are more powerful than
+classical ones.
+It is not, for two reasons.
+
+The first is that some circuits whose states are hugely entangled are
+easy to simulate in another way.
+The Gottesman-Knill theorem says that circuits of $H$, CNOT and the
+phase gate $\operatorname{diag}(1, i)$, started in a basis state and
+measured in the basis, can be simulated efficiently by keeping track of
+a short description of the state, not of its amplitudes.
+\Textcite{JozsaLinden2003} state it and draw the point:
+\textcquote{JozsaLinden2003}{such computations can generate large amounts
+of multi-partite entanglement of unboundedly many parties (e.g. by
+repeated use of H and controlled-NOT) so that in contrast to the
+stabiliser formalism, if we use the amplitude formalism then the
+computation will have an exponentially growing description.}
+So entanglement, and an exponentially long state vector, are not
+enough for an advantage.
+Adding the gate $T$ gives the universal set of the previous subsection,
+and for general circuits de Wolf writes that
+\textcquote[Sec.~20.3]{deWolf2026}{we do not expect all quantum
+circuits to be efficiently simulable}.
+
+The second is that a cleverer simulation needs much less memory.
+Every quantum circuit of polynomial size can be simulated classically
+in polynomial space and exponential time.\autocite[Sec.~13.3 and
+20.3]{deWolf2026}
+Whether the time must be exponential is open.
+What is known is conditional: if factoring has no polynomial-time
+classical algorithm, then Shor's algorithm has no efficient classical
+simulation.\autocite[Sec.~20.3]{deWolf2026}
+\Cref{sec:limits} returns to what is proved and what is believed.

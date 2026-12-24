@@ -1,0 +1,59 @@
+\documentclass[a4paper,10pt,oneside,openright,
+               oldfontcommands]{memoir}
+\input{preamble.tex}
+
+\usepackage[noamsthm,notheorems]{beamerarticle}
+
+% contents.tex is woven from contents.nw; noweb.sty defines the chunk
+% markup macros the weave emits.  The [minted] option makes the chunks
+% render through minted (the weave runs tominted).
+\usepackage[minted]{noweb}
+\noweboptions{breakcode}
+% noweb's identifier index (the "Defines:/Uses:" lists under each chunk)
+% only recognises ASCII identifiers, and it indexes chunks of every
+% language with the same machinery, so the lists come out inconsistent and
+% read as errors.  Hide them until the noweb fork is UTF-8-aware
+% (dbosk/noweb#13); the chunk cross-references (sub-page tags, "used in")
+% stay -- they are the point of the literate notes.
+\def\nwidentdefs#1{}
+\def\nwidentuses#1{}
+
+\begin{document}
+% A bilingual deck writes its title and institute as
+% \ensv{English title}{Svensk titel}, the same in slides-body.tex.
+\title{%
+  How a quantum computer works, and what it can break
+}
+\author{Daniel Bosk}
+\institute{%
+  KTH EECS
+}
+
+\maketitle
+
+\begin{abstract}
+  \input{abstract.tex}
+\end{abstract}
+
+\clearpage
+
+\tableofcontents*
+
+% The chapter title is the deck title, also as \ensv{..}{..}.
+\chapter{How a quantum computer works, and what it can break}
+
+\input{contents.tex}
+
+\appendix
+% PROJECT: language-specific.  Treat appendix chapters as the "appendix"
+% cref type; its localised name is set with the other cref names in
+% preamble.tex.
+\crefalias{chapter}{appendix}
+% The design appendix is for the teacher: it analyses the deck the margin
+% notes annotate, so it is printed only when those are (\ltnoteoff drops
+% both from a student edition).
+\ifbool{ltnote}{\input{design.tex}}{}
+\input{search-appendices.tex}
+
+\printbibliography
+\end{document}
