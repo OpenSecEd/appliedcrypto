@@ -50,6 +50,9 @@ SRC+=		ltnotes.bib
 EXAMPLES+=	examples/modq.py
 EXAMPLES+=	examples/elimination.py
 EXAMPLES+=	examples/arora_ge.py
+EXAMPLES+=	examples/lattice.py
+EXAMPLES+=	examples/bases.py
+EXAMPLES+=	examples/primal.py
 
 contents.tex: contents.nw
 

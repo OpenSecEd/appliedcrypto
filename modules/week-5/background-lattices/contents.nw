@@ -586,3 +586,763 @@ ML-DSA rests on both: on \ac{MLWE} for its keys, and on a variant of
     Without \enquote{small}, elimination solves both.
   \end{remark}
 \end{frame}
+
+
+\section{Lattices}
+\label{sec:lattices}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOLattice}
+  (\cref{sec:design-lattice}).
+  \textbf{Variation pattern}: contrast, then generalisation.
+  \textbf{What varies}: the basis of one lattice (\cref{fig:bases}), then
+  the dimension of one attack (\cref{ex:primal}).
+  \textbf{What stays invariant}: the lattice and the target point; then
+  the noise, the modulus, the number of samples and the algorithm.
+  The try-first question \cref{ex:rounding} lets the reader invent
+  rounding, which is what a cryptographer who has not met lattices
+  would do, so that the figure can show where it fails.
+}%
+The previous section ended with a promise: that the smallness of the
+errors turns \ac{LWE} into a geometric problem.
+This section keeps it.
+A lattice is the set of integer combinations of some linearly
+independent vectors $\vect{b}_1,\dots,\vect{b}_n\in\RR^n$,
+\[
+  \Lat(\matr{B}) = \matr{B}\ZZ^n =
+  \Bigl\{\textstyle\sum_i z_i\vect{b}_i : z_i\in\ZZ\Bigr\},
+\]
+where the vectors are the columns of the basis
+$\matr{B}$\autocite[7]{Peikert2016Decade}.
+The same lattice has many bases: $\matr{B}\matr{U}$ is a basis of it for
+every integer matrix $\matr{U}$ with determinant $\pm1$, since then
+$\matr{U}\ZZ^n = \ZZ^n$\autocite[7]{Peikert2016Decade}.
+What does not depend on the basis is $\lvert\det\matr{B}\rvert$, the
+volume of one cell of the lattice, and the length $\lambda_1$ of its
+shortest nonzero vector.
+
+\begin{frame}
+  \begin{exercise}\label{ex:rounding}
+    You are given a basis $\matr{B}$ of a lattice in the plane and a point
+    $\vect{t}$.
+    How would you find a lattice point close to $\vect{t}$, and when does
+    your method give the closest one?
+  \end{exercise}
+\end{frame}
+
+The first idea is usually to write $\vect{t}$ in the basis,
+$\vect{t} = \matr{B}\vect{c}$ with real coefficients $\vect{c}$, and round
+each coefficient to the nearest integer.
+That gives the lattice point $\matr{B}\round{\vect{c}}$, the one whose
+cell $\matr{B}[-\frac12,\frac12)^n$ around it contains $\vect{t}$; Peikert
+calls this cell the fundamental parallelepiped of the
+basis\autocite[7]{Peikert2016Decade}.
+Whether that point is the closest one depends entirely on the shape of
+the cell, and so on the basis.
+\Cref{fig:bases} shows one lattice with two bases and the same target.
+
+\begin{figure}[tbp]
+  \begin{sidecaption}{%
+    One lattice, two bases, one target $\vect{t}$ (the cross).
+    Left: the short, nearly orthogonal basis $(3,1)$, $(-1,2)$; rounding
+    the coefficients of $\vect{t}$ gives the point at the centre of the
+    shaded cell, which is the closest lattice point.
+    Right: the basis $(5,11)$, $(3,8)$ of the same lattice; its cells are
+    long and thin, and rounding gives a point about five times as far
+    away.
+    The numbers come from \cref{ex:lll}.%
+  }[fig:bases]
+    \begin{tikzpicture}[scale=0.34]
+      \newcommand{\latticepoints}{%
+        \foreach \a in {-4,...,5} {
+          \foreach \b in {-4,...,6} {
+            \fill ({3*\a-\b},{\a+2*\b}) circle (0.12);
+          }
+        }
+        \draw[thick] (5.0,2.3) -- (5.6,2.9) (5.0,2.9) -- (5.6,2.3);
+      }
+      \draw[gray] (-2.5,-1.5) rectangle (10.5,10.5);
+      \node[below] at (4,-1.5) {good basis};
+      \begin{scope}
+        \clip (-2.5,-1.5) rectangle (10.5,10.5);
+        \fill[blue!15] (5,0.5) -- (8,1.5) -- (7,3.5) -- (4,2.5) -- cycle;
+        \draw[-{Stealth}, thick, blue] (0,0) -- (3,1);
+        \draw[-{Stealth}, thick, blue] (0,0) -- (-1,2);
+        \draw[thick, red] (5.3,2.6) -- (6,2);
+        \fill[red] (6,2) circle (0.28);
+        \latticepoints
+      \end{scope}
+      \begin{scope}[xshift=15cm]
+        \draw[gray] (-2.5,-1.5) rectangle (10.5,10.5);
+        \node[below] at (4,-1.5) {bad basis};
+      \end{scope}
+      \begin{scope}[xshift=15cm]
+        \clip (-2.5,-1.5) rectangle (10.5,10.5);
+        \fill[orange!20] (3,-2.5) -- (8,8.5) -- (11,16.5) -- (6,5.5)
+          -- cycle;
+        \draw[-{Stealth}, thick, orange!80!black] (0,0) -- (5,11);
+        \draw[-{Stealth}, thick, orange!80!black] (0,0) -- (3,8);
+        \draw[thick, red] (5.3,2.6) -- (7,7);
+        \fill[red] (7,7) circle (0.28);
+        \latticepoints
+      \end{scope}
+    \end{tikzpicture}
+  \end{sidecaption}
+\end{figure}
+
+The picture generalises to every dimension.
+With a short and nearly orthogonal basis, rounding finds the closest
+lattice point whenever the target is close enough.
+With a long and skewed basis of the same lattice, it fails for targets
+that are very close.
+This is exactly the trapdoor idea of the early lattice schemes: a good
+basis is the secret key and a bad basis of the same lattice the public
+key\autocite[15]{Peikert2016Decade}.
+\ac{LWE} schemes use the idea differently, as \cref{sec:encryption} shows,
+but the geometry is the same.
+
+\subsection{The problems}
+
+The problems that cryptography uses all ask for something short or
+something close, given only a basis.
+Peikert's survey states them with an approximation factor
+$\gamma\ge1$, which is a function of the dimension; $\gamma = 1$ is the
+exact problem\autocite[7--8]{Peikert2016Decade}.
+
+\begin{frame}
+  \begin{definition}[Lattice problems]
+    Given a basis $\matr{B}$ of an $n$-dimensional lattice $\Lat$:
+    \begin{description}
+    \item[\acs{SVP}$_\gamma$] find a nonzero $\vect{v}\in\Lat$ with
+      $\norm{\vect{v}}\le\gamma\lambda_1(\Lat)$;
+    \item[GapSVP$_\gamma$] decide whether $\lambda_1(\Lat)\le1$ or
+      $\lambda_1(\Lat)>\gamma$, when one of them holds;
+    \item[SIVP$_\gamma$] find $n$ linearly independent lattice vectors,
+      each at most $\gamma\lambda_n(\Lat)$ long;
+    \item[\acs{BDD}$_\gamma$] given $\vect{t}$ within distance
+      $\lambda_1(\Lat)/(2\gamma)$ of $\Lat$, find the unique closest
+      lattice vector.
+    \end{description}
+  \end{definition}
+\end{frame}
+
+Here $\lambda_n$ is the smallest radius that holds $n$ linearly
+independent lattice vectors.
+The closest vector problem, \ac{CVP}, asks for the closest lattice point
+to an arbitrary target; \ac{BDD} is its special case with a promise that
+the target is close, which makes the answer unique.
+The promise is what \ac{LWE} provides.
+
+\paragraph{\acs{LWE} and \acs{SIS} as lattice problems.}
+Take \ac{LWE} samples $(\matr{A}, \vect{b} = \matr{A}\vect{s} +
+\vect{e})$ with $\matr{A}\in\Zq^{m\times n}$.
+The vectors $\matr{A}\vect{s}$, reduced modulo $q$ in every coordinate,
+form the lattice
+\[
+  \Lat(\matr{A}) = \{\matr{A}\vect{s} : \vect{s}\in\Zq^n\} + q\ZZ^m
+  \subset \ZZ^m,
+\]
+and $\vect{b}$ is within distance $\norm{\vect{e}}$ of the lattice point
+$\matr{A}\vect{s}$.
+For small errors and enough samples, that point is the unique close one,
+so search-\ac{LWE} is an average-case \ac{BDD} problem on this
+lattice\autocite[23]{Peikert2016Decade}.
+(We write $\matr{A}\vect{s}$ with the secret on the right; Peikert
+writes $\matr{A}^t\vect{s}$ for an $n\times m$ matrix, which is the same
+lattice.)
+\ac{SIS} is the dual picture: its solutions are the short vectors of
+$\Lat^\perp(\matr{A}) = \{\vect{z}\in\ZZ^m : \matr{A}^t\vect{z} = \vect{0}
+\bmod q\}$, so \ac{SIS} is an average-case short-vector
+problem\autocite[19]{Peikert2016Decade}.
+Both lattices contain $q\ZZ^m$, which is why they are called $q$-ary.
+
+\subsection{Reducing a basis}
+
+An algorithm that turns a bad basis into a good one solves the problems
+approximately: its first vector is short, and rounding in it finds close
+points.
+The classical such algorithm is the one of Lenstra, Lenstra and Lovász,
+\ac{LLL}.
+It works with the Gram--Schmidt orthogonalisation
+$\vect{b}^*_1,\dots,\vect{b}^*_n$ of the basis, with
+$\mu_{i,j} = \inner{\vect{b}_i}{\vect{b}^*_j}/\inner{\vect{b}^*_j}
+{\vect{b}^*_j}$ and $B_i = \norm{\vect{b}^*_i}^2$.
+
+\begin{frame}
+  \begin{definition}[LLL-reduced basis]
+    Fix $\frac14<\delta<1$.
+    A basis is \ac{LLL}-reduced if it is size reduced,
+    $\lvert\mu_{i,j}\rvert\le\frac12$ for $j<i$, and satisfies the
+    Lovász condition $B_i\ge(\delta-\mu_{i,i-1}^2)B_{i-1}$ for
+    $2\le i\le n$\autocite[370]{Galbraith2012}.
+  \end{definition}
+\end{frame}
+
+Size reduction subtracts integer multiples of earlier vectors, which
+keeps the lattice and makes each vector nearly orthogonal to the
+earlier ones.
+The Lovász condition says that the Gram--Schmidt lengths do not drop too
+fast from one vector to the next; where it fails, the algorithm swaps the
+two vectors and steps back.
+For $\delta = 3/4$ the first vector of a reduced basis is at most
+$2^{(n-1)/2}$ times as long as a shortest nonzero
+vector\autocite[372, Theorem~17.2.12]{Galbraith2012}, and the algorithm
+needs $O(n^3 m\log X)$ arithmetic operations for an integer basis with
+squared lengths at most $X$\autocite[380, Corollary~17.5.4]{Galbraith2012}.
+The factor $2^{(n-1)/2}$ is a worst-case bound; in small dimensions the
+algorithm usually does much better, as the toy attack below relies on.
+
+Our implementation follows the textbook algorithm, with one change made
+for speed: the Gram--Schmidt data $\mu_{i,j}$ and $B_i$ are computed once
+and then updated after each size reduction and each swap, instead of
+recomputed.
+It uses floating point, which is fine for the small integer bases of this
+chapter; serious implementations take more care with
+precision\autocite[380--381]{Galbraith2012}.
+
+<<[[lattice.py]]>>=
+"""LLL lattice basis reduction, for the chapter's toy attacks."""
+
+
+def lll(basis, delta=0.99):
+    """Return an LLL-reduced copy of the rows of `basis`.
+
+    The rows are integer vectors.  The Gram-Schmidt coefficients `mu`
+    and squared lengths `B` are updated in place after each step.
+    """
+    b = [list(map(int, row)) for row in basis]
+    n = len(b)
+    <<compute the Gram-Schmidt data>>
+    <<define size reduction of [[b[k]]] by [[b[j]]]>>
+    k = 1
+    while k < n:
+        size_reduce(k, k - 1)
+        if B[k] < (delta - mu[k][k - 1] ** 2) * B[k - 1]:
+            <<swap [[b[k-1]]] and [[b[k]]] and update>>
+            k = max(k - 1, 1)
+        else:
+            for j in range(k - 2, -1, -1):
+                size_reduce(k, j)
+            k += 1
+    return b
+@
+
+The Gram--Schmidt data are computed once, at the start.
+
+<<compute the Gram-Schmidt data>>=
+mu = [[0.0] * n for _ in range(n)]
+B = [0.0] * n
+bstar = []
+for i in range(n):
+    v = [float(x) for x in b[i]]
+    for j in range(i):
+        mu[i][j] = sum(x * y for x, y in zip(b[i], bstar[j])) / B[j]
+        v = [x - mu[i][j] * y for x, y in zip(v, bstar[j])]
+    bstar.append(v)
+    B[i] = sum(x * x for x in v)
+@
+
+Subtracting $r$ times $\vect{b}_j$ from $\vect{b}_k$ leaves the
+Gram--Schmidt vectors unchanged and changes only the coefficients
+$\mu_{k,i}$ for $i\le j$.
+
+<<define size reduction of [[b[k]]] by [[b[j]]]>>=
+def size_reduce(k, j):
+    r = round(mu[k][j])
+    if r:
+        b[k] = [x - r * y for x, y in zip(b[k], b[j])]
+        for i in range(j):
+            mu[k][i] -= r * mu[j][i]
+        mu[k][j] -= r
+@
+
+A swap changes the Gram--Schmidt vectors at positions $k-1$ and $k$
+only.
+The update formulas are the standard ones.
+We checked the implementation with exact rational arithmetic on random
+integer bases of dimension two to nine: every output was \ac{LLL}-reduced
+for $\delta = 0.99$ and had the same determinant as its input.
+
+<<swap [[b[k-1]]] and [[b[k]]] and update>>=
+m = mu[k][k - 1]
+Bk = B[k] + m * m * B[k - 1]
+mu[k][k - 1] = m * B[k - 1] / Bk
+B[k] = B[k - 1] * B[k] / Bk
+B[k - 1] = Bk
+b[k], b[k - 1] = b[k - 1], b[k]
+for j in range(k - 1):
+    mu[k][j], mu[k - 1][j] = mu[k - 1][j], mu[k][j]
+for i in range(k + 1, n):
+    t = mu[i][k]
+    mu[i][k] = mu[i][k - 1] - m * t
+    mu[i][k - 1] = t + mu[k][k - 1] * mu[i][k]
+@
+
+The first use is the lattice of \cref{fig:bases}.
+The program builds the bad basis from the good one with a unimodular
+matrix, rounds the target in both bases, and then runs \ac{LLL} on the
+bad basis.
+
+\begin{frame}[fragile]
+  \begin{example}[Rounding in two bases, and \acs{LLL}]\label{ex:lll}
+    The program computes the numbers of \cref{fig:bases}:
+<<[[bases.py]]>>=
+"""The lattice of the bases figure: rounding in two bases, then LLL."""
+
+from fractions import Fraction
+
+from lattice import lll
+
+GOOD = [[3, 1], [-1, 2]]
+U = [[3, 4], [2, 3]]
+BAD = [[sum(U[i][k] * GOOD[k][j] for k in range(2)) for j in range(2)]
+       for i in range(2)]
+T = [Fraction(53, 10), Fraction(26, 10)]
+
+
+def round_in_basis(rows, t):
+    """Write t in the basis `rows`, round the coefficients, map back."""
+    (a, b), (c, d) = rows
+    det = a * d - b * c
+    c1 = round((t[0] * d - t[1] * c) / det)
+    c2 = round((t[1] * a - t[0] * b) / det)
+    return [c1 * a + c2 * c, c1 * b + c2 * d]
+
+
+def cell(rows, p):
+    """Return the corners of the cell p + rows * [-1/2, 1/2)^2."""
+    (a, b), (c, d) = rows
+    signs = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    return [[p[0] + (x * a + y * c) / 2, p[1] + (x * b + y * d) / 2]
+            for x, y in signs]
+
+
+def dist(p, t):
+    return float(sum((x - y) ** 2 for x, y in zip(p, t)) ** 0.5)
+
+
+assert U[0][0] * U[1][1] - U[0][1] * U[1][0] == 1
+print("bad basis:", BAD)
+for name, rows in [("good", GOOD), ("bad", BAD)]:
+    p = round_in_basis(rows, T)
+    print(name, "rounding gives", p, "at distance", round(dist(p, T), 2))
+print("LLL on the bad basis:", lll(BAD))
+assert lll(BAD) == [[-1, 2], [-3, -1]]
+assert BAD == [[5, 11], [3, 8]]
+assert round_in_basis(GOOD, T) == [6, 2]
+assert round_in_basis(BAD, T) == [7, 7]
+assert cell(GOOD, [6, 2])[0] == [5, 0.5] and cell(BAD, [7, 7])[2] == [11, 16.5]
+@
+    \runpython[showcommand, chdir]{examples/bases.py}
+  \end{example}
+\end{frame}
+
+\ac{LLL} returns $(-1,2)$ and $(-3,-1)$, which is the good basis up to
+order and sign.
+In high dimensions it finds only an approximation, and how good an approximation one can buy
+for how much time is what decides security.
+
+\paragraph{Time against quality.}
+Peikert summarises the known algorithms as a trade-off between time and
+the approximation factor\autocite[8]{Peikert2016Decade}.
+\Cref{tab:tradeoff} puts the three regimes side by side.
+The middle row is the one that matters for attacks.
+It comes from Schnorr's block reduction, whose usual form, BKZ, solves
+exact \ac{SVP} again and again in lattices of a smaller dimension, the
+block size.
+The designers of Kyber describe the algorithm the same way:
+\textcquote[25]{KyberSpec}{\textins*{t}he algorithm BKZ proceeds by
+reducing a lattice basis using an SVP oracle in a smaller dimension b.
+It is known \textelp{} that the number of calls to that oracle remains
+polynomial}.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Approximation factor against running time for the known algorithms
+    for \acs{SVP}$_\gamma$ and the related problems in dimension $n$, as
+    summarised by \parencite[8]{Peikert2016Decade}.
+    Peikert adds that this is also the state of the art for quantum
+    algorithms, with somewhat smaller constants in some exponents.%
+  }[tab:tradeoff]
+    \footnotesize
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      Algorithms & Factor $\gamma$ & Time \\
+      \midrule
+      \acs{LLL} and descendants & $2^{\Theta(n\log\log n/\log n)}$ &
+        polynomial \\
+      block reduction & $2^k$ & $2^{\tilde\Theta(n/k)}$ \\
+      enumeration, sieving & $\mathrm{poly}(n)$ or better &
+        $2^{\Theta(n\log n)}$, or $2^{\Theta(n)}$ with as much memory \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\subsection{A toy attack on \acs{LWE}}
+
+Now the attack.
+Given $(\matr{A}, \vect{b})$, we want the error $\vect{e}$; with it,
+$\matr{A}\vect{s} = \vect{b} - \vect{e}$ is solved by elimination, as in
+\cref{ex:elimination}.
+The lattice $\Lat(\matr{A})$ has an easy basis.
+Split $\matr{A}$ into its first $n$ rows $\matr{A}_1$, assumed
+invertible modulo $q$, and the rest $\matr{A}_2$, and let
+$\matr{C} = \matr{A}_2\matr{A}_1^{-1} \bmod q$.
+Every lattice point is $(\vect{y}, \matr{C}\vect{y})$ plus a multiple of
+$q$ in each of the last $m - n$ coordinates, for an integer vector
+$\vect{y}$, so the rows of
+\[
+  \begin{pmatrix}
+    \matr{I}_n & \matr{C}^t & \vect{0} \\
+    \matr{0} & q\matr{I}_{m-n} & \vect{0} \\
+    \vect{b}^t & & 1
+  \end{pmatrix}
+\]
+without the last row are a basis of $\Lat(\matr{A})$, padded with a zero
+coordinate.
+The last row embeds the target $\vect{b}$.
+Subtracting the lattice point $\matr{A}\vect{s}$ from it gives
+$(\vect{e}, 1)$, which is unusually short.
+We run \ac{LLL} on the $m+1$ rows and look for a short reduced vector
+with last coordinate $\pm1$; if \ac{LLL} has found $(\vect{e},1)$, its
+first $m$ coordinates are the error.
+This is the primal attack of the Kyber analysis, where BKZ takes the
+place of \ac{LLL}\autocite[26]{KyberSpec}.
+The construction of the basis is our own; that it is a basis of
+$\Lat(\matr{A})$ follows from $\matr{A}\vect{x} = (\matr{A}_1\vect{x},
+\matr{C}\matr{A}_1\vect{x})$ with $\vect{y} = \matr{A}_1\vect{x}$, and the
+program checks the attack's result against the true error.
+
+\begin{frame}
+  \begin{exercise}\label{ex:predict-primal}
+    The program below runs this attack with $q = 97$, errors uniform in
+    $\{-2,\dots,2\}$ and $m = 2n$ samples, for $n = 8$, $16$, $24$ and
+    $32$.
+    How do you expect the success rate and the running time to change
+    with $n$?
+  \end{exercise}
+\end{frame}
+
+The attack module needs \ac{LWE} instances and the inverse of a matrix
+modulo $q$, which elimination already gives: solving
+$\matr{A}_1\vect{x} = \vect{e}_j$ for each unit vector gives the columns
+of the inverse.
+
+<<[[primal.py]]>>=
+"""The primal attack on toy LWE: LLL on an embedding of the target."""
+
+import random
+import time
+
+from lattice import lll
+from modq import solve_mod
+
+Q = 97
+WIDTH = 2
+TRIALS = 4
+
+
+def lwe_instance(n, m, rng):
+    """Return A, s, e, b = A s + e mod Q with errors in [-WIDTH, WIDTH]."""
+    s = [rng.randrange(Q) for _ in range(n)]
+    A = [[rng.randrange(Q) for _ in range(n)] for _ in range(m)]
+    e = [rng.randint(-WIDTH, WIDTH) for _ in range(m)]
+    b = [(sum(a * x for a, x in zip(row, s)) + y) % Q for row, y in zip(A, e)]
+    return A, s, e, b
+
+
+<<functions of the primal attack>>
+
+rng = random.Random(2)
+for n in [8, 16, 24, 32]:
+    m, found, start = 2 * n, 0, time.time()
+    for _ in range(TRIALS):
+        A, s, e, b = lwe_instance(n, m, rng)
+        found += primal_attack(A, b, n) == e
+    seconds = (time.time() - start) / TRIALS
+    print(f"n={n:2} m={m:2} recovered {found}/{TRIALS}, {seconds:.1f} s each")
+@
+
+The attack builds the basis displayed above, reduces it, and takes the
+shortest reduced vector whose last coordinate is $\pm1$.
+
+<<functions of the primal attack>>=
+def embedding_basis(A, b, n):
+    """Return the rows of a basis of L(A), and the target, embedded."""
+    m = len(A)
+    cols = [solve_mod(A[:n], [int(i == j) for i in range(n)], Q)
+            for j in range(n)]
+    C = [[sum(A[n + i][k] * cols[j][k] for k in range(n)) % Q
+          for j in range(n)] for i in range(m - n)]
+    rows = [[int(i == j) for i in range(n)] + [C[i][j] for i in range(m - n)]
+            + [0] for j in range(n)]
+    rows += [[0] * n + [Q * int(k == i) for k in range(m - n)] + [0]
+             for i in range(m - n)]
+    return rows + [list(b) + [1]]
+
+
+def primal_attack(A, b, n):
+    """Return a guess for the error vector, or None."""
+    candidates = [v for v in lll(embedding_basis(A, b, n)) if abs(v[-1]) == 1]
+    if not candidates:
+        return None
+    v = min(candidates, key=lambda v: sum(x * x for x in v))
+    return [x * v[-1] for x in v[:-1]]
+@
+
+\begin{frame}[fragile]
+  \begin{example}[The same attack in growing dimension]\label{ex:primal}
+    The attack succeeds in small dimensions and stops working:
+    \runpython[showcommand, chdir]{examples/primal.py}
+  \end{example}
+\end{frame}
+
+The attack recovers the error in every trial at $n = 8$ and $n = 16$,
+in half of them at $n = 24$ and in none at $n = 32$.
+The failures are not for lack of time: \ac{LLL} ran for under two seconds
+per instance.
+They come from its approximation factor.
+At $n = 32$ the reduced basis contains short vectors, but not
+$(\vect{e}, 1)$, because \ac{LLL} guarantees only a vector within a factor
+exponential in the dimension of the shortest one, and the gap between
+$\norm{(\vect{e},1)}$ and the other lattice vectors no longer covers that
+factor.
+A stronger reduction would recover the error for some larger $n$, at a
+cost that grows exponentially with the block size it needs, and that is
+the trade-off of \cref{tab:tradeoff}.
+The example is a toy in every respect that matters for real parameters:
+the dimension is tiny, the errors are uniform on five values, and the
+attack is the simplest one.
+It shows the shape of the dependence on $n$, not where real security
+begins; that is what the estimates below are for.
+
+\subsection{From block size to bits of security}
+
+Real attacks use BKZ, and the security of a parameter set is stated as
+the cost of the cheapest known attack.
+The Kyber designers estimated it with what they call the core-SVP
+methodology.
+For the primal attack they computed which block size $b$ BKZ needs to
+find the embedded short vector, and took the cost of one call to an
+exact \ac{SVP} solver in dimension $b$ as the cost of the attack, ignoring
+the polynomial number of calls\autocite[25--27]{KyberSpec}.
+For that solver they used sieving, at $2^{0.292b}$ classically and
+$2^{0.265b}$ on a quantum computer\autocite[26]{KyberSpec}.
+The classical figure is the asymptotic cost $(3/2)^{b/2+o(b)}\approx
+2^{0.292b+o(b)}$ of the sieve of Becker, Ducas, Gama and
+Laarhoven\autocite{BeckerEtAl2016Sieving}; the quantum figure comes from
+speeding up parts of the sieve with Grover's search.
+In 2021 Chailloux and Loyer lowered the quantum exponent to
+$2^{0.2570b+o(b)}$ with quantum random walks, an algorithm that needs
+quantum random-access memory\autocite{ChaillouxLoyer2021}.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The core-SVP estimate for the primal attack on the three parameter
+    sets of Kyber as submitted to the third round of NIST's process,
+    from \parencite[Table~4]{KyberSpec}.
+    The block size $b$ is what BKZ needs; the hardness is about
+    $0.292b$ and $0.265b$ bits.
+    The designers call the method informative but too coarse for accurate
+    estimates.%
+  }[tab:coresvp]
+    \footnotesize
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      & Kyber512 & Kyber768 & Kyber1024 \\
+      \midrule
+      NIST security category & 1 & 3 & 5 \\
+      lattice dimension $d$ & 999 & 1419 & 1885 \\
+      block size $b$ & 406 & 626 & 878 \\
+      classical hardness (bits) & 118 & 183 & 256 \\
+      quantum hardness (bits) & 107 & 166 & 232 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\Cref{tab:coresvp} gives the results.
+The quantum exponent is about nine tenths of the classical one: the
+quantum computer shortens the attack by a constant factor in the
+exponent, which a modest increase of the dimension makes up.
+The numbers need three qualifications.
+First, they are estimates of a model, not measured costs.
+The designers write that the method \textcquote[25]{KyberSpec}{remains
+informative, but too coarse to produce accurate security estimates,
+especially the for security against classical attackers}, and give a
+more detailed gate-count estimate in their Section 5.2.
+Second, the $118$ bits of Kyber512 rely in part on the rounding in the
+ciphertext as a source of noise; without that, the designers count $112$
+bits\autocite[2]{KyberSpec}.
+Third, they are Kyber's numbers.
+ML-KEM keeps Kyber's parameter sets: the differences that FIPS~203 lists
+from the third-round submission concern the length of the shared key, the
+variant of the Fujisaki--Okamoto transform, a hash of the encapsulation
+randomness, input checks and domain
+separation\autocite[App.~C]{FIPS203}.
+The sieving exponents are asymptotic results with stated publication
+dates; whether they are still the best known is a statement about the
+state of research, which \cref{app:attacks} checks.
+
+
+\section{From the worst case to the average case}
+\label{sec:worstcase}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{LatLOReduction}
+  (\cref{sec:design-reduction}).
+  \textbf{Variation pattern}: contrast along one axis.
+  \textbf{What varies}: the approximation factor in \cref{fig:factors}.
+  \textbf{What stays invariant}: the problem (approximate \acs{SVP} and
+  its relatives).
+  The try-first question \cref{ex:reduction} targets the misconception
+  that a reduction from a worst-case problem fixes the security of the
+  parameters in use.
+}%
+For factoring and discrete logarithms, cryptography assumes that random
+instances of a particular size are hard.
+For lattices there is something more: a proof that random instances of
+\ac{SIS} and \ac{LWE} are as hard as the hardest instances of a standard
+lattice problem.
+Ajtai gave the first such reduction in 1996, for \ac{SIS}, and with it the
+first cryptographic function based on a worst-case complexity
+assumption\autocite[13]{Peikert2016Decade}.
+For \ac{LWE}, Regev's theorem reads as follows.
+
+\begin{frame}
+  \begin{block}{Regev's theorem, informally}
+    Let $n$ and $q$ be integers and $\alpha\in(0,1)$ with
+    $\alpha q>2\sqrt n$.
+    \textcquote[2]{Regev2009}{If there exists an efficient algorithm that
+    solves LWE\textins{ with modulus $q$ and Gaussian errors of standard
+    deviation about $\alpha q$} then there exists an efficient quantum
+    algorithm that approximates the decision version of the shortest
+    vector problem (GapSVP) and the shortest independent vectors problem
+    (SIVP) to within $\tilde O(n/\alpha)$ in the worst case.}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}\label{ex:reduction}
+    Suppose the theorem applied to ML-KEM-768 as it is.
+    What would it tell you about the 183 bits of \cref{tab:coresvp}?
+    What would it not tell you?
+  \end{exercise}
+\end{frame}
+
+The theorem would tell us that an algorithm that breaks the scheme on
+random keys gives a quantum algorithm for a lattice problem on every
+lattice, with polynomial losses in time and in the approximation factor.
+It would not tell us how many bits of security a parameter set has.
+The losses are polynomial but not small, the factor $\tilde O(n/\alpha)$
+hides constants, and the lattice dimension of the worst-case problem is
+the dimension of the \ac{LWE} problem, a few hundred.
+Lindner and Peikert, who chose concrete parameters for \ac{LWE}
+encryption, put it plainly in a footnote: the theoretical worst-case
+reduction asks for a larger error than they use, \textcquote[16]{LindnerPeikert2011}{\textelp{}
+the constant factors are not tight, and here we are concerned with
+concrete hardness against known attacks}.
+That is how the standards set their parameters too: by the estimated
+cost of the best known attacks (\cref{tab:coresvp}), not by the
+reduction.
+And the theorem does not apply to ML-KEM as it is, which uses module
+lattices and binomial errors; \cref{sec:rings} returns to the reductions
+for structured problems.
+What the reduction does give is qualitative.
+It rules out that random instances are much easier than the worst case,
+as long as the worst-case problem is hard, so the scheme has no weak
+distribution of keys that an attacker could aim at.
+
+\subsection{Why the reduction is quantum}
+
+Regev's survey explains where the quantum step
+is\autocite[9--11]{Regev2010Survey}.
+The reduction runs in a loop with two steps.
+The first step is classical: given an \ac{LWE} oracle and samples from a
+discrete Gaussian distribution on the dual lattice $\Lat^*$ of width $r$,
+one can solve \ac{BDD} on $\Lat$ to a distance of about
+$\alpha q/(\sqrt2 r)$\autocite[9, Proposition~2.1]{Regev2010Survey}.
+The second step goes back: from a \ac{BDD} oracle for $\Lat$ to samples of
+the discrete Gaussian on $\Lat^*$ of a smaller width.
+That step is quantum.
+With the \ac{BDD} oracle one prepares a quantum state that is a periodic
+Gaussian over $\Lat$, and its quantum Fourier transform is the state of
+the discrete Gaussian on the dual lattice, which a measurement
+samples\autocite[10--11]{Regev2010Survey}.
+The \ac{BDD} oracle is needed to uncompute the lattice point from a point
+near it, so that the superposition is over the points alone.
+Each round lowers the width by a factor of $\sqrt2$, and after
+polynomially many rounds the samples are short enough to solve GapSVP or
+SIVP\autocite[11]{Regev2010Survey}.
+
+The quantum computer is used by the proof, not by the attacker or by the
+honest users.
+A classical attacker who solves \ac{LWE} gives, through the proof, a
+quantum algorithm for the worst-case problem.
+So the theorem bases the security of \ac{LWE} on the assumption that the
+worst-case problem is hard for quantum computers, which is the
+assumption that post-quantum security needs anyway.
+
+\paragraph{A classical reduction.}
+Peikert removed the quantum step in 2009, for GapSVP: he gave
+\textcquote[1]{Peikert2009}{a reduction from variants of the shortest
+vector problem to corresponding versions of the \enquote{learning with
+errors} (LWE) problem; previously, only a quantum reduction of this kind
+was known}.
+His survey lists the price: the classical reduction works for GapSVP but
+not for SIVP, and it needs a modulus $q\ge 2^{n/2}$, while the quantum
+one works for any $q\ge2\sqrt n/\alpha$\autocite[25--26]{Peikert2016Decade}.
+In 2013 Brakerski, Langlois, Peikert, Regev and Stehlé showed that
+\ac{LWE} is classically as hard as standard worst-case lattice problems
+also with a polynomial modulus\autocite[1]{BrakerskiEtAl2013}, by trading
+dimension for modulus: the same GapSVP problem reduces classically to
+\ac{LWE} in dimension $n^2$ with a polynomial
+modulus\autocite[26]{Peikert2016Decade}.
+
+\subsection{Which approximation factors are hard}
+
+\begin{figure}[tbp]
+  \begin{sidecaption}{%
+    The approximation factor $\gamma$ of \acs{SVP}-type problems in
+    dimension $n$, growing to the right (not to scale).
+    Small factors are NP-hard; from $\sqrt n$ the problems are in
+    $\mathsf{NP}\cap\mathsf{coNP}$ and so unlikely to be NP-hard;
+    cryptography rests on polynomial factors; \acs{LLL} reaches almost
+    exponential factors in polynomial time.
+    Sources: \parencite[8]{Peikert2016Decade}, \parencite[1]{AharonovRegev2005},
+    \parencite[2]{Regev2009}.%
+  }[fig:factors]
+    \begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+      \draw[-{Stealth}, thick] (0,0) -- (10.2,0) node[right] {$\gamma$};
+      \foreach \x/\l in {0/$1$, 2.2/$n^{o(1)}$, 4/$\sqrt n$,
+          6.6/$\mathrm{poly}(n)$, 9.4/$2^{n\log\log n/\log n}$} {
+        \draw (\x,0.12) -- (\x,-0.12) node[below] {\l};
+      }
+      \fill[red!25] (0,0.25) rectangle (2.2,0.65);
+      \node at (1.1,0.95) {NP-hard};
+      \fill[green!25] (4,0.25) rectangle (10,0.65);
+      \node[align=center] at (7,1.05) {$\mathsf{NP}\cap\mathsf{coNP}$};
+      \draw[very thick, blue] (5.4,-0.75) -- (7.8,-0.75);
+      \node[blue] at (6.6,-1.1) {cryptography};
+      \draw[very thick, orange!80!black] (9.4,-0.75) -- (10,-0.75);
+      \node[orange!80!black, align=center] at (9.4,-1.2)
+        {polynomial\\time};
+    \end{tikzpicture}
+  \end{sidecaption}
+\end{figure}
+
+One might hope to base cryptography on an NP-hard problem.
+\Cref{fig:factors} shows why the reductions do not do that.
+Approximate \ac{SVP} is NP-hard, under randomised reductions, only for
+factors below every polynomial, $n^{o(1)}$; but cryptographic
+constructions rest on factors $\gamma\ge\sqrt n$, and from $\sqrt n$ on
+the problems lie in $\mathsf{NP}\cap\mathsf{coNP}$, which is evidence
+that they are not NP-hard\autocite[8]{Peikert2016Decade}.
+Aharonov and Regev proved that membership: approximating the shortest
+and closest vector within $\sqrt n$ is in $\mathsf{NP}\cap\mathsf{coNP}$,
+a result that came out of the dequantisation of an earlier quantum
+argument of theirs\autocite[1]{AharonovRegev2005}.
+So the worst-case problems of cryptography are in the same complexity
+territory as factoring: not believed NP-hard, and believed hard all the
+same.

@@ -1501,3 +1501,243 @@
   url     = {https://csrc.nist.gov/News/2026/nist-advances-9-candidates-to-the-3rd-round-of-pqc},
   urldate = {2026-12-24}
 }
+
+% === provenance: Galbraith2012 ===
+% CLAIM: Definition of an LLL-reduced basis; the bound 2^{(n-1)/2} on the
+%   first vector for delta = 3/4; the number of arithmetic operations of
+%   LLL; the remark on floating-point variants.
+% FOUND-VIA: known item, the standard textbook; chapter 17 (Lattice Basis
+%   Reduction) in the author's version 2.0, from his web page, downloaded
+%   by the chapter's first writer on 24 December 2026
+%   (src/Galbraith17.pdf); page numbers are those of that version.
+% PICKED: a textbook statement of LLL with its hypotheses; one good source
+%   suffices for settled mathematics.
+% QUOTE (p. 370, Def. 17.2.4): "The (ordered) basis is LLL reduced (with
+%   factor δ) if the following conditions hold: • (Size reduced) |µi,j| ≤
+%   1/2 for 1 ≤ j < i ≤ n. • (Lovász condition) Bi ≥ (δ − µ2i,i−1) Bi−1 for
+%   2 ≤ i ≤ n."
+% QUOTE (p. 372, Thm. 17.2.12): "Let {b1 , . . . , bn } be an LLL reduced
+%   basis with δ = 3/4 ... 1. kb1 k ≤ 2(n−1)/2 λ1 ."
+% QUOTE (p. 380, Cor. 17.5.4): "Then the LLL algorithm requires O(n3 m
+%   log(X)) arithmetic operations on integers of size O(n log(X))."
+% VERIFIED: full-text, read 2026-12-25.  Metadata from Crossref
+%   (10.1017/cbo9781139012843).
+% COUNTER: settled mathematics; not counter-searched.
+% DATE: 2026-12-25
+@book{Galbraith2012,
+  author    = {Galbraith, Steven D.},
+  title     = {Mathematics of Public Key Cryptography},
+  publisher = {Cambridge University Press},
+  year      = {2012},
+  doi       = {10.1017/CBO9781139012843},
+  note      = {Cited from chapter~17 of the author's version~2.0, with its
+               page numbers}
+}
+
+% === provenance: KyberSpec ===
+% CLAIM: The Kyber round-3 specification: description of BKZ and of the
+%   primal attack; the core-SVP methodology with sieving costs 2^{0.292b}
+%   and 2^{0.265b}; its Table 4 (block sizes and hardness); the designers'
+%   remark that core-SVP is too coarse; Kyber512's 118 bits rely on a weak
+%   LWR assumption, 112 without.
+% FOUND-VIA: known item, the designers' specification (version 3.02, 4
+%   August 2021), downloaded by the chapter's first writer on 24 December
+%   2026 (src/KyberSpec.pdf) from pq-crystals.org.
+% PICKED: the designers' own security analysis of the scheme standardised
+%   as ML-KEM.
+% QUOTE (p. 25): "The algorithm BKZ proceeds by reducing a lattice basis
+%   using an SVP oracle in a smaller dimension b. It is known [53] that the
+%   number of calls to that oracle remains polynomial"
+% QUOTE (p. 25): "we consider that this method remains informative, but
+%   too coarse to produce accurate security estimates, especially the for
+%   security against classical attackers"
+% QUOTE (p. 26): "For our first analysis, we will use 20.292b as the
+%   classical and 20.265b and the quantum cost estimate of both the primal
+%   and dual attacks with block size (dimension) b."
+% QUOTE (p. 26): "The primal attack consists of constructing a unique-SVP
+%   instance from the LWE problem and solving it using BKZ."
+% QUOTE (p. 21, Table 4): "BKZ-blocksize β 406 626 878 core-SVP classical
+%   hardness 118 183 256 core-SVP quantum hardness 107 166 232"
+% QUOTE (p. 2): "without the LWR assumption, our new parameter set for
+%   Kyber512 still has 112 bits of core-SVP hardness as before, while with
+%   a weak version of the LWR assumption, it has 118 bits."
+% VERIFIED: full-text, read 2026-12-25.
+% COUNTER: the estimates are the designers'; the notes state the
+%   designers' own qualification and date them (2021).  Later attack
+%   progress is the subject of the appendix on attack costs.
+% DATE: 2026-12-25
+@techreport{KyberSpec,
+  author      = {Avanzi, Roberto and Bos, Joppe and Ducas, L{\'e}o and
+                 Kiltz, Eike and Lepoint, Tancr{\`e}de and Lyubashevsky,
+                 Vadim and Schanck, John M. and Schwabe, Peter and Seiler,
+                 Gregor and Stehl{\'e}, Damien},
+  title       = {{CRYSTALS-Kyber}: Algorithm Specifications and Supporting
+                 Documentation (Version 3.02)},
+  institution = {CRYSTALS project},
+  date        = {2021-08-04},
+  url         = {https://pq-crystals.org/kyber/}
+}
+
+% === provenance: BeckerEtAl2016Sieving ===
+% CLAIM: A lattice sieve with heuristic time and space
+%   (3/2)^{n/2+o(n)} ≈ 2^{0.292n+o(n)}.
+% FOUND-VIA: known item, cited for the exponent by KyberSpec (p. 26);
+%   text downloaded by the chapter's first writer on 24 December 2026
+%   (src/BDGL.pdf); metadata from Crossref
+%   (10.1137/1.9781611974331.ch2).
+% PICKED: the primary source of the classical exponent used in the
+%   estimates.
+% QUOTE (abstract): "(3/2)n/2+o(n) ≈ 20.292n+o(n) . This asymptotically
+%   improves upon the previous best algorithms for solving"
+% VERIFIED: full-text, read 2026-12-25.
+% COUNTER: whether the exponent is still the best known is checked in the
+%   appendix on attack costs; the notes give it with its date.
+% DATE: 2026-12-25
+@inproceedings{BeckerEtAl2016Sieving,
+  author    = {Becker, Anja and Ducas, L{\'e}o and Gama, Nicolas and
+               Laarhoven, Thijs},
+  title     = {New Directions in Nearest Neighbor Searching with
+               Applications to Lattice Sieving},
+  booktitle = {Proceedings of the Twenty-Seventh Annual {ACM-SIAM}
+               Symposium on Discrete Algorithms},
+  pages     = {10--24},
+  year      = {2016},
+  doi       = {10.1137/1.9781611974331.ch2}
+}
+
+% === provenance: ChaillouxLoyer2021 ===
+% CLAIM: A quantum sieve with heuristic time 2^{0.2570d+o(d)}, improving
+%   Laarhoven's 2^{0.2653d+o(d)}, in the QRAM model.
+% FOUND-VIA: known item; arXiv:2105.05608v1 downloaded by the chapter's
+%   first writer on 24 December 2026 (src/ChaillouxLoyer.pdf); published
+%   version from Crossref (10.1007/978-3-030-92068-5_3).
+% PICKED: the primary source of the quantum exponent.
+% QUOTE (abstract): "The best quantum algorithm for the SVP is due to
+%   Laarhoven [Laa16] and runs in (heuristic) time 20.2653d+o(d) . In this
+%   article, we present an improvement over Laarhoven's result and present
+%   an algorithm that has a (heuristic) running time of 20.2570d+o(d)"
+% QUOTE (p. 3): "Our results are in the QRAM model"
+% VERIFIED: full-text (arXiv version), read 2026-12-25.
+% COUNTER: whether the exponent is still the best known is checked in the
+%   appendix on attack costs.
+% DATE: 2026-12-25
+@inproceedings{ChaillouxLoyer2021,
+  author    = {Chailloux, Andr{\'e} and Loyer, Johanna},
+  title     = {Lattice Sieving via Quantum Random Walks},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2021},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {63--91},
+  publisher = {Springer},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-92068-5_3}
+}
+
+% === provenance: AharonovRegev2005 ===
+% CLAIM: Approximating SVP and CVP within sqrt(n) is in NP ∩ coNP; the
+%   result came from dequantising an earlier quantum result.
+% FOUND-VIA: known item, cited for this by Peikert2016Decade (p. 8, as
+%   [AR04]); author's version of 8 September 2005 downloaded by the
+%   chapter's first writer on 24 December 2026 (src/AharonovRegev.pdf);
+%   metadata from Crossref (10.1145/1089023.1089025).
+% PICKED: the primary source.
+% QUOTE (abstract): "We show that the problems of approximating the
+%   shortest and closest vector in a lattice to within a factor of √n lie
+%   in NP intersect coNP."
+% QUOTE (abstract): "our result emerged from a “dequantization” of our
+%   previous quantum result in [2]."
+% VERIFIED: full-text, read 2026-12-25.
+% COUNTER: settled mathematics; not counter-searched.
+% DATE: 2026-12-25
+@article{AharonovRegev2005,
+  author  = {Aharonov, Dorit and Regev, Oded},
+  title   = {Lattice Problems in {NP} $\cap$ {coNP}},
+  journal = {Journal of the ACM},
+  volume  = {52},
+  number  = {5},
+  pages   = {749--765},
+  year    = {2005},
+  doi     = {10.1145/1089023.1089025}
+}
+
+% === provenance: LindnerPeikert2011 ===
+% CLAIM: The LWE encryption scheme with small secrets (Lindner-Peikert);
+%   its parameters are chosen by concrete attacks, and the constant
+%   factors of the worst-case reduction are not tight.
+% FOUND-VIA: known item; authors' version of 30 November 2010 downloaded
+%   by the chapter's first writer on 24 December 2026
+%   (src/LindnerPeikert.pdf); metadata from Crossref
+%   (10.1007/978-3-642-19074-2_21).  Page numbers are those of the
+%   authors' version.
+% PICKED: the primary source of the scheme that Kyber's design builds on.
+% QUOTE (p. 1): "For practical parameters, however, the concrete hardness
+%   of the SIS and LWE problems against algorithmic attacks is still far
+%   from a settled issue."
+% QUOTE (p. 16, footnote 7): "Note that the theoretical worst-case
+%   reduction [Reg05] for LWE asks that s ≥ 2√n. However, the constant
+%   factors are not tight, and here we are concerned with concrete
+%   hardness against known attacks."
+% VERIFIED: full-text, read 2026-12-25.
+% COUNTER: not a contested claim.
+% DATE: 2026-12-25
+@inproceedings{LindnerPeikert2011,
+  author    = {Lindner, Richard and Peikert, Chris},
+  title     = {Better Key Sizes (and Attacks) for {LWE}-Based Encryption},
+  booktitle = {Topics in Cryptology -- {CT-RSA} 2011},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {319--339},
+  publisher = {Springer},
+  year      = {2011},
+  doi       = {10.1007/978-3-642-19074-2_21}
+}
+
+% === provenance: Peikert2009 ===
+% CLAIM: The first classical reduction from worst-case (Gap)SVP variants
+%   to LWE.
+% FOUND-VIA: known item; author's version of 1 September 2009 downloaded
+%   by the chapter's first writer on 24 December 2026
+%   (src/Peikert2009.pdf); metadata from Crossref
+%   (10.1145/1536414.1536461).
+% PICKED: the primary source.
+% QUOTE (abstract, p. 1): "Our main technical innovation is a reduction
+%   from variants of the shortest vector problem to corresponding versions
+%   of the “learning with errors” (LWE) problem; previously, only a
+%   quantum reduction of this kind was known."
+% VERIFIED: full-text, read 2026-12-25.
+% COUNTER: settled mathematics; its limits are stated from
+%   Peikert2016Decade.
+% DATE: 2026-12-25
+@inproceedings{Peikert2009,
+  author    = {Peikert, Chris},
+  title     = {Public-Key Cryptosystems from the Worst-Case Shortest Vector
+               Problem},
+  booktitle = {Proceedings of the 41st Annual {ACM} Symposium on Theory of
+               Computing},
+  pages     = {333--342},
+  year      = {2009},
+  doi       = {10.1145/1536414.1536461}
+}
+
+% === provenance: BrakerskiEtAl2013 ===
+% CLAIM: LWE is classically at least as hard as standard worst-case
+%   lattice problems, also with polynomial modulus.
+% FOUND-VIA: known item; arXiv:1306.0281v1 downloaded by the chapter's
+%   first writer on 24 December 2026 (src/BLPRS2013.pdf); metadata from
+%   Crossref (10.1145/2488608.2488680).
+% PICKED: the primary source.
+% QUOTE (abstract): "We show that the Learning with Errors (LWE) problem
+%   is classically at least as hard as standard worst-case lattice
+%   problems, even with polynomial modulus. Previously this was only known
+%   under quantum reductions."
+% VERIFIED: full-text (arXiv version), read 2026-12-25.
+% COUNTER: settled mathematics; not counter-searched.
+% DATE: 2026-12-25
+@inproceedings{BrakerskiEtAl2013,
+  author    = {Brakerski, Zvika and Langlois, Adeline and Peikert, Chris and
+               Regev, Oded and Stehl{\'e}, Damien},
+  title     = {Classical Hardness of Learning with Errors},
+  booktitle = {Proceedings of the 45th Annual {ACM} Symposium on Theory of
+               Computing},
+  pages     = {575--584},
+  year      = {2013},
+  doi       = {10.1145/2488608.2488680}
+}
