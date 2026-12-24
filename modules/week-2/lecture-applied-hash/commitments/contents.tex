@@ -152,9 +152,9 @@
 \begin{frame}
   \begin{block}{Solution attempt 3: \ac{MAC} with one-time key}
     Eve samples fresh randomness \(r\) and sends the tag
-    \[t = \Mac[r][m].\]
+    \[t = \Mac[_r][m].\]
 
-    Later, Eve reveals \((m,r)\). Alice checks \(\Mac[r][m] \stackrel?= t\).
+    Later, Eve reveals \((m,r)\). Alice checks \(\Mac[_r][m] \stackrel?= t\).
   \end{block}
 
   \begin{exercise}
@@ -169,19 +169,21 @@
     make a valid tag for a new message.
     That says nothing about Eve, since she chooses the key.
 
-    \emph{Binding}: Eve looks for another pair \((m', r')\) with
-    \(\Mac[r'][m'] = t\).
-    With AES-CMAC, a standardized \ac{MAC}, she can compute one directly: she 
-    knows the key, so she can decrypt with AES and solve for the last block of 
-    \(m'\).
+    \emph{Binding}: Eve looks for a pair \((m', r')\) with \(m'\neq m\) and
+    \(\Mac[_{r'}][m'] = t\).
+    With AES-CMAC, a standardized
+    \ac{MAC},\footfullcite[Section 6.10]{BonehShoup2023} she can compute one
+    directly: she knows the key, so she can decrypt with AES and solve for the
+    last block of \(m'\).
     She can choose the other blocks as she likes.
-    With \ac{HMAC}, such a pair gives a collision in the hash function, so 
-    \ac{HMAC} binds if the hash function is collision resistant.
+    With \ac{HMAC}, such a pair gives a collision in the hash function, if the 
+    whole output is used as the tag.
+    So \ac{HMAC} binds if the hash function is collision resistant.
 
     \emph{Hiding}: unforgeability isn't enough here either.
     A \ac{MAC} that adds the whole message to its tag is as hard to forge as 
     before, but hides nothing.
-    We need that the tag looks random to those who don't have the key.
+    It is enough that the tag looks random to those who don't have the key.
 
     The same warning holds for encryption: to send a ciphertext now and the key 
     later isn't always binding, not even with a secure 
@@ -192,14 +194,18 @@
 \begin{frame}
   \begin{block}{Solution attempt 3: \ac{MAC} with one-time key}
     Eve samples fresh randomness \(r\) and sends the tag
-    \[t = \Mac[r][m].\]
+    \[t = \Mac[_r][m].\]
 
-    Later, Eve reveals \((m,r)\). Alice checks \(\Mac[r][m] \stackrel?= t\).
+    Later, Eve reveals \((m,r)\). Alice checks \(\Mac[_r][m] \stackrel?= t\).
   \end{block}
   \begin{description}
-    \item[AES-CMAC] Not binding: Eve knows \(r\) and can compute an \(m'\neq m\) 
-      with the same tag.
-    \item[\acs{HMAC}] Binding, if the hash function is collision resistant.
+    \item[Hiding] Yes, if the tag looks random without \(r\).
+    \item[Binding] It depends on the \ac{MAC}:
+      \begin{description}
+        \item[AES-CMAC] No, Eve knows \(r\) and can compute an \(m'\neq m\)
+          with the same tag.
+        \item[HMAC] Yes, if the hash is collision resistant.
+      \end{description}
   \end{description}
 
   \begin{remark}
