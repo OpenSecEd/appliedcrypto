@@ -191,10 +191,29 @@ Quizzes are stored as JSON files and synchronized with Canvas.
 
 **File Naming**: `INL1Quiz-<topic>.json` (e.g., `INL1Quiz-ciphers.json`)
 
+How to write, review and check questions is in the `canvas-quiz` skill. What
+holds for the INL1Quizzes in this course:
+
+- Each is **one quiz**, taken before the lecture without preparing, and then
+  again until everything is right. The first attempts show what to spend the
+  lecture on.
+- A question gives full points or none, and 100 % is needed to pass. There
+  is a wait of 30 minutes between attempts, and no deadline.
+- Feedback is a hint and where to read more, never the answer.
+- The lecture and notes teach everything that the quiz asks, including the
+  terms it uses.
+- Questions are final before the first student opens the quiz, and are never
+  replaced after somebody has made an attempt.
+- This repository is public: no student data, and no counts from a round that
+  is running.
+
 **Export from Canvas**:
 ```bash
 canvaslms quizzes export -Ic "${COURSE}" -a "^INL1Quiz Ciphers$" > INL1Quiz-ciphers.json
 ```
+
+`-I` leaves out the questions' feedback, so don't overwrite a file that has
+hints with such an export.
 
 **Push to Canvas** (metadata only):
 ```bash
