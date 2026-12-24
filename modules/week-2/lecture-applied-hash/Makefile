@@ -1,4 +1,4 @@
-INCLUDE_MAKEFILES?=../makefiles
+INCLUDE_MAKEFILES?=../../../makefiles
 include ${INCLUDE_MAKEFILES}/tex.mk
 
 PDFS=slides.pdf notes.pdf

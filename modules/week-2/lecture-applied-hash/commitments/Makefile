@@ -32,7 +32,7 @@ distclean:
 	${MAKE} -C fig clean
 
 
-INCLUDE_MAKEFILES=../../makefiles
+INCLUDE_MAKEFILES=../../../../makefiles
 include ${INCLUDE_MAKEFILES}/tex.mk
-INCLUDE_BIBSP=../../bibsp
+INCLUDE_BIBSP=../../../../bibsp
 include ${INCLUDE_BIBSP}/bibsp.mk

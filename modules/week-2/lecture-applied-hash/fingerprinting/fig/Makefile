@@ -21,5 +21,5 @@ clean:
 	${RM} git-challenge-2.pdf git-challenge-2.pdf_tex
 
 
-INCLUDE_MAKEFILES=../../../makefiles
+INCLUDE_MAKEFILES=../../../../../makefiles
 include ${INCLUDE_MAKEFILES}/doc.mk
