@@ -2788,9 +2788,10 @@ standardised lattice schemes\autocite{HawkWithdrawal2026}.
 \label{sec:practice}
 
 \leavevmode\ltnote{%
-  Relevant learning objectives: \cref{LatLOPractice}
-  (\cref{sec:design-practice}).
-  This section is told, not varied: it gathers the facts a teacher needs
+  Relevant learning objectives: \cref{LatLOStandards,LatLOFamilies}
+  (\cref{sec:design-standards}).
+  No objective is about practice alone, and the section is told, not
+  varied: it gathers the facts a teacher needs
   when students ask what is deployed and what has gone wrong, each with
   its date.
 }%
@@ -2864,3 +2865,204 @@ In a certificate chain several signatures and public keys of
 \cref{tab:sizes} add up, and NIST calls the transition of signatures
 urgent \textcquote[Sec.~3]{NISTIR8547}{due to the longer duration and
 greater complexity of the transition process}.
+
+
+\section{Questions that students may ask}
+\label{sec:questions}
+
+\leavevmode\ltnote{%
+  The questions are those that a lecture on this material tends to
+  provoke, including the awkward ones.
+  Each answer is short enough to give aloud and points to the section
+  that has the argument.
+}%
+The answers are meant to be said in a lecture.
+Each names its source and the section of this chapter that has the
+argument.
+
+\paragraph{Is ML-KEM quantum-proof?}
+No scheme is proved secure against quantum computers, and ML-KEM is not
+either.
+It runs on ordinary computers and rests on module-\ac{LWE}, for which no
+efficient quantum algorithm is known at the parameters in use.
+The one quantum algorithm that uses its structure, published in November
+2026, is asymptotic and, according to independent cryptographers,
+\textcquote{CIRG2026Lattices}{requires vastly more computation than the
+best previously known attacks}.
+What we have is belief backed by much effort, as with factoring before
+Shor (\cref{sec:claim,sec:rings-cost}).
+
+\paragraph{Is LWE NP-hard?}
+Not as far as anyone knows, and probably not in the form cryptography
+uses.
+The lattice problems are NP-hard only for approximation factors
+$n^{o(1)}$, while cryptography needs polynomial factors, and from
+$\sqrt{n}$ on GapCVP and GapSVP lie in NP $\cap$
+coNP\autocite[1]{AharonovRegev2005}, which makes NP-hardness there
+unlikely.
+So the hardness is a belief about a problem between P and NP-complete,
+like factoring (\cref{sec:worstcase}).
+
+\paragraph{Does Regev's reduction prove that ML-KEM is as hard as the worst case?}
+No.
+The reduction is asymptotic, its approximation factor is polynomial but
+not small, and it is quantum; the parameters in use are set by the cost
+of the best known attacks, not by the reduction, as Lindner and Peikert
+say of their own scheme\autocite[16]{LindnerPeikert2011}.
+ML-KEM also uses modules and binomial errors, which the theorem as stated
+does not cover.
+The reduction is evidence that the problem is structurally sound, not a
+security level (\cref{sec:worstcase}).
+
+\paragraph{Why can't Shor's algorithm be adapted?}
+Shor's method finds a hidden subgroup from a function that repeats
+exactly on its cosets, and the noisy equations of \ac{LWE} offer no such
+function.
+The nearest connection runs through the dihedral group: a coset-sampling
+algorithm for its hidden subgroup problem would solve unique-SVP with a
+polynomial gap\autocite[2]{Regev2004}, but the best algorithm known for it,
+Kuperberg's, gains nothing at the sizes that reduction produces.
+This is no proof that no adaptation exists, and nobody knows whether one
+does (\cref{sec:quantum}).
+
+\paragraph{Does the November 2026 result break ML-KEM? Should we stop using it?}
+It does not break it, and none of the assessments cited here advises to
+stop.
+The CRYSTALS team writes that \textcquote{CRYSTALS2026Statement}{\textins*{a}t
+present, this attack is far less efficient than the best-known classical
+attacks}, NIST \textcquote{NISTStatement2026}{remains confident}, and the
+independent review group recommends to continue the transition and to
+choose the highest security level each application can
+support\autocite{CIRG2026Lattices}.
+The same group expects the attack to be improved, so the honest answer is
+that the margin is smaller than it was believed to be, by an amount
+nobody can yet state (\cref{sec:rings-cost}).
+The authors of the result also make the model that helped to write this
+chapter, which is why the judgement is quoted from others.
+
+\paragraph{Why does ML-KEM need the Fujisaki--Okamoto transform?}
+Because the plain scheme falls to chosen ciphertexts.
+With unit vectors as $\vect{u}$ and a constant $v$ near $q/4$, each
+decryption reveals a comparison of one key entry with a threshold, and
+the toy of \cref{ex:cca} recovers the whole key with $192$ queries.
+The transform re-encrypts the decrypted message and rejects anything that
+does not match, so crafted ciphertexts teach nothing
+(\cref{sec:fo}); in ML-KEM the rejection is implicit, a pseudorandom key
+instead of an error\autocite[Algorithm~18]{FIPS203}.
+
+\paragraph{Can decryption fail? Isn't that dangerous?}
+Yes, it can, and the parameters make it rare: FIPS~203 gives failure
+rates of $2^{-138.8}$ to $2^{-174.8}$\autocite[Table~1]{FIPS203}.
+Failures matter for security because a ciphertext that fails tells its
+maker something about the key; the Kyber designers discuss such attacks,
+and the security proof in the quantum random-oracle model has a term in
+the failure rate that grows with the square of the number of
+queries\autocite[20]{KyberSpec} (\cref{sec:encryption}).
+
+\paragraph{Is there a post-quantum Diffie--Hellman?}
+Not a drop-in one.
+In the lattice version the two parties end with values that agree only
+approximately, so one party must send a ciphertext or a reconciliation
+hint that depends on the other's message.
+A non-interactive lattice key exchange exists, Swoosh, with public keys of
+about 220 KB\autocite[487]{GajlandEtAl2024Swoosh}, and the isogeny scheme
+CSIDH has $64$-byte keys but faces a subexponential quantum
+attack\autocite[21]{CSIDH2018} (\cref{sec:encryption,sec:families}).
+
+\paragraph{Why does ML-DSA sometimes restart when signing?}
+Because its response $\vect{z} = \vect{y} + c\vect{s}$ is computed over
+the integers and would leak $\vect{s}$: averaging $c\vect{z}$ over many
+signatures gives the secret, as \cref{ex:aborts} shows.
+Rejecting the responses outside a smaller box makes the accepted ones
+uniform on that box, whatever the secret is, and the parameters keep the
+expected number of repetitions around four\autocite[4]{DilithiumSpec}
+(\cref{sec:standards}).
+
+\paragraph{Rings make the schemes smaller. Do they make them weaker?}
+Possibly a little, and that is the open question of the field.
+Against known classical attacks the ring structure costs ML-KEM about one
+bit\autocite{Hou2026Ring}.
+Some ring instantiations with ill-shaped errors were broken, ideal
+lattices are easier than general ones for subexponential factors, and
+the November 2026 algorithm is the first that exploits module structure
+asymptotically (\cref{sec:rings-cost}); none of them breaks the
+standards.
+
+\paragraph{How many bits of security does ML-KEM-768 have?}
+The Kyber designers estimate its core-SVP hardness at about $183$ bits
+classically and $166$ quantumly\autocite[Table~4]{KyberSpec}, and NIST
+rates ML-KEM-768 at $192$ bits of classical
+strength\autocite[Tables~3 and~5]{NISTIR8547}.
+The core-SVP number is a model of the cost of one sieving call, which the
+designers themselves call too coarse for an accurate
+estimate\autocite[25]{KyberSpec}, so the number is an estimate in a model,
+not a measurement (\cref{sec:lattices}).
+
+\paragraph{Why not use hash-based signatures everywhere, since they rely on the least?}
+Because they are large and slow.
+SLH-DSA signatures are $7856$ bytes at the smallest
+level\autocite[Table~2]{FIPS205}, and the UK's NCSC writes that they are
+\textcquote{NCSCUKNextSteps}{not suitable for general purpose use as the
+signatures are large and the algorithms are much slower than ML-DSA}.
+They are a good choice where signatures are rare and long-lived, such as
+firmware; that last remark is ours (\cref{sec:families}).
+
+\paragraph{Is Classic McEliece the safe alternative to lattices?}
+It is the oldest scheme, with large keys, and not an obviously safer
+choice.
+Germany's BSI advised in October 2026 that it should no longer be used in
+new developments, while knowing of no practical attack on the parameters
+it had recommended\autocite[1, 3]{BSIMcEliece2026} (\cref{sec:families}).
+
+\paragraph{How can a scheme that was studied for years suddenly fall?}
+Rainbow, from 2005, lost its lowest level to an attack that ran
+\textcquote{Beullens2022}{on average 53 h (one weekend)} on a laptop, and
+SIKE, built on a protocol from 2011, fell in about ten minutes on one
+core\autocite{CastryckDecru2023}.
+Both attacks were classical, and both came late in NIST's process.
+The lesson is that study is evidence, not proof, which is why hybrids and
+different families are kept (\cref{sec:families,sec:practice}).
+
+\paragraph{If the classical part of a hybrid is broken by a quantum computer, does the hybrid still protect us?}
+Only through its post-quantum part.
+A hybrid is secure if one of its parts is\autocite{Giacon2018}, so
+against a quantum attacker it is as strong as its post-quantum scheme,
+and it adds nothing if that scheme falls too (\cref{sec:practice}).
+
+\paragraph{What is not known?}
+Whether \ac{LWE} or module-\ac{LWE} has a polynomial-time quantum
+algorithm, or a classical one.
+Whether the November 2026 algorithm can be made practical at the
+standard sizes; its assessors expect improvements but cannot say how
+large\autocite{CIRG2026Lattices}.
+Whether the security proofs of the transform in the quantum random-oracle
+model can be made tight\autocite[20]{KyberSpec}.
+And whether there is a meaningful classical worst-case reduction for
+ring-\ac{LWE}, which Peikert lists as an open
+question\autocite[75]{Peikert2016Decade} (\cref{sec:worstcase,sec:rings}).
+
+
+\section{Further reading}
+\label{sec:reading}
+
+\begin{description}
+\item[A survey of the whole field] Peikert's \emph{A Decade of Lattice
+  Cryptography}\autocite{Peikert2016Decade}, with its open questions in the
+  last chapter.
+\item[The problem] Regev's survey of the learning-with-errors
+  problem\autocite{Regev2010Survey}, and his original
+  paper\autocite{Regev2009}, whose cryptosystem takes half a page.
+\item[Lattice reduction] Galbraith's chapter on
+  \ac{LLL}\autocite{Galbraith2012}, with proofs.
+\item[The schemes] The Kyber and Dilithium
+  specifications\autocite{KyberSpec,DilithiumSpec}, which explain their
+  choices better than the standards, and then FIPS~203 and
+  204\autocite{FIPS203,FIPS204}.
+\item[Structure] Lyubashevsky, Peikert and Regev on ring-\ac{LWE}, as
+  summarised by Peikert\autocite[31--32]{Peikert2016Decade}, and Peikert's
+  review of insecure instantiations\autocite{PeikertInst2016}.
+\item[The state of 2026] The review group's
+  assessment\autocite{CIRG2026Lattices}, the designers'
+  statement\autocite{CRYSTALS2026Statement} and NIST's
+  report on the additional signatures\autocite{NISTIR8610}.
+\end{description}
