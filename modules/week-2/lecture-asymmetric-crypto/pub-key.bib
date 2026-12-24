@@ -36,3 +36,67 @@
   school={Stanford University},
   URL={https://crypto.stanford.edu/craig/craig-thesis.pdf},
 }
+
+% === provenance: BonehShoup2023 ===
+% CLAIM: In a group of even order it is easy to tell if a discrete logarithm
+%   is even, so the decision Diffie-Hellman problem is easy there.
+% FOUND-VIA: known item, the textbook's own page (toc.cryptobook.us)
+% PICKED: textbook that proves the statement and gives the attack.
+% QUOTE (section 16.1.3, Lemma 16.1): "This lemma gives a simple test that
+%   tells the adversary whether Dlogg (u) is even or not. This test is very
+%   damaging when applied to the DDH problem."
+% VERIFIED: full-text (section 16.1.3); also run with p = 467 and g = 2.
+% COUNTER: none made; the statement is a lemma with a proof.
+% DATE: 2026-12-24
+@book{BonehShoup2023,
+  author       = {Boneh, Dan and Shoup, Victor},
+  title        = {A Graduate Course in Applied Cryptography},
+  edition      = {Version 0.6},
+  year         = {2023},
+  url          = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
+
+% === provenance: RFC8017 ===
+% CLAIM: OAEP is standardized in PKCS #1, whose current version is 2.2.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc8017.txt
+% PICKED: the standard itself. It obsoletes RFC 3447.
+% QUOTE (section 6): "Two encryption schemes are specified in this document:
+%   RSAES-OAEP and RSAES-PKCS1-v1_5."
+% VERIFIED: full-text (header, abstract, sections 6 and 7.1); RFC 2437 (v2.0)
+%   has OAEP and never mentions OAEP+.
+% COUNTER: not applicable; a claim about what the standard contains.
+% DATE: 2026-12-24
+@techreport{RFC8017,
+  author       = {Moriarty, Kathleen and Kaliski, Burt and Jonsson, Jakob and
+                  Rusch, Andreas},
+  title        = {{PKCS} \#1: {RSA} Cryptography Specifications Version 2.2},
+  type         = {RFC},
+  number       = {8017},
+  institution  = {Internet Engineering Task Force},
+  year         = {2016},
+  url          = {https://www.rfc-editor.org/rfc/rfc8017},
+}
+
+% === provenance: KerberosDialogue ===
+% CLAIM: Kerberos IV already had a ticket-granting server; it isn't what
+%   distinguishes version V.
+% FOUND-VIA: known item, https://web.mit.edu/kerberos/dialogue.html
+% PICKED: MIT's own explanation of version 4, with an afterword that lists
+%   the differences to version 5.
+% QUOTE (scene III): "the "ticket-granting" service, a service that issues
+%   Charon"
+% QUOTE (afterword): "there are only two changes where Kerberos V5 differs
+%   from description of the "Kerberos" protocol in this dialoge"
+% VERIFIED: full-text (the scene and the afterword). The two changes are a
+%   replay cache and that tickets are no longer encrypted twice.
+% COUNTER: not applicable; a claim about what the document describes.
+% DATE: 2026-12-24
+@online{KerberosDialogue,
+  author       = {Bryant, Bill},
+  title        = {Designing an Authentication System},
+  subtitle     = {A Dialogue in Four Scenes},
+  organization = {Massachusetts Institute of Technology},
+  note         = {Afterword by Theodore Ts'o, 1997},
+  year         = {1988},
+  url          = {https://web.mit.edu/kerberos/dialogue.html},
+}
