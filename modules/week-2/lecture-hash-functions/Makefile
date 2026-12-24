@@ -11,6 +11,7 @@ DEPENDS+=	bibsp.sty didactic.sty
 one-way-slides.pdf: one-way-slides.tex ${SRC} ${FIGURES}
 one-way-slides.pdf: ${DEPENDS}
 
+bibliography.bib: crypto.bib
 bibliography.bib: bibliography.bib(one-way.bib crypto.bib)
 
 
@@ -36,7 +37,7 @@ clean:
 .PHONY: distclean
 distclean:
 	${RM} ${DEPENDS}
-	${MAKE} -C ../beamer-didactic clean distclean
+	${MAKE} -C ../../../beamer-didactic clean distclean
 
 
 INCLUDE_MAKEFILES=../../../makefiles

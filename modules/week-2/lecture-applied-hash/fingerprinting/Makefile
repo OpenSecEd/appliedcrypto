@@ -49,8 +49,8 @@ distclean:
 	${MAKE} -C fig clean distclean
 
 
-INCLUDE_MAKEFILES=../../makefiles
+INCLUDE_MAKEFILES=../../../../makefiles
 include ${INCLUDE_MAKEFILES}/tex.mk
 include ${INCLUDE_MAKEFILES}/doc.mk
-INCLUDE_BIBSP=../../bibsp
+INCLUDE_BIBSP=../../../../bibsp
 include ${INCLUDE_BIBSP}/bibsp.mk

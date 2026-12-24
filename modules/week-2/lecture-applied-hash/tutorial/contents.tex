@@ -12,64 +12,6 @@
 
 \section{A secure guessing game}
 
-\begin{frame}[fragile]
-  \only<presentation>{%
-    \begin{onlyenv}<2>
-      \begin{solution}[Outline]
-        \begin{itemize}
-          \item Eve sends commitment \(c = \Hash{m}\).
-          \item After 20 questions: Eve reveals \(m\).
-          \item Alice checks: \(\Hash{m} \stackrel?= c\).
-        \end{itemize}
-      \end{solution}
-    \end{onlyenv}
-  }
-
-  \only<article>{%
-    A first attempt is to use a hash value as a commitment.
-
-    \begin{solution}[Hash-based commitment (informal)]
-      \begin{enumerate}
-        \item Eve chooses a secret message \(m\) (\enquote{what she's thinking of}).
-        \item Eve computes a commitment \(c \gets \Commit{m}\) as \(c = \Hash{m}\)
-          and sends \(c\) to Alice.
-        \item Alice asks up to 20 yes/no questions.
-        \item Eve opens the commitment by sending \(m\).
-        \item Alice verifies the opening by checking
-          \(\Verify{}{(c,m)}\), i.e., \(\Hash{m} \stackrel?= c\).
-      \end{enumerate}
-    \end{solution}
-
-    This pins Eve down \emph{if} we assume Eve cannot find a different
-    \(m'\neq m\) with the same hash value.
-    Informally, this is the \emph{binding} property and corresponds to (second)
-    collision resistance.
-
-    However, \(c=\Hash{m}\) is typically \emph{not} hiding when \(m\) is guessable.
-    For example, if Eve is \enquote{thinking of a number between 1 and 1{,}000},
-    Alice can just try all candidates \(m_0\) and check whether
-    \(\Hash{m_0}=c\). In that case, Alice learns \(m\) before the game is over.
-
-    A standard fix is to randomize the commitment by choosing fresh randomness
-    \(r\gets\{0,1\}^\lambda\) and sending
-    \(c = \Hash{\Encode{(r,m)}}\). Eve later opens by revealing \((r,m)\).
-    Now Alice cannot test guesses without also guessing \(r\).
-  }
-
-  \ltnote{%
-    \textbf{Try-first--tell-later}: The exercise asks students to invent a
-    construction before we name the primitive.
-
-    \textbf{Critical aspects}: the two security goals (binding vs hiding) pull in
-    different directions.
-
-    \textbf{Variation pattern}: Contrast.
-    We contrast a naive hash-only commitment (fails hiding for low-entropy \(m\))
-    with the randomized variant (adds \(r\) while leaving the protocol structure
-    invariant).
-  }
-\end{frame}
-
 \begin{frame}
   \begin{exercise}[Secure 20 questions]
     \begin{itemize}
@@ -94,6 +36,82 @@
   \end{exercise}
 \end{frame}
 
+\begin{frame}[fragile]
+  \only<presentation>{%
+    \begin{solution}[First attempt]
+      \begin{itemize}
+        \item Eve sends commitment \(c = \Hash[m]\).
+        \item After 20 questions: Eve reveals \(m\), Alice checks.
+      \end{itemize}
+    \end{solution}
+
+    \pause
+
+    \begin{question}
+      \begin{itemize}
+        \item How can Alice cheat now?
+      \end{itemize}
+    \end{question}
+  }
+\end{frame}
+
+\begin{frame}[fragile]
+  \only<presentation>{%
+    \begin{solution}[Second attempt]
+      \begin{itemize}
+        \item Eve sends \(c = \Hash[\Encode[r, m]]\), with a long random \(r\).
+        \item After 20 questions: Eve reveals \(r\) and
+          \(m\).\footfullcite[Sect.~8.12]{BonehShoup2023}
+      \end{itemize}
+    \end{solution}
+  }
+
+  \only<article>{%
+    A first attempt is to use a hash value as a commitment.
+
+    \begin{solution}[Hash-based commitment (informal)]
+      \begin{enumerate}
+        \item Eve chooses a secret message \(m\) (\enquote{what she's thinking of}).
+        \item Eve computes a commitment \(c \gets \Commit[m]\) as \(c = \Hash[m]\)
+          and sends \(c\) to Alice.
+        \item Alice asks up to 20 yes/no questions.
+        \item Eve opens the commitment by sending \(m\).
+        \item Alice verifies the opening by checking
+          \(\Verify[c,m]\), i.e., \(\Hash[m] \stackrel?= c\).
+      \end{enumerate}
+    \end{solution}
+
+    This pins Eve down \emph{if} we assume Eve cannot find a different
+    \(m'\neq m\) with the same hash value.
+    Informally, this is the \emph{binding} property and corresponds to
+    collision resistance, since Eve chooses both messages.
+
+    However, \(c=\Hash[m]\) is typically \emph{not} hiding when \(m\) is guessable.
+    For example, if Eve is \enquote{thinking of a number between 1 and 1{,}000},
+    Alice can just try all candidates \(m_0\) and check whether
+    \(\Hash[m_0]=c\). In that case, Alice learns \(m\) before the game is over.
+
+    A standard fix is to randomize the commitment by choosing fresh randomness
+    \(r\gets\{0,1\}^\lambda\) and sending
+    \(c = \Hash[\Encode[r,m]]\). Eve later opens by revealing \((r,m)\).
+    Now Alice cannot test guesses without also guessing
+    \(r\).\footfullcite[Sect.~8.12]{BonehShoup2023}
+  }
+
+  \ltnote{%
+    \textbf{Try-first--tell-later}: The exercise asks students to invent a
+    construction before we name the primitive.
+
+    \textbf{Critical aspects}: the two security goals (binding vs hiding) pull in
+    different directions.
+
+    \textbf{Variation pattern}: Contrast.
+    We contrast a naive hash-only commitment (fails hiding for low-entropy \(m\))
+    with the randomized variant (adds \(r\) while leaving the protocol structure
+    invariant).
+  }
+\end{frame}
+
 \begin{frame}
   \only<presentation>{%
     \begin{exercise}[More secure 20 questions]
@@ -102,15 +120,9 @@
           but should've answered \(Y'\).}
         \item Eve says: \enquote{No, you asked \(X'\) and I answered \(Y\)
           correctly.}
-        \item \dots
-      \end{itemize}
-    \end{exercise}
-
-    \begin{question}
-      \begin{itemize}
         \item What are the properties we want?
       \end{itemize}
-    \end{question}
+    \end{exercise}
 
     \pause
 
@@ -231,8 +243,8 @@
 
     A simple way is to include a question digest inside the answer:
     \[
-      A_i = \Encode{(\text{``A''}, i, Y_i, q_i)},\qquad
-      q_i = \Hash{\Encode{(\text{``Q''}, i, X_i)}}.
+      A_i = \Encode[\text{``A''}, i, Y_i, q_i],\qquad
+      q_i = \Hash[\Encode[\text{``Q''}, i, X_i]].
     \]
     Now disputing the question requires either changing \(q_i\) or finding a
     second question \(X_i'\neq X_i\) with the same digest.
@@ -254,7 +266,8 @@
     \begin{solution}[Outline: preserve order]
       \begin{itemize}
         \item Chain messages: include a digest of the previous message.
-        \item This creates an append-only transcript.
+        \item Keep the last digest where the other can't change it: it covers
+          the whole history.
       \end{itemize}
     \end{solution}
 
@@ -270,12 +283,18 @@
     Let \(d_0\) be a fixed initial value.
     For message \(M_i\), define
     \[
-      d_i = \Hash{\Encode{(d_{i-1}, M_i)}}.
+      d_i = \Hash[\Encode[d_{i-1}, M_i]].
     \]
     Each new message commits to the entire history via \(d_{i-1}\).
 
-    This ensures that if someone later changes, deletes, or reorders any message,
-    the digests will no longer match.
+    If someone later changes, deletes, or reorders any message, then the last
+    digest changes too, unless they find a collision.
+    So whoever has kept the last digest will notice it.
+
+    The chain alone doesn't help: whoever can change a message can also compute
+    all the digests after it again, and then everything matches.
+    Alice and Eve must therefore keep the last digest where the other can't
+    change it.
 
     Note that a hash chain only gives integrity of an \emph{agreed transcript}.
     To get public verifiability of \emph{who} said what, we add signatures in the
@@ -286,6 +305,10 @@
     \textbf{Variation pattern}: Generalization.
     Students may already know hash chains from blockchains or git. We generalize
     that idea to a Q/A transcript here.
+
+    \textbf{Critical aspect}: what one has to keep. The same change is made to
+    the same chain; what varies is if the last digest is kept only with the
+    chain, or also by someone else.
   }
 \end{frame}
 
@@ -301,7 +324,7 @@
   \begin{solution}[Outline: final transcript construction]
     \begin{itemize}
       \item Define canonical message format and encoding.
-      \item Chain messages with \(d_i = \Hash{\Encode{(d_{i-1}, M_i)}}\).
+      \item Chain messages with \(d_i = \Hash[\Encode[d_{i-1}, M_i]]\).
       \item Bind each answer to the previous question.
       \item (Public verifiability) Add signatures over each message+chain value.
     \end{itemize}
@@ -316,7 +339,7 @@
 
   \paragraph{Message format.}
   Each message is a tuple
-  \(M_i = \Encode{(\mathsf{role}_i, \mathsf{type}_i, i, \mathsf{payload}_i)}\),
+  \(M_i = \Encode[\mathsf{role}_i, \mathsf{type}_i, i, \mathsf{payload}_i]\),
   where \(\mathsf{role}_i\in\{\text{A},\text{E}\}\) and
   \(\mathsf{type}_i\in\{\text{Q},\text{A}\}\).
   We assume the encoding is unambiguous.
@@ -324,7 +347,7 @@
   \paragraph{Hash chain (order + integrity).}
   Fix an initial digest \(d_0\). Define
   \[
-    d_i = \Hash{\Encode{(d_{i-1}, M_i)}}.
+    d_i = \Hash[\Encode[d_{i-1}, M_i]].
   \]
   Alice and Eve each store the sequence \((M_i, d_i)\).
 
@@ -332,7 +355,7 @@
   If question \(Q_i\) is message \(M_i\) and the corresponding answer \(A_i\)
   is \(M_{i+1}\), then define the answer payload to explicitly include the
   digest of the question: \[
-    \mathsf{payload}_{i+1} = \Encode{(Y_i, d_i)}.
+    \mathsf{payload}_{i+1} = \Encode[Y_i, d_i].
   \]
   This binds the answer to the exact question (since \(d_i\) commits to
   \(M_i\)).
@@ -341,16 +364,17 @@
   To allow any third party to verify who said what, have the sender sign each
   message together with the previous digest:
   \[
-    \sigma_i = \Sign{\mathsf{sk}_{\mathsf{role}_i}}{\Encode{(d_{i-1}, M_i)}}.
+    \sigma_i = \Sign[_{\mathsf{sk}_{\mathsf{role}_i}}][\Encode[d_{i-1}, M_i]].
   \]
   Verification checks
-  \(\Verify{\mathsf{pk}_{\mathsf{role}_i}}{(\Encode{(d_{i-1}, M_i)},\sigma_i)}=1\)
+  \(\Verify[_{\mathsf{pk}_{\mathsf{role}_i}}][\Encode[d_{i-1}, M_i],\sigma_i]=1\)
   for all \(i\), and recomputes the chain values.
 
   This gives:
   \begin{description}
     \item[Order] from the hash chain.
-    \item[Integrity] changing any message breaks the chain.
+    \item[Integrity] changing any message changes the last digest, which both 
+      have kept.
     \item[Authenticity] signatures prove origin publicly.
     \item[Linking] each answer includes the digest of the intended question.
   \end{description}
@@ -394,6 +418,7 @@
     \begin{question}
       \begin{itemize}
         \item What should be in the leaves?
+          What if a part is only \enquote{yes} or \enquote{no}?
       \end{itemize}
     \end{question}
 
@@ -409,6 +434,8 @@
     values while allowing selective disclosure.
 
     \begin{solution}[Merkle commitment to a document]
+      Eve commits to all parts of the letter at once and signs only the root.
+
       \paragraph{Chunking.}
       Split the letter into chunks (e.g., paragraphs). Let the chunks be
       \(D_1,\dots,D_n\). The chunking strategy is a design choice: smaller chunks
@@ -418,61 +445,80 @@
       Put \emph{committed} chunks in the leaves, including their index to avoid
       ambiguity:
       \[
-        L_i = \Hash{\Encode{i, D_i}}.
+        L_i = \Hash[\Encode[i, r_i, D_i]],
       \]
+      where \(r_i\) is a random value, chosen for each chunk and long enough
+      that nobody can guess it, for instance 128 bits.
+      With 128 bits we rely on the random oracle model, as in the section on
+      commitments.
+      Eve sends the values \(r_i\) to Alice together with the letter.
       (Using \(i\) is a simple form of domain separation: it prevents swapping
       equal-looking chunks between positions.)
 
       \paragraph{Internal nodes and root.}
       Hash pairs up the tree, e.g.
-      \(N = \Hash{\Encode{N_\mathrm{left}, N_\mathrm{right}}}\), until obtaining a
+      \(N = \Hash[\Encode[N_\mathrm{left}, N_\mathrm{right}]]\), until obtaining a
       root \(R\).
 
       \paragraph{Signature.}
-      Eve signs the root: \(\sigma = \Sign{\mathsf{sk}_E}{R}\). Alice stores
+      Eve signs the root: \(\sigma = \Sign[_{\mathsf{sk}_E}][R]\). Alice stores
       \((R,\sigma)\) as the commitment to the whole letter.
+      Eve can sign the date together with \(R\). That shows which date she
+      stated, not that it is true.
 
       \paragraph{Selective disclosure (quote proof).}
       Years later, to reveal only the \(P=NP\) proof chunk \(D_j\), Alice publishes:
       \begin{enumerate}
-        \item the chunk \(D_j\),
+        \item the chunk \(D_j\) and its random value \(r_j\),
         \item the authentication path (the sibling hashes on the path to the
           root),
         \item Eve's signature \(\sigma\) on \(R\).
       \end{enumerate}
-      Any verifier recomputes \(L_j = \Hash{\Encode{j,D_j}}\), then recomputes the
+      Any verifier recomputes \(L_j = \Hash[\Encode[j, r_j, D_j]]\), then recomputes the
       root \(R\) using the authentication path, and finally checks
-      \(\Verify{\mathsf{pk}_E}{(R,\sigma)}=1\).
+      \(\Verify[_{\mathsf{pk}_E}][R,\sigma]=1\).
     \end{solution}
 
     \paragraph{How much is revealed?}
     The proof reveals:
     \begin{itemize}
-      \item the disclosed chunk \(D_j\) (the quote),
+      \item the disclosed chunk \(D_j\) (the quote) and \(r_j\),
       \item enough sibling hashes to recompute the root,
       \item typically also the position \(j\) and the tree depth (so information
         about document structure/size).
     \end{itemize}
-    But it does \emph{not} reveal the contents of other chunks, assuming the hash
-    function is preimage resistant.
-
-    Informally: a sibling hash value looks like a random string; without inverting
-    \(\Hash{\cdot}\), it should be hard to learn anything about the corresponding hidden
-    chunk.
+    But it does \emph{not} reveal the contents of the other chunks, since each
+    leaf is a commitment to its
+    chunk.\footfullcite[Sect.~8.9 and 8.12]{BonehShoup2023}
+    That is what the random values are for.
+    Without them, anyone can test a guess: is the hidden chunk \enquote{I love
+    you}?
+    Compute the digest and compare.
+    It isn't enough that the hash function is preimage resistant, since that is
+    about random inputs, and a short sentence isn't random.
   }
-
 \end{frame}
 
-\only<article>{
-  \ltnote{%
-    \textbf{Try-first--tell-later}: Students are prompted to invent
-    \enquote{a tree structure} before we name Merkle trees.
+\begin{frame}<presentation>
+  \begin{solution}[In the leaves]
+    \begin{itemize}
+      \item \(L_i = \Hash[\Encode[i, r_i, D_i]]\), with a long random \(r_i\)
+        for each part.
+      \item Without \(r_i\), anyone can test a guess of a hidden part.
+      \item To show part \(j\): \(D_j\), \(r_j\), the path and the signature.
+    \end{itemize}
+  \end{solution}
+\end{frame}
 
-    \textbf{Critical aspects}: selective disclosure requires committing to the
-    whole while revealing only a part; the authentication path is the key.
+\ltnote{%
+  \textbf{Try-first--tell-later}: Students are prompted to invent
+  \enquote{a tree structure} before we name Merkle trees.
 
-    \textbf{Variation pattern}: Generalization.
-    This construction generalizes to transparency logs, git, and blockchains.
-  }
+  \textbf{Critical aspects}: selective disclosure requires committing to the
+  whole while revealing only a part; the authentication path is the key.
+  What hides a guessable part is the random value, not the hash function: the
+  same letter and the same tree, first without and then with random values.
+
+  \textbf{Variation pattern}: Generalization.
+  This construction generalizes to transparency logs, git, and blockchains.
 }
-

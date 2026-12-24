@@ -101,7 +101,7 @@ Science, arXiv and Semantic Scholar.
 - The session `tilkry-ca-gaps12` ran one query each on perfect secrecy, on
   modes, nonces and malleability, on Kerckhoffs and obscurity, on
   definitions of security, and on key length and exhaustive search, each
-  together with words for learners. It gave 408 records with 379 different
+  together with words for learners. It gave 406 records with 379 different
   titles. Of these, 68 have no abstract, 53 have an abstract without any
   word for learners, teaching or difficulty, and 26 are about other fields.
   In the abstracts of the other 232 every sentence with such a word was

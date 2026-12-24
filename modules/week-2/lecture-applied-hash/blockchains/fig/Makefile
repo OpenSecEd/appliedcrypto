@@ -12,5 +12,5 @@ clean:
 	${RM} distribute-tx-malicious.pdf distribute-tx-malicious.pdf_tex
 
 
-INCLUDE_MAKEFILES=../../../makefiles
+INCLUDE_MAKEFILES=../../../../../makefiles
 include ${INCLUDE_MAKEFILES}/doc.mk
