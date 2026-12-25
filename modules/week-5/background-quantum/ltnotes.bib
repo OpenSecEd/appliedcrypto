@@ -89,7 +89,7 @@
 % QUOTE (Sec. 1.2): "observing |phi> "collapses" the quantum superposition
 %   |phi> to the classical state |j> that we saw, and all "information"
 %   that might have been contained in the amplitudes alpha_i is gone."
-% QUOTE (Sec. 1.2): "the "global phase" e^{i theta} has no physical
+% QUOTE (Sec. 1.2, passage 2): "the "global phase" e^{i theta} has no physical
 %   significance."
 % QUOTE (Sec. 1.3): "quantum states are much more powerful than
 %   distributions, because amplitudes may have negative (or even complex)
@@ -116,7 +116,7 @@
 % QUOTE (Sec. 20.3): "We saw in Section 13.3 that we can simulate a
 %   polynomial-size quantum circuit classically in polynomial space and
 %   exponential time."
-% QUOTE (Sec. 20.3): "we do not expect all quantum circuits to be
+% QUOTE (Sec. 20.3, passage 2): "we do not expect all quantum circuits to be
 %   efficiently simulable"
 % VERIFIED: full-text; version 6 read section by section; each locator in
 %   the chapter was checked against the text (texts/deWolf.txt, scratch).
@@ -1672,15 +1672,18 @@
 %   Kuperberg's sieve, by an author of the field's main survey; de Wolf's
 %   notes do not treat the sieve.
 % QUOTE (Ch. 13, opening): "Kuperberg gave a quantum algorithm that runs in
-%   subexponential (though superpolynomial) time—specifically, it runs in
-%   time 2^{O(sqrt(log |G|))}"
+%   subexponential (though superpolynomial) time"
+% QUOTE (Ch. 13, first sentences): "No polynomial-time algorithm for this
+%   problem is known."
 % QUOTE (Sec. 10.1): "So far, only the symmetric and dihedral hidden
 %   subgroup problems are known to have significant applications."
 % QUOTE (Sec. 13.3, after Eq. 13.13): "a measurement on the second qubit
 %   leaves the first qubit in the state |ψp±q⟩ (up to an irrelevant global
 %   phase)"
-% QUOTE (Sec. 13.5): "we see that ℓ ≈ 4 sqrt(n) suffices"
-% QUOTE (Sec. 13.5): "Regev showed how to make the space requirement
+% QUOTE (Sec. 13.5): "This is minimized by choosing m ≈"
+%   (the text goes on: m about sqrt(n), so that l about 4 sqrt(n) suffices;
+%   the square roots are set as radicals that a quote cannot reproduce)
+% QUOTE (Sec. 13.5, passage 2): "Regev showed how to make the space requirement
 %   polynomial with only a slight increase in the running time"
 % QUOTE (Sec. 13.6): "no efficient (or even subexponential time) classical
 %   (or even quantum) algorithm for doing so is known."
@@ -1860,7 +1863,7 @@
 % QUOTE (Abstract): "We argue that to prove post-quantum security one needs
 %   to prove security in the quantum-accessible random oracle model where
 %   the adversary can query the random oracle with quantum states."
-% QUOTE (Abstract): "presenting a scheme that is secure when the adversary
+% QUOTE (Abstract, passage 2): "presenting a scheme that is secure when the adversary
 %   is given classical access to the random oracle, but is insecure when
 %   the adversary can make quantum oracle queries."
 % QUOTE (Sec. 1): "the random oracle is eventually replaced by a concrete
@@ -1982,7 +1985,7 @@
 % QUOTE (Abstract): "the exponential quantum speed-up obtained for partial
 %   functions (i.e. problems involving a promise on the input) by Deutsch
 %   and Jozsa and by Simon cannot be obtained for any total function"
-% QUOTE (Abstract): "there is a classical deterministic algorithm that
+% QUOTE (Abstract, passage 2): "there is a classical deterministic algorithm that
 %   computes f exactly with O(T^6) queries." (exponent as typeset)
 % VERIFIED: full-text; arXiv version 3 read (abstract and Sec. 1).
 % COUNTER: not searched: a proved theorem, settled mathematics; its later
@@ -2020,13 +2023,13 @@
 % QUOTE (Sec. 7): "They can differ by at most a power of 6. That was
 %   recently improved to a power of 4 [5], which we now also know is tight
 %   [10]."
-% QUOTE (Sec. 7): "You need to be promised that your function is periodic,
+% QUOTE (Sec. 7, passage 2): "You need to be promised that your function is periodic,
 %   or that it does satisfy the Simon property."
-% QUOTE (Sec. 7): "Here we’ve seen that quantum computers can give
+% QUOTE (Sec. 7, passage 3): "Here we’ve seen that quantum computers can give
 %   polynomial speedups only."
-% QUOTE (Sec. 7): "Despite significant effort by experts, this
+% QUOTE (Sec. 7, passage 4): "Despite significant effort by experts, this
 %   “Aaronson-Ambainis Conjecture” remains open a decade later"
-% QUOTE (Sec. 7): "For those, it turns out that you can get exponential
+% QUOTE (Sec. 7, passage 5): "For those, it turns out that you can get exponential
 %   quantum speedups on random oracles."
 % VERIFIED: full-text; Secs. 1 and 7 read in the arXiv version.
 % COUNTER: not searched: a survey cited for what it reports; the one
@@ -2068,3 +2071,975 @@
   url         = {https://arxiv.org/pdf/2605.17412},
 }
 
+
+% === provenance: AharonovBenOr2008 ===
+% CLAIM: Quantum computation can be made fault-tolerant when the error rate
+%   per qubit and gate is below a constant threshold, at a polylogarithmic
+%   cost in space and time (the threshold theorem).
+% FOUND-VIA: known item, one of the sources de Wolf cites for the threshold
+%   theorem (deWolf2026, Sec. 21.6); Crossref 10.1137/s0097539799359385;
+%   read as arXiv quant-ph/9906129v1
+% PICKED: a primary proof of the theorem with a general noise model; the
+%   textbook deWolf2026 gives the idea.
+% QUOTE (Abstract): "quantum computation can be made robust against errors
+%   and inaccuracies, when the error rate, η, is smaller than a constant
+%   threshold, ηc. The cost is polylogarithmic in space and time."
+% VERIFIED: full-text; arXiv version read (abstract and Sec. 1); the proof
+%   was not checked.
+% COUNTER: not searched: a proved theorem, settled mathematics; what it
+%   means for machines (the overhead in practice) is carried by the
+%   resource estimates of the student lecture's evidence base.
+% DATE: 2026-12-25
+@article{AharonovBenOr2008,
+  author  = {Aharonov, Dorit and Ben-Or, Michael},
+  title   = {Fault-Tolerant Quantum Computation with Constant Error Rate},
+  journal = {SIAM Journal on Computing},
+  volume  = {38},
+  number  = {4},
+  pages   = {1207--1282},
+  year    = {2008},
+  doi     = {10.1137/S0097539799359385},
+  eprint  = {quant-ph/9906129},
+  eprinttype = {arxiv},
+}
+
+% === provenance: RennerWolf2023 ===
+% CLAIM: Quantum key distribution has information-theoretic security proofs
+%   but needs special equipment and authentication; the NSA does not
+%   recommend it, and the UK's NCSC and France's ANSSI have expressed
+%   similar views; Renner and Wolf argue that some of the objections are
+%   unjustified and others will be resolved.
+% FOUND-VIA: scholar search, session tilkry-bg-q-qkd (query C1 of the
+%   earlier writer, superseded by session tilkry-bg-q-qkd-v2, see
+%   app:qkd); read as arXiv 2307.15116v1
+% PICKED: the one source in hand that states both sides: the agencies'
+%   objections, reproduced in italics, and the replies of two researchers
+%   in the field.
+% QUOTE (Sec. 1): "It identifies several challenges and concludes that
+%   using QKD is not recommended until these challenges are overcome.
+%   Similar views have been expressed by the National Cyber Security
+%   Center of the UK government [Nata] and the Agence Nationale de la
+%   Sécurité des Systèmes d’Information of the French government [Age]."
+% QUOTE (Sec. 1, passage 2): "QKD protocols come with a mathematical proof that they
+%   are information-theoretically secure."
+% QUOTE (Sec. 1, passage 3): "Limitation 2: Quantum key distribution requires special
+%   purpose equipment."
+% QUOTE (Abstract): "argue that some of the points raised are unjustified,
+%   whereas others are problematic now but can be expected to be resolved
+%   in the foreseeable future."
+% VERIFIED: full-text; arXiv version 1 read (abstract, Secs. 1 and 2). The
+%   NSA's page itself was not opened; its points are cited as Renner and
+%   Wolf reproduce them.
+% COUNTER: ("quantum key distribution" OR QKD) AND ("post-quantum" OR
+%   "post quantum" OR "quantum-resistant" OR "quantum-safe"), and the bare
+%   query quantum key distribution post-quantum cryptography, session
+%   tilkry-bg-q-qkd-v2 -- outcome in app:qkd.
+% DATE: 2026-12-25
+@online{RennerWolf2023,
+  author  = {Renner, Renato and Wolf, Ramona},
+  title   = {The Debate over {QKD}: A Rebuttal to the {NSA}'s Objections},
+  year    = {2023},
+  eprint  = {2307.15116},
+  eprinttype = {arxiv},
+}
+% === provenance: NCSCUKNextSteps ===
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib, 2026-12-25; the search is documented in that deck's appendices.
+% CLAIM: Because storage costs money, the attack is likely to be worthwhile only
+%   for very high-value information; for signatures the concern is long-lived
+%   trust anchors.
+% FOUND-VIA: known item, white paper of the UK's National Cyber Security Centre;
+%   retrieved from ncsc.gov.uk, 2026-12-23
+% PICKED: an agency that states both the threat and its limit.
+% QUOTE (Understanding the threat, encryption): "Given the cost of storing vast amounts of
+%   old data for decades, such an attack is only likely to be worthwhile for very
+%   high-value information."
+% QUOTE (Understanding the threat, signatures): "This attack should be considered before a
+%   CRQC exists, particularly when deploying keys for high-value trust anchors
+%   that are intended to have a long operational lifetime."
+% QUOTE (section on hybrid schemes): "PQ/T hybrid schemes will be more complex to implement and
+%   maintain and will also be less efficient."
+% QUOTE (section on algorithms, hash-based signatures): "They are not suitable for general purpose
+%   use as the signatures are large and the algorithms are much slower than ML-DSA"
+% VERIFIED: full-text; version 2.0 of 14 August 2024.
+% COUNTER: scholar search '(<the words for the attack>) AND (feasibility OR cost
+%   OR storage OR economics OR evidence OR unlikely OR overstated)' (session
+%   tilkry-pq-hndl) -- a cost model finds storage trivial for a state
+%   (BlancoRomero2026HNDL); both are cited.
+% DATE: 2026-12-23
+@online{NCSCUKNextSteps,
+  author  = {{National Cyber Security Centre}},
+  title   = {Next steps in preparing for post-quantum cryptography},
+  version = {2.0},
+  date    = {2024-08-14},
+  url     = {https://www.ncsc.gov.uk/paper/next-steps-in-preparing-for-post-quantum-cryptography},
+  urldate = {2026-12-23},
+}
+
+
+% === provenance: Kuperberg2005 ===
+% CLAIM: Kuperberg's algorithm for the dihedral hidden subgroup problem
+%   runs in subexponential but not polynomial time (app:dihedral).
+% FOUND-VIA: scholar search '("dihedral hidden subgroup" OR "dihedral
+%   coset" OR "dihedral group" OR "hidden shift") AND quantum' -n
+%   tilkry-bg-q-dihedral-v2 -l 0 (openalex, wos, scopus, arxiv, s2,
+%   ieee), 2026-12-24; kept in tier 1.
+% PICKED: the original paper of the best known algorithm; the journal
+%   version is cited, the arXiv version was read.
+% QUOTE (Abstract, arXiv quant-ph/0302112): "is not polynomial, but it
+%   is subexponential."
+% VERIFIED: full-text; arXiv version (quant-ph/0302112) read, abstract
+%   and introduction.
+% COUNTER: (dihedral OR "hidden shift") AND quantum, session
+%   tilkry-bg-q-dihedral-v2 -- claims of faster algorithms found and
+%   reported in app:dihedral (Wang2022, BaiEtAl2025, Gupte2026).
+% DATE: 2026-12-25
+@article{Kuperberg2005,
+  author  = {Kuperberg, Greg},
+  title   = {A Subexponential-Time Quantum Algorithm for the Dihedral
+             Hidden Subgroup Problem},
+  journal = {SIAM Journal on Computing},
+  volume  = {35},
+  number  = {1},
+  pages   = {170--188},
+  year    = {2005},
+  doi     = {10.1137/S0097539703436345},
+}
+
+% === provenance: ChenSun2024 ===
+% CLAIM: A 2024 survey treats the quantum hardness of the dihedral HSP
+%   as an open question that matters for LWE (app:dihedral).
+% FOUND-VIA: scholar search '("dihedral hidden subgroup" OR "dihedral
+%   coset" OR "dihedral group" OR "hidden shift") AND quantum' -n
+%   tilkry-bg-q-dihedral-v2 -l 0, 2026-12-24; kept in tier 1.
+% PICKED: the most recent survey of the dihedral HSP in the session, in
+%   a refereed journal of mathematical cryptology.
+% QUOTE (Abstract): "The quantum hardness of the HSP problem for the
+%   dihedral group is a critical question for post-quantum
+%   cryptosystems based on learning with errors"
+% VERIFIED: abstract only.
+% COUNTER: (dihedral OR "hidden shift") AND quantum, session
+%   tilkry-bg-q-dihedral-v2 -- see Wang2022 for a claim of a
+%   polynomial algorithm.
+% DATE: 2026-12-25
+@article{ChenSun2024,
+  author  = {Chen, Imin and Sun, David},
+  title   = {The dihedral hidden subgroup problem},
+  journal = {Journal of Mathematical Cryptology},
+  volume  = {18},
+  number  = {1},
+  pages   = {20220029},
+  year    = {2024},
+  doi     = {10.1515/jmc-2022-0029},
+  abstract = {The hidden subgroup problem (HSP) is a cornerstone problem in
+               quantum computing, which captures many problems of interest
+               and provides a standard framework algorithm for their study
+               based on Fourier sampling, one class of techniques known to
+               provide quantum advantage, and which succeeds for some groups
+               but not others. The quantum hardness of the HSP problem for
+               the dihedral group is a critical question for post-quantum
+               cryptosystems based on learning with errors and also appears
+               in subexponential algorithms for constructing isogenies
+               between elliptic curves over a finite field. In this article,
+               we give an updated overview of the dihedral hidden subgroup
+               problem as approached by the “standard” quantum algorithm for
+               HSP on finite groups, detailing the obstructions for strong
+               Fourier sampling to succeed and summarizing other known
+               approaches and results. In our treatment, we “contrast and
+               compare” as much as possible the cyclic and dihedral cases,
+               with a view to determining bounds for the success probability
+               of a quantum algorithm that uses m m coset samples to solve
+               the HSP on these groups. In the last sections, we prove a
+               number of no-go results for the dihedral coset problem (DCP),
+               motivated by a connection between DCP and cloning of quantum
+               states. The proofs of these no-go results are then adapted to
+               give nontrivial upper bounds on the success probability of a
+               quantum algorithm that uses m m coset samples to solve DCP.}
+}
+
+% === provenance: BaiEtAl2025 ===
+% CLAIM: A quasi-polynomial quantum algorithm is known for the
+%   extrapolated dihedral coset problem over power-of-two moduli, and
+%   it does not affect LWE with standard parameters (app:dihedral).
+% FOUND-VIA: scholar search '("dihedral hidden subgroup" OR "dihedral
+%   coset" OR "dihedral group" OR "hidden shift") AND quantum' -n
+%   tilkry-bg-q-dihedral-v2 -l 0, 2026-12-24; kept in tier 1.
+% PICKED: refereed (CRYPTO 2025), qualifies the claim most directly.
+% QUOTE (Abstract): "We stress that our algorithm does not affect the
+%   security of LWE with standard parameters, as the reduction from
+%   standard LWE to EDCP limits the number of samples to be
+%   polynomial."
+% VERIFIED: abstract only.
+% COUNTER: ("dihedral hidden subgroup" OR "dihedral coset" OR
+%   "dihedral group" OR "hidden shift") AND quantum, session
+%   tilkry-bg-q-dihedral-v2 -- no work disputing the result found
+%   among the kept records.
+% DATE: 2026-12-25
+@inproceedings{BaiEtAl2025,
+  author    = {Bai, Shi and Jangir, Hansraj and Kirshanova, Elena and
+               Ngo, Tran and Youmans, William},
+  title     = {A Quasi-polynomial Time Algorithm for the Extrapolated
+               Dihedral Coset Problem over Power-of-Two Moduli},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2025},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {416--448},
+  year      = {2025},
+  doi       = {10.1007/978-3-032-01878-6_14},
+  abstract = {The Learning With Errors (LWE) problem, introduced by Regev
+               (STOC'05), is one of the fundamental problems in lattice-based
+               cryptography, believed to be hard even for quantum
+               adversaries. Regev (FOCS'02) showed that LWE reduces to the
+               quantum Dihedral Coset Problem (DCP). Later, Brakerski,
+               Kirshanova, Stehle and Wen (PKC'18) showed that LWE reduces to
+               a generalization known as the Extrapolated Dihedral Coset
+               Problem (EDCP). We present a quasi-polynomial time quantum
+               algorithm for the EDCP problems over power-of-two moduli using
+               a quasi-polynomial number of samples, which also applies to
+               the SLWE problem defined by Chen, Liu, and Zhandry
+               (Eurocrypt'22). Our EDCP algorithm can be viewed as a provable
+               variant to the "Simon-meets-Kuperberg" algorithm introduced by
+               Bonnetain and NayaPlasencia (Asiacrypt'18), adapted to the
+               EDCP setting. We stress that our algorithm does not affect the
+               security of LWE with standard parameters, as the reduction
+               from standard LWE to EDCP limits the number of samples to be
+               polynomial.}
+}
+
+% === provenance: Gupte2026 ===
+% CLAIM: The quasi-polynomial algorithm was extended in 2026 to the
+%   vector dihedral coset problem with a smooth modulus, without a new
+%   attack on LWE (app:dihedral).
+% FOUND-VIA: scholar search '("dihedral hidden subgroup" OR "dihedral
+%   coset" OR "dihedral group" OR "hidden shift") AND quantum' -n
+%   tilkry-bg-q-dihedral-v2 -l 0, 2026-12-24; kept in tier 1.
+% PICKED: the most recent result in the session; a preprint.
+% QUOTE (Abstract): "However, our result does not yield a new attack on
+%   LWE in any regime"
+% VERIFIED: abstract only; arXiv preprint, not refereed.
+% COUNTER: ("dihedral hidden subgroup" OR "dihedral coset" OR
+%   "dihedral group" OR "hidden shift") AND quantum, session
+%   tilkry-bg-q-dihedral-v2 -- no work disputing the result found
+%   among the kept records.
+% DATE: 2026-12-25
+@online{Gupte2026,
+  author     = {Gupte, Aparna},
+  title      = {A Quasipolynomial Quantum Algorithm for the Vector
+                Dihedral Coset Problem with Smooth Modulus},
+  year       = {2026},
+  eprint     = {2611.18857},
+  eprinttype = {arXiv},
+  doi        = {10.48550/arXiv.2611.18857},
+  abstract = {We give a quantum algorithm for the vector dihedral coset
+               problem over $\mathbb{Z}_q^n$, in which the goal is to recover
+               $\mathbf{s} \in \mathbb{Z}_q^n$ given independent samples of
+               the form
+               $\frac{1}{\sqrt{2}}\bigl(|{0,\mathbf{x}}\rangle+
+               |{1,\mathbf{x}+\mathbf{s}}\rangle\bigr)$,
+               for $\mathbf{x}\sim \mathbb{Z}_q^n$. When the modulus $q$ is
+               $B$-smooth, the algorithm uses $n^{O(B^{1+o(1)}\log
+               q)}B^{O(B^{2+o(1)}\log q)}$ samples and time. For $B =
+               \mathrm{polylog}(n)$ and $q=\mathrm{poly}(n)$, this gives a
+               quasipolynomial time- and sample-complexity. This extends the
+               previously known quasipolynomial-time result for power-of-two
+               moduli (Bonnetain, Naya-Plasencia, ASIACRYPT 2018; Bai,
+               Jangir, Kirshanova, Ngo, Youmans, CRYPTO 2025). The algorithm
+               proceeds by reducing the modulus one prime factor $p | q$ at a
+               time. The key ingredient is a sieving procedure that clears
+               the non-linear terms in the phase modulo $p$ via an algorithm
+               of Ivanyos, Santha (TCS 2017) that finds non-zero $\mathbf{u}
+               \in \mathbb{F}_p^\ell$ such that $\sum_{i \in [\ell]} u_i^d
+               \mathbf{a}_i = 0 \mod p$ for degrees $1 \le d \le p-1$, given
+               vectors $\mathbf{a}_1, \ldots, \mathbf{a}_\ell \in
+               \mathbb{F}_p^n$ as input. The algorithm also applies to the
+               extrapolated dihedral coset problem (EDCP) introduced by
+               Brakerski, Kirshanova, Stehlé, Wen (PKC 2018), which is known
+               to be equivalent to LWE in the polynomial sample regime.
+               However, our result does not yield a new attack on LWE in any
+               regime, precisely because the known reduction from LWE to EDCP
+               provides only polynomially many clean samples, whereas our
+               algorithm requires quasipolynomially many samples. The main
+               algorithm was obtained in a GPT-5.6 Sol conversation prompted
+               by the author; the author is responsible for all statements,
+               proofs, and correctness. Concurrent work of Boucher, Fouque,
+               Shen gives an algorithm with similar guarantees for
+               prime-power moduli.}
+}
+
+% === provenance: Wang2022 ===
+% CLAIM: An unrefereed preprint claims a polynomial-time quantum
+%   algorithm for the hidden subgroup problem, non-abelian groups
+%   included (app:dihedral).
+% FOUND-VIA: not returned by the first-tier screen; found by scholar
+%   sessions check tilkry-bg-q-dihedral-v2 -s "polynomial-time quantum
+%   algorithm for the dihedral hidden subgroup problem", 2026-12-25,
+%   then decided in the session.
+% PICKED: the only record in the session claiming a polynomial
+%   algorithm for the general HSP; cited so the claim is not hidden.
+% QUOTE (Abstract): "Then we solve the HSP and problems that can be
+%   reduced to both the Abelian and the non-Abelian HSP in polynomial
+%   time by using this algorithm."
+% VERIFIED: abstract only; arXiv preprint, no refereed version found;
+%   OpenAlex lists no citing work (2026-12-25).
+% COUNTER: none found, searched: scholar sessions check
+%   tilkry-bg-q-dihedral-v2 -s "polynomial-time quantum algorithm for
+%   the dihedral hidden subgroup problem" (no assessment of the claim
+%   among the 50 works returned).
+% DATE: 2026-12-25
+@online{Wang2022,
+  author     = {Wang, Hefeng},
+  title      = {Polynomial-time quantum algorithm for solving the hidden
+                subgroup problem},
+  year       = {2022},
+  eprint     = {2204.03295},
+  eprinttype = {arXiv},
+  doi        = {10.48550/arXiv.2204.03295},
+  abstract = {The hidden subgroup problem~(HSP) is one of the most important
+               problems in quantum computation. Many problems for which
+               quantum algorithm achieves exponential speedup over its
+               classical counterparts can be reduced to the Abelian HSP.
+               However, there is no efficient quantum algorithm for solving
+               the non-Abelian HSP. We find that the HSP can be reduced to a
+               nested structured search problem that is solved efficiently by
+               using a quantum algorithm via multistep quantum computation.
+               Then we solve the HSP and problems that can be reduced to both
+               the Abelian and the non-Abelian HSP in polynomial time by
+               using this algorithm.}
+}
+
+% === provenance: Aaronson2005 ===
+% CLAIM: A survey of proposals to solve NP-complete problems efficiently
+%   with physics finds none convincing (app:np).
+% FOUND-VIA: scholar search '("NP-complete" OR "NP complete" OR
+%   "NP-hard" OR "NP-completeness") AND (BQP OR "quantum computer" OR
+%   "quantum computers" OR "quantum computation" OR "quantum
+%   computing")' -n tilkry-bg-q-np-v2 -l 0, 2026-12-24; kept in tier 1.
+% PICKED: the standard survey of the question, by a complexity theorist.
+% QUOTE (Abstract): "While I do not believe that any of the proposals
+%   will let us solve NP-complete problems efficiently"
+% VERIFIED: abstract only.
+% COUNTER: NP AND (BQP OR ...), session tilkry-bg-q-np-v2 -- claims of
+%   NP in BQP found; all unrefereed or conditional, see app:np.
+% DATE: 2026-12-25
+@article{Aaronson2005,
+  author  = {Aaronson, Scott},
+  title   = {Guest Column: {NP}-complete problems and physical reality},
+  journal = {ACM SIGACT News},
+  volume  = {36},
+  number  = {1},
+  pages   = {30--52},
+  year    = {2005},
+  doi     = {10.1145/1052796.1052804},
+  abstract = {Can NP-complete problems be solved efficiently in the physical
+               universe? I survey proposals including soap bubbles, protein
+               folding, quantum computing, quantum advice, quantum adiabatic
+               algorithms, quantum-mechanical nonlinearities, hidden
+               variables, relativistic time dilation, analog computing,
+               Malament-Hogarth spacetimes, quantum gravity, closed timelike
+               curves, and "anthropic computing." The section on soap bubbles
+               even includes some "experimental" results. While I do not
+               believe that any of the proposals will let us solve
+               NP-complete problems efficiently, I argue that by studying
+               them, we can learn something not only about computation but
+               also about physics.}
+}
+
+% === provenance: Gossett1998 ===
+% CLAIM: NP would be in BQP if quantum mechanics allowed nonlinear
+%   evolution (app:np).
+% FOUND-VIA: scholar search 'NP AND (BQP OR "quantum Turing machine" OR
+%   "quantum Turing machines" OR "quantum complexity" OR "quantum
+%   polynomial time")' -n tilkry-bg-q-np-v2 -l 0, 2026-12-25; kept.
+% PICKED: states the conditional result in its abstract, and names
+%   Abrams and Lloyd's earlier paper on it.
+% QUOTE (Abstract): "If one modifies the laws of Quantum Mechanics to
+%   allow nonlinear evolution of quantum states, this paper shows that
+%   NP-complete problems would be efficiently solvable in polynomial
+%   time with bounded probability (NP in BQP)."
+% VERIFIED: abstract only; arXiv preprint.
+% COUNTER: none found, searched: NP AND (BQP OR "quantum Turing machine"
+%   OR "quantum complexity" OR "quantum polynomial time"), session
+%   tilkry-bg-q-np-v2 (no work disputing the conditional result).
+% DATE: 2026-12-25
+@online{Gossett1998,
+  author     = {Gossett, Phil},
+  title      = {{NP} in {BQP} with Nonlinearity},
+  year       = {1998},
+  eprint     = {quant-ph/9804025},
+  eprinttype = {arXiv},
+  doi        = {10.48550/arXiv.quant-ph/9804025},
+  abstract = {If one modifies the laws of Quantum Mechanics to allow
+               nonlinear evolution of quantum states, this paper shows that
+               NP-complete problems would be efficiently solvable in
+               polynomial time with bounded probability (NP in BQP). With
+               that (admittedly very unlikely) assumption, this is
+               demonstrated by describing a polynomially large network of
+               quantum gates that solves the 3SAT problem with bounded
+               probability in polynomial time. As in a previous paper by
+               Abrams and Lloyd (but by a somewhat simpler argument),
+               allowing nonlinearity in the laws of Quantum Mechanics would
+               prove the "weak Church-Turing thesis" to be false. General
+               Relativity is suggested as a possible mechanism to supply the
+               necessary nonlinearity.}
+}
+
+% === provenance: Czerwinski2023 ===
+% CLAIM: A 2023 preprint claims a proof that NP-hard problems are not in
+%   BQP (app:np).
+% FOUND-VIA: scholar search '("NP-complete" OR "NP complete" OR
+%   "NP-hard" OR "NP-completeness") AND (BQP OR ...)' -n
+%   tilkry-bg-q-np-v2 -l 0, 2026-12-24; decided in the second tier.
+% PICKED: cited with the note that answers it (Chavrimootoo2024).
+% QUOTE (Abstract): "Therefore, Grover's algorithm is optimal for
+%   NP-complete problems."
+% VERIFIED: abstract only; arXiv preprint.
+% COUNTER: NP AND (BQP OR ...), session tilkry-bg-q-np-v2 -- a note
+%   finds the argument flawed, see Chavrimootoo2024.
+% DATE: 2026-12-25
+@online{Czerwinski2023,
+  author     = {Czerwinski, Reiner},
+  title      = {{NP}-hard problems are not in {BQP}},
+  year       = {2023},
+  eprint     = {2311.05624},
+  eprinttype = {arXiv},
+  doi        = {10.48550/arXiv.2311.05624},
+  abstract = {Grover's algorithm can solve NP-complete problems on quantum
+               computers faster than all the known algorithms on classical
+               computers. However, Grover's algorithm still needs exponential
+               time. Due to the BBBV theorem, Grover's algorithm is optimal
+               for searches in the domain of a function, when the function is
+               used as a black box. We analyze the NP-complete set \[\{
+               (\langle M \rangle, 1^n, 1^t ) \mid \text{ TM }M\text{ accepts
+               an }x\in\{0,1\}^n\text{ within }t\text{ steps}\}.\] If $t$ is
+               large enough, then M accepts each word in $L(M)$ with length
+               $n$ within $t$ steps. So, one can use methods from
+               computability theory to show that black box searching is the
+               fastest way to find a solution. Therefore, Grover's algorithm
+               is optimal for NP-complete problems.}
+}
+
+% === provenance: Chavrimootoo2024 ===
+% CLAIM: The 2023 claim that NP-hard problems are not in BQP does not
+%   establish what it claims, so the question stays open (app:np).
+% FOUND-VIA: scholar search 'NP AND (BQP OR "quantum Turing machine" OR
+%   "quantum Turing machines" OR "quantum complexity" OR "quantum
+%   polynomial time")' -n tilkry-bg-q-np-v2 -l 0, 2026-12-25; kept.
+% PICKED: the only assessment of that claim in the session.
+% QUOTE (Abstract): "conclude that their paper does not establish what
+%   they claim it does."
+% VERIFIED: abstract only; arXiv preprint.
+% COUNTER: none found, searched: NP AND (BQP OR ...), session
+%   tilkry-bg-q-np-v2 (no reply to the note among the kept records).
+% DATE: 2026-12-25
+@online{Chavrimootoo2024,
+  author     = {Chavrimootoo, Michael C.},
+  title      = {A Brief Note on a Recent Claim About {NP}-Hard Problems
+                and {BQP}},
+  year       = {2024},
+  eprint     = {2406.08495},
+  eprinttype = {arXiv},
+  doi        = {10.48550/arXiv.2406.08495},
+  abstract = {This short note outlines some of the issues in Czerwinski's
+               paper [Cze23] claiming that NP-hard problems are not in BQP.
+               We outline one major issue and two minor issues, and conclude
+               that their paper does not establish what they claim it does.}
+}
+
+% === provenance: WangEtAl2025RSA ===
+% CLAIM: The claimed annealing factorisation of RSA-2048 concerns a
+%   class of special integers (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-24;
+%   kept in tier 1.  Also in the student lecture's evidence base.
+% PICKED: the paper making the claim; its abstract states the
+%   restriction.
+% QUOTE (Abstract): "attack RSA-2048 which is composed of a class of
+%   special integers"
+% VERIFIED: abstract only.
+% COUNTER: (annealing OR ...) AND quantum AND (factoring OR ...), session
+%   tilkry-bg-q-anneal-v2 -- the largest general results found are 26
+%   and 29 bits (ZolnierczykWronski2023, Zolnierczyk2025).
+% DATE: 2026-12-25
+@article{WangEtAl2025RSA,
+  author  = {Wang, Chao and Yu, Jingjing and Pei, Zhi and Wang, Qidi and
+             Hong, Chunlei},
+  title   = {A First Successful Factorization of {RSA}-2048 Integer by
+             {D}-{W}ave Quantum Computer},
+  journal = {Tsinghua Science and Technology},
+  volume  = {30},
+  number  = {3},
+  pages   = {1270--1282},
+  year    = {2025},
+  doi     = {10.26599/TST.2024.9010028},
+  abstract = {Integer factorization, the core of the Rivest-Shamir-Adleman
+               (RSA) attack, is an exciting but formidable challenge. As of
+               this year, a group of researchers' latest quantum supremacy
+               chip remains unavailable for cryptanalysis. Quantum annealing
+               (QA) has a unique quantum tunneling advantage, which can
+               escape local extremum in the exponential solution space,
+               finding the global optimal solution with a higher probability.
+               Consequently, we consider it an effective method for attacking
+               cryptography. According to Origin Quantum Computing, QA
+               computers are able to factor numbers several orders of
+               magnitude larger than universal quantum computers. We try to
+               transform the integer factorization problem in RSA attacks
+               into a combinatorial optimization problem by using the QA
+               algorithm of D-Wave quantum computer, and attack RSA-2048
+               which is composed of a class of special integers. The
+               experiment factored this class of integers of size
+               22048,$N=p\times q$As an example, the article gives the
+               results of 10 RSA-2048 attacks in the appendix. This marks the
+               first successful factorization of RSA-2048 by D-Wave quantum
+               computer, regardless of employing mathematical or quantum
+               techniques, despite dealing with special integers, exceeding
+               21061−1 of California State University. This experiment
+               verifies that the QA algorithm based on D-Wave is an effective
+               method to attack RSA.}
+}
+
+% === provenance: Zolnierczyk2025 ===
+% CLAIM: The largest factorisation announced with quantum annealing is
+%   29 bits, with classical subexponential sieving doing most of the
+%   work (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-24;
+%   kept in tier 1.
+% PICKED: states the record and the method in its abstract.
+% QUOTE (Abstract): "solving the largest instance of the factorization
+%   problem ever announced as solved using quantum annealing, with a
+%   size of 29 bits"
+% QUOTE (Abstract, passage 2): "This approach does not reduce the complexity
+%   class, but it assesses the pragmatic capabilities of an attacker."
+% VERIFIED: abstract only.
+% COUNTER: session tilkry-bg-q-anneal-v2 -- HongEtAl2025 claims an
+%   80-bit RSA factorisation with a lattice method; reported beside it.
+% DATE: 2026-12-25
+@article{Zolnierczyk2025,
+  author  = {{\.Z}o{\l}nierczyk, Olgierd},
+  title   = {Maximizing the practical achievability of quantum annealing
+             attacks on factorization-based cryptography},
+  journal = {International Journal of Electronics and
+             Telecommunications},
+  year    = {2025},
+  doi     = {10.24425/ijet.2025.153542},
+  abstract = {This work focuses on quantum methods for cryptanalysis of
+               schemes based on the integer factorization problem and the
+               discrete logarithm problem. We demonstrate how to practically
+               solve the largest instances of the factorization problem by
+               improving an approach that combines quantum and classical
+               computations, assuming the use of the best publicly available
+               special-class quantum computer: the quantum annealer. We
+               achieve new computational experiment results by solving the
+               largest instance of the factorization problem ever announced
+               as solved using quantum annealing, with a size of 29 bits. The
+               core idea of the improved approach is to leverage known
+               subexponential classical method to break the problem down into
+               many smaller computations and perform the most critical ones
+               on a quantum computer. This approach does not reduce the
+               complexity class, but it assesses the pragmatic capabilities
+               of an attacker. It also marks a step forward in the
+               development of hybrid methods, which in practice may surpass
+               classical methods in terms of efficiency sooner than purely
+               quantum computations will.}
+}
+
+% === provenance: ZolnierczykWronski2023 ===
+% CLAIM: Searching for smooth numbers with an annealer factored a 26-bit
+%   integer in 2023, with the linear algebra done classically
+%   (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-24;
+%   kept in tier 1.
+% PICKED: refereed record of the method that the 29-bit result extends.
+% QUOTE (Abstract): "Using our method, we factorized the 26-bit integer
+%   and computed the discrete logarithm problem over the 18-bit prime
+%   field."
+% QUOTE (Abstract, passage 2): "Even though it is impossible to run Shor's
+%   algorithm on a quantum annealer"
+% VERIFIED: abstract only.
+% COUNTER: as for Zolnierczyk2025.
+% DATE: 2026-12-25
+@inproceedings{ZolnierczykWronski2023,
+  author    = {{\.Z}o{\l}nierczyk, Olgierd and Wro{\'n}ski, Micha{\l}},
+  title     = {Searching {B}-Smooth Numbers Using Quantum Annealing:
+               Applications to Factorization and Discrete Logarithm
+               Problem},
+  booktitle = {Computational Science -- {ICCS} 2023},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {3--17},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-36030-5_1},
+  abstract = {Integer factorization and discrete logarithm problem, two
+               problems of classical public-key cryptography, are vulnerable
+               to quantum attacks, especially polynomial-time Shor’s
+               algorithm, which has to be run on the general-purpose quantum
+               computer. On the other hand, one can make quantum computations
+               using quantum annealing, where every problem has to be
+               transformed into an optimization problem, for example, the
+               QUBO problem. Currently, the biggest available quantum
+               annealer, D-Wave advantage, has almost 6,000 physical qubits,
+               and therefore it can solve bigger problems than using
+               general-purpose quantum computers. Even though it is
+               impossible to run Shor’s algorithm on a quantum annealer,
+               several methods allow one to transform factorization or
+               discrete logarithm problems into the QUBO problem. Using a
+               D-Wave quantum annealer, the biggest factored integer had 20
+               bits, and the biggest field, on which it was possible to
+               compute a discrete logarithm problem using any quantum method,
+               had 6 bits. This paper shows how to transform searching for
+               B-smooth numbers, an important part of the quadratic sieve
+               method for factorization and index calculus for solving
+               discrete logarithm problems, to the QUBO problem and then
+               solve it using D-Wave Advantage quantum solver. The linear
+               algebra step for integer factorization and index calculus
+               methods has been solved using classical computations. Using
+               our method, we factorized the 26-bit integer and computed the
+               discrete logarithm problem over the 18-bit prime field.
+               Therefore we broke the current records in factorization using
+               quantum annealing by 6 bits and in discrete logarithm problem,
+               using any quantum method, by 12 bits.}
+}
+
+% === provenance: DingEtAl2024 ===
+% CLAIM: Factoring by annealing alone reached 8219999 = 32749 x 251,
+%   after much trial and error (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-24;
+%   kept in tier 1.
+% PICKED: states the largest product of a direct encoding in the session.
+% QUOTE (Abstract): "was the highest prime product we were able to
+%   factorize"
+% VERIFIED: abstract only; the subject of the sentence quoted is
+%   "8, 219, 999 = 32, 749 × 251", which the text sets as a number.
+% COUNTER: as for Zolnierczyk2025.
+% DATE: 2026-12-25
+@article{DingEtAl2024,
+  author  = {Ding, Jingwen and Spallitta, Giuseppe and Sebastiani,
+             Roberto},
+  title   = {Experimenting with {D}-{W}ave quantum annealers on prime
+             factorization problems},
+  journal = {Frontiers in Computer Science},
+  volume  = {6},
+  pages   = {1335369},
+  year    = {2024},
+  doi     = {10.3389/fcomp.2024.1335369},
+  abstract = {This paper builds on top of a paper we have published very
+               recently, in which we have proposed a novel approach to prime
+               factorization (PF) by quantum annealing, where 8, 219, 999 =
+               32, 749 × 251 was the highest prime product we were able to
+               factorize—which, to the best of our knowledge is the largest
+               number which was ever factorized by means of a quantum device.
+               The series of annealing experiments which led us to these
+               results, however, did not follow a straight-line path; rather,
+               they involved a convoluted trial-and-error process, full of
+               failed or partially-failed attempts and backtracks, which only
+               in the end drove us to find the successful annealing
+               strategies. In this paper, we delve into the reasoning behind
+               our experimental decisions and provide an account of some of
+               the attempts we have taken before conceiving the final
+               strategies that allowed us to achieve the results. This
+               involves also a bunch of ideas, techniques, and strategies we
+               investigated which, although turned out to be inferior wrt.
+               those we adopted in the end, may instead provide insights to a
+               more-specialized audience of D-Wave users and practitioners.
+               In particular, we show the following insights: (i) different
+               initialization techniques affect performances, among which
+               flux biases are effective when targeting locally-structured
+               embeddings; (ii) chain strengths have a lower impact in
+               locally-structured embeddings compared to problem relying on
+               global embeddings; (iii) there is a trade-off between broken
+               chain and excited CFAs, suggesting an incremental annealing
+               offset remedy approach based on the modules instead of single
+               qubits. Thus, by sharing the details of our experiences, we
+               aim to provide insights into the evolving landscape of quantum
+               annealing, and help people access and effectively use D-Wave
+               quantum annealers.}
+}
+
+% === provenance: HongEtAl2025 ===
+% CLAIM: A 2025 paper claims to factor 80-bit RSA integers with a hybrid
+%   of annealing and Babai's closest-vector method (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-24;
+%   kept in tier 1.
+% PICKED: the largest claim of a general factorisation in the session.
+% QUOTE (Abstract): "Our framework enhanced the Babai algorithm’s
+%   performance in solving the CVP, enabling it to search for smooth
+%   pairs with greater probability and higher efficiency"
+% VERIFIED: abstract only; the 80 bits are from the title.
+% COUNTER: session tilkry-bg-q-anneal-v2 -- no independent assessment of
+%   the claim found among the kept records.
+% DATE: 2026-12-25
+@article{HongEtAl2025,
+  author  = {Hong, Chunlei and Pei, Zhi and Wang, Qidi and Yang, Shuxiao
+             and Yu, Jingjing and Wang, Chao},
+  title   = {Quantum attack on {RSA} by {D}-{W}ave Advantage: a first
+             break of 80-bit {RSA}},
+  journal = {Science China Information Sciences},
+  volume  = {68},
+  number  = {2},
+  pages   = {129501},
+  year    = {2025},
+  doi     = {10.1007/s11432-024-4163-6},
+  abstract = {In this study, we proposed a hybrid architecture that
+               integrates quantum annealing with classical algorithms for
+               integer factorization. Our framework enhanced the Babai
+               algorithm’s performance in solving the CVP, enabling it to
+               search for smooth pairs with greater probability and higher
+               efficiency, thus accelerating the factorization of RSA
+               integers. Based on the D-Wave Advantage, our experimental
+               results for RSA integer factorization far exceed those of
+               other quantum computing attacks on RSA in the current public
+               literature.}
+}
+
+% === provenance: YuanEtAl2026 ===
+% CLAIM: An analysis of factoring by QUBO finds that the space needed
+%   makes an attack on RSA-2048 physically unrealisable in the short
+%   term (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-25;
+%   kept in tier 1.
+% PICKED: the only complexity analysis of the encoding in the session.
+% QUOTE (Abstract): "the spatial constraints render a generalpurpose
+%   QUBO-based attack against RSA-2048 physically unrealizable in the
+%   short term."
+% VERIFIED: abstract only.
+% COUNTER: session tilkry-bg-q-anneal-v2 -- WangEtAl2025RSA claims
+%   RSA-2048, for special integers only.
+% DATE: 2026-12-25
+@inproceedings{YuanEtAl2026,
+  author    = {Yuan, Yifan and Lu, Pingjing and Gao, Yiwei and Tao,
+               Xiangjun and Luo, Zhang},
+  title     = {Complexity Analysis of {QUBO}-Based Large Number
+               Factorization Algorithm},
+  booktitle = {2026 International Conference on Signal Image Processing
+               and Communication ({ICSIPC})},
+  publisher = {IEEE},
+  pages     = {338--343},
+  year      = {2026},
+  doi       = {10.1109/ICSIPC69751.2026.11584167},
+  abstract = {The integer factorization problem constitutes a fundamental
+               mathematical cornerstone of modern public-key cryptography,
+               with its inherent computational asymmetry directly
+               underpinning the security of encryption protocols such as RSA.
+               In recent years, propelled by advances in Ising machines and
+               quantum annealing hardware, factorization methods based on
+               Quadratic Unconstrained Binary Optimization (QUBO) models have
+               emerged as a promising alternative research trajectory. This
+               paper presents a systematic complexity analysis of QUBO-based
+               integer factorization algorithms, establishing rigorous
+               theoretical bounds on their computational resource
+               requirements through formal mathematical derivation. Our
+               results indicate that the preprocessing time complexity scales
+               as $O\left(m_{N}^{3}\right)$, which remains within the realm
+               of classical computational feasibility. In contrast, the space
+               complexity scales as $O\left(m_{N}^{2}\right)$. Without
+               altering the binary multiplication table-based modeling
+               approach, this space complexity is constrained to be at least
+               quadratic. Consequently, the physical resource demands imposed
+               by the spatial complexity far exceed the capabilities of
+               current and near-term annealing hardware. Hence, while the
+               temporal overhead does not present a fundamental impediment,
+               the spatial constraints render a generalpurpose QUBO-based
+               attack against RSA-2048 physically unrealizable in the short
+               term.}
+}
+
+% === provenance: WangEtAl2021QKD ===
+% CLAIM: QKD needs an authenticated classical channel, and post-quantum
+%   signatures have been used to provide it (app:qkd).
+% FOUND-VIA: scholar search '("quantum key distribution" OR QKD) AND
+%   ("post-quantum" OR "post quantum" OR "quantum-resistant" OR
+%   "quantum-safe")' -n tilkry-bg-q-qkd-v2 -l 0, 2026-12-24; kept in
+%   tier 1.
+% PICKED: the refereed and most cited of the records that combine the
+%   two for authentication.
+% QUOTE (Abstract): "QKD requires the classical channel to be
+%   authenticated, the current method for which is pre-sharing
+%   symmetric keys."
+% VERIFIED: abstract only.
+% COUNTER: as for RennerWolf2023.
+% DATE: 2026-12-25
+@article{WangEtAl2021QKD,
+  author  = {Wang, Liu-Jun and Zhang, Kai-Yi and Wang, Jia-Yong and
+             Cheng, Jie and Yang, Yong-Hua and Tang, Shi-Biao and Yan, Di
+             and Tang, Yan-Lin and Liu, Zhen and Yu, Yu and Zhang, Qiang
+             and Pan, Jian-Wei},
+  title   = {Experimental authentication of quantum key distribution with
+             post-quantum cryptography},
+  journal = {npj Quantum Information},
+  volume  = {7},
+  number  = {1},
+  pages   = {67},
+  year    = {2021},
+  doi     = {10.1038/s41534-021-00400-7},
+  abstract = {Quantum key distribution (QKD) can provide information
+               theoretically secure key exchange even in the era of quantum
+               computers. However, QKD requires the classical channel to be
+               authenticated, the current method for which is pre-sharing
+               symmetric keys. For a QKD network of n users, this method
+               requires $${C}_{n}^{2}=n(n-1)/2$$ C n 2 = n (n − 1) / 2 pairs
+               of symmetric keys to realize pairwise interconnection. In
+               contrast, with the help of a mature public key infrastructure
+               (PKI) and post-quantum cryptography (PQC) with
+               quantum-resistant security, each user only needs to apply for
+               one digital certificate from a certificate authority (CA) to
+               achieve efficient and secure authentication for QKD. We need
+               to assume only the short-term security of the PQC algorithm to
+               achieve long-term security of the distributed keys. Here, we
+               experimentally verified the feasibility, efficiency, and
+               stability of the PQC algorithm in QKD authentication, and
+               demonstrated the advantages when new users join the QKD
+               network. Using the PQC public-key infrastructure, the nodes
+               need to mutually trust only the CA to authenticate each other.
+               QKD combined with PQC authentication will greatly promote and
+               extend the application prospects of quantum-safe
+               communication.}
+}
+
+% === provenance: Bajric2026 ===
+% CLAIM: A 2026 analysis of migration places post-quantum cryptography
+%   as the main path and QKD as a complement in controlled links
+%   (app:qkd).
+% FOUND-VIA: scholar search '("quantum key distribution" OR QKD) AND
+%   ("post-quantum" OR "post quantum" OR "quantum-resistant" OR
+%   "quantum-safe")' -n tilkry-bg-q-qkd-v2 -l 0, 2026-12-24; kept in
+%   tier 1.
+% PICKED: refereed and the most recent comparison of the two roles.
+% QUOTE (Abstract): "The resulting guidance positions PQC as the
+%   principal Internet-scale migration path while preserving a careful
+%   role for QKD as a possible complementary mechanism in high-value,
+%   physically controlled communication settings."
+% VERIFIED: abstract only.
+% COUNTER: as for RennerWolf2023.
+% DATE: 2026-12-25
+@article{Bajric2026,
+  author  = {Bajri{\'c}, Samed},
+  title   = {Post-quantum cryptography for quantum-safe communications:
+             migration strategies and the role of {QKD}},
+  journal = {Journal of Cybersecurity},
+  volume  = {12},
+  number  = {1},
+  pages   = {tyag037},
+  year    = {2026},
+  doi     = {10.1093/cybsec/tyag037},
+  abstract = {The prospect of cryptanalytically relevant quantum computing
+               motivates migration from quantum-vulnerable public-key
+               cryptography before large-scale quantum attacks become
+               feasible. This article is primarily a deployment-oriented
+               analysis of post-quantum cryptography (PQC) migration: it
+               examines standards, protocol integration, cryptographic asset
+               inventories, algorithm agility, and national policy
+               co-ordination for near- and medium-term quantum-safe
+               communications. Quantum key distribution (QKD) is treated as a
+               bounded contextual comparator rather than as an equal object
+               of technical assessment. QKD can provide information-theoretic
+               key-distribution guarantees at the protocol level under
+               specified protocol, device, randomness, finite-key, and
+               authentication assumptions; however, practical deployments
+               also depend on implementation assurance, authenticated
+               classical channels, trust placement, key-management
+               integration, and specialized infrastructure. This paper
+               therefore does not attempt a complete technical assessment of
+               QKD research directions. Instead, it discusses QKD only to
+               clarify where it may complement PQC in controlled links with
+               explicitly managed trust assumptions. The resulting guidance
+               positions PQC as the principal Internet-scale migration path
+               while preserving a careful role for QKD as a possible
+               complementary mechanism in high-value, physically controlled
+               communication settings.}
+}
+
+% === provenance: AquinaEtAl2025 ===
+% CLAIM: A 2025 study evaluates deployed QKD use cases against
+%   post-quantum cryptography, case by case (app:qkd).
+% FOUND-VIA: scholar search '("quantum key distribution" OR QKD) AND
+%   ("post-quantum" OR "post quantum" OR "quantum-resistant" OR
+%   "quantum-safe")' -n tilkry-bg-q-qkd-v2 -l 0, 2026-12-24; kept in
+%   tier 1.
+% PICKED: refereed, compares the two on real use cases.
+% QUOTE (Abstract): "we critically discuss and comment on which use cases
+%   QKD is suited for, considering factors such as implementation
+%   complexity, scalability, and long-term security."
+% VERIFIED: abstract only.
+% COUNTER: as for RennerWolf2023.
+% DATE: 2026-12-25
+@article{AquinaEtAl2025,
+  author  = {Aquina, Nick and Cimoli, Bruno and Das, Soumya and
+             H{\"o}velmanns, Kathrin and Weber, Fiona Johanna and
+             Okonkwo, Chigo and Rommel, Simon and {\v{S}}kori{\'c}, Boris
+             and Tafur Monroy, Idelfonso and Verschoor, Sebastian},
+  title   = {A critical analysis of deployed use cases for quantum key
+             distribution and comparison with post-quantum cryptography},
+  journal = {EPJ Quantum Technology},
+  volume  = {12},
+  number  = {1},
+  pages   = {51},
+  year    = {2025},
+  doi     = {10.1140/epjqt/s40507-025-00350-5},
+  abstract = {Quantum Key Distribution (QKD) is currently being discussed as
+               a technology to safeguard communication in a future where
+               quantum computers compromise traditional public-key
+               cryptosystems. In this paper, we conduct a comprehensive
+               security evaluation of QKD-based solutions, focusing on
+               real-world use cases sourced from academic literature and
+               industry reports. We analyze these use cases, assess their
+               security and identify the possible advantages of deploying
+               QKD-based solutions. We further compare QKD-based solutions
+               with Post-Quantum Cryptography (PQC), the alternative approach
+               to achieving security when quantum computers compromise
+               traditional public-key cryptosystems, evaluating their
+               respective suitability for each scenario. Based on this
+               comparative analysis, we critically discuss and comment on
+               which use cases QKD is suited for, considering factors such as
+               implementation complexity, scalability, and long-term
+               security. Our findings contribute to a better understanding of
+               the role QKD could play in future cryptographic
+               infrastructures and offer guidance to decision-makers
+               considering the deployment of QKD.}
+}
+
+% === provenance: SychEtAl2023 ===
+% CLAIM: A second reply to the NSA, from a QKD company, argues that the
+%   NSA's scepticism is not well justified (app:qkd).
+% FOUND-VIA: scholar search '("quantum key distribution" OR QKD) AND
+%   (NSA OR NCSC OR ANSSI OR BSI OR agency OR agencies OR guidance OR
+%   recommendation OR recommendations)' -n tilkry-bg-q-qkd-v2 -l 0,
+%   2026-12-25; kept.
+% PICKED: the other reply to the NSA in the session.
+% QUOTE (Abstract): "Here we show that such a sceptical approach to
+%   evaluation of quantum security is not well justified."
+% VERIFIED: abstract only; arXiv preprint.
+% COUNTER: ("quantum key distribution" OR QKD) AND (NSA OR NCSC OR ANSSI
+%   OR agency OR guidance), session tilkry-bg-q-qkd-v2 -- the agencies'
+%   position is the other side, summarised in RennerWolf2023.
+% DATE: 2026-12-25
+@online{SychEtAl2023,
+  author     = {Sych, Denis and Kodukhov, Aleksei and Pastushenko, Valeria
+                A. and Kirsanov, N. S. and Kronberg, Dmitry A. and
+                Pflitsch, Markus},
+  title      = {Applicability of {QKD}: {TerraQuantum} view on the {NSA}'s
+                scepticism},
+  year       = {2023},
+  eprint     = {2308.07082},
+  eprinttype = {arXiv},
+  doi        = {10.48550/arXiv.2308.07082},
+  abstract = {Quantum communication offers unique features that have no
+               classical analog, in particular, it enables provably secure
+               quantum key distribution (QKD). Despite the benefits of
+               quantum communication are well understood within the
+               scientific community, the practical implementations sometimes
+               meet with scepticism or even resistance. In a recent
+               publication [1], NSA claims that QKD is inferior to
+               "quantum-resistant" cryptography and does not recommend it for
+               use. Here we show that such a sceptical approach to evaluation
+               of quantum security is not well justified. We hope that our
+               arguments will be helpful to clarify the issue.}
+}

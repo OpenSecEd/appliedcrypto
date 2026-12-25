@@ -212,7 +212,7 @@ start = np.array([1, 0])
 for name, step in [("coin", coin), ("H", hadamard)]:
     once = step @ start
     twice = step @ once
-    print(f"{name:4}  once {once.round(3)}  twice {twice.round(3)}")
+    print(f"{name:4} once {once.round(3)} twice {twice.round(3)}")
     <<check the two runs>>
 @
     \runpython[showcommand, chdir]{examples/coin.py}
@@ -502,7 +502,7 @@ On basis states it is an ordinary, reversible, classical gate.
 import numpy as np
 from simulator import apply, basis, hadamards, measure
 
-CNOT = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]])
+CNOT = np.eye(4)[[0, 1, 3, 2]]
 
 pair = apply(CNOT, hadamards(basis(2, 0), 0), 0, 1)
 print("H, then CNOT:", pair.real.round(3))
@@ -1076,7 +1076,9 @@ def dot(y, s):
 
 def solutions(ys, n):
     """The nonzero s with y.s = 0 for every y seen."""
-    return [s for s in range(1, 2**n) if not any(dot(y, s) for y in ys)]
+    return [
+        s for s in range(1, 2**n) if not any(dot(y, s) for y in ys)
+    ]
 
 
 def simon(f, n, rng):
@@ -1147,7 +1149,7 @@ def f(x):
 
 
 period, queries = simon(f, n, rng)
-print(f"k1 = {k1:05b}, period found = {period:05b}, {queries} queries")
+print(f"k1 = {k1:05b}, period = {period:05b}, {queries} queries")
 assert period == k1
 print(f"k2 = {encrypt(0) ^ permutation[period]:05b}")
 assert encrypt(0) ^ permutation[period] == k2
@@ -1488,7 +1490,7 @@ if __name__ == "__main__":
         assert np.allclose(result, expected / np.sqrt(Q))
         gates = len(list(fourier_gates(range(n))))
         assert gates == n + n * (n - 1) // 2 + n // 2
-        print(f"{n} qubits: {gates:2} gates, a vector of {Q} numbers")
+        print(f"{n} qubits: {gates:2} gates, {Q} amplitudes")
 @
     \runpython[showcommand, chdir]{examples/qft.py}
   \end{example}
@@ -1515,7 +1517,7 @@ the circuit and count its gates.
 
 <<the Fourier circuit>>=
 def fourier_gates(qubits):
-    """The gates of the Fourier circuit, in order, with their qubits."""
+    """The Fourier circuit's gates in order, with their qubits."""
     qubits, n = list(qubits), len(qubits)
     for i in range(n):
         yield H, [qubits[i]]
@@ -2123,14 +2125,16 @@ if __name__ == "__main__":
     score = np.zeros(N)
     for i in range(6 * n):
         k = int(rng.integers(N))
-        qubit, angle = sample(k, y, N), 2 * np.pi * k * candidates / N
+        qubit = sample(k, y, N)
+        angle = 2 * np.pi * k * candidates / N
         if i % 2:
             qubit, angle = turn @ qubit, angle - np.pi / 2
         bit, _ = measure(hadamards(qubit, 0), rng, 0)
         chance = (1 + (-1) ** bit * np.cos(angle)) / 2
         score += np.log(chance + 1e-12)
-    print(f"{6 * n} samples, best of {N} candidates: y = {score.argmax()}")
-    assert score.argmax() == y
+    best = score.argmax()
+    print(f"{6 * n} samples, {N} candidates, the best: y = {best}")
+    assert best == y
 @
     \runpython[showcommand, chdir]{examples/dihedral.py}
   \end{example}
@@ -2160,7 +2164,10 @@ The best known quantum algorithm for the dihedral \ac{HSP} is
 Kuperberg's, which \textcquote[Ch.~13]{ChildsNotes2025}{runs in
 subexponential (though superpolynomial) time---specifically, it runs in
 time $2^{O(\sqrt{\log |G|})}$}.
-Its idea is to make better samples from worse ones.
+The search of \cref{app:dihedral} found faster algorithms only for
+variants of the problem, and one claim in a preprint for which it
+found no assessment.
+Kuperberg's idea is to make better samples from worse ones.
 The sample $\ket{\psi_{N/2}}$ is
 $\frac{1}{\sqrt{2}}(\ket{0} + (-1)^y\ket{1})$, and measuring it in the
 basis $\ket{\pm}$ gives the parity of $y$ with certainty; for
@@ -2504,7 +2511,7 @@ so that $t = 1$.
 
 <<the toy cipher and its test>>=
 def toy_cipher(key, block):
-    """Ten-bit toy, not a cipher: four rounds of xor, multiply, rotate."""
+    """A ten-bit toy, not a cipher: four rounds of mixing."""
     for _ in range(4):
         block = (block ^ key) * 777 % 1024
         block = (block * 8 + block // 128) % 1024
@@ -2512,7 +2519,7 @@ def toy_cipher(key, block):
 
 
 def f(key):
-    """Is this the key that maps both known plaintexts as observed?"""
+    """Does this key map both known plaintexts as observed?"""
     return toy_cipher(key, 1) == C1 and toy_cipher(key, 2) == C2
 
 
@@ -2534,7 +2541,7 @@ marked = np.array([f(k) for k in keys])
 
 
 def iterate(state):
-    """One Grover iterate: the query, then the reflection through |U>."""
+    """One iterate: the query, then the reflection through |U>."""
     state = np.where(marked, -state, state)
     state = hadamards(state, *range(n))
     state = -state
@@ -2632,7 +2639,7 @@ compared to many classical algorithms.
   say.
 }%
 A search for an $n$-bit key takes about $2^{n/2}$ evaluations of the
-cipher, one after another.\autocite{Grover1996,Zalka1999}
+cipher, one after another.\autocite{Grover1996}
 The halved exponent counts evaluations, not cost.
 Each evaluation is a reversible circuit for the whole cipher, run under
 error correction, and the evaluations cannot be spread out cheaply.
@@ -2640,9 +2647,8 @@ An estimate by staff of the UK's NCSC, a conference paper and not
 official guidance, limits a run to about two years, a depth of $2^{48}$
 steps of 200 ns.
 It puts the cost of attacking
-AES-128 at about $2^{121}$ qubit cycles\autocite[Table~8]{NCSCGrover2024}
-and concludes that
-\textcquote[Sec.~5.5]{NCSCGrover2024}{for near-term assumptions on
+AES-128 at about $2^{121}$ qubit cycles and concludes that
+\textcquote[Table~8 and Sec.~5.5]{NCSCGrover2024}{for near-term assumptions on
 maximum circuit depth and physical error rates, the error corrected
 costs of Grover appear close to the classical security levels.}
 Cycles and classical trials are different units, so \enquote{close}
@@ -2788,6 +2794,7 @@ that NP-complete problems are probably not in BQP. The main evidence
 for this is the lower bound for Grover search}, and \enquote{this is of
 course not a proof, since there might be some more clever,
 non-brute-force methods that exploit the structure of the problem}.
+\Cref{app:np} gives a search for later claims in either direction.
 
 Here BQP is the class of decision problems that a quantum computer
 solves in polynomial time with bounded error, as BPP is for a
@@ -2930,8 +2937,12 @@ theorem.
 
 \begin{frame}
   \begin{exercise}[Where lattices sit]\label{ex:lattice-structure}
-    Where in \cref{fig:structure} would you put the lattice problems of
-    ML-KEM, given what \cref{sec:hsp-lattices} says about Regev's
+    Where in \only<article>{\cref{fig:structure}}%
+    \only<presentation>{the hierarchy of abelian group, non-abelian
+      group, two-to-one and no structure} would you put the lattice
+    problems of ML-KEM, given what
+    \only<article>{\cref{sec:hsp-lattices}}%
+    \only<presentation>{the section on lattices} says about Regev's
     reduction?
   \end{exercise}
 \end{frame}
@@ -3021,3 +3032,470 @@ cryptography.
 And that no quantum speed-up for lattice problems is known: one is
 known, for structured lattices, asymptotic and far from practical at the
 sizes in use.
+
+\section{From theory to machines}
+\label{sec:machines}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOMachines}.
+
+  Critical aspects (\cref{sec:design-machines}): physical qubits are not
+  logical qubits; a resource estimate is a set of assumptions, and a
+  figure without them says little; quantum key distribution and
+  annealing are other things.
+
+  The estimates are told, dated, and taken with their wording and
+  qualifications from the evidence base of the student lecture; what
+  the section offers to learn is the list of questions to ask of a
+  headline, which the try-first question opens.
+}%
+Everything so far assumed a perfect quantum computer.
+Real qubits err, and the gap between the algorithms and the machines
+is the subject of this section.
+
+\begin{frame}
+  \begin{exercise}[A headline]\label{ex:headline}
+    A headline says that a company has built a quantum computer with a
+    thousand qubits.
+    What would you ask before deciding whether it brings the breaking
+    of RSA-2048 closer?
+  \end{exercise}
+\end{frame}
+
+The questions that matter are the ones the rest of the section
+answers.
+Are the qubits physical or logical, and at what error rate?
+How many physical qubits does a logical one take, and how many logical
+ones does the attack need?
+What does the estimate of the attack assume about the machine, and how
+long would the run take?
+And who made the estimate, and was it refereed?
+
+\subsection{Noise and the threshold}
+
+The amplitudes of a quantum computer drift and its gates are
+imperfect, and an attack on RSA-2048 needs a very long computation, so
+without a way to correct errors it would fail.
+The way exists in principle.
+In de Wolf's summary, the theory of quantum error correction and
+fault-tolerant computation shows
+\textcquote[Sec.~21.1]{deWolf2026}{that if the error-rate per operation
+can be brought down to something reasonably small (say 1\%), and the
+errors between different qubits are not very correlated, then we can
+actually do near-perfect quantum computing for as long as we want.}
+Aharonov and Ben-Or proved such a threshold theorem: quantum
+computation \textcquote[Abstract]{AharonovBenOr2008}{can be made robust
+against errors and inaccuracies, when the error rate, $\eta$, is smaller
+than a constant threshold, $\eta_c$. The cost is polylogarithmic in
+space and time.}
+
+The idea is easiest to see in the classical code that de Wolf starts
+from.\autocite[Sec.~21.2]{deWolf2026}
+Repeat a bit three times and decode by majority: if each copy flips
+with probability $p$, the vote is wrong with probability
+$3p^2(1 - p) + p^3$, which is smaller than $p$ when $p$ is small.
+Applying the code to its own copies, again and again, encodes one
+logical bit in $3^k$ physical bits after $k$ levels.
+\Cref{ex:threshold} follows the error rate through three levels.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[A threshold for a repetition code]\label{ex:threshold}
+    The program applies the majority vote three times over and prints
+    the error rate of the logical bit after each level, for four
+    physical error rates.
+<<[[threshold.py]]>>=
+def next_level(p):
+    """Error rate of a vote of three bits that err with rate p."""
+    return 3 * p**2 * (1 - p) + p**3
+
+
+for p in (0.01, 0.1, 0.4, 0.6):
+    rates = [p]
+    for k in range(3):
+        rates.append(next_level(rates[-1]))
+    print(f"p = {p:4}: " + "  ".join(f"{r:.1e}" for r in rates))
+    falling = all(a > b for a, b in zip(rates, rates[1:]))
+    assert falling == (p < 0.5)
+print("bits per logical bit:", [3**k for k in range(4)])
+@
+    \runpython[showcommand, chdir]{examples/threshold.py}
+  \end{example}
+\end{frame}
+
+Below a threshold, here one half (de Wolf's bound $3p^2$ gives one
+third; the half is the exact formula's, checked by the program), each
+level roughly squares the error rate while the number of bits only
+triples, so the logical error
+rate falls very fast: from $10^{-2}$ to about $2 \cdot 10^{-13}$ in
+three levels.
+Above it, encoding makes things worse.
+The assertion checks this for the four rates.
+This is a toy: classical bits, only flips, and a decoder that never
+errs.
+Quantum codes are harder for three reasons that de Wolf
+lists:\autocite[Sec.~21.3]{deWolf2026} a qubit cannot be copied, by
+the no-cloning theorem; quantum errors are continuous, not only flips;
+and a measurement that checks the state can disturb it.
+Quantum codes get round the last of these by writing an error syndrome
+into extra qubits and measuring only that, which
+\textcquote[Sec.~21.4]{deWolf2026}{tells us which error occurred
+where} and not what the encoded state is.
+And the correction itself has many places where an error can occur: for
+a code of $C$ qubits whose correction takes $D$ steps the threshold is
+about $1/(CD)^2$, far below one half.\autocite[Sec.~21.6]{deWolf2026}
+
+\subsection{Physical and logical qubits}
+
+The distinction between the two kinds of qubit is the first thing to
+look for in a figure.
+A logical qubit is one that the algorithm uses; it is stored in many
+physical qubits, and the overhead depends on the code and on how far
+the physical error rate is below the threshold.
+The first demonstrations are recent: in 2024 a surface code of
+\textcquote[Abstract]{AcharyaEtAl2025}{a 101-qubit distance-7 code} kept
+one logical qubit better as the code grew, but it stored the qubit and
+computed nothing with it.
+Today's most advanced processors are, in the words of one estimate,
+\textcquote[Sec.~1]{CainEtAl2026}{limited to at most a few hundred
+physical qubits}, though a chip with 1\,121 has been
+built.\autocite[Sec.~1]{MundadaEtAl2026}
+On machines available through the cloud, a group that tried Shor's
+algorithm \textcquote[Sec.~7]{BagourdEtAl2025}{were only able to factor
+very small integers such as 15 and 21}.
+
+\subsection{Resource estimates}
+\label{sec:estimates}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOMachines}, the aspect of
+  assumptions.
+  The figures are those of the student lecture's evidence base as of 23
+  December 2026; \cref{tab:estimates} gives each with what it assumes,
+  so that the reader compares assumptions, not only numbers.
+}%
+An estimate of the machine that would break a key is a calculation, not
+an experiment: an algorithm compiled to a code and a model of the
+hardware.
+\Cref{tab:estimates} lists the estimates for RSA-2048 and for a 256-bit
+elliptic curve that the student lecture's evidence base gathered, as of
+23 December 2026.
+No quantum computer of today is near breaking a real key, but the
+machine needed keeps shrinking on paper.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Estimates of the machine that would break RSA-2048 or a 256-bit
+    elliptic curve, as of 23 December 2026, all in physical qubits.
+    The rows differ in their assumptions and are not a trend; only the
+    first two use the same assumptions about the machine.
+    The estimates of \citeauthor{GidneyEkera2021},
+    \citeauthor{MundadaEtAl2026} and \citeauthor{BabbushEtAl2026} are
+    refereed, the others are preprints; the prose cites each in full.
+  }[tab:estimates]
+    \begin{tabular}{@{}lp{0.2\linewidth}p{0.3\linewidth}@{}}
+      \toprule
+      Target & Qubits, time & Source and assumption \\
+      \midrule
+      RSA-2048 & 20 million, 8 hours
+        & 2019, superconducting (\citeauthor{GidneyEkera2021}) \\
+      RSA-2048 & under a million, under a week
+        & 2025, the same assumptions (\citeauthor{Gidney2025}) \\
+      RSA-2048 & 381\,000, 9.2 days
+        & 2026, lower error rates (\citeauthor{MundadaEtAl2026}) \\
+      RSA-2048 & under 100\,000, about a month
+        & 2026, long-range links (\citeauthor{WebsterEtAl2026}) \\
+      RSA-2048 & 102\,000, 97 days; 11\,000, about a century
+        & 2026, atoms (\citeauthor{CainEtAl2026}) \\
+      secp256k1 & under half a million, about 9 minutes
+        & 2026, fast machine prepared in advance
+          (\citeauthor{BabbushEtAl2026}) \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+For RSA-2048 the estimate fell from 20 million physical qubits in
+2019\autocite{GidneyEkera2021} to under one million in 2025, on the
+same assumptions about the machine:
+\textcquote[Abstract]{Gidney2025}{a 2048 bit RSA integer
+could be factored in less than a week by a quantum computer with less
+than a million noisy qubits.}
+The estimates of 2026 run from 381\,000 qubits and 9.2
+days\autocite{MundadaEtAl2026} through fewer than 100\,000 qubits and
+about a month\autocite{WebsterEtAl2026} to 102\,000 atoms and 97 days,
+or about 11\,000 atoms and about a century.\autocite{CainEtAl2026}
+They rest on stronger assumptions than those of 2025, and fewer qubits
+cost time: in the last of them the variant with 11\,000 atoms takes
+about 43\,000 days.\autocite[Fig.~3]{CainEtAl2026}
+A 256-bit elliptic curve is an easier target than RSA-2048: under half
+a million physical qubits, and on a fast superconducting machine that is
+prepared before the public key is known, about nine minutes; on slow
+machines, such as those with atoms, between 14 hours and 12
+days.\autocite{BabbushEtAl2026}
+A preprint of December 2026 gets down to 21 seconds with several
+prepared machines together.\autocite{KhattarEtAl2026}
+
+Three qualifications go with every figure.
+The estimates assume error rates of about 0.1 per cent, lower in some;
+with the rates measured on superconducting machines, about 0.4, one
+preprint finds a median about 4.6 times
+higher.\autocite{NasirAhmad2026}
+The fall from 2019 to 2025 came from better algorithms and error
+correction, and the lowest figures of 2026 also assume links between
+distant qubits that have not been shown at scale; in neither case did
+new machines bring it down.\autocite{Baradziej2026}
+And a smaller number is not a date:
+\textcquote[Abstract]{Baradziej2026}{A reduction in required
+qubits compresses a resource threshold, not a calendar.}
+Most authors of the estimates work for companies in the field.
+
+\subsection{Two other things called quantum}
+
+\emph{Adiabatic optimisation}, the idea behind quantum annealers, is a
+different kind of computation.
+Its \textcquote[Sec.~31.1]{ChildsNotes2025}{basic idea is to encode the
+solutions of the minimization problem in the ground state of a
+Hamiltonian and to adiabatically evolve into this ground
+state, starting from a known ground state}; for unstructured search it
+gives the same $O(\sqrt{N})$ as Grover's
+algorithm.\autocite[Ch.~31]{ChildsNotes2025}
+An annealer does not run Shor's algorithm.
+Claims that annealers have factored large numbers, among them an
+RSA-2048 number, concern numbers of a special form, as the student
+lecture's evidence base found from the abstract of that paper;
+\cref{app:anneal} gives the search.
+
+\emph{Quantum key distribution} is not post-quantum cryptography.
+It agrees on a key by sending quantum states over a dedicated quantum
+channel, and its protocols
+\textcquote[Sec.~1]{RennerWolf2023}{come with a mathematical proof that
+they are information-theoretically secure}; post-quantum cryptography
+is classical algorithms on ordinary computers and networks, as secure
+as the hardness of their problems.
+The NSA does not recommend quantum key distribution, and Renner and Wolf
+report that the UK's NCSC and France's ANSSI have expressed similar
+views; among the NSA's points are that it
+\textcquote[Sec.~1]{RennerWolf2023}{requires special purpose
+equipment}, that it does not authenticate the sender, and that the
+security of a real system is that of its hardware and engineering.
+Renner and Wolf \textcquote[Abstract]{RennerWolf2023}{argue that some of
+the points raised are unjustified, whereas others are problematic now
+but can be expected to be resolved in the foreseeable future.}
+The search for this debate is in \cref{app:qkd}.
+
+\section{Questions that students may ask}
+\label{sec:questions}
+
+\leavevmode\ltnote{%
+  The questions are those a class of engineers asks after a lecture on
+  the topic, with short answers that point back to the argument; the
+  awkward ones, and those whose answer is that nothing is known, are
+  included on purpose, since a confident wrong answer to them is the
+  most common failure in this topic.
+}%
+Each answer is short and points to the section that gives the argument.
+
+\paragraph{Does a quantum computer try all keys at once?}
+No.
+A superposition gives every key an amplitude, and a measurement returns
+one key at random: Aaronson calls the slogan
+\textcquote{Aaronson2021}{the fundamental misstep of quantum computing
+popularization}.
+An algorithm must arrange the amplitudes so that wrong answers cancel
+and the right one adds up, and for a plain search that takes about
+$\sqrt{N}$ steps, which is proved optimal (\cref{sec:grover-optimal}).
+If all keys were tried at once, one step would do.
+
+\paragraph{How much information do $n$ qubits hold?}
+A state of $n$ qubits has $2^n$ amplitudes, but a measurement gives out
+$n$ bits, and no measurement can give more than $n$ bits of information
+about what was encoded:
+\textcquote[Sec.~15.2]{deWolf2026}{an m-qubit state, despite somehow
+\enquote{containing} $2^m$ complex amplitudes, is no better than m
+classical bits for the purpose of storing or transmitting information.}
+This is Holevo's theorem.
+Students get this wrong often: in one small study the average score on
+the question was 54 and 61 per cent after ordinary teaching, and 97 and
+89 per cent after a tutorial on it.\autocite[Tables~2 and
+3]{HuLiSingh2024}
+\Cref{sec:qubits} has the counting.
+
+\paragraph{Is AES-128 broken by Grover's algorithm?}
+No.
+Grover's search makes about $2^{64}$ evaluations of AES-128, but one
+after another, each a large reversible circuit under error correction,
+and spreading the search over many machines helps only by the square
+root of their number.
+Counted with a limit on the run time, the cost comes close to that of a
+classical search, and NIST says that AES may still be used with 128,
+192 or 256 bits (\cref{sec:grover-aes}).
+A 256-bit key is a margin for long-lived secrets, not a necessity.
+
+\paragraph{Do hash functions need to be twice as long?}
+No.
+A preimage search on SHA-256 takes about $2^{128}$ evaluations with
+Grover's algorithm, and more when error correction is counted.
+The quantum collision algorithm makes about $2^{n/3}$ queries but needs
+a memory of the same size, and counted in hardware it is no better than
+the classical attack (\cref{sec:grover-collisions}).
+The UK's NCSC writes that
+\textcquote{NCSCUKNextSteps}{\textins*{t}he security of hash functions
+such as SHA-256 is also not significantly affected}.
+
+\paragraph{When will RSA-2048 be broken?}
+Nobody knows, and the chapter gives no year.
+The estimates of the machine needed fell from 20 million physical
+qubits in 2019 to under 100\,000 in some estimates of 2026, through
+better algorithms and codes and stronger assumptions, not through new
+machines (\cref{sec:estimates}).
+The largest processors of today have at most a few hundred physical
+qubits.
+A smaller estimate is not a date.
+
+\paragraph{Has a quantum computer factored a large number?}
+Not with Shor's algorithm.
+On machines available through the cloud, a group that tried it could
+factor only 15 and 21 (\cref{sec:machines}).
+Larger numbers claimed by annealers were of a special form, and the
+method is not Shor's.
+
+\paragraph{Why does Shor's algorithm break RSA but not lattices?}
+Factoring and discrete logarithms are hidden subgroup problems in
+abelian groups, and the quantum Fourier transform over an abelian group
+turns the hidden subgroup into interference that a measurement can read
+(\cref{sec:hsp}).
+The route from lattices goes through the dihedral group, which is not
+abelian, and there the best known algorithm, Kuperberg's, is
+subexponential and does not meet what Regev's reduction needs
+(\cref{sec:kuperberg,sec:hsp-lattices}).
+That explains why Shor's method does not transfer; it does not prove
+that no other method will.
+
+\paragraph{Is post-quantum cryptography proved secure against quantum
+computers?}
+No.
+It rests on problems for which no efficient quantum algorithm is known,
+a belief of the same kind as the belief that factoring is classically
+hard (\cref{sec:limits}).
+No proof is expected soon: even a proof that factoring is classically
+hard would separate P from PSPACE.\autocite[Sec.~13.2]{deWolf2026}
+\enquote{Quantum-safe} names an intention, not a theorem.
+
+\paragraph{Did the result of November 2026 break ML-KEM?}
+No, and it does not mean nothing either.
+Its authors call the algorithms galactic and not practical for the
+parameters of ML-KEM and ML-DSA; the designers find it far less
+efficient than the best classical attacks; independent cryptographers
+expect it to be improved and advise the highest security level each
+application can support (\cref{sec:limits}).
+The result comes from the company that makes the model that wrote this
+chapter, so its importance is taken from those readers.
+
+\paragraph{Could a quantum computer solve NP-complete problems?}
+It is believed not, and not proved.
+The evidence is the search lower bound: relative to a random oracle, NP
+cannot be solved by a quantum computer in time
+$o(2^{n/2})$,\autocite{BBBV1997} which says that a black-box approach
+fails, not that every approach does (\cref{sec:limits}).
+
+\paragraph{Why can a classical computer not just simulate a quantum
+one?}
+It can, but the state of $n$ qubits has $2^n$ amplitudes, so the
+simulators of this chapter double their memory with each qubit
+(\cref{sec:simulation-cost}).
+The simulation can be done in polynomial space by summing over the
+paths through the circuit, but that takes exponential time; this is
+why BQP is contained in PSPACE (\cref{sec:limits}).
+Whether every efficient quantum computation has an efficient classical
+simulation is open; it is believed not.
+
+\paragraph{Do superposition attacks matter for my MAC or my mode?}
+Only if the attacker can query the keyed function in superposition.
+In that model Simon's algorithm breaks CBC-MAC, GCM and the
+Even--Mansour cipher with a polynomial number of queries
+(\cref{sec:superposition-attacks}).
+A server that receives ordinary bits does not give that access, and the
+attacks with ordinary queries known for such constructions are far
+from polynomial time.\autocite[Sec.~1]{BonnetainEtAl2019}
+Whether the model is realistic is debated; its proponents name
+obfuscated implementations as one case.
+
+\paragraph{Why does Grover's search not parallelise?}
+Because the speed-up is the square root.
+$S$ machines that split the keys each search $N/S$ keys in about
+$\sqrt{N/S}$ steps, so together they are only $\sqrt{S}$ times faster
+than one, and Zalka proved that no quantum algorithm does better
+(\cref{sec:grover}).
+A classical search, by contrast, is $S$ times faster on $S$ machines.
+
+\paragraph{What is the difference between a physical and a logical
+qubit?}
+A physical qubit is a device that errs; a logical qubit is one that the
+algorithm uses, stored in many physical ones by an error-correcting
+code.
+Below a threshold error rate, adding physical qubits makes the logical
+one better, and above it worse (\cref{sec:machines}).
+Headlines count physical qubits; attacks are counted in logical ones and
+then converted, under assumptions about the error rate.
+
+\paragraph{Is quantum key distribution the answer to quantum
+computers?}
+It is a different answer, with different costs.
+Its security proofs rest on physics rather than on hardness
+assumptions, but it needs dedicated equipment and an authenticated
+channel, and the NSA does not recommend it at present; researchers in
+the field reply that some objections are unjustified and others will be
+resolved (\cref{sec:machines}).
+Post-quantum cryptography runs on the computers and networks that exist.
+
+\paragraph{Why must the period-finding register hold $Q \ge N^2$
+values?}
+So that the measured fraction $b/Q$ is close enough to $c/r$ to be
+recovered by continued fractions.
+Two different fractions with denominators at most $N$ are at least
+$1/N^2$ apart, which is more than $1/Q$, so the measured $b/Q$, within
+$1/(2Q)$ of $c/r$, is near only one of them (\cref{sec:shor}).
+A smaller register would leave several candidate fractions.
+
+\paragraph{What is not known?}
+Much of what matters.
+It is not known whether factoring is classically hard, whether BQP is
+larger than BPP, whether NP-complete problems are outside BQP, or
+whether lattice problems have efficient quantum algorithms
+(\cref{sec:limits}).
+It is not known whether the dihedral hidden subgroup problem has a
+polynomial-time algorithm (\cref{sec:hsp}).
+And it is not known when, or whether, a machine that can break RSA-2048
+will be built (\cref{sec:estimates}).
+
+\section*{Further reading}
+\addcontentsline{toc}{section}{Further reading}
+
+\begin{description}
+  \item[de Wolf, \emph{Quantum Computing: Lecture Notes}] The textbook
+    this chapter follows for the circuit model, Simon, Shor, the hidden
+    subgroup problem, Grover, the lower bounds, complexity and error
+    correction; short chapters with exercises, freely
+    available.\autocite{deWolf2026}
+  \item[Childs, \emph{Lecture Notes on Quantum Algorithms}] For the
+    hidden subgroup problem beyond the abelian case: the dihedral group,
+    Kuperberg's sieve and Regev's reduction, and adiabatic optimisation;
+    written for readers who have had an introductory
+    course.\autocite{ChildsNotes2025}
+  \item[Aaronson, \emph{How Much Structure Is Needed for Huge Quantum
+    Speedups?}] A short survey of which problems admit exponential
+    speed-ups, with the hierarchy of structure and the open conjectures;
+    readable in an evening.\autocite{AaronsonStructure2022}
+  \item[Shor's paper of 1997] The original analysis of order finding
+    and discrete logarithms, with the classical reduction and the
+    bounds on the peaks.\autocite{Shor1997}
+  \item[Regev's paper on lattices and the dihedral group] Where the
+    reduction from lattice problems to the dihedral hidden subgroup
+    problem is proved, with the hypotheses that the chapter on
+    post-quantum cryptography takes up.\autocite{Regev2004lattices}
+  \item[The student lecture's evidence base] The resource estimates,
+    the advice on AES and hash functions, and the status of the
+    post-quantum standards, with their searches, dated December 2026,
+    in the appendices of the lecture in this course's week on quantum
+    computers.
+\end{description}

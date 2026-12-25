@@ -52,6 +52,22 @@
 % row of frame dots per section, where otherwise every subsection adds a
 % row and the long sections push the frames off the slide.
 \makeatletter\beamer@compresstrue\makeatother
+% Berlin's headline sets every section's name in one row, and eleven
+% names do not fit: the fourth was cut at the slide's edge and the rest
+% were never shown. The headline shows the current section and
+% subsection instead, in the same two bands; the outline frames give the
+% whole.
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.125ex,%
+    leftskip=.3cm,rightskip=.3cm plus1fil]{section in head/foot}%
+    \usebeamerfont{section in head/foot}\insertsectionhead
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.125ex,%
+    leftskip=.3cm,rightskip=.3cm plus1fil]{subsection in head/foot}%
+    \usebeamerfont{subsection in head/foot}\insertsubsectionhead
+  \end{beamercolorbox}%
+}
+\usepackage{multicol}
 \setbeamertemplate{footline}%{miniframes theme}
 {%
   \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}
@@ -74,9 +90,16 @@
 \setbeamercovered{transparent}
 \setbeamertemplate{bibliography item}[text]
 
+% Eleven sections do not fit one frame, even without their
+% subsections, so the outline at each section lists the sections only,
+% in two columns; the frame at each subsection lists the current
+% section's subsections.
 \AtBeginSection[]{%
   \begin{frame}<beamer>
-    \tableofcontents[currentsection,hideothersubsections]
+    \begin{multicols}{2}
+      \small
+      \tableofcontents[currentsection,hideallsubsections]
+    \end{multicols}
   \end{frame}
 }
 % didactic's frame at each subsection lists every section; with ten

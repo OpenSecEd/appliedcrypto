@@ -67,6 +67,7 @@ EXAMPLES+=	examples/dihedral.py
 EXAMPLES+=	examples/combine.py
 EXAMPLES+=	examples/sieve.py
 EXAMPLES+=	examples/grover.py
+EXAMPLES+=	examples/threshold.py
 
 contents.tex: contents.nw
 
