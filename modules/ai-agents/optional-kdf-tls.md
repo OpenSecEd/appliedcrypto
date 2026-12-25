@@ -47,10 +47,16 @@ decrypts a recorded record, and explains all results in a short report.
 
 - Write general helpers that are not themselves part of the purpose:
   sending and receiving length-prefixed messages over a socket, reading
-  command-line arguments, starting the programs, and a proxy that only
-  forwards and records bytes.
+  command-line arguments, starting the programs, a proxy that only
+  forwards and records bytes, and splitting the recorded bytes into TLS
+  records (header and body). Finding the record that carries the
+  student's message, and decrypting it, is part of the purpose.
 - Explain KDFs, HKDF, AES-GCM, nonces, certificates and the TLS 1.3
-  handshake in general, on other examples than the assignment's.
+  handshake in general, on other examples than the assignment's. Until
+  the student has predicted, run and explained an experiment, don't
+  explain the effects it asks about: where a handshake fails and why,
+  or whether reflection, replay or a repeated nonce works against a
+  given way of making keys.
 - Point to the documentation of `cryptography` and `ssl`, and to the
   sections of RFC 5869 and RFC 8446 that the assignment names.
 - Quiz the student on their solution and their explanations.

@@ -20,7 +20,9 @@ do it, with a certificate on each side. Then you check that TLS derives
 its keys the way you did.
 
 **Everything runs on your own computer,** on 127.0.0.1. Nothing may
-contact other computers. Use Python 3 with the libraries `cryptography`
+contact other computers: let the server and the proxy listen on
+127.0.0.1 only, and don't add your CA to your system's trusted
+certificates. Use Python 3 with the libraries `cryptography`
 and `ssl`, or another language with maintained libraries that can do
 the same.
 
@@ -58,6 +60,8 @@ attacker on the network. It doesn't know the secret. It can
 Run the reflection and the replay against each of the three ways. Also
 look in your recordings for two ciphertexts made with the same key and
 nonce: XOR them with each other and with a plaintext that you know.
+`AESGCM.encrypt` returns the ciphertext with a 16-byte tag at the end;
+leave the tag out of the XOR.
 
 ## Part 2: the same programs over TLS 1.3
 
@@ -75,7 +79,9 @@ with mutual authentication instead: both have a certificate.
    TLS 1.3.
 3. Change one thing at a time: everything correct; the client has no
    certificate; the client has the certificate from the second CA; the
-   client asks for another host name than `localhost`. For each case,
+   client asks for another host name than `localhost` (it still
+   connects to 127.0.0.1, but gives for example `other.localhost` as
+   `server_hostname`). For each case,
    note where it fails (client or server, in the handshake or later)
    and the error message. Then let the server accept clients without a
    certificate (`ssl.CERT_OPTIONAL`) and try the two client
@@ -85,10 +91,12 @@ with mutual authentication instead: both have a certificate.
    records. Compute the client's key and IV from its application
    traffic secret with your own HKDF-Expand-Label, built on the
    library's `HKDFExpand` (RFC 8446, sections 7.1 and 7.3). Decrypt the
-   client's first application data record. Sections 5.2 and 5.3 say how
-   to make the nonce and the associated data.
-5. Try your reflection against TLS: let the proxy send the client's
-   first application data record back to the client.
+   record that carries the client's message. Every encrypted record has
+   the same outer type, `application_data` (section 5.2), so you need to
+   find out which one it is. Sections 5.2 and 5.3 say how to make the
+   nonce and the associated data.
+5. Try your reflection against TLS: let the proxy send the record that
+   carries the client's message back to the client.
 
 ## Questions for the report
 
@@ -104,20 +112,21 @@ with mutual authentication instead: both have a certificate.
    horizontal? Find both kinds in the TLS 1.3 key schedule (RFC 8446,
    section 7.1): which labels give the two directions different keys,
    and what makes the keys new for each connection?
-4. Make a table of the cases in part 2, step 3. Why does the client
-   finish its handshake in some cases where the server rejects it?
-   What does `CERT_OPTIONAL` change, and when would you use it?
+4. Make a table of the cases in part 2, step 3. In which cases did one
+   side finish its handshake while the other side failed? Why? What
+   does `CERT_OPTIONAL` change, and when would you use it?
 5. What did you need, besides the secret, to decrypt the record in
-   step 4? Why did your reflection fail against TLS?
+   step 4? Did your reflection work against TLS? Why?
 6. TLS 1.3 does not use the (EC)DHE shared secret directly as a key.
    Where does it enter the key schedule, and why not use it directly
    (RFC 5869, section 3.3)?
 7. In part 2 there is no shared secret file. What took its place, to
    agree on keys and to know who is on the other side?
 
-**To pass (1 point):** upload a zip with your code and a short report
-(pdf) that answers the questions. Then present to a TA: run the attacks
-and the TLS cases, and explain the results.
+**To pass (1 point):** your code does all the tasks of both parts, and
+your report (pdf) answers all the questions with few mistakes. Upload
+the code as a zip, and the report. Then present to a TA: run the
+attacks and the TLS cases, and explain the results.
 
 **Deadline:** the deadline is recommended, not enforced. You can also
 present or submit later, at the latest in Lab Week in June.
