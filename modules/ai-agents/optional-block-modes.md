@@ -47,7 +47,10 @@ library's documentation how to use each mode.
 ## You may
 
 - Explain block cipher modes, IVs and nonces, padding and authenticated
-  encryption in general, on other examples than the assignment's.
+  encryption in general, on other examples than the assignment's. Until
+  the student has written a prediction and run the experiment, don't
+  explain the effects the tasks ask about: what a repeated block, a
+  reused IV or nonce, or a changed ciphertext bit does in each mode.
 - Explain an error message the student got from the library, without
   rewriting their code.
 - Point the student to the library's documentation and the NIST

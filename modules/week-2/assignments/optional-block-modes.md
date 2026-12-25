@@ -56,13 +56,14 @@ only, not the IV, nonce or tag.
 1. **Only the mode changes.** Encrypt M in ECB, CBC, CTR and GCM, with
    a fresh IV or nonce where the mode has one. For each mode, record:
    how many bytes you must send in total (and what they are), and
-   whether ciphertext blocks 0 and 1 are equal. Then encrypt M once more
-   in each mode, with a new IV or nonce. Are the two ciphertexts equal?
+   whether ciphertext blocks 0 and 1 are equal. Then encrypt M once
+   more in each mode, with a new IV or nonce where the mode has one.
+   Are the two ciphertexts equal?
 2. **Only the reuse of the IV or nonce changes.** In CBC, CTR and GCM,
    encrypt M1 and M2, first with two different IVs or nonces, then with
    the same one for both. Each time, compare the XOR of the two
    ciphertexts with M1 XOR M2, and see which ciphertext blocks are equal.
-   When the nonce was reused: can you get M2 from the two ciphertexts and
+   When the IV or nonce was reused: can you get M2 from the two ciphertexts and
    M1, without the key?
 3. **Only the mode changes, the tampering stays the same.** Encrypt M in
    each of the four modes. Flip the lowest bit of ciphertext byte 20 and
@@ -72,7 +73,8 @@ only, not the IV, nonce or tag.
    same in GCM.
 4. **Choose.** You send messages over a network. Which of the four modes
    would you use, and what must your program guarantee about the nonce?
-   What did GCM not protect you against in task 2? Read section 8 and
+   In task 2, what did GCM protect you against, and what
+   not? Read section 8 and
    appendix A of [NIST SP
    800-38D](https://doi.org/10.6028/NIST.SP.800-38D) and say what more is
    lost there. Answer in a few sentences.
@@ -100,12 +102,15 @@ present or submit later, at the latest in Lab Week in June.
 effects of the modes yourself, and find out from the library's
 documentation how to use them. Your predictions, your code for the
 experiments and your explanations must be your own, not written by AI.
-You may ask an AI to explain the modes in general or an error message
-from the library. If you are stuck, you may ask an AI for a hint, as you
-would ask a TA. At the presentation you explain and run your solution
+You may ask an AI to explain the modes in general, but not the effects
+that the tasks ask you to predict before you have predicted and run
+them. You may also ask it to explain an error message from the
+library. If you are stuck, you may ask an AI for a hint, as you would
+ask a TA. At the presentation you explain and run your solution
 without AI. See [Use of generative
 AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI
-agent, save [AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-block-modes.md)
+agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-block-modes.md)
 in your working folder; it tells the agent these rules. From a terminal:
 
 ```
