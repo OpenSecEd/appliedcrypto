@@ -27,22 +27,27 @@ the result. A wrong prediction is fine; the explanation is what counts.
 **Individual work.** You may discuss the lab with others, but do the
 work on your own.
 
+**Before you start.** This lab builds on Cryptopals sets 1--3: AES in ECB
+mode (set 1, challenge 7), CBC mode and padding (set 2, challenges 9 and
+10), and CTR mode and what a reused nonce does to it (set 3, challenges
+18--20). Do those sets too, if you haven't: each gives 0.5 points of its
+own.
+
 ## Library calls you may use
 
-Use a maintained library for AES and the modes. Do not implement a mode
-yourself. Any programming language is fine. In Python we suggest
-[pyca/cryptography](https://cryptography.io/), version 42 or later:
+Use a maintained library for AES-GCM and AES-GCM-SIV. Do not implement
+a mode yourself. Any programming language is fine; the examples here are
+in Python, with [pyca/cryptography](https://cryptography.io/), version 42
+or later:
 
 - `AESGCM(key)` and `AESGCMSIV(key)`, with `encrypt` and `decrypt`;
-- for the warm-up also `Cipher(algorithms.AES(key), modes.ECB())`, and
-  likewise `modes.CBC(iv)` and `modes.CTR(nonce)`, and `padding.PKCS7(128)`;
 - `os.urandom` for keys and nonces.
 
-If your library has no AES-GCM-SIV, do the GCM-SIV parts (the GCM-SIV
-row of the warm-up, and task 2) in Python. Everything else (packets,
-XOR, comparisons, the receiver's checks) is your own code. Find out from
-the library's documentation how long the nonce is, where the tag ends
-up, how to pass associated data, and how a failed check is reported.
+If your library has no AES-GCM-SIV, do the GCM-SIV parts (in getting
+started and task 2) in Python. Everything else (packets, XOR,
+comparisons, the receiver's checks) is your own code. Find out from the
+library's documentation how long the nonce is, where the tag ends up,
+how to pass associated data, and how a failed check is reported.
 
 ## The messages
 
@@ -61,11 +66,9 @@ a header sent in clear, and the ciphertext with its tag. The headers are
 
 ## Tasks
 
-**Warm-up.** This repeats what Cryptopals sets 1--3 teach, now through a
-library. Encrypt M in ECB, CBC, CTR, GCM and GCM-SIV, with a fresh IV or
-nonce where the mode has one. For each mode, record how many bytes you
-must send in total and what they are. Encrypt M once more in each mode:
-are the two ciphertexts equal?
+**Getting started.** Encrypt M with GCM and with GCM-SIV, with a fresh
+nonce. For each, record how many bytes you must send in total and what
+they are.
 
 1. **What does GCM protect you against?** Write three receivers that
    decrypt with the library:
@@ -104,9 +107,9 @@ are the two ciphertexts equal?
 
 ## What to upload
 
-A pdf with one table for the warm-up and one for each of tasks 1 and 2:
-a row per case, with your prediction, the result of your run and a
-one-line explanation. Below each table, explain any difference between
+A pdf with one table for getting started and one for each of tasks 1
+and 2: a row per case, with your prediction, the result of your run and
+a one-line explanation. Below each table, explain any difference between
 prediction and result that one line can't. Then your answers to task 3.
 Add your code, in the pdf or as a zip file. During the presentation you
 should be able to run your code, since the TA may ask you to.
@@ -116,10 +119,10 @@ before the runs, and you can run your code and explain each result
 correctly when you present it to a TA, in a lab session or in a
 presentation slot booked in the Canvas calendar.
 
-You can get points for both this lab and the Cryptopals sets. The
-warm-up repeats what sets 1--3 teach. Task 2 uses the effect of a reused
-nonce from set 3 only as the baseline for GCM-SIV. In task 3(c) you read
-about the attack that set 8 has you implement (challenge 63).
+You get points for both this lab and the Cryptopals sets. Where a task
+touches a challenge, it builds on it: task 2 uses the effect of a reused
+nonce from set 3 only as the baseline for GCM-SIV, and in task 3(c) you
+read about the attack that set 8 has you implement (challenge 63).
 
 **Deadline:** the deadline is recommended, not enforced. You can also
 present or submit later, at the latest in Lab Week in June.
