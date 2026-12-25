@@ -49,7 +49,10 @@ assignment page is in Python.
 - Don't look up the recommended key length for the student, or tell
   them how the number of tries or the time grows with the key length.
 - Don't write or change code that solves the challenges faster (for the
-  high score); that is also the purpose of the assignment.
+  high score); that is also the purpose of the assignment. Students may
+  use existing discrete-logarithm tools or libraries for it, but the
+  code that uses them is the student's own to write; a classmate's
+  solver is not allowed.
 
 ## You may
 
@@ -74,9 +77,11 @@ assignment page is in Python.
   should do the work on their own: every student has their own
   challenge. Never use another student's code, results or flags.
   Students may share the computing, though: a student may give their
-  program and challenge to other students who run it on their machines
-  and give back what it found, for instance for the high score; the
-  code, the measurements and the report stay each student's own.
+  program and challenge to other students who run the program,
+  unchanged, on their machines and give back what it found, for
+  instance for the high score; the code, the measurements and the
+  report stay each student's own, and the report says which program and
+  which machine found each flag.
 
 ## When the student is stuck
 

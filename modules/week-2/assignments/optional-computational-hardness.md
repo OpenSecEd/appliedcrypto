@@ -19,23 +19,21 @@ estimate it for the key lengths that are recommended today.
 
 **Your challenge.** You get your challenge in a comment on this
 assignment, and usually also by e-mail with the file `challenge.json`
-attached. In the comment it is either attached as that file or, if
-there is no file, written in the comment itself: then copy everything
-from the first `{` to the end of the comment and save it as
-`challenge.json`. It is the same challenge either way. It holds a
-ladder of ElGamal public keys and ciphertexts, one per *rung*. The
-rungs differ in the
-key length, which for ElGamal is the length of the prime `p`, as in
-"3072-bit ElGamal": 16, 20, 24, ..., 56, 64, 80, 96, 128, 192, 256,
-384, 512, 768, 1024 and 1536 bits. Everything else is the same on
-every rung. Each `p` is a safe prime, p = 2q + 1 where q is also prime,
-and the generator is g = 2, which has order q. The private key x is
-chosen at random from 2, ..., q - 1, so it is as long as the group
-allows. Up to 768 bits the primes are your own; the rungs of 1024 and
-1536 bits use published groups, [RFC
-2409](https://www.rfc-editor.org/rfc/rfc2409) group 2 and [RFC
-3526](https://www.rfc-editor.org/rfc/rfc3526) group 5, with your own
-keys. Each rung has these fields:
+attached. In the comment it is either attached as that file or, if there
+is no file, written in the comment itself: then copy everything from the
+first `{` to the end of the comment and save it as `challenge.json`. It
+is the same challenge either way. It holds a ladder of ElGamal public
+keys and ciphertexts, one per *rung*. The rungs differ in the key
+length, which for ElGamal is the length of the prime `p`, as in
+"2048-bit ElGamal": 16, 20, 24, ..., 56, 64, 80, 96, 128, 192, 256, 384,
+512, 768, 1024 and 1536 bits. Everything else is the same on every rung.
+Each `p` is a safe prime, p = 2q + 1 where q is also prime, and the
+generator is g = 2, which has order q. The private key x is chosen at
+random from 2, ..., q - 1, so it is as long as the group allows. Up to
+768 bits the primes are your own; the rungs of 1024 and 1536 bits use
+published groups, [RFC 2409](https://www.rfc-editor.org/rfc/rfc2409)
+group 2 and [RFC 3526](https://www.rfc-editor.org/rfc/rfc3526) group 5,
+with your own keys. Each rung has these fields:
 
 - `bits`: the length of `p` in bits.
 - `group`: `own`, or the name of the published group.
@@ -66,12 +64,11 @@ other languages you may need a library for large integers.
    group, in [NIST SP 800-57 Part
    1](https://doi.org/10.6028/NIST.SP.800-57pt1r5) (Table 2) or [BSI
    TR-02102-1](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile),
-   and say where you found it. Both give two lengths: NIST's table L,
-   the length of `p`, and N, the length of the private key (its section
-   5.6.1.1 says so), and BSI one for `p` and one for q. A group is only
-   as strong as the weaker of the two, since an attacker can go after
-   the private key with an algorithm that works in any group, or after
-   `p`. Your private keys are drawn from 2, ..., q - 1, and q is one bit
+   and say where you found it. Both give two lengths. In NIST's table,
+   "L is the size of the public key, and N is the size of the private
+   key" (its section 5.6.1.1); the public key is a number modulo `p`, so
+   L is the length of `p`. BSI gives one length for `p` and one for q.
+   Your private keys are drawn from 2, ..., q - 1, and q is one bit
    shorter than `p`, so they meet the second length whenever `p` meets
    the first. From your measurements, estimate how long trial and error
    would take for a `p` of 2048 bits and of the recommended length.
@@ -145,11 +142,14 @@ your table and your estimates correctly.
 
 **High score.** We look for your flags in your submission and keep a
 high-score list of how far up the ladder you got. It does not affect
-your grade, and you may use any algorithm you like to climb further. A
-flag counts only in the submission of the student whose ciphertext it
-came from. To be on the list, write in your pdf a line of its own that
-starts with the words `High-score alias:` followed by the alias that
-you want shown. If your alias were Rungrunner, the line would be
+your grade, and you may use any algorithm you like to climb further,
+also existing discrete-logarithm tools or libraries. A program built on
+such a library is fine; a classmate's solver is not, since the code that
+you hand in and present must be your own work. A flag counts only in the
+submission of the student whose ciphertext it came from. To be on the
+list, write in your pdf a line of its own that starts with the words
+`High-score alias:` followed by the alias that you want shown. If your
+alias were Rungrunner, the line would be
 
 ```
 High-score alias: Rungrunner
@@ -163,9 +163,11 @@ listed.
 your own. Do not copy each other's code, results or flags. You may
 share the computing, though: to climb further, for instance for the
 high score, you may give your program and your challenge to other
-students who run it for you on their machines, and give you back what
-it found. The code, the measurements and the report stay your own, and
-a flag counts only for the student whose challenge it came from.
+students who run your program, unchanged, on their machines and give
+you back what it found. The code, the measurements and the report stay
+your own, and a flag counts only for the student whose challenge it
+came from. Say in your report which program and which machine found
+each flag, so that the TA can ask about it.
 
 **Deadline:** the deadline is recommended, not enforced. You can also
 present or submit later, at the latest in Lab Week in June.
