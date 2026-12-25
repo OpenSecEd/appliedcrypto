@@ -78,3 +78,644 @@
   year      = {2015},
   isbn      = {978-0-415-739139}
 }
+
+% === provenance: Peikert2016Decade ===
+% CLAIM: Survey statements on lattice problems: no efficient quantum
+%   algorithm known for the problems of lattice cryptography (2016);
+%   algorithms and their time-approximation trade-off; SIS and its
+%   pigeonhole and hash-function arguments; normal form of LWE; LWE with
+%   small or non-Gaussian errors and the Arora-Ge attack; the classical
+%   reduction's large modulus.
+% FOUND-VIA: known item, the standard survey of the field; author's
+%   version (17 February 2016) downloaded by the chapter's first writer on
+%   24 December 2026 (file src/PeikertSurvey.pdf in the chapter's scratch
+%   directory); page numbers are those printed in that version.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: the most complete survey of lattice cryptography by a central
+%   author of the field; one good source suffices for settled mathematics.
+% QUOTE (p. 3): "no efficient quantum algorithms are known for the
+%   problems typically used in lattice cryptography; indeed, generic (and
+%   relatively modest) quantum speedups provide the only known advantage
+%   over non-quantum algorithms"
+% QUOTE (p. 26): "time and space roughly 2^{d^2}, provided that the
+%   attacker is given sufficiently many LWE samples"
+% QUOTE (p. 18): "Without the constraint on kzk, it is easy to find a
+%   solution via Gaussian elimination."
+% QUOTE (p. 19): "is collision resistant, assuming the hardness of the
+%   corresponding SIS problem"
+% QUOTE (p. 23): "the LWE problem also has a normal form, in which the
+%   coordinates of the secret s are chosen independently from the error
+%   distribution"
+% QUOTE (p. 26, sample bound): "provided that the number m of samples
+%   available to the attacker is appropriately bounded"
+% QUOTE (pp. 26-27, Arora-Ge): "for small support, some sample bound is
+%   necessary in light of the Arora-Ge attack"
+% QUOTE (p. 32, Theorem 4.4.3): "appropriate choices of modulus q and error
+%   distribution χ"
+% QUOTE (p. 8, NP-hardness): "many lattice problems are known to be NP-hard
+%   (sometimes under randomized reductions)"
+% QUOTE (p. 18, minicrypt): "“minicrypt” primitives (but not public-key
+%   encryption)"
+% VERIFIED: full-text, read 2026-12-25 on the pages cited; p. 26 read as a
+%   rendered page image, since the text layer loses the exponent.  The
+%   statement on quantum algorithms is dated 2016 and concerns the
+%   problems in general; the notes cite later sources for structured
+%   lattices.
+% COUNTER: scholar search '("lattice sieving" OR "lattice sieve" OR "sieving for
+%   shortest vectors" OR "heuristic sieving") AND (quantum OR complexity OR
+%   cost)' and '("learning with errors" OR "LWE" OR "shortest vector
+%   problem" OR "lattice problems") AND ("quantum algorithm" OR "quantum
+%   algorithms" OR "quantum speedup")' (session tilkry-bg-l-attacks, S1 and
+%   C1, 2026-12-25) -- quantum gains for plain lattices found
+%   only in the constant of the exponent; the November 2026 result is for
+%   structured lattices and is cited apart.
+% DATE: 2026-12-25
+@article{Peikert2016Decade,
+  author  = {Peikert, Chris},
+  title   = {A Decade of Lattice Cryptography},
+  journal = {Foundations and Trends in Theoretical Computer Science},
+  volume  = {10},
+  number  = {4},
+  pages   = {283--424},
+  year    = {2016},
+  doi     = {10.1561/0400000074}
+}
+
+% === provenance: Regev2009 ===
+% CLAIM: Definition of LWE, the decision-to-search lemma, the main theorem
+%   (quantum reduction from worst-case GapSVP and SIVP to LWE), the
+%   suggested parameters, the cryptosystem, and the 2009 statement on the
+%   evidence for quantum hardness.
+% FOUND-VIA: known item, the paper that defined LWE; author's version
+%   (2 May 2009) downloaded by the chapter's first writer on 24 December
+%   2026 (src/Regev2009.pdf); page numbers are those of that version.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: the primary source.
+% QUOTE (p. 2): "If there exists an efficient algorithm that solves
+%   LWEp,Ψ̄α then there exists an efficient quantum algorithm that
+%   approximates the decision version of the shortest vector problem
+%   (GapSVP) and the shortest independent vectors problem (SIVP) to
+%   within Õ(n/α) in the worst case."
+% QUOTE (p. 3): "A possible setting for the parameters is p = O(n2)"
+% QUOTE (p. 3, passage 2): "The only evidence supporting this conjecture is that
+%   there are no known quantum algorithms for lattice problems that
+%   outperform classical algorithms, even though this is probably one of
+%   the most important open questions in the field of quantum computing."
+% QUOTE (Lemma 4.2): "if k = s1 then this transformation also takes
+%   As,χ to itself. Finally, if k 6= s1 then it takes As,χ to the uniform
+%   distribution (note that this requires p to be prime)"
+% VERIFIED: full-text, read 2026-12-25.  The paper writes p for the
+%   modulus; the notes write q.
+% COUNTER: settled mathematics; the 2009 statement on evidence is
+%   reported as dated and updated with later sources.
+% DATE: 2026-12-25
+@article{Regev2009,
+  author  = {Regev, Oded},
+  title   = {On Lattices, Learning with Errors, Random Linear Codes, and
+             Cryptography},
+  journal = {Journal of the ACM},
+  volume  = {56},
+  number  = {6},
+  pages   = {34:1--34:40},
+  year    = {2009},
+  doi     = {10.1145/1568318.1568324}
+}
+
+% === provenance: Regev2010Survey ===
+% CLAIM: Survey of LWE: its hardness, the decision-to-search reduction and
+%   its extension to other moduli, the quantum step of the reduction, and
+%   ring-LWE.
+% FOUND-VIA: known item; author's copy downloaded by the chapter's first
+%   writer on 24 December 2026 (src/RegevLWESurvey.pdf).
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: the short survey by the author of the problem.
+% QUOTE (p. 3): "the best known algorithms for LWE run in exponential time
+%   (and even quantum algorithms don't seem to help)"
+% QUOTE (p. 13): "In [Pei09a], this lemma was extended to the case that q
+%   is a product of distinct primes, each of which is large enough but
+%   still polynomial, under the assumption that the noise distribution is
+%   normal."
+% VERIFIED: full-text, read 2026-12-25.
+% COUNTER: settled mathematics; statements on the state of the art are
+%   dated (2010) in the notes.
+% DATE: 2026-12-25
+@inproceedings{Regev2010Survey,
+  author    = {Regev, Oded},
+  title     = {The Learning with Errors Problem (Invited Survey)},
+  booktitle = {2010 IEEE 25th Annual Conference on Computational
+               Complexity},
+  pages     = {191--204},
+  year      = {2010},
+  doi       = {10.1109/CCC.2010.26}
+}
+
+% === provenance: Anthropic2026Lattices ===
+% CLAIM: There is a quantum algorithm for Module-LWE that is quasi-polynomial in the
+%   degree of the ring; it is asymptotic and not practical for the parameters of
+%   ML-KEM and ML-DSA.
+% FOUND-VIA: scholar session tilkry-pq-standards (doi:10.5281/zenodo.24836716 names
+%   it), then WebSearch "quantum algorithm low-rank Module-LWE Ring-LWE
+%   quasi-polynomial November 30 2026 Lean formalized ML-KEM ML-DSA paper"; read at
+%   github.com/anthropics/formal-math
+% FOUND-VIA (here, 2026-12-25): backed in the student lecture's evidence
+%   base (modules/week-5/lecture-quantum/ltnotes.bib and its claims files);
+%   entry and provenance copied verbatim, used for the same claim.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: the primary source. Not refereed; the main theorems are checked in Lean by
+%   the authors' own files. The authors' company also makes the AI model that wrote
+%   this review, so the assessment is cited from others (CIRG2026Lattices,
+%   CRYSTALS2026Statement, NISTStatement2026).
+% QUOTE (abstract): "The algorithms are galactic: the bounds on their running times
+%   are asymptotic, and the algorithms are not practical for the parameter sets of
+%   ML-KEM and ML-DSA."
+% QUOTE (Overview, parameter families): "The standards fix n = 256."
+% QUOTE (abstract, p. 1, passage 2): "approximate shortest vectors in
+%   ideals of cyclotomic fields within polynomial factors"
+% QUOTE (Overview, p. 3, Module lattices): "they solve the worst-case
+%   problem that Langlois and Stehlé [LS15] reduce to the search version of
+%   module learning with errors (Module-LWE), with the approximation factor
+%   that corresponds to any noise rate at which polynomially many samples
+%   can determine the secret"
+% FOUND-VIA (here, 2026-12-25, round 2): the two quotes above added for
+%   the preprint's claims on the worst-case problems, read in the full text
+%   (Anthropic, November 2026, abstract and p. 3).
+% VERIFIED: full-text: abstract, overview and the passages on parameter sets read;
+%   the proofs were not checked.
+% COUNTER: WebSearch "improved quantum attack Module-LWE rank dependence December
+%   2026 eprint follow-up canonical filtration ML-KEM cost estimate" -- no source
+%   that brings the cost near the parameters in use.
+% DATE: 2026-12-23
+@report{Anthropic2026Lattices,
+  author      = {{Anthropic}},
+  title       = {Galactic quasi-polynomial quantum algorithms for integral and
+                 module lattices},
+  type        = {Preprint},
+  institution = {Anthropic},
+  year        = {2026},
+  month       = nov,
+  url         = {https://raw.githubusercontent.com/anthropics/formal-math/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf},
+}
+
+% === provenance: CIRG2026Lattices ===
+% CLAIM: The new attack costs far more than known attacks on ML-KEM and ML-DSA, but
+%   it exploits their algebraic structure, may be improved, and speaks for hybrids.
+% FOUND-VIA: link in Quantum Computing Report's article on the paper, found by the
+%   WebSearch in Anthropic2026Lattices
+% FOUND-VIA (here, 2026-12-25): backed in the student lecture's evidence
+%   base (modules/week-5/lecture-quantum/ltnotes.bib and its claims files);
+%   entry and provenance copied verbatim, used for the same claim.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: a group of 21 academic and industrial cryptographers, independent of the
+%   authors though briefed by them two weeks before.
+% QUOTE (section on NIST's standards): "Anthropic’s attack algorithm requires vastly
+%   more computation than the best previously known attacks"
+% QUOTE (same section, on structure): "This asymptotic improvement comes from
+%   exploiting the kind of algebraic structure used in these standards."
+% QUOTE (same section, outlook): "It is reasonable to expect that the attack will be
+%   improved in the near future."
+% QUOTE (Recommendations): "We recommend continuing the transition to post-quantum
+%   cryptography."
+% QUOTE (Recommendations, hybrids): "We also encourage hybrids that combine schemes
+%   based on different mathematical foundations"
+% QUOTE (Recommendations, on levels): "choose the highest security level each application can
+%   support"
+% QUOTE (footnote 2): "2 1000 quantum operations would be far below its cost for the
+%   smallest parameter sets (ML-KEM-512 and ML-DSA-44)"
+% QUOTE (footnote 3): "ML-KEM and ML-DSA reach higher security levels by increasing
+%   the number of components (the rank k ) while keeping n =256 fixed"
+% QUOTE (passage 6): "if these standards were scaled up in a certain way,
+%   their quantum security would increase much more slowly than previously
+%   believed"
+% QUOTE (passage 7): "A key question is whether such improvements will
+%   actually reduce the cost of breaking the NIST standards"
+% VERIFIED: full-text of the web page (2 1000 is two to the power 1000). The cost
+%   estimate was made with the help of AI models, as the group says.
+% COUNTER: see Anthropic2026Lattices
+% DATE: 2026-12-23
+@online{CIRG2026Lattices,
+  author  = {{Cryptography Incident Review Group}},
+  title   = {Initial Assessment of {Anthropic}'s Findings on Lattice Cryptography},
+  date    = {2026-11-30},
+  url     = {https://cirg.org/statements/1/},
+  urldate = {2026-12-23},
+}
+
+% === provenance: CRYSTALS2026Statement ===
+% CLAIM: The designers of Kyber and Dilithium judge the attack far less efficient
+%   than known classical ones, and its final importance unclear.
+% FOUND-VIA: WebSearch "Anthropic quantum algorithm structured lattices research post
+%   four papers Lean formalization module lattices approximate SVP ML-KEM not
+%   affected" (domains incl. groups.google.com), 2026-12-23
+% FOUND-VIA (here, 2026-12-25): backed in the student lecture's evidence
+%   base (modules/week-5/lecture-quantum/ltnotes.bib and its claims files);
+%   entry and provenance copied verbatim, used for the same claim.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: the designers' own statement, on NIST's mailing list.
+% QUOTE (message of 1 December 2026): "At present, this attack is far less efficient
+%   than the best-known classical attacks against ML-KEM and ML-DSA."
+% QUOTE (same message, outlook): "because the paper introduces several novel
+%   elements, its ultimate impact remains unclear"
+% VERIFIED: full-text of the message as an HTML page.
+% COUNTER: see Anthropic2026Lattices
+% DATE: 2026-12-23
+@online{CRYSTALS2026Statement,
+  author       = {Lyubashevsky, Vadim},
+  title        = {Anthropic's quantum lattice algorithm},
+  note         = {Statement on behalf of the CRYSTALS team},
+  organization = {NIST, pqc-forum mailing list},
+  date         = {2026-12-01},
+  url          = {https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/No-cfdfij_M},
+  urldate      = {2026-12-23},
+}
+
+% === provenance: NISTStatement2026 ===
+% CLAIM: NIST remains confident in its post-quantum standards after the result of
+%   November 2026, and announces an earlier deprecation of RSA and elliptic curves.
+% FOUND-VIA: reference in USCC2026HNDL (endnote 6); read at nist.gov
+% FOUND-VIA (here, 2026-12-25): backed in the student lecture's evidence
+%   base (modules/week-5/lecture-quantum/ltnotes.bib and its claims files);
+%   entry and provenance copied verbatim, used for the same claim.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib);
+%   entry and provenance copied verbatim, used for the same claim
+%   unless a CLAIM (here) line says otherwise.
+% PICKED: the standards body's own statement.
+% QUOTE (statement, on the standards): "remains confident in the security of our
+%   post-quantum cryptography standards"
+% QUOTE (statement, on the timeline): "will soon release a revised and more aggressive
+%   deprecation timeline that emphasizes PQC deployment"
+% VERIFIED: full-text of the web page. It gives no reasons for the confidence.
+% COUNTER: see Anthropic2026Lattices
+% DATE: 2026-12-23
+@online{NISTStatement2026,
+  author  = {{National Institute of Standards and Technology}},
+  title   = {{NIST} Statement on Implications of Recent Research on Cryptographic
+             Security},
+  date    = {2026-12-03},
+  url     = {https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security},
+  urldate = {2026-12-23},
+}
+
+% === provenance: Halevi2017 ===
+% CLAIM: Definitions of homomorphic encryption (syntax, correctness for a
+%   class of circuits, fully, levelled and somewhat homomorphic schemes,
+%   semantic security, compactness, circuit privacy); the history of the
+%   field (privacy homomorphisms, one-operation schemes, Boneh-Goh-Nissim,
+%   the three generations); bootstrapping and weak circular security;
+%   other approaches that have not panned out; limitations.
+% FOUND-VIA: known item, the tutorial chapter by a central author of the
+%   field, in Lindell (ed.), Tutorials on the Foundations of Cryptography
+%   (Springer, 2017); the author's version of April 2017 fetched on
+%   2026-12-25 with scholar-lock pdf fetch --text
+%   https://shaih.github.io/pubs/he-chapter.pdf (the Springer copy,
+%   doi 10.1007/978-3-319-57048-8_5, answered HTTP 503 that day).
+%   Page numbers are those printed in the author's version.
+% PICKED: a survey and tutorial that states the definitions formally,
+%   with theorems and their hypotheses; one good source suffices for
+%   settled definitions.
+% QUOTE (p. 4): "Rivest et al. observed in [82] that “raw RSA” (where x is
+%   encrypted as x e mod N) enables multiplication of encrypted values."
+% QUOTE (p. 4): "Boneh, Goh, and Nissim described in 2005 a cryptosystem
+%   that permitted an arbitrary number of additions and one
+%   multiplication"
+% QUOTE (p. 38): "as of yet none of these directions have panned out"
+% QUOTE (p. 10, trivial scheme): "any secure encryption scheme can be made
+%   “homomorphic” by an Evaluate procedure that simply attaches a
+%   description of the circuit Π to the ciphertext tuple"
+% VERIFIED: full-text author's version read; the definitions, the history
+%   and the bootstrapping theorem are quoted from it at each use.
+% COUNTER: none sought for the definitions (settled mathematics); for the
+%   claim that other approaches have not panned out, see app:basis: the
+%   search found the December 2026 preprints, which the text reports.
+% DATE: 2026-12-25
+@incollection{Halevi2017,
+  author    = {Halevi, Shai},
+  title     = {Homomorphic Encryption},
+  booktitle = {Tutorials on the Foundations of Cryptography: Dedicated to
+               {Oded Goldreich}},
+  editor    = {Lindell, Yehuda},
+  series    = {Information Security and Cryptography},
+  publisher = {Springer},
+  year      = {2017},
+  pages     = {219--276},
+  doi       = {10.1007/978-3-319-57048-8_5},
+  note      = {Page numbers refer to the author's version of April 2017,
+               \url{https://shaih.github.io/pubs/he-chapter.pdf}},
+}
+
+% === provenance: HEStandard2018 ===
+% CLAIM: The community security standard for homomorphic encryption
+%   (November 2018): descriptions of BGV, BFV and GSW, the parameter
+%   tables for 128, 192 and 256 bits of security, libraries of the time.
+% FOUND-VIA: known item, the standard of the HomomorphicEncryption.org
+%   consortium; fetched on 2026-12-25 with scholar-lock pdf fetch --text
+%   https://homomorphicencryption.org/wp-content/uploads/2018/11/HomomorphicEncryptionStandardv1.1.pdf
+% PICKED: the community standard named in the brief; the primary source
+%   for its own content.
+% QUOTE (p. 1): "Most general-purpose libraries for homomorphic encryption
+%   implement schemes that are based on the ring learning-with-error
+%   (RLWE) problem"
+% VERIFIED: full-text read; quoted at each use.
+% COUNTER: its parameter tables are updated by Bossuat2024 (2024), which
+%   the text cites for current parameters.
+% DATE: 2026-12-25
+@techreport{HEStandard2018,
+  author      = {Albrecht, Martin and Chase, Melissa and Chen, Hao and
+                 Ding, Jintai and Goldwasser, Shafi and Gorbunov, Sergey
+                 and Halevi, Shai and Hoffstein, Jeffrey and Laine, Kim and
+                 Lauter, Kristin and Lokam, Satya and Micciancio, Daniele
+                 and Moody, Dustin and Morrison, Travis and Sahai, Amit and
+                 Vaikuntanathan, Vinod},
+  title       = {Homomorphic Encryption Security Standard},
+  institution = {HomomorphicEncryption.org},
+  date        = {2018-11-21},
+  url         = {https://homomorphicencryption.org/standard/},
+}
+
+% === provenance: Bossuat2024 ===
+% CLAIM: Security guidelines written for the ISO/IEC standardisation of
+%   FHE (2024): the schemes expected in the standard and their
+%   assumptions; IND-CCA2 impossible for homomorphic schemes, IND-CCA1
+%   impractical, IND-CPA standard; the IND-CPA-D notion and attacks;
+%   noise flooding; parameter tables for 128 bits; libraries.
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis);
+%   open-access article (CC BY) fetched on 2026-12-25 with scholar-lock
+%   pdf fetch --text https://cic.iacr.org/p/1/4/26/pdf
+% PICKED: the most recent document by the standardisation community
+%   itself, refereed in IACR Communications in Cryptology.
+% QUOTE (p. 2): "These FHE schemes are based on well-known variants of the
+%   Learning With Errors (LWE) problem"
+% QUOTE (p. 8): "It is well known that IND-CCA2 cannot be satisfied by any
+%   cryptosystem with homomorphic properties."
+% QUOTE (p. 8): "achieving IND-CCA1-secure FHE is currently impractical"
+% VERIFIED: full-text read; quoted at each use.
+% COUNTER: see app:basis and app:cca.
+% DATE: 2026-12-25
+@article{Bossuat2024,
+  author  = {Bossuat, Jean-Philippe and Cammarota, Rosario and Chillotti,
+             Ilaria and Curtis, Benjamin R. and Dai, Wei and Gong,
+             Huijing and Hales, Erin and Kim, Duhyeong and Kumara, Bryan
+             and Lee, Changmin and Lu, Xianhui and Maple, Carsten and
+             Pedrouzo-Ulloa, Alberto and Player, Rachel and Polyakov,
+             Yuriy and Lopez, Luis Antonio Ruiz and Song, Yongsoo and
+             Yhee, Donggeon},
+  title   = {Security Guidelines for Implementing Homomorphic Encryption},
+  journal = {IACR Communications in Cryptology},
+  volume  = {1},
+  number  = {4},
+  year    = {2024},
+  doi     = {10.62056/anxra69p1},
+}
+
+% === provenance: Gentry2009Thesis ===
+% CLAIM: Gentry's first FHE scheme rests on ideal lattices (the ideal
+%   coset problem), a sparse subset sum problem for squashing, and
+%   circular security for unbounded depth.
+% FOUND-VIA: known item, the thesis that introduced FHE; fetched on
+%   2026-12-25 with scholar-lock pdf fetch --text
+%   https://crypto.stanford.edu/craig/craig-thesis.pdf
+% PICKED: the primary source for what the first construction assumed.
+% QUOTE (p. iv): "The construction makes use of hard problems on ideal
+%   lattices."
+% QUOTE (p. 43): "one can safely encrypt a E secret key under its
+%   associated public key"
+% VERIFIED: full-text read; the assumptions located in Chapters 1, 4 and
+%   11 and quoted at each use.
+% COUNTER: none needed for what the thesis itself assumed.
+% DATE: 2026-12-25
+@phdthesis{Gentry2009Thesis,
+  author = {Gentry, Craig},
+  title  = {A Fully Homomorphic Encryption Scheme},
+  school = {Stanford University},
+  date   = {2009-09},
+  url    = {https://crypto.stanford.edu/craig/craig-thesis.pdf},
+}
+
+% === provenance: RAD78 ===
+% CLAIM: Rivest, Adleman and Dertouzos asked in 1978 for encryption that
+%   permits computing on encrypted data, called it a privacy homomorphism,
+%   and observed that the RSA encoding is multiplicative.
+% FOUND-VIA: known item, cited by Halevi2017 [82]; scan fetched on
+%   2026-12-25 with scholar-lock pdf fetch --text
+%   https://people.csail.mit.edu/rivest/pubs/RAD78.pdf
+% PICKED: the primary source for the question.
+% QUOTE (p. 169): "These special encryption functions we call “privacy
+%   homomorphisms”"
+% QUOTE (p. 176): "This is, in fact, the encoding function used by Rivest,
+%   Shamir, and Adleman in their method of implementing public-key
+%   cryptosystems"
+% VERIFIED: full-text scan read (OCR text).
+% COUNTER: none needed for the origin of a question.
+% DATE: 2026-12-25
+@incollection{RAD78,
+  author    = {Rivest, Ronald L. and Adleman, Len and Dertouzos, Michael
+               L.},
+  title     = {On Data Banks and Privacy Homomorphisms},
+  booktitle = {Foundations of Secure Computation},
+  editor    = {DeMillo, Richard A. and Dobkin, David P. and Jones, Anita
+               K. and Lipton, Richard J.},
+  publisher = {Academic Press},
+  year      = {1978},
+  pages     = {169--179},
+}
+
+% === provenance: BonehShoup2023 ===
+% CLAIM: Paillier encryption and its additive homomorphism (Exercise
+%   11.13); the voting protocol with ElGamal in the exponent and its
+%   validity proofs (Section 20.3.1).
+% FOUND-VIA: known item, the course's graduate textbook, version 0.6
+%   (January 2023), text extracted to the session's scratchpad; page
+%   numbers as printed.
+% PICKED: the textbook the course uses; one textbook suffices for settled
+%   constructions.
+% QUOTE (p. 462): "the product c ← c0 · c1 is an encryption of m0 + m1 mod
+%   n."
+% QUOTE (p. 831): "A convenient scheme to use for this purpose is the
+%   multiplicative variant of the ElGamal scheme"
+% QUOTE (p. 832): "This would be equivalent to casting 100 1-votes"
+% VERIFIED: full-text read.
+% COUNTER: none needed for textbook constructions.
+% DATE: 2026-12-25
+@book{BonehShoup2023,
+  author  = {Boneh, Dan and Shoup, Victor},
+  title   = {A Graduate Course in Applied Cryptography},
+  edition = {Version 0.6},
+  date    = {2023-01},
+  url     = {https://toc.cryptobook.us/},
+}
+
+% === provenance: CanettiEtAl2015 ===
+% CLAIM: FHE follows from probabilistic indistinguishability obfuscation,
+%   built from sub-exponentially hard indistinguishability obfuscation and
+%   one-way functions, without circular security.
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
+%   returned by openalex, scopus and wos; full text not obtained (Springer
+%   answered HTTP 503 on 2026-12-25; the MIT open copy answered HTTP 405
+%   to scholar's fetch).
+% PICKED: the construction cited for this claim by all three December 2026
+%   preprints.
+% QUOTE (abstract): "We note that this constitutes the first construction
+%   of full-fledged FHE that does not rely on encryption with circular
+%   security."
+% QUOTE (abstract): "from sub-exponentially hard indistinguishability
+%   obfuscation (for deterministic circuits) and one-way functions"
+% VERIFIED: abstract only (Web of Science record); corroborated by
+%   XiangEtAl2026, p. 2, which cites it for the same claim.
+% COUNTER: see app:basis.
+% DATE: 2026-12-25
+@inproceedings{CanettiEtAl2015,
+  author    = {Canetti, Ran and Lin, Huijia and Tessaro, Stefano and
+               Vaikuntanathan, Vinod},
+  title     = {Obfuscation of Probabilistic Circuits and Applications},
+  booktitle = {Theory of Cryptography (TCC 2015)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {9015},
+  publisher = {Springer},
+  year      = {2015},
+  pages     = {468--497},
+  doi       = {10.1007/978-3-662-46497-7_19},
+}
+
+% === provenance: CorriganGibbsEtAl2025 ===
+% CLAIM: Somewhat homomorphic encryption for polynomials of low degree
+%   from sparse LPN together with an assumption that gives linearly
+%   homomorphic encryption, without lattices (2025, refereed).
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
+%   returned by openalex and scopus; full text not obtained (Springer
+%   answered HTTP 503 on 2026-12-25).
+% PICKED: the refereed predecessor that the December 2026 preprints name
+%   as the closest prior work.
+% QUOTE (abstract): "This gives the first constructions of somewhat
+%   homomorphic encryption that can evaluate the class of bounded-degree
+%   polynomials without relying on lattice assumptions or bilinear maps."
+% QUOTE (abstract): "O(logλ/loglogλ) multiplications followed by poly(λ)
+%   additions"
+% VERIFIED: abstract only (Scopus record); corroborated by GupteEtAl2026,
+%   p. i.
+% COUNTER: see app:basis.
+% DATE: 2026-12-25
+@inproceedings{CorriganGibbsEtAl2025,
+  author    = {Corrigan-Gibbs, Henry and Henzinger, Alexandra and Kalai,
+               Yael Tauman and Vaikuntanathan, Vinod},
+  title     = {Somewhat Homomorphic Encryption from Linear Homomorphism
+               and Sparse {LPN}},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2025},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2025},
+  pages     = {3--33},
+  doi       = {10.1007/978-3-031-91124-8_1},
+}
+
+% === provenance: GupteEtAl2026 ===
+% CLAIM: An unrefereed preprint of December 2026 claims FHE without
+%   lattices and without obfuscation, from circular variants of DCR and
+%   LPN or of group-action Diffie-Hellman, with galactic parameters;
+%   most of its mathematics came from AI models, and it was drafted by
+%   the model that helped to write this chapter.
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
+%   returned by openalex; fetched on 2026-12-25 with scholar-lock pdf
+%   fetch --text https://hexagonmath.org/pdf/2612.02770 (version 3,
+%   dated 18 December 2026).
+% PICKED: the preprint itself, the only source for what it claims.
+% QUOTE (p. i): "rely on neither lattice assumptions nor obfuscation"
+% QUOTE (p. i): "have concretely galactic parameters"
+% QUOTE (p. ii): "most of the mathematics came from them"
+% QUOTE (p. iii): "This paper was drafted by Claude Opus 5.5"
+% QUOTE (p. ii): "The authors have not yet checked the proofs line by
+%   line."
+% VERIFIED: full text (version 3) read for the abstract, the statement on
+%   AI use and the introduction; the proofs were not checked here.
+% COUNTER: no assessment by others found as of 2026-12-25 (app:basis).
+% DATE: 2026-12-25
+@online{GupteEtAl2026,
+  author  = {Gupte, Aparna and Ragavan, Seyoon and Vaikuntanathan, Vinod},
+  title   = {Fully Homomorphic Encryption from Circular Variants of {DCR}
+             and {LPN}, or of Group-Action {Diffie--Hellman}},
+  date    = {2026-12-18},
+  version = {3},
+  eprinttype = {hexagon},
+  eprint  = {2612.02770},
+  url     = {https://hexagonmath.org/2612.02770},
+  note    = {Preprint, not refereed},
+}
+
+% === provenance: JainLu2026 ===
+% CLAIM: An unrefereed preprint of December 2026 claims levelled FHE from
+%   the polynomial hardness of search sparse LPN; the scheme was found by
+%   an AI model; the construction establishes feasibility.
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
+%   returned by openalex; fetched on 2026-12-25 with scholar-lock pdf
+%   fetch --text https://hexagonmath.org/pdf/2612.05747 (version 1).
+% PICKED: the preprint itself, the only source for what it claims.
+% QUOTE (p. i): "We construct leveled fully homomorphic encryption from the
+%   polynomial hardness of search sparse learning parity with noise."
+% QUOTE (p. i): "The scheme in this paper was discovered by GPT Astra 6.3."
+% QUOTE (p. 2): "Our construction establishes feasibility."
+% QUOTE (p. 1): "The known instantiations of both approaches are broken by
+%   quantum computers."
+% VERIFIED: full text read for the abstract, the AI statement and the
+%   introduction; the proofs were not checked here.
+% COUNTER: no assessment by others found as of 2026-12-25 (app:basis).
+% DATE: 2026-12-25
+@online{JainLu2026,
+  author  = {Jain, Abhishek and Lu, George},
+  title   = {Leveled Fully Homomorphic Encryption from Sparse {LPN}},
+  date    = {2026-12},
+  version = {1},
+  eprinttype = {hexagon},
+  eprint  = {2612.05747},
+  url     = {https://hexagonmath.org/2612.05747},
+  note    = {Preprint, not refereed},
+}
+
+% === provenance: XiangEtAl2026 ===
+% CLAIM: An unrefereed preprint of December 2026 claims FHE from a new
+%   structured LPN assumption (product Reed-Muller LPN) under circular
+%   security, with galactic parameters; it also surveys other non-lattice
+%   routes and says the DCR and DDH routes are broken quantumly.
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
+%   returned by openalex; fetched on 2026-12-25 with scholar-lock pdf
+%   fetch --text https://hexagonmath.org/pdf/2612.05822 (version 2).
+% PICKED: the preprint itself, the only source for what it claims.
+% QUOTE (p. 1): "Our constructions are primarily of theoretical interest,
+%   as the concrete parameters required by our current analysis are
+%   galactic in scale."
+% QUOTE (p. 2): "both of which are broken quantumly"
+% QUOTE (p. 2): "FHE without circularity is known from sub-exponentially
+%   secure indistinguishability obfuscation and one-way functions"
+% VERIFIED: full text read for the abstract and introduction; the proofs
+%   were not checked here.
+% COUNTER: the preprint itself gives polynomial-time attacks on some
+%   parameter choices of its assumption; no assessment by others found as
+%   of 2026-12-25 (app:basis).
+% DATE: 2026-12-25
+@online{XiangEtAl2026,
+  author  = {Xiang, Binwu and Pu, Sihang and Cui, Hongrui and Wu, Songyu},
+  title   = {Fully Homomorphic Encryption from Product {Reed--Muller}
+             {LPN}},
+  date    = {2026-12},
+  version = {2},
+  eprinttype = {hexagon},
+  eprint  = {2612.05822},
+  url     = {https://hexagonmath.org/2612.05822},
+  note    = {Preprint, not refereed},
+}

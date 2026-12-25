@@ -1,0 +1,1245 @@
+\mode*
+
+\section{The map and the short answer}
+\label{sec:map}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOBasis}
+  (\cref{sec:design-basis}).
+  The section gives the whole before the parts: the answer to the
+  question that motivates the chapter, dated, and the route through the
+  chapter, before any mechanism.
+  The answer is given at once, since the reader asked for it; the rest of
+  the chapter is the argument for it.
+}%
+The question behind this chapter is: \enquote{fully homomorphic
+encryption is also based on lattices, isn't it?}
+For the schemes that anyone runs, yes.
+For the idea itself, the answer was yes until very recently, and it is
+now less clear.
+This section gives the answer in three parts, each with its date, and
+then the route through the chapter that explains it.
+
+A fully homomorphic encryption scheme lets anyone who holds ciphertexts
+of $x_1, \dots, x_t$ compute a ciphertext of $f(x_1, \dots, x_t)$ for any
+efficiently computable $f$, without the key and without learning the
+$x_i$.
+The question was asked by Rivest, Adleman and Dertouzos in 1978, who
+called such schemes privacy homomorphisms and observed that textbook RSA
+already multiplies encrypted values\autocite{RAD78,Halevi2017}.
+The first scheme for all functions came from Gentry in
+2009\autocite{Gentry2009Thesis}.
+
+\begin{frame}
+  \begin{block}{The short answer, as of December 2026}
+    \begin{itemize}
+    \item Every scheme in use, and every scheme in the coming ISO/IEC
+      standard, rests on learning with errors: plain, ring or module.
+    \item Gentry's first scheme (2009) rested on ideal lattices, plus a
+      sparse subset sum problem and circular security.
+    \item Unbounded FHE in use needs one assumption more than the
+      encryption itself: circular security.
+    \item In December 2026 three unrefereed preprints claim FHE without
+      lattices, with impractical parameters.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\paragraph{What the schemes in use rest on.}
+The guidelines written in 2024 for the ISO/IEC standardisation of
+\ac{FHE} list the schemes expected in the standard as BFV, BGV, CKKS, DM
+and CGGI, and state that \textcquote[2]{Bossuat2024}{\textins*{t}hese FHE
+schemes are based on well-known variants of the Learning With Errors (LWE)
+problem}, among them ring-\ac{LWE} and its module form.
+DM is the scheme known as FHEW, and CGGI the one known as
+TFHE\autocite[2]{Bossuat2024}.
+These are the names of \cref{sec:secondgen,sec:ckks}.
+So the libraries and the standard work under the same assumption as
+ML-KEM, and the chapter on post-quantum cryptography covers that
+assumption.
+\Cref{sec:lwe} recaps what this chapter needs of it.
+
+\paragraph{What Gentry's first scheme rested on.}
+Gentry's scheme was built on ideal lattices, lattices that are ideals in
+a ring of polynomials.
+Its basic, somewhat homomorphic, scheme is secure if the
+\enquote{ideal coset problem} is hard\autocite[4]{Gentry2009Thesis}.
+To make the scheme bootstrappable, Gentry put a hint about the secret key
+in the public key, which is secure if a sparse subset sum problem is
+hard\autocite[16 and 104]{Gentry2009Thesis}.
+And to get a scheme whose keys do not grow with the depth of the
+computation, he assumed that one can safely encrypt the secret key under
+its own public key: circular security\autocite[43]{Gentry2009Thesis}.
+A scheme over the integers, by van Dijk, Gentry, Halevi and
+Vaikuntanathan, followed in 2010; its security rests on the approximate
+greatest common divisor problem\autocite[5]{Halevi2017}.
+Halevi calls these the first generation, and the schemes of 2011 onwards,
+which rest on \ac{LWE}, the second\autocite[4--6]{Halevi2017}.
+
+\paragraph{What unbounded schemes need.}
+Every scheme in use that computes without a bound on the depth uses
+Gentry's bootstrapping (\cref{sec:bootstrapping}), and bootstrapping
+publishes an encryption of the secret key.
+Peikert's survey of 2016 says it plainly: \textcquote[66]{Peikert2016Decade}{all
+unbounded FHE schemes require an additional assumption of circular
+security for the scheme}.
+Whether \ac{LWE}-based schemes are circular secure is not known, and
+\cref{sec:circular} gives what is known.
+Schemes for a depth fixed in advance, called levelled, need no such
+assumption.
+The only known way around it is theoretical: in 2015 Canetti, Lin, Tessaro
+and Vaikuntanathan built \ac{FHE} from a form of indistinguishability
+obfuscation, which they describe as
+\textcquote{CanettiEtAl2015}{the first construction of full-fledged FHE
+that does not rely on encryption with circular security}.
+
+\paragraph{FHE without lattices.}
+Until 2025, all known constructions were based on lattice problems of
+various kinds, as Peikert wrote in 2016\autocite[63]{Peikert2016Decade}.
+Halevi described in 2017 the other directions that had been tried,
+from multivariate polynomials, from codes and from groups, and wrote that
+\textcquote[38]{Halevi2017}{as of yet none of these directions have panned
+out}.
+Two qualifications are older.
+The obfuscation route just mentioned avoids lattices in principle, but
+its known instantiations, like those of the group-based route below, are
+broken by quantum computers, as Jain and Lu note\autocite[1]{JainLu2026}.
+And a refereed paper of 2025 builds somewhat homomorphic encryption, for
+polynomials of low degree only, from sparse learning parity with noise
+together with a linearly homomorphic scheme such as Paillier's, without
+lattices\autocite{CorriganGibbsEtAl2025}.
+
+The newest part of the answer is from the last two weeks.
+Between 16 and 22 December 2026 three preprints appeared that claim
+\ac{FHE} without lattices and without obfuscation: from a circular
+variant of the composite residuosity assumption together with learning
+parity with noise, or from Diffie--Hellman on group
+actions\autocite{GupteEtAl2026}; levelled \ac{FHE} from sparse learning
+parity with noise alone\autocite{JainLu2026}; and \ac{FHE} from a new
+structured form of learning parity with noise\autocite{XiangEtAl2026}.
+None of them is refereed.
+Two call their parameters, in their own word,
+galactic\autocite{GupteEtAl2026,XiangEtAl2026}, and the third says that
+\textcquote[2]{JainLu2026}{\textins*{o}ur construction establishes
+feasibility}.
+Two of them say that AI models found the schemes: one names
+\textcquote{JainLu2026}{GPT Astra 6.3}, and the other says that
+\textcquote[ii]{GupteEtAl2026}{most of the mathematics came from
+them}.
+That second preprint was, by its own statement, drafted by the model
+that also helped to write this chapter, which checked its proofs
+as well\autocite[ii--iii]{GupteEtAl2026}.
+So its assessment cannot come from here.
+As of 25 December 2026 we found no assessment of any of the three by
+anyone else; \cref{app:basis} gives the search.
+Until there is one, the correct statement for a lecture is that
+\ac{FHE} without lattices is claimed but not yet checked, and that it
+would not change what is used.
+
+\paragraph{The quantum question.}
+Since the schemes in use rest on \ac{LWE}, the quantum question for them
+is the quantum question for \ac{LWE}, which the chapter on post-quantum
+cryptography treats.
+For general lattices no efficient quantum algorithm is known.
+For the structured lattices of ring- and module-\ac{LWE} the algorithm
+published in November 2026 is much faster asymptotically, though for the
+sizes of ML-KEM and ML-DSA it is far slower than the known
+attacks\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
+\Cref{sec:params} says what is and is not known about \ac{FHE}
+parameters in this respect.
+The non-lattice preprints do not help here: composite residuosity and
+Diffie--Hellman over $\ZZ_{N^2}^*$ are, in the words of one of them,
+\textcquote[2]{XiangEtAl2026}{broken quantumly}.
+
+\paragraph{The route through the chapter.}
+\Cref{sec:partial} starts with schemes that compute one operation, which
+the course already has, and shows why two operations give every circuit.
+\Cref{sec:define} says what a scheme must do to count, and
+\cref{sec:noise} shows why noisy \ac{LWE} ciphertexts add and multiply and
+why the noise limits the depth.
+\Cref{sec:bootstrapping} gives Gentry's way out and its price, and
+\cref{sec:secondgen,sec:ckks} the families in use and how they differ.
+\Cref{sec:params,sec:practice} cover parameters and practice, and
+\cref{sec:limits} what \ac{FHE} does not give, compared with secure
+multiparty computation and trusted hardware.
+
+\section{Homomorphic before fully}
+\label{sec:partial}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOPartial}
+  (\cref{sec:design-partial}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the scheme (textbook RSA, ElGamal, ElGamal in the
+  exponent, Paillier).
+  \textbf{What stays invariant}: the operation on the ciphertexts, a
+  product, and the two messages.
+  The reader knows all four schemes; what is new is to see the same
+  operation on ciphertexts give a product in two of them and a sum in
+  two, and so to separate the operation on ciphertexts from the
+  operation on messages.
+  \Cref{ex:four} asks before the program shows it.
+}%
+The course already has schemes that compute on encrypted data.
+We start with four of them, each with the same operation on ciphertexts.
+
+\begin{frame}
+  \begin{exercise}\label{ex:four}
+    Take textbook RSA, ElGamal, ElGamal with the message in the exponent,
+    and Paillier.
+    In each, take ciphertexts of two messages $m_1$ and $m_2$ and multiply
+    them, componentwise where a ciphertext is a pair.
+    What does the product decrypt to?
+  \end{exercise}
+\end{frame}
+
+The program below implements the four schemes with tiny primes.
+It is a toy: the primes have ten bits, there is no padding and no
+encoding of messages, and nothing in it is constant time.
+RSA and Paillier share the modulus $n = pq$.
+Textbook RSA encrypts $m$ as $m^e \bmod n$.
+ElGamal works in the subgroup of order $r = 1019$ of $\ZZ_{2039}^*$, the
+squares, generated by $g = 4$; it encrypts a group element $m$ as
+$(g^k, m h^k)$, where $h = g^x$ is the public key.
+Paillier encrypts $m\in\ZZ_n$ as $(n+1)^m u^n \bmod n^2$ for a random unit
+$u$\autocite[462, Exercise~11.13]{BonehShoup2023}.
+
+\begin{frame}[fragile]
+  \begin{example}[Four schemes]\label{ex:four-code}
+    A module with the keys and the three schemes:
+<<[[partial.py]]>>=
+"""Toy textbook RSA, ElGamal (two ways) and Paillier."""
+
+import random
+from math import gcd
+
+rng = random.Random(11)
+P, Q = 1009, 1013  # tiny primes for RSA and Paillier
+n = P * Q
+<<textbook RSA>>
+<<ElGamal and ElGamal in the exponent>>
+<<Paillier>>
+@
+  \end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[Textbook RSA and ElGamal]
+    RSA, then ElGamal, which needs a discrete logarithm to decrypt the
+    exponent:
+<<textbook RSA>>=
+e = 5
+d = pow(e, -1, (P - 1) * (Q - 1))
+
+
+def rsa_enc(m):
+    return pow(m, e, n)
+
+
+def rsa_dec(c):
+    return pow(c, d, n)
+<<ElGamal and ElGamal in the exponent>>=
+p, r, g = 2039, 1019, 4  # g generates the squares, of order r
+assert pow(g, r, p) == 1 and g != 1  # r is prime, so the order is r
+x = rng.randrange(1, r)
+h = pow(g, x, p)
+
+
+def eg_enc(m):  # m is an element of the group
+    k = rng.randrange(1, r)
+    return (pow(g, k, p), m * pow(h, k, p) % p)
+
+
+def eg_dec(c):
+    return c[1] * pow(c[0], -x, p) % p
+
+
+def eg_mul(c1, c2):
+    return (c1[0] * c2[0] % p, c1[1] * c2[1] % p)
+
+
+def exp_enc(m):  # ElGamal in the exponent: encrypt g^m
+    return eg_enc(pow(g, m, p))
+
+
+def exp_dec(c):  # a discrete logarithm, by search: m must be small
+    gm = eg_dec(c)
+    return next(m for m in range(r) if pow(g, m, p) == gm)
+@
+  \end{example}
+\end{frame}
+
+Paillier decrypts with $\lambda = \operatorname{lcm}(p-1, q-1)$.
+By our sketch, raising $c$ to $\lambda$ removes the random factor $u^n$,
+since $u^{n\lambda} \equiv 1 \pmod{n^2}$, and the binomial theorem gives
+$(n+1)^{m\lambda} \equiv 1 + m\lambda n \pmod{n^2}$, which reveals
+$m\lambda$; the program checks the result.
+Boneh and Shoup use $(p-1)(q-1)/2$ in place of $\lambda$.
+
+\begin{frame}[fragile]
+  \begin{example}[Paillier]
+    Encryption takes a random unit $u$; decryption needs the factors:
+<<Paillier>>=
+lam = (P - 1) * (Q - 1) // gcd(P - 1, Q - 1)
+mu = pow(lam, -1, n)
+
+
+def pa_enc(m):
+    u = rng.randrange(1, n)
+    while gcd(u, n) != 1:
+        u = rng.randrange(1, n)
+    return pow(n + 1, m, n * n) * pow(u, n, n * n) % (n * n)
+
+
+def pa_dec(c):
+    return (pow(c, lam, n * n) - 1) // n * mu % n
+@
+  \end{example}
+\end{frame}
+
+Now the experiment of \cref{ex:four}: two messages, the product of their
+ciphertexts in each scheme, and what it decrypts to.
+For ElGamal the messages must be group elements, so the program takes
+$g^3$ and $g^9$.
+
+\begin{frame}[fragile]
+  \begin{example}[The same operation, four results]\label{ex:four-run}
+    Each line multiplies two ciphertexts and decrypts:
+<<[[products.py]]>>=
+from partial import *
+
+m1, m2 = 37, 51
+a, b = pow(g, 3, p), pow(g, 9, p)
+print("RSA        ", rsa_dec(rsa_enc(m1) * rsa_enc(m2) % n), m1 * m2)
+print("ElGamal    ", eg_dec(eg_mul(eg_enc(a), eg_enc(b))), a * b % p)
+print("in exponent", exp_dec(eg_mul(exp_enc(m1), exp_enc(m2))), m1 + m2)
+print("Paillier   ", pa_dec(pa_enc(m1) * pa_enc(m2) % n**2), m1 + m2)
+print("Paillier, c^3", pa_dec(pow(pa_enc(m1), 3, n**2)), 3 * m1)
+assert rsa_dec(rsa_enc(m1) * rsa_enc(m2) % n) == m1 * m2
+assert pa_dec(pa_enc(m1) * pa_enc(m2) % n**2) == m1 + m2
+@
+    \runpython[showcommand, chdir]{examples/products.py}
+  \end{example}
+\end{frame}
+
+The first two schemes multiply the messages and the last two add them,
+though the operation on the ciphertexts is the same.
+What decides it is where the message sits.
+In RSA and in ElGamal it is a factor, so factors multiply.
+In ElGamal in the exponent and in Paillier it is an exponent of a fixed
+base, $g^m$ or $(n+1)^m$, so exponents add.
+Raising a Paillier ciphertext to a known power $k$ gives a ciphertext of
+$km$, the last line but one: additions and multiplication by known
+constants, the operations of a weighted sum.
+None of the four can do both operations on encrypted values.
+
+\paragraph{An example from the course.}
+ElGamal in the exponent is the scheme of the simple voting protocol in
+Boneh and Shoup.
+Each voter encrypts $g^{b_i}$ for a vote $b_i\in\{0,1\}$, the tallying
+centre multiplies all ciphertexts into an encryption of $g^{\sigma}$ with
+$\sigma = \sum_i b_i$, decrypts, and finds $\sigma$ by search, since it is
+small\autocite[831--832]{BonehShoup2023}.
+The same section shows the next problem: a voter can encrypt $g^{100}$ and
+cast a hundred votes, so each voter proves with a Sigma protocol that the
+ciphertext holds $g^0$ or $g^1$\autocite[832]{BonehShoup2023}.
+Computing on ciphertexts and proving something about them go together, a
+point that returns in \cref{sec:limits}.
+
+\subsection{From two operations to every circuit}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOPartial}
+  (\cref{sec:design-partial}).
+  \textbf{Variation pattern}: generalisation.
+  \textbf{What stays invariant}: the two operations, addition and
+  multiplication modulo two.
+  \textbf{What varies}: the function, from a carry bit through a
+  comparison to a random truth table.
+  The aspect is that two operations, not a list of functions, decide
+  what a scheme can compute.
+}%
+Why is a scheme with both operations so much more than two schemes with
+one each?
+
+\begin{frame}
+  \begin{exercise}\label{ex:complete}
+    Suppose you can add and multiply bits modulo two on encrypted data,
+    as often as you like.
+    Which functions $f\colon\{0,1\}^k\to\{0,1\}$ can you then compute?
+  \end{exercise}
+\end{frame}
+
+All of them.
+Addition and multiplication modulo two are the gates XOR and AND, and
+these form a functionally complete set: a scheme that evaluates both can
+evaluate any circuit, one gate after the other\autocite[11--12]{Halevi2017}.
+One way to see it is to write $f$ as a sum modulo two of products of its
+inputs, its algebraic normal form.
+The coefficients follow from the truth table by a transform that, for one
+variable at a time, adds to each entry with that input bit $1$ the entry
+where the bit is $0$.
+This is our illustration, and the program checks it on every input of
+three functions, using only the two operations.
+It then builds negation, AND, OR and XOR from NAND alone, since NAND, with
+$\mathrm{NAND}(a, b) = 1 - ab$, is
+\textcquote[68]{Peikert2016Decade}{sufficient for expressing arbitrary
+computations}, and the schemes of \cref{sec:secondgen} compute with it.
+
+\begin{frame}[fragile]
+  \begin{example}[Every function from addition and multiplication]
+    \label{ex:anf}
+    The transform, the evaluation, and the check:
+<<[[anf.py]]>>=
+import itertools
+import random
+
+rng = random.Random(13)
+
+
+def anf(table, k):
+    """Return the algebraic normal form of a truth table of 2^k bits."""
+    coef = list(table)
+    for i in range(k):
+        for x in range(2**k):
+            if x >> i & 1:
+                coef[x] ^= coef[x ^ (1 << i)]
+    return coef
+
+
+def evaluate(coef, bits):
+    """Evaluate the form with + and * modulo two only."""
+    total = 0
+    for mono, c in enumerate(coef):
+        term = c
+        for i, b in enumerate(bits):
+            if mono >> i & 1:
+                term = term * b % 2
+        total = (total + term) % 2
+    return total
+
+
+<<three functions>>
+<<everything from NAND>>
+@
+  \end{example}
+\end{frame}
+
+The three functions are the carry of a two-bit addition, a comparison of
+two two-bit numbers, and a function of five bits drawn at random.
+
+\begin{frame}[fragile]
+  \begin{example}[Three functions and NAND]
+    The program prints how many products each form needs:
+<<three functions>>=
+def check(f, k):
+    inputs = [[x >> i & 1 for i in range(k)] for x in range(2**k)]
+    coef = anf([f(b) for b in inputs], k)
+    assert all(evaluate(coef, b) == f(b) for b in inputs)
+    return sum(coef)
+
+
+def carry(b):
+    return int(b[0] + 2 * b[1] + b[2] + 2 * b[3] >= 4)
+
+
+def greater(b):
+    return int(b[0] + 2 * b[1] > b[2] + 2 * b[3])
+
+
+table = [rng.randrange(2) for _ in range(2**5)]
+print("terms:", check(carry, 4), check(greater, 4),
+      check(lambda b: table[sum(x << i for i, x in enumerate(b))], 5))
+<<everything from NAND>>=
+def nand(a, b):
+    return 1 - a * b
+
+
+for a, b in itertools.product((0, 1), repeat=2):
+    t = nand(a, b)
+    assert nand(a, a) == 1 - a and nand(t, t) == a * b
+    assert nand(nand(a, a), nand(b, b)) == a | b
+    assert nand(nand(a, t), nand(b, t)) == a ^ b
+print("NOT, AND, OR, XOR from NAND: checked")
+@
+    \runpython[showcommand, chdir]{examples/anf.py}
+  \end{example}
+\end{frame}
+
+So a scheme that can add and multiply encrypted bits as often as needed
+can compute every function, and the number of products is the cost, not
+a limit.
+What limits the schemes of this chapter is not which operations they
+have but how many multiplications in a row they can do, which
+\cref{sec:noise} shows.
+
+Before 2009 there were schemes with a little of both.
+Boneh, Goh and Nissim described in 2005 a scheme with any number of
+additions and one multiplication, from a subgroup problem in groups with
+a bilinear map\autocite[4]{Halevi2017}.
+One multiplication is enough for a quadratic form, but not for a circuit
+of depth two.
+
+\begin{frame}
+  \begin{definition}[Classes of homomorphic schemes]
+    \label{def:classes}
+    A scheme is homomorphic for a class of circuits if it decrypts both
+    fresh ciphertexts and the results of evaluating those circuits
+    correctly.
+    It is \emph{fully} homomorphic if the class holds all Boolean
+    circuits, and \emph{levelled} if, for each depth bound $\tau$ chosen
+    at key generation, the class holds all circuits of depth at most
+    $\tau$.
+    \emph{Somewhat} homomorphic is the informal name for a class that
+    grows with $\tau$ in some other way, such as polynomials of bounded
+    degree\autocite[8--9]{Halevi2017}.
+  \end{definition}
+\end{frame}
+
+The four schemes of \cref{ex:four-run} are additively or
+multiplicatively homomorphic, in this terminology, for circuits of XOR
+gates or of multiplications only.
+
+\subsection{Malleability and chosen ciphertexts}
+\label{sec:cca}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOPartial}
+  (\cref{sec:design-partial}).
+  The course's evidence base has one row on malleability.
+  \Cref{ex:ccagame} asks the reader to break the game before reading
+  why, so that the conflict between computing on ciphertexts and
+  security against chosen ciphertexts is found rather than told.
+}%
+The course defines security against chosen-ciphertext attacks with a
+game in which the attacker may ask for decryptions of anything but the
+challenge.
+
+\begin{frame}
+  \begin{exercise}\label{ex:ccagame}
+    In the game for \ac{IND-CCA} security in its adaptive form, the
+    attacker gets a challenge ciphertext of $m_0$ or $m_1$ and may then
+    ask for the decryption of any ciphertext except the challenge.
+    Win the game against Paillier.
+  \end{exercise}
+\end{frame}
+
+Multiply the challenge by a fresh encryption of zero.
+The product is a different ciphertext of the same message, so the
+decryption oracle must answer, and the answer is the challenge's message.
+The program plays the game, with the module of \cref{ex:four-code}.
+
+\begin{frame}[fragile]
+  \begin{example}[Winning the chosen-ciphertext game]\label{ex:cca-run}
+    The attacker changes the challenge and asks for its decryption:
+<<[[cca.py]]>>=
+from partial import n, pa_dec, pa_enc, rng
+
+bit = rng.randrange(2)
+challenge = pa_enc([0, 1][bit])
+query = challenge * pa_enc(0) % n**2  # same message, new ciphertext
+assert query != challenge
+print("decryption of the query:", pa_dec(query), "hidden bit:", bit)
+assert pa_dec(query) == bit
+@
+    \runpython[showcommand, chdir]{examples/cca.py}
+  \end{example}
+\end{frame}
+
+The guidelines of 2024 for the ISO/IEC effort say so: \blockcquote[8]{Bossuat2024}{It
+is well known that IND-CCA2 cannot be satisfied by any cryptosystem with
+homomorphic properties. For instance, in an additive encryption scheme,
+simply adding an encryption of 0 to the challenge ciphertext allows the
+adversary to submit a valid query to the decryption oracle.}
+What remains are weaker notions.
+In the non-adaptive form, CCA1, the decryption oracle is available only
+before the challenge.
+\ac{FHE} schemes secure in that sense have been
+studied\autocite[8]{Bossuat2024}, and the same guidelines judge that, \textcquote[8]{Bossuat2024}{\textins*{w}hile
+theoretically possible, achieving IND-CCA1-secure FHE is currently
+impractical}.
+One reason they give is structural: the schemes publish encrypted key
+material, such as keys for relinearisation and bootstrapping, and a
+decryption oracle that is asked about such a ciphertext reveals key
+material in plaintext\autocite[8]{Bossuat2024}.
+\ac{IND-CPA} has therefore been the standard notion for
+\ac{FHE}\autocite[8]{Bossuat2024}.
+\Cref{sec:ckks} gives a notion between the two, \ac{IND-CPA}-D, in which
+the attacker also sees decryptions of results whose messages it knows,
+and shows why it was needed.
+In the voting protocol, the same malleability is why each ciphertext
+comes with a proof of what it holds.
+
+\section{What a scheme must do to count}
+\label{sec:define}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLODefine}
+  (\cref{sec:design-define}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: whether the evaluated ciphertext may grow with
+  the circuit.
+  \textbf{What stays invariant}: correctness and \ac{IND-CPA} security.
+  \Cref{ex:trivial} asks for a scheme that meets the first two
+  requirements and is useless, so that compactness is met as the
+  requirement that rules it out, not as one more clause in a
+  definition.
+}%
+A definition of \ac{FHE} has to say what is evaluated, what decryption
+must return, and what the attacker may not learn.
+The obvious first attempt misses something, and the exercise asks for
+the gap.
+
+\begin{frame}
+  \begin{exercise}\label{ex:trivial}
+    Take any \ac{IND-CPA} secure scheme, with no homomorphic property at
+    all.
+    Build from it a scheme with an algorithm $\mathsf{Eval}$ that takes a
+    circuit and ciphertexts of its inputs and returns something that
+    decrypts to the circuit's output, for every circuit.
+    What is wrong with your scheme?
+  \end{exercise}
+\end{frame}
+
+Let $\mathsf{Eval}$ return the circuit itself together with the input
+ciphertexts, and let decryption decrypt the inputs and run the circuit.
+Every circuit is then evaluated correctly, and security is that of the
+original scheme, since nothing new is revealed.
+Halevi uses exactly this example: \textcquote[10]{Halevi2017}{any secure
+encryption scheme can be made \enquote{homomorphic} by an Evaluate procedure
+that simply attaches a description of the circuit \(\Pi\) to the ciphertext
+tuple}.
+What is wrong is that the server did no work.
+The result is as long as the circuit, and the key holder does all of the
+computing.
+
+\begin{frame}
+  \begin{definition}[Homomorphic encryption scheme]\label{def:he}
+    A scheme has four algorithms: $\mathsf{KeyGen}(1^\lambda, 1^\tau)$
+    gives keys, where $\tau$ is a parameter for the class of circuits;
+    $\mathsf{Enc}$ and $\mathsf{Dec}$ act on bits; and
+    $\mathsf{Eval}(\mathit{pk}, \Pi, c_1, \dots, c_t)$ takes a circuit
+    $\Pi$ and one ciphertext per input bit\autocite[8]{Halevi2017}.
+    \begin{description}
+    \item[Correct for a class] For every $\Pi$ in the class
+      $\mathcal{C}_\tau$, fresh ciphertexts and the result of
+      $\mathsf{Eval}$ decrypt correctly.
+    \item[Compact] There is a polynomial $B$ such that every evaluated
+      ciphertext of one output bit has length at most $B(\lambda)$,
+      whatever the circuit and whatever
+      $\tau$\autocite[12]{Halevi2017}.
+    \item[Secure] The scheme is \ac{IND-CPA} secure, defined as usual and
+      without reference to $\mathsf{Eval}$\autocite[9]{Halevi2017}.
+    \end{description}
+  \end{definition}
+\end{frame}
+
+Compactness is the clause that rules out the scheme of
+\cref{ex:trivial}.
+The bound depends on the security parameter $\lambda$ only, not on the
+circuit and not on $\tau$, so even a scheme whose keys grow with $\tau$
+must keep its evaluated ciphertexts short\autocite[12]{Halevi2017}.
+Halevi also gives a weak form, in which the ciphertext may grow with
+$\tau$ but more slowly than the description of the
+circuits\autocite[12]{Halevi2017}.
+With compactness, the classes of \cref{def:classes} become precise: a
+compact scheme correct for all circuits is fully homomorphic, and one
+that is correct for all circuits of depth $\tau$, for each $\tau$, is
+levelled\autocite[9]{Halevi2017}.
+
+Security is the ordinary notion.
+Halevi notes that $\mathsf{Eval}$ is a public algorithm with no secrets,
+so the definition of semantic security does not mention
+it\autocite[9]{Halevi2017}.
+This is also why \ac{IND-CPA} is the most one gets, as
+\cref{sec:cca} showed: the attacker can compute anything that
+$\mathsf{Eval}$ computes.
+
+\paragraph{Circuit privacy.}
+\ac{IND-CPA} protects the inputs from the server.
+The server may also want its circuit kept from the client, who holds the
+key.
+Circuit privacy asks that the evaluated ciphertext reveal nothing about
+the circuit beyond its output, \textcquote[12]{Halevi2017}{even to the
+party who generated the public and secret keys}.
+Halevi formalises it with a simulator that gets the output but not the
+circuit, and must produce the client's whole view, randomness for key
+generation and encryption included\autocite[13]{Halevi2017}.
+For the schemes of this chapter the danger is concrete: the noise in an
+evaluated ciphertext depends on the circuit, and the key holder sees the
+noise when decrypting.
+\Cref{ex:noise} measures how much.
+
+\section{Noise: why ciphertexts compute, and why only so far}
+\label{sec:noise}
+
+This section answers the question of \cref{sec:partial} for the schemes
+in use: how a ciphertext can be added and multiplied.
+It starts with the assumption, then builds a small scheme from it in a
+program, and then runs the program until it fails.
+
+\subsection{Learning with errors, in brief}
+\label{sec:lwe}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLONoise}
+  (\cref{sec:design-noise}).
+  The recap is told, not varied: the reader has met \ac{LWE} in the
+  chapter on post-quantum cryptography, and the brief asks for two or
+  three pages that make this chapter stand on its own.
+  Its notation is the same as there.
+}%
+The chapter on post-quantum cryptography treats this problem at length.
+What follows is the part that this chapter uses, in the same notation.
+
+\begin{frame}
+  \begin{definition}[Learning with errors]\label{def:lwe}
+    Fix a dimension $n$, a modulus $q$ and an error distribution $\chi$
+    on $\ZZ$ that is concentrated on small integers.
+    For a secret $\vect{s}\in\Zq^n$, an \ac{LWE} sample is a pair
+    $(\vect{a}, b)$ with $\vect{a}$ uniform in $\Zq^n$ and
+    $b = \inner{\vect{a}}{\vect{s}} + e \bmod q$, where $e$ is drawn
+    from $\chi$.
+    \begin{description}
+    \item[Search-LWE] Given $m$ samples, find $\vect{s}$.
+    \item[Decision-LWE] Given $m$ pairs, decide whether they are
+      \ac{LWE} samples for a random secret or uniform in
+      $\Zq^n\times\Zq$.
+    \end{description}
+    In matrix form, $m$ samples are $(\matr{A}, \vect{b})$ with
+    $\vect{b} = \matr{A}\vect{s} + \vect{e}$\autocite{Regev2009}.
+  \end{definition}
+\end{frame}
+
+Without the errors, Gaussian elimination finds $\vect{s}$ from $n$
+samples.
+With them, \textcquote[3]{Regev2010Survey}{the best known algorithms for
+LWE run in exponential time}, and Regev proved that an efficient
+algorithm for \ac{LWE} would give an efficient quantum algorithm for
+worst-case lattice problems\autocite[2]{Regev2009}.
+Two variants matter here.
+In the \emph{normal form} the secret is drawn from the error
+distribution, so it is short; this is at least as hard as the form with
+a uniform secret\autocite[23]{Peikert2016Decade}.
+Modulus switching in \cref{sec:modswitch} needs a short secret.
+
+\paragraph{Ring-LWE.}
+Replace $\Zq^n$ by the ring $R_q = \Zq[x]/(x^n+1)$, with $n$ a power of
+two, the ring for which the community standard gives its
+parameters\autocite[24]{HEStandard2018}.
+A ring-\ac{LWE} sample is $(a, b = a s + e)$ with $a$, $s$, $e$ in $R_q$
+and $e$ with small coefficients.
+One such sample \textcquote[31]{Peikert2016Decade}{takes the place of
+\(n\) LWE samples}, so ring-\ac{LWE} is \ac{LWE} with structured samples,
+and ring products cost quasi-linear time\autocite[31]{Peikert2016Decade}.
+Module-\ac{LWE}, with secrets in $R_q^k$, lies between the two; for
+$k = 1$ it is ring-\ac{LWE}, and over $\ZZ$ in place of $R$ it is plain
+\ac{LWE}\autocite[32]{Peikert2016Decade}.
+The schemes in use are built on ring-\ac{LWE} or module-\ac{LWE}, for
+their speed, and \cref{sec:batching} uses the ring for one more
+purpose.
+The program below uses plain \ac{LWE}, since the mechanism is the same
+and easier to see.
+
+\subsection{A ciphertext is an LWE sample}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLONoise}
+  (\cref{sec:design-noise}).
+  \Cref{ex:addmul} asks the reader to find the two homomorphisms from the
+  one decryption equation, before the program shows them, so that the
+  sum and the tensor product are discovered from the phase and not
+  memorised.
+}%
+In the scheme of Brakerski and Vaikuntanathan, a secret key is an
+\ac{LWE} secret, and a ciphertext of a bit $\mu$ is a vector $\vect{c}$
+with $\inner{\vect{s}}{\vect{c}} = e \pmod q$ for a small $e$ with
+$e\equiv \mu \pmod 2$\autocite[64]{Peikert2016Decade}.
+To decrypt, one lifts $\inner{\vect{s}}{\vect{c}}$ to the interval
+$[-q/2, q/2)$ and reduces it modulo two.
+With $\vect{s} = (1, \vect{s}')$, writing $\vect{c} = (b, \vect{a})$
+gives $b = e - \inner{\vect{a}}{\vect{s}'}$: an \ac{LWE} sample with the
+message in the least significant bit of the error.
+We call $\inner{\vect{s}}{\vect{c}}$, lifted, the \emph{phase} of
+$\vect{c}$, and the error in it the \emph{noise}.
+
+\begin{frame}
+  \begin{exercise}\label{ex:addmul}
+    Ciphertexts $\vect{c}_1$ and $\vect{c}_2$ have phases
+    $\mu_1 + 2e_1$ and $\mu_2 + 2e_2$ under $\vect{s}$.
+    Find a ciphertext of $\mu_1 + \mu_2$ and one of $\mu_1\mu_2$, both
+    computed without $\vect{s}$.
+    Under which key does the second one decrypt?
+  \end{exercise}
+\end{frame}
+
+The sum $\vect{c}_1 + \vect{c}_2$ has phase $\mu_1 + \mu_2 + 2(e_1 +
+e_2)$, since the inner product is linear.
+For the product, the tensor product $\vect{c}_1\otimes\vect{c}_2$, the
+vector of all products $c_{1,i}c_{2,j}$, satisfies
+$\inner{\vect{s}\otimes\vect{s}}{\vect{c}_1\otimes\vect{c}_2} =
+\inner{\vect{s}}{\vect{c}_1}\cdot\inner{\vect{s}}{\vect{c}_2}$, so it
+decrypts under the key $\vect{s}\otimes\vect{s}$, and its phase is the
+product of the phases\autocite[64]{Peikert2016Decade}.
+The product of $\mu_1 + 2e_1$ and $\mu_2 + 2e_2$ is $\mu_1\mu_2$ plus an
+even number, so the message is right as long as nothing wraps around
+modulo $q$.
+Both answers carry a condition that the exercise did not state: the
+noise must stay below $q/2$.
+
+The program builds this scheme.
+It is a toy: the dimension is $8$, the key is secret and not public, and
+nothing in it has been chosen for security.
+A public-key version adds to the message a random combination of
+\ac{LWE} samples published in the public key\autocite[64]{Peikert2016Decade},
+and for homomorphic encryption the secret-key and public-key notions are
+essentially equivalent\autocite[10]{Halevi2017}.
+
+\begin{frame}[fragile]
+  \begin{example}[A toy scheme from LWE]\label{ex:lwe}
+    The module has six parts, defined in the frames that follow:
+<<[[lwe.py]]>>=
+"""A toy somewhat homomorphic scheme from LWE, in the style of BV and BGV.
+
+The message is a bit (or an element of Z_t) in the least significant
+position: a ciphertext c under key s has phase <c, s> = m + t e (mod q).
+"""
+
+<<integers modulo [[q]]>>
+<<keys, encryption and decryption>>
+<<homomorphic addition and the tensor product>>
+<<key switching>>
+<<modulus switching>>
+@
+  \end{example}
+\end{frame}
+
+Two helpers do the arithmetic: the representative of a residue in
+$[-q/2, q/2)$, and the inner product modulo $q$.
+The key is $(1, s_1, \dots, s_n)$ with each $s_i\in\{-1, 0, 1\}$, which is
+the normal form for an error distribution on $\{-1, 0, 1\}$.
+
+\begin{frame}[fragile]
+  \begin{example}[Keys, encryption and decryption]
+    The plaintext modulus $t$ is $2$ unless stated:
+<<integers modulo [[q]]>>=
+def centred(x, q):
+    """Return the representative of x mod q in [-q/2, q/2)."""
+    x %= q
+    return x - q if x >= (q + 1) // 2 else x
+
+
+def dot(u, v, q):
+    """Return <u, v> mod q."""
+    return sum(a * b for a, b in zip(u, v)) % q
+<<keys, encryption and decryption>>=
+def keygen(n, rng):
+    """Return a key s = (1, s_1, ..., s_n) with s_i in {-1, 0, 1}."""
+    return [1] + [rng.choice((-1, 0, 1)) for _ in range(n)]
+
+
+def encrypt(s, m, q, rng, t=2, bound=2):
+    """Encrypt m in Z_t under s: phase m + t e with |e| <= bound."""
+    a = [rng.randrange(q) for _ in s[1:]]
+    e = rng.randint(-bound, bound)
+    return [(m + t * e - dot(a, s[1:], q)) % q] + a
+
+
+def phase(s, c, q):
+    """Return the phase <c, s> as an integer in [-q/2, q/2)."""
+    return centred(dot(c, s, q), q)
+
+
+def decrypt(s, c, q, t=2):
+    """Return the message: the phase reduced modulo t."""
+    return phase(s, c, q) % t
+@
+  \end{example}
+\end{frame}
+
+Addition and the tensor product are the two answers to
+\cref{ex:addmul}, one line each.
+
+\begin{frame}[fragile]
+  \begin{example}[Addition and the tensor product]
+    The tensor product squares the length of the ciphertext:
+<<homomorphic addition and the tensor product>>=
+def add(c1, c2, q):
+    """Homomorphic addition: the phases add."""
+    return [(x + y) % q for x, y in zip(c1, c2)]
+
+
+def tensor(u, v, q=None):
+    """Return the tensor product u (x) v, reduced mod q if q is given."""
+    w = [x * y for x in u for y in v]
+    return [x % q for x in w] if q else w
+@
+  \end{example}
+\end{frame}
+
+\subsection{Key switching}
+\label{sec:keyswitch}
+
+The tensor product has a second problem besides the noise: its length is
+the square of the input length, so a few multiplications in a row would
+give ciphertexts of astronomical length, and the scheme would not be
+compact.
+Brakerski and Vaikuntanathan's answer is key switching.
+Write $G^{-1}(\vect{c})$ for the vector of the bits of the entries of
+$\vect{c}$, and $G$ for the gadget matrix that undoes it, so that
+$\vect{s}_{\mathit{in}}^{T}\vect{c} = (\vect{s}_{\mathit{in}}^{T}G)\,
+G^{-1}(\vect{c})$.
+Publish a matrix $K$ whose columns are encryptions under
+$\vect{s}_{\mathit{out}}$ of the entries of
+$\vect{s}_{\mathit{in}}^{T}G$, that is, of $2^j s_{\mathit{in},i}$ for
+every $i$ and $j$.
+Then $K\,G^{-1}(\vect{c})$ is a ciphertext under
+$\vect{s}_{\mathit{out}}$ with the same message, and with extra noise
+that is a sum of small errors, since $G^{-1}(\vect{c})$ has entries $0$
+and $1$\autocite[65]{Peikert2016Decade}.
+Peikert states the argument for the encoding in the high bits; the
+program uses it for the encoding in the low bits, with errors that are
+multiples of $t$, and checks that the message survives.
+
+\begin{frame}[fragile]
+  \begin{example}[Key switching]
+    The key holds one encryption per bit of each key entry; switching
+    sums the columns that the bits of $\vect{c}$ select:
+<<key switching>>=
+def bits(x, ell):
+    """Return the ell bits of 0 <= x < 2**ell, least significant first."""
+    return [(x >> i) & 1 for i in range(ell)]
+
+
+def ks_key(s_in, s_out, q, rng, t=2, bound=1):
+    """Return a key-switching key from s_in to s_out.
+
+    Column (i, j) is an encryption under s_out of 2**j * s_in[i], with an
+    error that is a multiple of t, so that <K, s_out> = s_in G + t E.
+    """
+    ell = q.bit_length()
+    return [
+        encrypt(s_out, (2**j * x) % q, q, rng, t, bound)
+        for x in s_in
+        for j in range(ell)
+    ]
+
+
+def key_switch(K, c, q):
+    """Turn c under s_in into a ciphertext under s_out, using K."""
+    ell = q.bit_length()
+    out = [0] * len(K[0])
+    for i, x in enumerate(c):
+        for j, b in enumerate(bits(x % q, ell)):
+            if b:
+                out = [(o + k) % q for o, k in zip(out, K[i * ell + j])]
+    return out
+
+
+def mult(c1, c2, K, q):
+    """Homomorphic multiplication: tensor, then switch back to s."""
+    return key_switch(K, tensor(c1, c2, q), q)
+@
+  \end{example}
+\end{frame}
+
+Multiplication switches from $\vect{s}\otimes\vect{s}$ back to $\vect{s}$.
+The two keys are not independent, so the security argument for $K$, that
+its columns are \ac{LWE} samples, does not apply as it stands.
+Peikert's survey says what is done instead: \textcquote[65]{Peikert2016Decade}{we
+can simply make the \enquote{circular security} assumption that publishing
+\(K\) is safe, though this assumption is still not very well understood}.
+A levelled scheme can avoid it with a fresh key per level, switching from
+$\vect{s}_i\otimes\vect{s}_i$ to $\vect{s}_{i+1}$; the toy uses one key
+for brevity.
+In the ring setting a product of two ciphertexts of two ring elements
+has three, and the standard calls the step that shrinks it
+\enquote{Key Switching} or \enquote{Relinearization}\autocite[9]{HEStandard2018}.
+
+\subsection{Spending the noise budget}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLONoise}
+  (\cref{sec:design-noise}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the operation repeated, addition or
+  multiplication.
+  \textbf{What stays invariant}: the scheme, the key and the count.
+  The misconception targeted is that noise grows with the number of
+  operations; what matters is the multiplicative depth.
+}%
+How fast does the noise grow?
+
+\begin{frame}
+  \begin{exercise}\label{ex:noise-predict}
+    A fresh ciphertext has noise of a few units.
+    Predict the noise after summing $1024$ fresh ciphertexts, and after
+    squaring one ciphertext five times.
+    With $q$ of $40$ bits, how many squarings can decryption survive?
+  \end{exercise}
+\end{frame}
+
+The program measures both.
+To see the noise without wrap-around it first works with a modulus of
+$200$ bits, larger than any noise that occurs; then it repeats the
+squarings with $q = 2^{40} + 1$ and counts how often decryption is right
+in twenty runs.
+
+\begin{frame}[fragile]
+  \begin{example}[The noise budget]\label{ex:noise}
+    The same scheme, two experiments:
+<<[[noise.py]]>>=
+"""Spend the noise budget of the toy scheme until decryption fails."""
+
+import random
+
+from lwe import add, decrypt, encrypt, keygen, ks_key, mult, phase, tensor
+
+rng = random.Random(1)
+N, TRIALS = 8, 20  # dimension 8: a toy
+
+
+def setup(q):
+    """Return a key and a key-switching key from s (x) s to s, mod q."""
+    s = keygen(N, rng)
+    return s, ks_key(tensor(s, s), s, q, rng)
+
+
+<<measure the noise with a large modulus>>
+<<count right decryptions with a 40-bit modulus>>
+@
+  \end{example}
+\end{frame}
+
+The first experiment prints the mean size of the noise of a sum over
+twenty runs, and the size in bits of the noise after each squaring.
+
+\begin{frame}[fragile]
+  \begin{example}[Measuring and counting]
+    Sums, then squarings, then the small modulus:
+<<measure the noise with a large modulus>>=
+BIG = 2**200 + 1  # so large that the noise never wraps: we can measure it
+s, K = setup(BIG)
+for k in (1, 4, 16, 64, 256, 1024):
+    size = 0
+    for _ in range(TRIALS):
+        total = encrypt(s, 0, BIG, rng)
+        for _ in range(k - 1):
+            total = add(total, encrypt(s, 0, BIG, rng), BIG)
+        size += abs(phase(s, total, BIG)) / TRIALS
+    print(f"sum of {k:4} ciphertexts: mean noise {size:5.1f}")
+c = encrypt(s, 1, BIG, rng)
+for depth in range(1, 6):
+    c = mult(c, c, K, BIG)
+    bits = abs(phase(s, c, BIG)).bit_length()
+    print(f"squared {depth} times: noise {bits:3} bits")
+<<count right decryptions with a 40-bit modulus>>=
+Q = 2**40 + 1  # a 40-bit modulus: decryption needs noise below q/2
+s, K = setup(Q)
+right = [0] * 6
+for _ in range(TRIALS):
+    c = encrypt(s, 1, Q, rng)
+    for depth in range(1, 6):
+        c = mult(c, c, K, Q)
+        right[depth] += decrypt(s, c, Q) == 1
+print(f"q = 2^40 + 1, right decryptions of {TRIALS} at depth 1 to 5:",
+      right[1:])
+assert right[1:4] == [TRIALS] * 3
+@
+    \runpython[showcommand, chdir]{examples/noise.py}
+  \end{example}
+\end{frame}
+
+The two operations differ by far more than one would guess from counting
+them.
+A sum of $1024$ ciphertexts has noise of a few dozen, about twice that of
+a sum of $256$: the errors have random signs, so the sum grows like the
+square root of the number of terms, an observation of ours that the
+numbers bear out.
+A squaring doubles the number of bits of the noise, since the noise of a
+product is the product of the noises, plus a little from key
+switching\autocite[65]{Peikert2016Decade}.
+After four squarings the noise has $50$ bits.
+With a modulus of $40$ bits the noise must stay below $2^{39}$, so three
+squarings are safe and the fourth is not: at depth four and five the
+decryption is right only in some of the runs, near the half that guessing
+gives.
+
+So the budget is spent by multiplicative depth, the longest chain of
+multiplications from an input to the output, and not by the number of
+operations.
+If a fresh noise has $b$ bits, depth $d$ gives roughly $2^d b$ bits, and
+$q$ must be larger.
+Peikert gives the consequence in general: the scheme so far can evaluate
+circuits of only logarithmic depth $d = O(\log\lambda)$,
+\textcquote[65]{Peikert2016Decade}{because the modulus must be \(q =
+\lambda^{\Omega(2^d)}\)}.
+
+\paragraph{The noise is also a leak.}
+The first experiment shows something else: the size of the noise depends
+on the circuit, a sum of $1024$ terms has more noise than a sum of four.
+The key holder sees the phase when decrypting, so a ciphertext straight
+from $\mathsf{Eval}$ can tell the client something about the server's
+circuit, the threat that circuit privacy (\cref{sec:define}) rules out.
+Halevi notes that the schemes as described may fail to be circuit
+private, and that the remedy, following Gentry, is a refresh based on
+noise flooding: adding a large random noise that drowns the evaluated
+one\autocite[34]{Halevi2017}.
+\Cref{sec:ckks} meets flooding again, for a different leak.
+
+\subsection{Modulus switching}
+\label{sec:modswitch}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLONoise}
+  (\cref{sec:design-noise}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: whether the modulus is switched after each
+  multiplication.
+  \textbf{What stays invariant}: the circuit, its inputs, the key and
+  the starting modulus.
+  The aspect is that the absolute noise, not the ratio of noise to
+  modulus, decides how fast the noise grows.
+}%
+Modulus switching, first used by Brakerski and Vaikuntanathan and
+exploited in full by Brakerski, Gentry and Vaikuntanathan, turns the
+doubling of bits into a constant loss per
+level\autocite[65]{Peikert2016Decade}.
+The noise of a product is the product of the noises, so what matters for
+growth is the absolute size of the noise.
+Scaling a ciphertext from $q$ down to a smaller $q'$, and rounding,
+scales the noise by $q'/q$ while the ratio of noise to modulus stays
+about the same\autocite[65--66]{Peikert2016Decade}.
+The rounding adds a term of about $\|\vect{s}\|\sqrt{n}$, which is small
+because the secret is short\autocite[66]{Peikert2016Decade}.
+In the low-bit encoding the rounding must also keep each entry's residue
+modulo $t$, and with $q \equiv q' \equiv 1 \pmod t$ the message then
+survives; this variant is our own derivation, which the program checks.
+
+\begin{frame}[fragile]
+  \begin{example}[Modulus switching]
+    Each entry goes to the integer nearest to $(q'/q)\,c_i$ with the same
+    residue modulo $t$:
+<<modulus switching>>=
+def mod_switch(c, q, q2, t=2):
+    """Scale c from modulus q down to q2, keeping c mod t.
+
+    With q = q2 = 1 (mod t) the message is kept, and the noise is
+    scaled by q2/q, plus a small rounding term.
+    """
+    out = []
+    for x in c:
+        y = (x * q2 + q // 2) // q
+        y += (x - y) % t
+        out.append(y % q2)
+    return out
+@
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}\label{ex:ladder}
+    Multiply $64$ encrypted bits in a balanced tree of depth six, starting
+    with a modulus of $61$ bits.
+    Once without modulus switching, and once switching down by $8$ bits
+    after each level.
+    Which run gives the right product, and how much modulus is left at
+    the end?
+  \end{exercise}
+\end{frame}
+
+The program runs both with the same key, the same inputs and the same
+starting modulus, and prints the modulus and the noise after each level.
+The ladder of moduli is $2^{12+8i} + 1$ for $i = 0, \dots, 6$.
+
+\begin{frame}[fragile]
+  \begin{example}[The same circuit, with and without the ladder]
+    \label{ex:ladder-run}
+    The inputs are random bits, mostly ones:
+<<[[ladder.py]]>>=
+"""The same circuit with and without modulus switching (BGV's ladder)."""
+
+import random
+
+from lwe import decrypt, encrypt, keygen, ks_key, mod_switch, mult, phase
+from lwe import tensor
+
+rng = random.Random(2)
+N, DEPTH = 8, 6  # a tree of 2**6 = 64 inputs, multiplied pairwise
+LADDER = [2 ** (12 + 8 * i) + 1 for i in range(DEPTH + 1)]  # 13 to 61 bits
+s = keygen(N, rng)
+KEYS = {q: ks_key(tensor(s, s), s, q, rng) for q in LADDER}
+bits = [rng.choice((0, 1, 1, 1, 1)) for _ in range(2**DEPTH)]
+<<multiply a level pairwise, switching if asked>>
+<<run the tree both ways>>
+@
+  \end{example}
+\end{frame}
+
+After each level of products the function prints the size of the
+modulus and of the noise, and then, if asked, switches every ciphertext
+one rung down.
+
+\begin{frame}[fragile]
+  \begin{example}[The tree, both ways]
+    The product of all $64$ bits is the expected result:
+<<multiply a level pairwise, switching if asked>>=
+def tree(level, q, switch):
+    """Multiply the ciphertexts of one level pairwise; return the root."""
+    while len(level) > 1:
+        pairs = zip(level[::2], level[1::2])
+        level = [mult(a, b, KEYS[q], q) for a, b in pairs]
+        noise = abs(phase(s, level[0], q)).bit_length()
+        print(f"  q of {q.bit_length()} bits: noise {noise:2} bits")
+        if switch:
+            lower = LADDER[LADDER.index(q) - 1]
+            level = [mod_switch(c, q, lower) for c in level]
+            q = lower
+    return level[0], q
+<<run the tree both ways>>=
+expected = int(all(bits))
+for switch in (False, True):
+    print("with modulus switching" if switch else "without switching")
+    leaves = [encrypt(s, b, LADDER[-1], rng) for b in bits]
+    root, q = tree(leaves, LADDER[-1], switch)
+    print(f"  result {decrypt(s, root, q)}, expected {expected}")
+assert decrypt(s, root, q) == expected
+@
+    \runpython[showcommand, chdir]{examples/ladder.py}
+  \end{example}
+\end{frame}
+
+Without switching, the noise doubles in bits at each level until it
+reaches the size of the modulus, and the result is wrong.
+With switching, the noise stays at a few bits at every level, while the
+modulus loses $8$ bits per level, and the result is right with $21$ bits
+of modulus to spare.
+The noise budget is now the modulus itself, spent a fixed number of bits
+per level.
+This is the arbitrage that Peikert describes: a depth-$d$ circuit needs a
+modulus of only $q = \lambda^{\Omega(d)}$, not $\lambda^{\Omega(2^d)}$,
+so the depth can be any polynomial fixed in
+advance\autocite[65--66]{Peikert2016Decade}.
+A scheme with a ladder of moduli for depth $\tau$ is levelled in the
+sense of \cref{def:classes}.
+It is the scheme of Brakerski, Gentry and Vaikuntanathan, known as BGV.
+
+\begin{frame}
+  \begin{block}{What noise means for depth}
+    \begin{itemize}
+    \item Addition adds noises: the noise grows slowly with the number
+      of terms.
+    \item Multiplication multiplies noises: without help, its bits
+      double per level, and $q$ must be $\lambda^{\Omega(2^d)}$ for depth
+      $d$.
+    \item Modulus switching keeps the noise small and spends a fixed
+      part of $q$ per level: $q = \lambda^{\Omega(d)}$.
+    \item Either way, the depth is fixed when the parameters are
+      chosen.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+Every one of these schemes is therefore levelled: its parameters fix the
+depth, and when the modulus is used up the computation must stop.
+\Cref{sec:bootstrapping} shows how to continue.
