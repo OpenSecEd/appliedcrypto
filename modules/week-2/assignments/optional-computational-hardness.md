@@ -12,6 +12,7 @@ peer_reviews: false
 automatic_peer_reviews: false
 modules:
 - module: '^Week 2 \('
+  position: 15
 ---
 How long does it take to find an ElGamal private key by trial and
 error? In this assignment you measure it on short keys, and then you

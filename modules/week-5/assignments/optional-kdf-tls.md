@@ -12,6 +12,7 @@ peer_reviews: false
 automatic_peer_reviews: false
 modules:
 - module: '^Week 5 \('
+  position: 8
 ---
 A client and a server must agree on keys before they can talk securely.
 In part 1 you do this yourself: you derive the keys from one shared

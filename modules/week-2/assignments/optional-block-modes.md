@@ -12,6 +12,7 @@ peer_reviews: false
 automatic_peer_reviews: false
 modules:
 - module: '^Week 2 \('
+  position: 14
 ---
 Use a crypto library to encrypt the same message with AES in four modes:
 ECB, CBC, CTR and GCM. Then see what happens when an IV or nonce is
