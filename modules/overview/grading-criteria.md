@@ -72,7 +72,7 @@ points. The optional assignments are
 | Optional: Secure multi-party computation (C, B, A) | C = 1, B = 1.5, A = 2 |
 | Optional: Block modes with a library | 0.5 |
 | Optional: Computational hardness | 0.5 |
-| Optional: Key derivation and TLS | 1 |
+| Optional: Key derivation and TLS (three parts) | 0.5 per part, 1.5 in total |
 
 : Optional assignments and their points.
 
