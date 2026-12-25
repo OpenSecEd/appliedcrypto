@@ -26,8 +26,13 @@ criteria]($WIKI_REFERENCE$/pages/grading-criteria "Grading criteria"){.inline_di
 target="_blank" api-endpoint="$WIKI_REFERENCE$/pages/grading-criteria"
 api-returntype="Page"}.
 
-INL1Quiz is done during the course. While INL1Written and INL1Oral are
-done at the end of the course: INL1Oral is in the week 8--12 March, on Zoom only.
+INL1Quiz is done during the course, one quiz per topic. **Take each quiz
+before the lecture, without preparing for it.** Wrong answers are fine at
+this point: they show you what to focus on and ask about, and they show
+the lecturer what to spend time on. After the lecture, retake it until
+you have 100%.
+
+INL1Written and INL1Oral are done at the end of the course: INL1Oral is in the week 8--12 March, on Zoom only.
 **The INL1Written and INL1Oral deadlines are strict**, since they
 require coordination with others (peer review, oral slots). If you miss
 them, the next chance is in Lab Week in June.
