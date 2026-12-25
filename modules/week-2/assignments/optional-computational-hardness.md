@@ -37,8 +37,8 @@ keys. Each rung has these fields:
 - `p` and `g`: the group.
 - `y`: the public key, y = g^x mod p.
 - `c1` and `c2`: the ciphertext. It is hashed ElGamal: c1 = g^k mod p,
-  and c2 = m XOR SHA-256(s), where s = c1^x mod p, written big-endian
-  in as many bytes as p has.
+  and c2 = m XOR the first len(m) bytes of SHA-256(s), where s = c1^x
+  mod p, written big-endian in as many bytes as p has.
 
 The numbers are in hexadecimal. The plaintext m of each rung is a
 flag, such as `FLAG-0024-...`, that only your ciphertext decrypts to.
@@ -61,9 +61,16 @@ other languages you may need a library for large integers.
    group, in [NIST SP 800-57 Part
    1](https://doi.org/10.6028/NIST.SP.800-57pt1r5) (Table 2) or [BSI
    TR-02102-1](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile),
-   and say where you found it. From your measurements, estimate how
-   long trial and error would take for a `p` of 2048 bits and of the
-   recommended length. What if your computer were 1000 times faster?
+   and say where you found it. Both give two lengths: NIST's table L,
+   the length of `p`, and N, the length of the private key (its section
+   5.6.1.1 says so), and BSI one for `p` and one for q. A group is only
+   as strong as the weaker of the two, since an attacker can go after
+   the private key with an algorithm that works in any group, or after
+   `p`. Your private keys are drawn from 2, ..., q - 1, and q is one bit
+   shorter than `p`, so they meet the second length whenever `p` meets
+   the first. From your measurements, estimate how long trial and error
+   would take for a `p` of 2048 bits and of the recommended length.
+   What if your computer were 1000 times faster?
 3. **A better algorithm.** Run the baby-step giant-step code below on
    the same rungs, and on as many larger ones as you can. Add its times
    to your table and redo the estimates of task 2. How do they change,
@@ -96,12 +103,11 @@ Applied Cryptography](https://cacr.uwaterloo.ca/hac/) (Algorithm 3.56),
 explains how it works. Its table holds about √q numbers as long as p,
 so watch your memory.
 
-Your estimates hold for these two algorithms, which work in any group.
-For groups modulo a prime, as here, there are also algorithms that use
-the structure of the numbers modulo p: index calculus (course book,
-section 3.6.5) and the general number field sieve, the fastest known
-([Boneh and Shoup](https://toc.cryptobook.us/), section 16.2). On a
-quantum computer, Shor's algorithm computes discrete logarithms in
+Before you answer the last questions of task 3, read section 3.6.5 of
+the course book and section 16.2 of [Boneh and
+Shoup](https://toc.cryptobook.us/).
+
+On a quantum computer, Shor's algorithm computes discrete logarithms in
 polynomial time (Boneh and Shoup, section 16.5); we come back to that
 in the lecture on quantum computing.
 
@@ -136,15 +142,17 @@ your table and your estimates correctly.
 high-score list of how far up the ladder you got. It does not affect
 your grade, and you may use any algorithm you like to climb further. A
 flag counts only in the submission of the student whose ciphertext it
-came from. To be on the list, write in your pdf, on a line of its own,
+came from. To be on the list, write in your pdf a line of its own that
+starts with the words `High-score alias:` followed by the alias that
+you want shown. If your alias were Rungrunner, the line would be
 
 ```
-High-score alias: <your alias>
+High-score alias: Rungrunner
 ```
 
-with the alias that you want shown. The list is shown to the whole
-course, so choose an alias that is not your name. Without an alias you
-are not listed.
+but choose one of your own. The list is shown to the whole course, so
+choose an alias that is not your name. Without an alias you are not
+listed.
 
 **Individual work:** You may discuss, but you should do the work on
 your own. Do not share code, challenges or flags.
@@ -155,9 +163,11 @@ present or submit later, at the latest in Lab Week in June.
 **Use of AI:** The purpose is that you write the trial-and-error search
 and the decryption, make the measurements, find the recommended length,
 and make the estimates and the reasoning yourself. This also holds for
-code that you write to climb further for the high score. You may let
-an AI write general helpers, such as reading the JSON file or drawing
-a plot, and you may ask it to explain ElGamal or baby-step giant-step.
+code that you write to climb further for the high score. Turn AI code
+completion (such as Copilot) off while you write the search, the
+decryption and any code for the high score. You may let an AI write
+general helpers, such as reading the JSON file or drawing a plot, and
+you may ask it to explain ElGamal or baby-step giant-step.
 If you are stuck, you may ask an AI for a hint, as you would ask a TA.
 At the presentation you explain and run your solution without AI. See
 [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If
