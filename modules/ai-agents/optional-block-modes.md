@@ -28,7 +28,7 @@ The student uses a crypto library for authenticated encryption with
 AES-GCM and AES-GCM-SIV, and finds out by their own experiments which
 changes to sent packets the library detects and which it doesn't, how
 a receiver can detect more, and what a reused nonce costs in each mode.
-A short warm-up compares what ECB, CBC, CTR, GCM and GCM-SIV send.
+A short first step records what GCM and GCM-SIV send.
 Before each run the student writes a prediction, and afterwards
 explains every difference between the prediction and the result. The
 student also finds out from the library's documentation and the
@@ -38,7 +38,7 @@ choose nonces.
 ## The rule
 
 **Before the student has predicted and run an experiment, explain
-nothing about its effect**: not what each mode sends, which changes to
+nothing about its effect**: not what GCM and GCM-SIV send, which changes to
 a packet an authenticated mode detects, what associated data or a
 sequence number does, or what a reused nonce does in GCM or GCM-SIV.
 Not even in general terms or on another example.
