@@ -719,3 +719,212 @@
   url     = {https://hexagonmath.org/2612.05822},
   note    = {Preprint, not refereed},
 }
+
+% === provenance: MV24Slides ===
+% CLAIM: Circular security is a common assumption in FHE with no known
+%   attacks and no cryptanalysis attempts; each scheme has its own
+%   circular-security assumption; the SoK proposes circular LWE
+%   assumptions under which BV, GSW and other schemes are secure, and
+%   calls its work a start.
+% FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query S2
+%   (circular security and FHE, title-abstract, -l 0), which returned the
+%   SoK (doi 10.1007/978-3-031-57728-4_10); the paper is closed (Springer
+%   answered HTTP 503 through the tunnel on 2026-12-25, no author copy on
+%   the first author's publication page, which links only the slides);
+%   slides fetched 2026-12-25 with scholar-lock pdf fetch --text
+%   https://iacr.org/submit/files/slides/2024/pkc/pkc2024/26/slides.pdf
+% PICKED: the only systematisation of circular security for FHE found;
+%   the slides are the authors' own summary of the paper.
+% QUOTE (slide 8): "No known attacks ..."
+% QUOTE (slide 8): "… no cryptanalysis attempts"
+% QUOTE (slide 9): "Each scheme carries its own circular security
+%   assumption"
+% QUOTE (slide 9): "Similar “circular security” assumptions for iO were
+%   proposed and then broken"
+% QUOTE (slide 11): "FHE: BV,GSW, etc. are secure under CircLWE"
+% QUOTE (slide 11): "This is just a start: much work still to be done"
+% VERIFIED: full text of the slides read; the paper itself not obtained,
+%   so the text says that the statements come from the slides.
+% COUNTER: tilkry-bg-f-basis C2 (counterexamples to circular security):
+%   found only schemes built as counterexamples (Rothblum2013,
+%   KoppulaWaters2016, AlamatiPeikert2016), none an attack on a scheme in
+%   use; the text reports them.
+% DATE: 2026-12-25
+@misc{MV24Slides,
+  author       = {Micciancio, Daniele and Vaikuntanathan, Vinod},
+  title        = {Learning with Errors, Circular Security \& Fully
+                  Homomorphic Encryption},
+  howpublished = {Slides of the talk at PKC 2024 on the paper
+                  \enquote{SoK: Learning with Errors, Circular Security,
+                  and Fully Homomorphic Encryption}, in PKC 2024, LNCS,
+                  pp.~291--321, doi 10.1007/978-3-031-57728-4\_10},
+  year         = {2024},
+  url          = {https://iacr.org/submit/files/slides/2024/pkc/pkc2024/26/slides.pdf},
+  urldate      = {2026-12-25},
+  note         = {Slide numbers are the pages of the PDF},
+}
+
+% === provenance: Rothblum2013 ===
+% CLAIM: The folklore conjecture that every semantically secure
+%   bit-encryption scheme is circular secure cannot be proved by a
+%   black-box reduction; a plausibly semantically secure scheme from
+%   multilinear maps is not circular secure.
+% FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query C2
+%   (circular security counterexamples, title-abstract, -l 0).
+% PICKED: the first result that addresses the conjecture behind FHE's
+%   circular-security assumption directly.
+% QUOTE (abstract): "we consider the folklore conjecture that every
+%   semantically-secure bit-encryption scheme is circular secure"
+% QUOTE (abstract): "We construct a public-key bit-encryption scheme that
+%   is plausibly semantically secure, but is not circular secure. The
+%   circular security attack manages to fully recover the private-key."
+% QUOTE (abstract): "We show that the folklore conjecture cannot be proved
+%   using a black-box reduction."
+% VERIFIED: abstract only (from the search export; Springer answered HTTP
+%   503 on 2026-12-25); the text states only what the abstract says.
+% COUNTER: see MV24Slides: no attack on schemes in use is known.
+% DATE: 2026-12-25
+@inproceedings{Rothblum2013,
+  author    = {Rothblum, Ron D.},
+  title     = {On the Circular Security of Bit-Encryption},
+  booktitle = {Theory of Cryptography (TCC 2013)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2013},
+  pages     = {579--598},
+  doi       = {10.1007/978-3-642-36594-2_32},
+}
+
+% === provenance: KoppulaWaters2016 ===
+% CLAIM: There is a public-key scheme that is IND-CPA secure under LWE but
+%   not circular secure for cycles of arbitrary length.
+% FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query C2
+%   (circular security counterexamples, title-abstract, -l 0).
+% PICKED: one of the two LWE-based separations for all cycle lengths.
+% QUOTE (abstract): "We describe a public key encryption that is IND-CPA
+%   secure under the Learning with Errors (LWE) assumption, but that is
+%   not circular secure for arbitrary length cycles."
+% VERIFIED: abstract only (from the search export; Springer answered HTTP
+%   503 on 2026-12-25).
+% COUNTER: see MV24Slides.
+% DATE: 2026-12-25
+@inproceedings{KoppulaWaters2016,
+  author    = {Koppula, Venkata and Waters, Brent},
+  title     = {Circular Security Separations for Arbitrary Length Cycles
+               from {LWE}},
+  booktitle = {Advances in Cryptology -- CRYPTO 2016},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2016},
+  pages     = {681--700},
+  doi       = {10.1007/978-3-662-53008-5_24},
+}
+
+% === provenance: AlamatiPeikert2016 ===
+% CLAIM: Counterexamples to k-circular security for every k from
+%   (ring-)LWE; circular security matters for FHE.
+% FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query C2
+%   (circular security counterexamples, title-abstract, -l 0).
+% PICKED: the other LWE-based separation for all cycle lengths; its
+%   abstract names FHE.
+% QUOTE (abstract): "Circular security has applications in a wide variety
+%   of settings, ranging from security of symbolic protocols to fully
+%   homomorphic encryption."
+% QUOTE (abstract): "In this work we construct k-circular security
+%   counterexamples for any k ≥ 2 based on (ring-)LWE."
+% VERIFIED: abstract only (from the search export; Springer answered HTTP
+%   503 on 2026-12-25).
+% COUNTER: see MV24Slides.
+% DATE: 2026-12-25
+@inproceedings{AlamatiPeikert2016,
+  author    = {Alamati, Navid and Peikert, Chris},
+  title     = {Three's Compromised Too: Circular Insecurity for Any Cycle
+               Length from {(Ring-)LWE}},
+  booktitle = {Advances in Cryptology -- CRYPTO 2016},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2016},
+  pages     = {659--680},
+  doi       = {10.1007/978-3-662-53008-5_23},
+}
+
+% === provenance: Marcolla2022 ===
+% CLAIM: The four generations of FHE schemes; GSW and the approximate
+%   eigenvector; FHEW's look-up table during bootstrapping, later called
+%   programmable bootstrapping; TFHE evaluates a univariate function
+%   with the noise reduction; slot counts for BGV and CKKS; which
+%   family suits which task (as of 2022); CKKS; the Li-Micciancio
+%   attack.
+% FOUND-VIA: known item, retrieved 2026-12-25 by
+%   curl https://api.openalex.org/works/doi:10.1109/JPROC.2022.3205665
+%   after the Springer sources for TFHE were unreachable; the open
+%   TechRxiv version 4 (CC BY 4.0) fetched with scholar-lock pdf fetch
+%   --text https://zenodo.org/records/7152464/files/FHE%20survey.pdf
+% PICKED: a recent survey in a refereed journal covering all four
+%   families, with an open version.
+% QUOTE (p. 14): "evaluating a look-up table during bootstrapping. This
+%   technique was later called programmable bootstrapping (PBS)"
+% QUOTE (p. 18): "are excellent candidates when large arrays of numbers
+%   are to be processed simultaneously"
+% QUOTE (p. 18): "Second generation schemes are not good candidates for
+%   circuits where bootstrapping is required"
+% QUOTE (p. 18): "the lack of support for CRT packing"
+% QUOTE (p. 18): "the fourth generation, i.e. CKKS, is the best option
+%   for real numbers arithmetic"
+% QUOTE (p. 18): "in BGV the number of slots is only about 1000 as
+%   compared to 2 15 or so for CKKS"
+% VERIFIED: full text of the TechRxiv version 4 read; page numbers are
+%   those printed in it.
+% COUNTER: the which-family advice is dated 2022 and the text says so;
+%   app:practice searches the newer benchmark literature.
+% DATE: 2026-12-25
+@article{Marcolla2022,
+  author  = {Marcolla, Chiara and Sucasas, Victor and Manzano, Marc and
+             Bassoli, Riccardo and Fitzek, Frank H. P. and Aaraj, Najwa},
+  title   = {Survey on Fully Homomorphic Encryption, Theory, and
+             Applications},
+  journal = {Proceedings of the IEEE},
+  volume  = {110},
+  number  = {10},
+  pages   = {1572--1609},
+  year    = {2022},
+  doi     = {10.1109/JPROC.2022.3205665},
+  note    = {Page numbers refer to the TechRxiv version~4,
+             doi 10.36227/techrxiv.19315202.v4},
+}
+
+% === provenance: CGGI2020 ===
+% CLAIM: TFHE expresses FHEW's gate bootstrapping by external products of
+%   a GSW and an LWE ciphertext and reduces its time from 690 ms to 13 ms
+%   on one core, with a 16 MB instead of 1 GB key; hardware Intel Core
+%   i7-4910MQ at 2.90 GHz; gate bootstrapping is done after every gate.
+% FOUND-VIA: known item, retrieved 2026-12-25 by
+%   curl https://api.openalex.org/works/doi:10.1007/s00145-019-09319-x;
+%   the HAL copy (CC BY 4.0) fetched with scholar-lock pdf fetch --text
+%   https://hal.science/hal-03993063v1/file/TFHE_FastFullyHomomorphicEncryptionOverTheTorus.pdf
+% PICKED: the primary source for TFHE and its timing.
+% QUOTE (p. 1): "we decrease the running time of their bootstrapping from
+%   690ms to 13ms single core, using 16MB bootstrapping key instead of
+%   1GB"
+% QUOTE (p. 42): "64-bit (single core) Intel Core i7-4910MQ at 2.90GHz
+%   laptop"
+% QUOTE (p. 44): "The term gate bootstrapping refers to the fact that this
+%   fast bootstrapping is performed after every gate evaluation"
+% VERIFIED: full text of the HAL author version read; page numbers are
+%   those printed in it, not the journal's.
+% COUNTER: none sought: a primary report of the authors' own
+%   measurement, given with its hardware and date.
+% DATE: 2026-12-25
+@article{CGGI2020,
+  author  = {Chillotti, Ilaria and Gama, Nicolas and Georgieva, Mariya and
+             Izabach{\`e}ne, Malika},
+  title   = {{TFHE}: Fast Fully Homomorphic Encryption Over the Torus},
+  journal = {Journal of Cryptology},
+  volume  = {33},
+  number  = {1},
+  pages   = {34--91},
+  year    = {2020},
+  doi     = {10.1007/s00145-019-09319-x},
+  note    = {Page numbers refer to the author version on HAL,
+             hal-03993063},
+}

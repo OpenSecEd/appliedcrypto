@@ -54,6 +54,10 @@ EXAMPLES+=	examples/anf.py
 EXAMPLES+=	examples/lwe.py
 EXAMPLES+=	examples/noise.py
 EXAMPLES+=	examples/ladder.py
+EXAMPLES+=	examples/gsw.py
+EXAMPLES+=	examples/asym.py
+EXAMPLES+=	examples/boot.py
+EXAMPLES+=	examples/batch.py
 
 contents.tex: contents.nw
 

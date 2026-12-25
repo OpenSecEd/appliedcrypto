@@ -833,9 +833,9 @@ def dot(u, v, q):
     """Return <u, v> mod q."""
     return sum(a * b for a, b in zip(u, v)) % q
 <<keys, encryption and decryption>>=
-def keygen(n, rng):
-    """Return a key s = (1, s_1, ..., s_n) with s_i in {-1, 0, 1}."""
-    return [1] + [rng.choice((-1, 0, 1)) for _ in range(n)]
+def keygen(n, rng, values=(-1, 0, 1)):
+    """Return a key s = (1, s_1, ..., s_n), each s_i from values."""
+    return [1] + [rng.choice(values) for _ in range(n)]
 
 
 def encrypt(s, m, q, rng, t=2, bound=2):
@@ -1243,3 +1243,857 @@ It is the scheme of Brakerski, Gentry and Vaikuntanathan, known as BGV.
 Every one of these schemes is therefore levelled: its parameters fix the
 depth, and when the modulus is used up the computation must stop.
 \Cref{sec:bootstrapping} shows how to continue.
+
+\section{Bootstrapping: Gentry's way past the depth limit}
+\label{sec:bootstrapping}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOBootstrap}
+  (\cref{sec:design-bootstrap}).
+  \Cref{ex:refresh} poses the problem that bootstrapping solves, with
+  the one tool it needs in plain view, an encryption of the key, and
+  asks for the solution before it is told.
+  The critical aspect is that the key is the input of the homomorphic
+  computation and the noisy ciphertext a constant in it, the reverse of
+  ordinary decryption.
+}%
+Every scheme of \cref{sec:noise} stops when its modulus is used up.
+The problem is to turn a ciphertext with much noise into one of the same
+message with little noise, without the secret key.
+
+\begin{frame}
+  \begin{exercise}\label{ex:refresh}
+    A server holds a ciphertext $c$ of an unknown bit $\mu$ under a key
+    $\mathit{sk}$, so noisy that one more multiplication would destroy
+    it.
+    It also holds a fresh encryption of each bit of $\mathit{sk}$, under
+    the same key.
+    How can the server compute a fresh-looking ciphertext of $\mu$?
+  \end{exercise}
+\end{frame}
+
+The server knows $c$, so it knows the function $D_c(x) =
+\mathsf{Dec}(x, c)$, decryption with $c$ fixed and the key as the input.
+It evaluates $D_c$ homomorphically on the encrypted bits of the key.
+Since $D_c(\mathit{sk}) = \mu$, the result is an encryption of $\mu$.
+Its noise is the noise of evaluating $D_c$ on fresh ciphertexts, which
+does not depend on how noisy $c$ was: the noisy $c$ enters only as a
+constant of the circuit\autocite[66]{Peikert2016Decade}.
+\Cref{fig:bootstrap} shows the two roles.
+
+\begin{figure}[tbp]
+  \begin{sidecaption}{%
+    Bootstrapping.
+    Ordinary decryption takes the key and the ciphertext $c$ and returns
+    $\mu$.
+    Bootstrapping fixes $c$ in the circuit $D_c$ and gives it the key in
+    encrypted form, so the output is $\mu$ in encrypted form, with the
+    noise of $D_c$ and not that of $c$.
+    The encrypted key is published with the evaluation key.%
+  }[fig:bootstrap]
+    \begin{tikzpicture}[font=\small, node distance=8mm and 10mm,
+        box/.style={draw, rounded corners, minimum height=7mm,
+          inner sep=4pt, align=center}]
+      \node[box] (key) {$\mathsf{Enc}(\mathit{sk})$\\fresh};
+      \node[box, right=of key] (dc) {homomorphic\\evaluation of $D_c$};
+      \node[box, right=of dc] (out) {$\mathsf{Enc}(\mu)$\\noise of $D_c$};
+      \node[box, above=of dc] (c) {$c$, very noisy};
+      \draw[-{Stealth}] (key) -- (dc);
+      \draw[-{Stealth}] (dc) -- (out);
+      \draw[-{Stealth}] (c) -- node[right] {fixed in the circuit} (dc);
+    \end{tikzpicture}
+  \end{sidecaption}
+\end{figure}
+
+This works only if the scheme can evaluate its own decryption circuit
+with room to spare.
+Halevi states the condition with the augmented decryption circuit,
+$\mathrm{NAND}(D_{c_1}(\mathit{sk}), D_{c_2}(\mathit{sk}))$: a scheme is
+\emph{bootstrappable} if its homomorphic capacity includes these circuits
+for all ciphertexts $c_1$, $c_2$ it can produce\autocite[27]{Halevi2017}.
+Then every gate of a circuit can be computed as one evaluation of an
+augmented decryption circuit, on refreshed inputs, and the noise never
+accumulates.
+
+\begin{frame}
+  \begin{block}{Gentry's blueprint}
+    \begin{enumerate}
+    \item Build a scheme that can evaluate circuits of some depth.
+    \item Make its decryption shallow enough that decryption followed
+      by one gate fits within that depth.
+    \item Publish encryptions of the secret key, and evaluate every gate
+      as an augmented decryption circuit on them.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+Step two was the hard part in 2009.
+The decryption of Gentry's somewhat homomorphic scheme was too deep for
+the scheme itself, and he made it shallower by squashing: the public key
+gets a hint about the secret key, a large set of vectors with a sparse
+hidden subset whose sum is related to the key, and the encrypter uses it
+to expand the ciphertext so that decryption only has to add up a few of
+the pieces\autocite[16--17]{Gentry2009Thesis}.
+In Gentry's words: \textcquote[16]{Gentry2009Thesis}{We (half facetiously)
+say that the \enquote{encrypter starts decryption}}.
+The hint is safe if a sparse subset sum problem is
+hard\autocite[104]{Gentry2009Thesis}.
+The schemes of 2011 onwards no longer need squashing, and
+\cref{sec:secondgen} shows a bootstrapping with no hint.
+
+\subsection{The price: circular security}
+\label{sec:circular}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOBootstrap}
+  (\cref{sec:design-bootstrap}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: one key for all levels, or a fresh key per
+  level.
+  \textbf{What stays invariant}: the bootstrapping step.
+  The aspect is that the extra assumption comes from the key cycle, not
+  from bootstrapping as such.
+}%
+Where does the encrypted key in \cref{ex:refresh} come from, and is it
+safe to publish?
+
+\begin{frame}
+  \begin{exercise}\label{ex:cycle}
+    \ac{IND-CPA} security says nothing about encryptions of the secret
+    key, since the attacker's messages cannot depend on it.
+    How could bootstrapping be arranged so that the security proof needs
+    only \ac{IND-CPA}?
+    What does that cost?
+  \end{exercise}
+\end{frame}
+
+Use a new key pair for every level of the circuit, and publish the
+bits of key $i$ encrypted under key $i+1$.
+Each level then bootstraps into the next key, no key is ever encrypted
+under itself, and a hybrid argument reduces the security to the
+semantic security of the scheme.
+This is Halevi's Theorem~5: \textcquote[27]{Halevi2017}{Any
+bootstrappable homomorphic encryption scheme can be transformed into a
+compact leveled homomorphic encryption scheme}.
+The cost is that the number of keys, and the size of the public key,
+grow with the depth, so the depth must be fixed in
+advance\autocite[29]{Halevi2017}.
+
+For a scheme without a depth bound, a single key pair is published with
+an encryption of its own secret key.
+Then \textcquote[29]{Halevi2017}{the security of the result can no longer
+be reduced to just semantic security of the underlying scheme}.
+The assumption needed is the weak circular security of Halevi's
+Definition~15: semantic security must hold even for an attacker that is
+given $\mathsf{Enc}(\mathit{pk}, \mathit{sk})$, and with it, his
+Theorem~6, a weakly circular-secure bootstrappable scheme gives compact
+\ac{FHE}\autocite[29]{Halevi2017}.
+Key switching in \cref{sec:keyswitch} needs the same kind of assumption
+when it switches from $\vect{s}\otimes\vect{s}$ back to $\vect{s}$.
+
+\begin{frame}
+  \begin{block}{What is known about circular security, December 2026}
+    \begin{itemize}
+    \item No attack is known on the circular security of the \ac{LWE}
+      schemes in use, and no proof from standard \ac{LWE}.
+    \item Schemes that are \ac{IND-CPA} secure from \ac{LWE} but not
+      circular secure exist; they are built for the purpose.
+    \item Micciancio and Vaikuntanathan (2024) state one circular
+      \ac{LWE} assumption under which several schemes are secure.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\paragraph{No attack, no proof.}
+Peikert's survey: \textcquote[66]{Peikert2016Decade}{It is unknown whether
+it is provably secure (under a standard assumption) to reveal such an
+encryption, but nor are any attacks known}.
+Micciancio and Vaikuntanathan's slides for their 2024 talk on the
+question put it more sharply.
+Circular security has become a common assumption in \ac{FHE}, with
+\textcquote[8]{MV24Slides}{No known attacks} but also
+\textcquote[8]{MV24Slides}{no cryptanalysis attempts}, and
+\textcquote[9]{MV24Slides}{Each scheme carries its own circular security
+assumption}, which makes it hard to set the cryptanalysts a
+challenge\autocite[9]{MV24Slides}.
+They also recall that \textcquote[9]{MV24Slides}{\textins*{s}imilar
+\enquote{circular security} assumptions for iO were proposed and then
+broken}.
+
+\paragraph{The assumption is not implied.}
+\ac{IND-CPA} does not imply circular security in general.
+Rothblum showed in 2013 that the folklore conjecture that every
+semantically secure bit-encryption scheme is circular secure cannot be
+proved by a black-box reduction, and built a scheme from multilinear
+maps that is plausibly semantically secure but loses its whole key in a
+circular attack\autocite{Rothblum2013}.
+Under \ac{LWE} itself, schemes that are \ac{IND-CPA} secure but not
+circular secure were built in 2016 for key cycles of every length, by
+Koppula and Waters and by Alamati and
+Peikert\autocite{KoppulaWaters2016,AlamatiPeikert2016}.
+These are counterexamples, schemes constructed for the purpose, and
+none of them is a scheme in use; they show that the assumption is a real
+extra assumption, not that the schemes in use are weak.
+
+\paragraph{A common assumption.}
+Micciancio and Vaikuntanathan's systematisation of 2024 proposes to
+replace the assumption of each scheme by a small set of circular
+\ac{LWE} assumptions, and shows that BV, GSW and other schemes are secure
+under one of them\autocite[11]{MV24Slides}.
+They show that a linear variant holds under \ac{LWE}, and give a reduction
+from search to decision for the circular one\autocite[11]{MV24Slides}.
+In their own words, \textcquote[11]{MV24Slides}{This is just a start:
+much work still to be done}.
+The paper itself could not be obtained for this chapter, and these
+statements are taken from the slides of the talk.
+
+\paragraph{The one way around it.}
+The construction of Canetti and others from obfuscation, mentioned in
+\cref{sec:map}, needs no circular security\autocite{CanettiEtAl2015}.
+The constructions of unbounded \ac{FHE} without circular security that
+Xiang and others list in December 2026 all go through
+indistinguishability obfuscation\autocite[2]{XiangEtAl2026}, and
+the December 2026 preprints of \cref{sec:map} still assume circular
+variants for their unbounded schemes\autocite{GupteEtAl2026,XiangEtAl2026}.
+
+So the honest summary for a lecture is this.
+Levelled \ac{FHE} rests on \ac{LWE} alone.
+Unbounded \ac{FHE} in practice rests on \ac{LWE} plus circular security,
+an assumption with no known attack, no reduction to \ac{LWE}, few
+attempts to break it, and contrived counterexamples that show it is a
+genuine extra assumption.
+
+\section{The families of schemes}
+\label{sec:secondgen}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOFamilies}
+  (\cref{sec:design-families}).
+  \textbf{Variation pattern}: contrast, then generalisation.
+  \textbf{What varies}: where the message sits in the phase (low bits,
+  high bits), what a ciphertext is (a vector, a matrix), and what is
+  bootstrapped (rarely, a whole ciphertext; after every gate).
+  \textbf{What stays invariant}: the \ac{LWE} phase, noise that grows
+  under operations, and the toy key and modulus of \cref{sec:noise}.
+  The families are told as variations of the toy of \cref{sec:noise}, so
+  that the reader sees one mechanism with four settings, not four
+  unrelated schemes.
+}%
+The toy of \cref{sec:noise} already contains the main ideas of the schemes
+in use: noisy \ac{LWE} phases, key switching and modulus switching.
+The families differ in three choices: where the message sits in the
+phase, whether a ciphertext is a vector or a matrix, and how often
+bootstrapping runs.
+Marcolla and others, in a survey of 2022, count four generations: Gentry's
+scheme on ideal lattices and the schemes over the integers, the
+second-generation schemes BGV and BFV, the third generation that starts
+with GSW, and CKKS as the fourth\autocite[8--16]{Marcolla2022}.
+This section takes the second and third; CKKS gets \cref{sec:ckks}.
+
+\subsection{BGV and BFV: the message in the low or the high bits}
+
+\begin{frame}
+  \begin{exercise}\label{ex:msb}
+    The toy puts the message in the low bits of the phase, $\mu + t e$.
+    Where else could it sit, and what would a multiplication then do to
+    the scale of the message?
+  \end{exercise}
+\end{frame}
+
+BGV is the toy of \cref{sec:noise} in a ring: the secret is a ring element
+$s$, a ciphertext is a pair of ring elements whose phase is
+$\hat{M} + p e$, addition adds the pairs, and multiplication gives three
+ring elements, $C_3 = (c_{1,0}c_{2,0},\, c_{1,0}c_{2,1} + c_{1,1}c_{2,0},\,
+c_{1,1}c_{2,1})$\autocite[8]{HEStandard2018}.
+The full scheme adds the two procedures of \cref{sec:noise}:
+\textcquote[9]{HEStandard2018}{The first is called \enquote{Key Switching}
+or \enquote{Relinearization} \textelp{} and the second is \enquote{Modulus
+Switching} or \enquote{Modulus Reduction}}.
+
+BFV puts the message in the high bits instead.
+With $W = \lfloor q/p \rfloor$, \textcquote[10]{HEStandard2018}{the main
+invariant of the BFV scheme is that when we interpret the elements of a
+ciphertext \(C\) as the coefficients of a polynomial then, \(C(s) = W M +
+e\) for some \enquote{small} error \(e\)}.
+A product of two such phases is $W^2 M_1 M_2$ plus noise, the wrong scale,
+so BFV computes the three products over the integers and rounds them by
+the factor $p/q$, which brings the scale back to
+$W$\autocite[10]{HEStandard2018}.
+This is Brakerski's scale-invariant multiplication, which
+\textcquote[66]{Peikert2016Decade}{increases the error rate by only a fixed
+poly(n) factor, regardless of the absolute error of the input
+ciphertexts}, so that the ladder of moduli of \cref{sec:modswitch} becomes
+optional, though still useful because smaller moduli make ciphertexts
+smaller and computation faster\autocite[66]{Peikert2016Decade}.
+The standard calls the two schemes \textcquote[6]{HEStandard2018}{very
+similar}, and the two encodings can be converted into each other when the
+plaintext modulus is prime to the ciphertext modulus\autocite[9]{HEStandard2018}.
+
+\subsection{Batching: many numbers in one ciphertext}
+\label{sec:batching}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOFamilies}
+  (\cref{sec:design-families}).
+  \Cref{ex:slots} asks for the effect of one ring multiplication before
+  \cref{ex:batch} shows it.
+  \textbf{What varies}: the plaintext as one polynomial, and the same
+  plaintext as eight slots.
+  \textbf{What stays invariant}: the ciphertext and the operation on it.
+  The rotation is in the program because a reader who knows only the
+  slot-wise operations would conclude that slots cannot interact.
+}%
+In the ring, a plaintext is a polynomial modulo $X^N + 1$ and $t$.
+When $t \equiv 1 \pmod{2N}$, the polynomial $X^N + 1$ has $N$ distinct roots
+modulo $t$, and the Chinese remainder theorem turns one polynomial into
+$N$ independent numbers, its values at the roots.
+
+\begin{frame}
+  \begin{exercise}\label{ex:slots}
+    A BGV ciphertext encrypts a polynomial modulo $X^8 + 1$ and $17$.
+    One homomorphic multiplication multiplies two such polynomials.
+    How many multiplications of numbers modulo $17$ is that worth?
+  \end{exercise}
+\end{frame}
+
+Eight, if the numbers are put in the slots.
+Smart and Vercauteren observed that the Chinese remainder theorem in the
+ring gives \textcquote[37]{Halevi2017}{multiple \enquote{plaintext slots}
+where additions and multiplications are applied to each slot
+separately}.
+The automorphisms $X \mapsto X^k$ of the ring move the contents of the
+slots, and with these rotations whole circuits can be run on packed
+ciphertexts\autocite[38]{Halevi2017}.
+The program below is a ring version of the toy: a ciphertext is a pair of
+ring elements as in BGV, and it decrypts a product of degree two in $s$
+without relinearisation.
+It checks three things: that one product of ciphertexts multiplies all
+eight slots, and that the automorphism $X \mapsto X^5$, applied to both
+parts of a ciphertext, rotates the two rows of four slots, under the key
+$s(X^5)$.
+To go on computing under $s$, the server must switch back from $s(X^5)$
+to $s$, so each rotation it is to compute needs its own key-switching
+key; this is our own conclusion from \cref{sec:keyswitch}, not a
+statement from a source.
+The order of the roots, by powers of $5$ and their negatives, is what
+makes the permutation a rotation; it is our choice for the toy, checked by
+the program.
+
+\begin{frame}[fragile]
+  \begin{example}[Eight multiplications in one]\label{ex:batch}
+    Polynomials are lists of $N = 8$ coefficients; the plaintext modulus
+    is $T = 17$:
+<<[[batch.py]]>>=
+"""Batching: one ring element mod T carries N numbers in its slots."""
+
+import random
+
+N, T = 8, 17  # plaintexts in Z_T[X]/(X^N + 1), T = 1 mod 2N: a toy
+Q = 2**40 + 1  # ciphertext modulus, Q = 1 mod T
+Z = 3  # a root of X^N + 1 mod T: 3^8 = -1 mod 17
+EXPONENTS = [5**j % (2 * N) for j in range(N // 2)]
+EXPONENTS += [-e % (2 * N) for e in EXPONENTS]  # two rows of N/2 slots
+ROOTS = [pow(Z, e, T) for e in EXPONENTS]
+rng = random.Random(6)
+<<ring arithmetic modulo [[X^N + 1]]>>
+<<encoding by the Chinese remainder theorem>>
+<<ring encryption with two ring elements>>
+<<slots in parallel>>
+@
+  \end{example}
+\end{frame}
+
+Products of polynomials wrap around with a sign, since $X^N = -1$, and the
+automorphism is a substitution with the same wrap.
+
+\begin{frame}[fragile]
+  \begin{example}[The ring]
+    Both functions reduce their result modulo [[mod]]:
+<<ring arithmetic modulo [[X^N + 1]]>>=
+def polymul(f, g, mod):
+    """Multiply in Z_mod[X]/(X^N + 1), where X^N = -1."""
+    h = [0] * N
+    for i, a in enumerate(f):
+        for j, b in enumerate(g):
+            sign = -1 if i + j >= N else 1
+            h[(i + j) % N] = (h[(i + j) % N] + sign * a * b) % mod
+    return h
+
+
+def automorphism(f, k, mod):
+    """Return f(X^k) in Z_mod[X]/(X^N + 1), for odd k."""
+    h = [0] * N
+    for i, a in enumerate(f):
+        e = i * k % (2 * N)
+        sign = -1 if e >= N else 1
+        h[e % N] = (h[e % N] + sign * a) % mod
+    return h
+@
+  \end{example}
+\end{frame}
+
+Decoding evaluates at the roots; encoding is Lagrange interpolation
+modulo $T$.
+
+\begin{frame}[fragile]
+  \begin{example}[Slots]
+    Each slot is the value at one root of $X^N + 1$:
+<<encoding by the Chinese remainder theorem>>=
+def decode(f):
+    """Return the slots: the values of f at the roots of X^N + 1."""
+    return [sum(c * pow(r, i, T) for i, c in enumerate(f)) % T
+            for r in ROOTS]
+
+
+def encode(slots):
+    """Return the polynomial with the given values at the roots."""
+    f = [0] * N
+    for r, v in zip(ROOTS, slots):  # Lagrange interpolation mod T
+        basis, denom = [1] + [0] * (N - 1), 1
+        for r2 in ROOTS:
+            if r2 != r:  # multiply basis by (X - r2)
+                basis = [(b - r2 * a) % T
+                         for a, b in zip(basis, [0] + basis)]
+                denom = denom * (r - r2) % T
+        w = v * pow(denom, -1, T)
+        f = [(c + w * b) % T for c, b in zip(f, basis)]
+    return f
+@
+  \end{example}
+\end{frame}
+
+The encryption is that of \cref{sec:noise} with ring elements in place of
+integers, and decryption evaluates the ciphertext as a polynomial in $s$,
+so that it also handles the three parts of a product.
+
+\begin{frame}[fragile]
+  \begin{example}[Ring encryption]
+    The phase is $b + a s = m + T e$, as in BGV:
+<<ring encryption with two ring elements>>=
+def small():
+    """Return a ring element with coefficients in {-1, 0, 1}."""
+    return [rng.choice((-1, 0, 1)) for _ in range(N)]
+
+
+def encrypt(s, m):
+    """Return (b, a) with phase b + a s = m + T e."""
+    a = [rng.randrange(Q) for _ in range(N)]
+    e = small()
+    return [[(x + T * y - z) % Q for x, y, z in
+             zip(m, e, polymul(a, s, Q))], a]
+
+
+def decrypt(s, c):
+    """Return the phase c_0 + c_1 s + c_2 s^2 + ... reduced mod T."""
+    power, phase = [1] + [0] * (N - 1), [0] * N
+    for ci in c:
+        phase = [(x + y) % Q
+                 for x, y in zip(phase, polymul(ci, power, Q))]
+        power = polymul(power, s, Q)
+    return [(x - Q if x > Q // 2 else x) % T for x in phase]
+
+
+def multiply(c, d):
+    """Return the three ring elements of (c0 + c1 S)(d0 + d1 S)."""
+    middle = [(x + y) % Q for x, y in
+              zip(polymul(c[0], d[1], Q), polymul(c[1], d[0], Q))]
+    return [polymul(c[0], d[0], Q), middle, polymul(c[1], d[1], Q)]
+@
+  \end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[One product, eight slots]\label{ex:batch-run}
+    The run multiplies two ciphertexts and rotates one:
+<<slots in parallel>>=
+u, v = [1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2, 2, 0, 1, 16, 10]
+s = small()
+cu, cv = encrypt(s, encode(u)), encrypt(s, encode(v))
+product = decode(decrypt(s, multiply(cu, cv)))
+assert product == [a * b % T for a, b in zip(u, v)]
+print("slots of u:      ", u)
+print("slots of v:      ", v)
+print("one product:     ", product)
+
+rotated = [automorphism(ci, 5, Q) for ci in cu]  # X -> X^5 in both
+moved = decode(decrypt(automorphism(s, 5, Q), rotated))  # key s(X^5)
+assert moved == u[1:4] + u[:1] + u[5:] + u[4:5]
+print("after X -> X^5:  ", moved)
+@
+    \runpython[showcommand, chdir]{examples/batch.py}
+  \end{example}
+\end{frame}
+
+The toy has $8$ slots; Marcolla and others give about $1000$ slots for BGV
+in practice and $2^{15}$ or so for CKKS\autocite[18]{Marcolla2022}.
+Batching is what makes the second-generation schemes fast per number: the
+cost of one operation is shared by all the slots.
+
+\subsection{GSW: ciphertexts that are matrices}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOFamilies}
+  (\cref{sec:design-families}).
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the order of the factors in a chain of
+  multiplications.
+  \textbf{What stays invariant}: the factors, the key and the modulus.
+  \Cref{ex:order} asks for the prediction; \cref{ex:asym} shows both
+  orders in one run.
+  The aspect is that GSW noise depends on the order, which is what makes
+  its bootstrapping cheap.
+}%
+Gentry, Sahai and Waters changed what a ciphertext is.
+In Peikert's notation, an encryption of an integer $x$ is a matrix $A = xG
+- \bar{A}R$, where $\bar{A}$ is the public key and $R$ is short and
+random, so that $\vect{s}^{T}A \approx x \cdot \vect{s}^{T}G$: the secret
+key is an approximate eigenvector of the ciphertext\autocite[67]{Peikert2016Decade}.
+Addition adds the matrices, and multiplication is $A_1 \cdot G^{-1}(A_2)$,
+with no tensor product and so no key switching\autocite[67--68]{Peikert2016Decade}.
+NAND is $1 - x_1 x_2$, \textcquote[68]{Peikert2016Decade}{which is sufficient
+for expressing arbitrary computations}.
+The noise of the product is $R_1 G^{-1}(A_2) + x_1 R_2$, and
+Peikert points out what is new: \textcquote[67]{Peikert2016Decade}{the growth
+of the resulting trapdoor matrix \(R\) is asymmetric and quasi-additive:
+while \(R_1\) is expanded by some polynomial factor due to the
+multiplication by \(G^{-1} (A_2 )\), the \(R_2\) term is only multiplied
+by \(x_1\)}.
+
+\begin{frame}
+  \begin{exercise}\label{ex:order}
+    Multiply nine GSW encryptions of $1$ in a chain.
+    In one run the new factor is always on the left,
+    $C_{\mathit{new}}G^{-1}(C_{\mathit{acc}})$; in the other always on the
+    right.
+    How does the noise grow in each run?
+  \end{exercise}
+\end{frame}
+
+The toy GSW builds on the \ac{LWE} module: each column of a ciphertext is
+an encryption of $0$ under the key $\vect{z}$, plus $\mu G$, so that
+$\vect{z}^{T}C = \mu\,\vect{z}^{T}G$ plus small noise.
+
+\begin{frame}[fragile]
+  \begin{example}[A toy GSW]\label{ex:gsw}
+    The gadget $G$ has one row block per key entry:
+<<[[gsw.py]]>>=
+"""A toy GSW scheme on top of the LWE toy: a ciphertext is a matrix.
+
+Each column of a GSW ciphertext is an LWE ciphertext (message in the
+high bits, t = 1) under the key z, so z C = mu z G + small.
+"""
+
+import numpy as np
+
+from lwe import centred, encrypt
+
+
+def gadget(dim, ell):
+    """Return G: each of the dim entries times 1, 2, ..., 2^(ell-1)."""
+    return np.kron(np.eye(dim, dtype=np.int64), 2 ** np.arange(ell))
+
+
+def gadget_inv(M, ell):
+    """Return the bits of every entry of M, so that G gadget_inv(M) = M."""
+    bits = [(M >> j) & 1 for j in range(ell)]
+    return np.stack(bits, axis=1).reshape(-1, M.shape[1])
+
+
+def gsw_encrypt(z, mu, Q, rng, bound=2):
+    """Return mu G + E, where each column of E is an encryption of 0."""
+    ell = (Q - 1).bit_length()
+    cols = [encrypt(z, 0, Q, rng, t=1, bound=bound)
+            for _ in range(len(z) * ell)]
+    E = np.array(cols, dtype=np.int64).T
+    return (mu * gadget(len(z), ell) + E) % Q
+
+
+def gsw_mult(C, D, Q):
+    """Return C G^{-1}(D): D may be a GSW ciphertext or LWE columns."""
+    return C @ gadget_inv(D, (Q - 1).bit_length()) % Q
+
+
+def gsw_noise(z, C, mu, Q):
+    """Return the largest entry of z C - mu z G, centred mod Q."""
+    G = gadget(len(z), (Q - 1).bit_length())
+    E = (np.array(z) @ C - mu * (np.array(z) @ G)) % Q
+    return max(abs(centred(int(x), Q)) for x in E)
+@
+  \end{example}
+\end{frame}
+
+The run checks NAND on all four inputs, and then multiplies the chain both
+ways with the same key.
+
+\begin{frame}[fragile]
+  \begin{example}[The order of the factors]\label{ex:asym}
+    The modulus is $Q = 2^{32}$, so a noise of $31$ bits is no longer
+    noise but a random value:
+<<[[asym.py]]>>=
+"""GSW: NAND, and noise that depends on the order of multiplication."""
+
+import random
+
+from gsw import gadget, gsw_encrypt, gsw_mult, gsw_noise
+from lwe import keygen
+
+rng = random.Random(4)
+Q, N = 2**32, 16  # toy sizes
+z = keygen(N, rng)
+G = gadget(N + 1, 32)
+
+for x1 in (0, 1):
+    for x2 in (0, 1):
+        C = (G - gsw_mult(gsw_encrypt(z, x1, Q, rng),
+                          gsw_encrypt(z, x2, Q, rng), Q)) % Q
+        assert gsw_noise(z, C, 1 - x1 * x2, Q) < Q // 8
+print("NAND = G - C1 G^{-1}(C2): right for all four inputs")
+
+right = left = gsw_encrypt(z, 1, Q, rng)
+for k in range(1, 9):
+    right = gsw_mult(gsw_encrypt(z, 1, Q, rng), right, Q)  # new on left
+    left = gsw_mult(left, gsw_encrypt(z, 1, Q, rng), Q)  # new on right
+    print(f"{k + 1} factors: noise"
+          f" {gsw_noise(z, right, 1, Q).bit_length():2} bits with new"
+          f" factors on the left,"
+          f" {gsw_noise(z, left, 1, Q).bit_length():2} on the right")
+@
+    \runpython[showcommand, chdir]{examples/asym.py}
+  \end{example}
+\end{frame}
+
+With the new factor on the left, the accumulated noise is only multiplied
+by the bit $1$ each time, and the fresh noise that is expanded is always
+the noise of a fresh ciphertext: the noise stays at a few bits.
+With the new factor on the right, the accumulated noise is expanded at
+every step, and with six factors it fills the modulus.
+Brakerski and Vaikuntanathan used this: a chain of bit multiplications on
+fresh ciphertexts, \textcquote[68]{Peikert2016Decade}{if done in a
+right-associative manner, incurs only polynomial error growth}, and
+decryption can be written as such a chain.
+Halevi adds the cost: each bit is a matrix of dimension at least about
+$\lambda$, and each NAND a product of two such
+matrices\autocite[37]{Halevi2017}.
+
+\subsection{FHEW and TFHE: bootstrapping after every gate}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOBootstrap},
+  \cref{FheLOFamilies} (\cref{sec:design-bootstrap},
+  \cref{sec:design-families}).
+  \Cref{ex:boot} shows the whole of bootstrapping in a program short
+  enough to read, with the key cycle visible in two lines.
+  \textbf{What varies}: the table given to the same bootstrapping (NAND,
+  XOR).
+  \textbf{What stays invariant}: the blind rotation and the keys.
+  That one change of table gives another gate is the critical aspect of
+  programmable bootstrapping.
+}%
+Ducas and Micciancio turned the GSW chain into a bootstrapping fast
+enough to run after every gate.
+Their FHEW scheme computes the NAND of two \ac{LWE} ciphertexts by
+\textcquote[14]{Marcolla2022}{evaluating a look-up table during
+bootstrapping. This technique was later called programmable bootstrapping
+(PBS)}.
+It evaluated a bootstrapped NAND gate \textcquote[68]{Peikert2016Decade}{in
+less than a second on standard desktop hardware}.
+TFHE by Chillotti, Gama, Georgieva and Izabachène expressed the same
+bootstrapping through products of a GSW and an \ac{LWE} ciphertext and
+reported that they \textcquote[1]{CGGI2020}{decrease the running time of
+their bootstrapping from 690ms to 13ms single core, using 16MB
+bootstrapping key instead of 1GB}, on an Intel Core i7-4910MQ laptop at
+2.90\,GHz\autocite[42]{CGGI2020}.
+The name of the mode is literal: \textcquote[44]{CGGI2020}{\textins*{t}he
+term gate bootstrapping refers to the fact that this fast bootstrapping is
+performed after every gate evaluation}.
+
+\begin{frame}
+  \begin{exercise}\label{ex:blind}
+    A small \ac{LWE} ciphertext $(b, \vect{a})$ modulo $q = 128$ has phase
+    $b + \sum_i a_i s_i$ with key bits $s_i \in \{0, 1\}$.
+    The server holds GSW encryptions of the $s_i$ under another key.
+    How can it compute an encryption of $f(\text{phase})$ for a table
+    $f$, without learning the phase?
+  \end{exercise}
+\end{frame}
+
+Start from the table, shifted by $b$, as a trivial encryption: a vector
+of $q$ entries whose entry $j$ is $f(b + j)$.
+For each $i$, rotate the vector by $a_i$ positions if $s_i = 1$ and leave
+it if $s_i = 0$; the choice is made under encryption, as
+$\mathit{acc} + C_i G^{-1}(\mathit{rot} - \mathit{acc})$, a GSW product
+with the encrypted bit on the left.
+After all $n$ steps the vector has been rotated by the phase, and entry
+$0$ holds an encryption of $f(\text{phase})$.
+This is the blind rotation.
+A key switch brings the result back to the small key and a modulus switch
+back to the small modulus, ready for the next gate.
+
+The program does exactly this, with a NAND table and then an XOR table on
+the same keys.
+It is a toy, and it differs from FHEW and TFHE in ways that matter for
+cost but not for the idea: the accumulator is a vector of $q$
+\ac{LWE} ciphertexts instead of one ring element, so rotation is a
+permutation of columns and the table may be any function on all of
+$\mathbb{Z}_q$, where the ring versions rotate by multiplying with a
+power of $X$ and need half of the range as padding because $X^N = -1$;
+and the parameters give no security at all.
+The two lines that make the keys are the point to look at:
+[[BK]] encrypts the small key $\vect{s}$ under the large key $\vect{z}$,
+and [[KSK]] encrypts $\vect{z}$ under $\vect{s}$.
+That is a key cycle of length two, and \cref{sec:circular} applies to it.
+
+\begin{frame}[fragile]
+  \begin{example}[A bootstrapped gate]\label{ex:boot}
+    The small scheme is \ac{LWE} with $n = 8$, $q = 128$ and a bit at
+    phase $\mu q/4$; the large one has $N = 16$, $Q = 2^{32}$:
+<<[[boot.py]]>>=
+"""A toy bootstrapped gate in the style of FHEW (vector version)."""
+
+import random
+
+import numpy as np
+
+from gsw import gsw_encrypt, gsw_mult
+from lwe import encrypt, key_switch, keygen, ks_key, mod_switch, phase
+
+rng = random.Random(5)
+n, q = 8, 128  # the small scheme the gates work in: a toy
+N, Q = 16, 2**32  # the large scheme bootstrapping works in
+s = keygen(n, rng, values=(0, 1))  # binary: each bit selects a step
+z = keygen(N, rng)
+BK = [gsw_encrypt(z, si, Q, rng) for si in s[1:]]  # s under z
+KSK = ks_key(z, s, Q, rng, t=1, bound=1)  # z under s: the key cycle
+<<bits at phase [[mu q/4]]>>
+<<blind rotation>>
+<<a chain of gates>>
+@
+  \end{example}
+\end{frame}
+
+A bit is encrypted at phase $\mu q/4$, so the sum of two bits has phase
+near $0$, $q/4$ or $q/2$, and a gate is a table on the phase of the sum.
+
+\begin{frame}[fragile]
+  \begin{example}[Bits and tables]
+    Each table entry is $Q/4$, the large scheme's encoding of $1$, or $0$:
+<<bits at phase [[mu q/4]]>>=
+def enc_bit(mu):
+    """Encrypt a bit with phase mu q/4 + e under s, mod q."""
+    return encrypt(s, mu * q // 4, q, rng, t=1)
+
+
+def dec_bit(c):
+    """Round the phase to the nearest multiple of q/4."""
+    return round(phase(s, c, q) / (q / 4)) % 4
+
+
+NAND = [Q // 4 if x < 3 * q // 8 or x >= 7 * q // 8 else 0
+        for x in range(q)]
+XOR = [Q // 4 if q // 8 <= x < 3 * q // 8 else 0 for x in range(q)]
+@
+  \end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[Blind rotation]
+    Each step keeps the vector or rotates it, as the encrypted key bit
+    says:
+<<blind rotation>>=
+def blind_rotate(c, table):
+    """Return an encryption under z, mod Q, of table[phase of c]."""
+    b, a = c[0], c[1:]
+    acc = np.zeros((N + 1, q), dtype=np.int64)
+    acc[0] = [table[(b + j) % q] for j in range(q)]  # entry j: f(b + j)
+    for ai, Ci in zip(a, BK):
+        rot = np.roll(acc, -ai, axis=1)  # column j: old column j + a_i
+        acc = (acc + gsw_mult(Ci, (rot - acc) % Q, Q)) % Q  # rot if s_i
+    return [int(x) for x in acc[:, 0]]
+
+
+def gate(c1, c2, table):
+    """Bootstrap the sum of two ciphertexts into a fresh one of a gate."""
+    d = blind_rotate([(x + y) % q for x, y in zip(c1, c2)], table)
+    return mod_switch(key_switch(KSK, d, Q), Q, q, t=1)
+@
+  \end{example}
+\end{frame}
+
+The run chains $40$ NAND gates, each one taking the previous output as
+input, and then uses the XOR table.
+
+\begin{frame}[fragile]
+  \begin{example}[Forty gates]\label{ex:boot-run}
+    The noise is measured on the small scheme's phase after each gate:
+<<a chain of gates>>=
+bits = [rng.randrange(2) for _ in range(41)]
+x, cx, worst = bits[0], enc_bit(bits[0]), 0
+for y in bits[1:]:
+    x, cx = 1 - x * y, gate(cx, enc_bit(y), NAND)
+    assert dec_bit(cx) == x
+    worst = max(worst, abs(phase(s, cx, q) - x * q // 4))
+print(f"40 chained NAND gates: all right, largest noise {worst},"
+      f" where {q // 16} would still be safe")
+for x, y in [(0, 0), (0, 1), (1, 0), (1, 1)]:
+    assert dec_bit(gate(enc_bit(x), enc_bit(y), XOR)) == x ^ y
+print("the same bootstrapping with the XOR table: right on all four")
+@
+    \runpython[showcommand, chdir]{examples/boot.py}
+  \end{example}
+\end{frame}
+
+The noise after a gate does not depend on the noise before it, which is
+the point of \cref{ex:refresh}.
+And a different table gives a different function at the same cost.
+In TFHE the table can be any function of one encrypted input, evaluated
+together with the noise reduction\autocite[16]{Marcolla2022}.
+
+\subsection{Which family for which task}
+
+\begin{table}[tbp]
+    \begin{sidecaption}{%
+      The families in use, as Marcolla and others compare them in 2022
+      \parencite[18]{Marcolla2022}, with the schemes that the HE Standard
+      describes \parencite[6]{HEStandard2018}.
+      All rest on \acs{LWE} or ring-\acs{LWE}; unbounded use of each
+      needs bootstrapping and so circular security.%
+    }[tab:families]
+      \footnotesize
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Family} & \textbf{Message} & \textbf{Suited to} \\
+        \midrule
+        BGV, BFV & integers mod $t$, in slots & many numbers at once,
+          low depth \\
+        CKKS & approximate real numbers, in slots & real arithmetic \\
+        FHEW, TFHE & a bit or a few bits & deep circuits, non-linear \\
+         & & functions, bit operations \\
+        \bottomrule
+      \end{tabular}
+    \end{sidecaption}
+  \end{table}
+
+Marcolla and others sum up which scheme to use.
+BGV and BFV \textcquote[18]{Marcolla2022}{are excellent candidates when
+large arrays of numbers are to be processed simultaneously}, but they
+\textcquote[18]{Marcolla2022}{are not good candidates for circuits where
+bootstrapping is required \textelp{} or where non-linear functions are to
+be implemented}; there TFHE should be used, whose main limitation is
+\textcquote[18]{Marcolla2022}{the lack of support for CRT packing}; and
+\textcquote[18]{Marcolla2022}{the fourth generation, i.e. CKKS, is the
+best option for real numbers arithmetic}.
+\Cref{tab:families} puts this in one place.
+
+\begin{frame}
+  \begin{block}{Which family, as a survey of 2022 put it}
+    \begin{itemize}
+    \item BGV, BFV: many integers at once, in slots; low depth.
+    \item TFHE: bit operations, deep circuits, non-linear functions;
+      no slots.
+    \item CKKS: arithmetic on real numbers.\autocite[18]{Marcolla2022}
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The survey is from 2022, and the comparison of speed has moved since;
+\cref{sec:practice} gives dated numbers.
