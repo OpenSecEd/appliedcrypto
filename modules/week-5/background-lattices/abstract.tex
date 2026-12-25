@@ -1,0 +1,80 @@
+% The abstract of the notes: Overview, Learning objectives, Prerequisites,
+% Reading.  The learning objectives were written first, before any frame
+% of contents.nw; design.tex divides each into its critical aspects.
+
+\emph{Overview}
+These notes are background for the teacher of a course in applied
+cryptography.
+They answer one question: in what sense can a public-key scheme resist an
+attacker who has a quantum computer?
+The short answer is that post-quantum schemes run on ordinary computers
+and rest on problems for which no efficient quantum algorithm is known.
+That is a belief, supported by failed attempts, in the same way as the
+classical hardness of factoring is a belief.
+The notes take the reader from noisy linear equations to lattices, from
+lattices to the worst-case reductions, from \ac{LWE} to an encryption
+scheme with a security proof, and from there to rings, modules and the
+two lattice standards, ML-KEM and ML-DSA.
+They then ask why the quantum algorithms that break RSA and elliptic
+curves do not apply, and what partial progress quantum algorithms have
+made.
+The last part surveys the other families: hash-based signatures, codes,
+multivariate systems, isogenies and signatures from zero-knowledge proofs.
+Every worked example is a small program, run when the notes are built, on
+tiny parameters made up for the purpose; none of them is a real scheme.
+
+\emph{Learning objectives}
+After working through these notes, the reader should be able to:
+\begin{restatable}{lo}{LatLOBelief}\label{LatLOBelief}%
+  state what a post-quantum scheme claims and what it does not, and
+  compare the evidence for it with the evidence for the hardness of
+  factoring;
+\end{restatable}
+\begin{restatable}{lo}{LatLONoise}\label{LatLONoise}%
+  explain why noise turns a system of linear equations that is easy to
+  solve into a problem believed to be hard, and how the size of the noise,
+  the modulus and the dimension decide whether it is;
+\end{restatable}
+\begin{restatable}{lo}{LatLOLattice}\label{LatLOLattice}%
+  describe \ac{LWE} and \ac{SIS} as lattice problems, say what lattice
+  reduction achieves and at what cost, and explain how a parameter set
+  gets its number of bits of security;
+\end{restatable}
+\begin{restatable}{lo}{LatLOReduction}\label{LatLOReduction}%
+  say what the worst-case to average-case reductions prove, and what they
+  do not prove for the parameters in use;
+\end{restatable}
+\begin{restatable}{lo}{LatLOEncrypt}\label{LatLOEncrypt}%
+  derive an encryption scheme from \ac{LWE} at a whiteboard, prove it
+  \ac{IND-CPA} secure, and explain why it is not secure against chosen
+  ciphertexts and how the Fujisaki--Okamoto transform repairs that;
+\end{restatable}
+\begin{restatable}{lo}{LatLOStructure}\label{LatLOStructure}%
+  explain what \ac{RLWE} and \ac{MLWE} change, what they gain in size and
+  speed, and what the added structure may cost;
+\end{restatable}
+\begin{restatable}{lo}{LatLOStandards}\label{LatLOStandards}%
+  assemble ML-KEM and ML-DSA from these pieces, and explain why ML-DSA
+  must sometimes abort and restart when it signs;
+\end{restatable}
+\begin{restatable}{lo}{LatLOQuantum}\label{LatLOQuantum}%
+  explain why Shor's algorithm does not apply to lattice problems, and
+  what the known quantum algorithms for lattices do achieve;
+\end{restatable}
+\begin{restatable}{lo}{LatLOFamilies}\label{LatLOFamilies}%
+  name the other families of post-quantum schemes, the problem each rests
+  on, how far each is standardised, and which have been broken.
+\end{restatable}
+
+\emph{Prerequisites}
+The reader knows public-key cryptography at the level of security games
+and reductions: ElGamal, Schnorr's protocol and signatures, the
+Fiat--Shamir transform, commitments and zero-knowledge proofs.
+Linear algebra and elementary probability are assumed; quantum mechanics
+and lattice theory are not.
+The chapter on quantum computers explains how Shor's and Grover's
+algorithms work; these notes recall only what they need of it.
+
+\emph{Reading}
+The notes stand on their own.
+\Cref{sec:reading} names the few texts that are best to read next.
