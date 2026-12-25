@@ -1,0 +1,88 @@
+% The abstract of the notes: Overview, Learning objectives, Prerequisites,
+% Reading.  The learning objectives were written first, before any frame
+% of contents.nw; design.tex divides each into its critical aspects.
+
+\emph{Overview}
+These notes are background for the teacher of a course in applied
+cryptography.
+They start from a question: fully homomorphic encryption is based on
+lattices, isn't it?
+The notes open with the dated answer: what the schemes in use today rest
+on, what the first construction rested on, and whether fully homomorphic
+encryption is known from anything else.
+They then build the subject from what the reader knows.
+ElGamal, Paillier and textbook RSA each compute one operation on
+encrypted data; the notes ask why none of them computes everything, and
+what a definition of \enquote{fully} has to exclude.
+A ciphertext of learning with errors is a noisy encoding of its message:
+the notes show why such ciphertexts can be added and multiplied, why the
+noise then grows until decryption fails, and how bootstrapping refreshes
+it at the price of an extra assumption.
+From there they take the reader through the families of schemes in use
+(BGV and BFV, GSW, FHEW and TFHE, and CKKS for approximate arithmetic),
+the security of their parameters, their cost in practice, and what
+homomorphic encryption does not give.
+Every worked example is a small program, run when the notes are built,
+on tiny parameters made up for the purpose; none of them is a real
+scheme or secure.
+
+\emph{Learning objectives}
+After working through these notes, the reader should be able to:
+\begin{restatable}{lo}{FheLOBasis}\label{FheLOBasis}%
+  state what today's fully homomorphic schemes rest on, what Gentry's
+  first scheme rested on, and what is known about homomorphic
+  encryption from other assumptions;
+\end{restatable}
+\begin{restatable}{lo}{FheLOPartial}\label{FheLOPartial}%
+  say what ElGamal, Paillier and textbook RSA compute on ciphertexts,
+  why that is not enough for arbitrary computation, why addition and
+  multiplication together are, and why a homomorphic scheme cannot be
+  secure against adaptive chosen-ciphertext attacks;
+\end{restatable}
+\begin{restatable}{lo}{FheLODefine}\label{FheLODefine}%
+  define correctness for a class of circuits, compactness and circuit
+  privacy, and explain what each requirement excludes;
+\end{restatable}
+\begin{restatable}{lo}{FheLONoise}\label{FheLONoise}%
+  explain at a whiteboard why noisy ciphertexts of learning with errors
+  can be added and multiplied, how the noise grows in each case, and how
+  the multiplicative depth of a circuit decides whether it can be
+  evaluated;
+\end{restatable}
+\begin{restatable}{lo}{FheLOBootstrap}\label{FheLOBootstrap}%
+  explain what bootstrapping does, why it refreshes the noise, and what
+  circular security is and what is known about it;
+\end{restatable}
+\begin{restatable}{lo}{FheLOFamilies}\label{FheLOFamilies}%
+  tell the families of schemes apart by how they encode messages and
+  manage noise, and choose a family for a given computation;
+\end{restatable}
+\begin{restatable}{lo}{FheLOApprox}\label{FheLOApprox}%
+  explain how CKKS computes on real numbers, why its decrypted results
+  reveal noise, and what that means for its security;
+\end{restatable}
+\begin{restatable}{lo}{FheLOParams}\label{FheLOParams}%
+  explain how the parameters of a scheme are chosen for a security level,
+  and what is and is not known about their security against quantum
+  attackers;
+\end{restatable}
+\begin{restatable}{lo}{FheLOLimits}\label{FheLOLimits}%
+  say what homomorphic encryption does not protect against, and compare
+  it with multiparty computation and trusted execution environments,
+  including its cost.
+\end{restatable}
+
+\emph{Prerequisites}
+The reader knows public-key cryptography at the level of security games
+and reductions: ElGamal, \ac{IND-CPA} and \ac{IND-CCA} security,
+commitments and zero-knowledge proofs, and secure multiparty computation
+at the level of the course's lecture on it.
+Linear algebra and elementary probability are assumed; lattice theory is
+not.
+The chapter on post-quantum cryptography explains learning with errors,
+lattices and polynomial rings in depth; these notes recall only what they
+need of it.
+
+\emph{Reading}
+The notes stand on their own.
+\Cref{sec:reading} names the few texts that are best to read next.
