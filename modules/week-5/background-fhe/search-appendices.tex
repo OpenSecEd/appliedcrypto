@@ -2,38 +2,714 @@
 % world: first how the claims were checked, then one chapter per cluster
 % of claims.  Mathematics is backed in the bibliography's provenance
 % blocks and needs no search appendix.
+%
+% Author's note: the four sessions are tilkry-bg-f-{basis,cca,params,
+%   practice} (scholar); the query counts below are copied from `scholar
+%   sessions show` on 2026-12-25 after `sessions retry --incomplete` and
+%   `--zeros`; the tables of kept records are generated, with every
+%   screened record and its reason in literature-search/*-screened.tsv.
 
 \chapter{How the claims in this chapter were checked}
 \label{app:checking}
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-Draft.
+Statements in this chapter are backed in three ways.
+Mathematics, definitions and the descriptions of schemes cite a
+textbook, a survey, a standard or the paper that introduced them, which
+was opened and read at the page cited; its entry in the bibliography
+quotes the passage.
+Every number in a worked example comes from a program that the build
+runs, and the program asserts what the text says about it.
+Statements about the state of the world (what has been built, broken,
+deployed or standardised, what is believed, and dates) rest on searches
+in both directions, one chapter of this appendix for each cluster of
+such statements.
+
+The quantum algorithm of November 2026 for structured lattices, and the
+assessments of it by the Cryptography Incident Review Group, by the
+designers of Kyber and Dilithium and by NIST, were searched for the
+student lecture on quantum computers and post-quantum cryptography in
+the same week of the course, and are documented in that lecture's
+evidence base, dated 23 December 2026.
+The chapter on post-quantum cryptography uses the same base.
+This chapter cites the same entries and did not search for them again;
+what it adds is the question of what the result means for the
+parameters of \ac{FHE}, in \cref{app:params}.
+
+Four clusters were searched for this chapter on 25 December 2026: what
+\ac{FHE} rests on (\cref{app:basis}), which chosen-ciphertext notions it
+can meet (\cref{app:cca}), how its parameters are chosen
+(\cref{app:params}) and how it is used (\cref{app:practice}).
+Each has its own session of the search tool scholar.
+Every query ran with no limit on the number of results on OpenAlex,
+Scopus, Web of Science, Semantic Scholar (its bulk search), arXiv, the
+IACR's index and dblp, through the university's network, and searched
+titles and abstracts; dblp searches titles only, and arXiv
+its own fields.
+A query is a supporting query (S) when it asks for what the claim says
+and a counter-query (C) when it asks for what would refute or qualify
+it.
+A cell that failed or stopped early was run again before the screen, and
+the tables give the final counts.
+Four Scopus cells of \cref{app:practice} stayed a few records short of
+the total that Scopus reported, because its pages ended early; their
+tables give both numbers.
+
+A zero was tested before it was recorded.
+The IACR's index returned nothing for every query with a year filter:
+the query \enquote{homomorphic encryption} AND (limitations OR
+challenges) gave 21 records without a year and none with one, on 25
+December 2026.
+Its zeros under a year filter are therefore not results, and the tables
+mark them with a dash.
+It also returned nothing for the one query with three groups of words in
+\cref{app:practice}, with and without the year, while two-group queries
+on the same subject returned records, so that zero is marked the same
+way.
+The zeros of dblp come from titles alone: the same provider answered the
+other queries of each session.
+
+The records were screened in two tiers, as in the chapter on
+post-quantum cryptography.
+Tier~1 is every record whose title meets a rule stated, for each
+session, before the screen: a word for homomorphic encryption
+(homomorphic, \ac{FHE}, CKKS, TFHE, BGV or BFV) together with a word for
+the session's subject, which each chapter names.
+The rules were tested before the screen on studies that the queries had
+to return (the counterexamples to circular security of Alamati and
+Peikert and of Koppula and Waters, the passive attack of Li and
+Micciancio, the guidelines of Bossuat and others, the attack of Hou,
+Jiang and Ogilvie on sparse ring-\ac{LWE}, and Chex-Mix), and widened
+until all of them were in tier~1.
+Tier~1 was screened record by record on title and abstract; abstracts
+that the databases lacked were looked up first, and a record that still
+had none was set aside as unscreened, counted in the tables.
+Of the rest, a sample of 30 records, drawn with the seed 20261225, was
+screened in the same way, and the remainder is counted but not screened.
+Each record was classified as supporting the claim (S), qualifying it
+(Q), adjacent (A) or off the topic (O).
+The screening was done by the writer of this chapter, an AI model, and
+recorded as such in the search sessions; no human has checked it yet.
+The tables print the records that were kept; every screened record, with
+its verdict and the reason for it, is in a file beside the chapter's
+sources.\footnote{%
+  \url{https://github.com/OpenSecEd/appliedcrypto/tree/master/modules/week-5/background-fhe/literature-search}}
 
 \chapter{What does fully homomorphic encryption rest on?}
 \label{app:basis}
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-Draft.
+\section{The claim}
+
+The map of \cref{sec:map} answers the question that started this
+chapter, whether \ac{FHE} is based on lattices.
+Its answer has three parts: every scheme in use rests on lattice
+problems, with circular security as an extra assumption for unbounded
+depth; proposals from other problems exist but none has held up or
+been used; and in December 2026 three unrefereed preprints claimed
+\ac{FHE} from learning parity with noise and from groups.
+The question here is whether the literature as of 25 December 2026
+agrees, and what qualifies it.
+
+\section{Method}
+
+Two pairs of queries were run (\cref{tab:basis-queries}).
+S1 asks for \ac{FHE} from other problems, by name, and C1 for proofs that
+\ac{FHE} is impossible or limited in some setting; S2 asks for circular
+security in homomorphic schemes and C2 for the counterexamples and
+separations that would show it failing.
+A fifth query asked for the two named group-based candidates of 2025,
+GRAFHEN and the scheme over composite groups, in titles and abstracts.
+It replaced a query of the same purpose that was malformed: its words
+were joined by a bare OR, so it matched any record with the word
+\enquote{homomorphic}, and its records were not screened.
+Tier~1 is every record whose title has a word for homomorphic
+encryption together with one of LPN, code, group, obfuscation,
+multivariate, common divisor, GCD, isogeny, non-commutative, circular,
+key-dependent, KDM, impossibility or lower bound, or whose title names
+circular or key-dependent security alone: 127 of the 655 records.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Queries and hits per database on 25 December 2026, in titles and
+    abstracts.
+    OA = OpenAlex, WoS = Web of Science, S2 = Semantic Scholar.
+    The query for the two candidates of 2025 is not shown; it returned
+    2, 2, 1 and 5 records on OpenAlex, Scopus, Web of Science and
+    Semantic Scholar.%
+  }[tab:basis-queries]
+    \footnotesize
+    \begin{tabular}{@{}lp{0.36\linewidth}rrrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR & dblp \\
+      \midrule
+      S1 & \enquote{fully homomorphic} AND (LPN, code-based, coding
+           theory, group theory, non-commutative, obfuscation,
+           multivariate, approximate GCD or common divisor, or isogeny)
+         & 247 & 215 & 164 & 216 & 23 & 42 & 10 \\
+      C1 & \enquote{fully homomorphic} AND (impossibility, impossible,
+           lower bound or negative result)
+         & 96 & 100 & 65 & 85 & 18 & 17 & 0 \\
+      S2 & (circular security, circular secure, key-dependent message
+           or circular insecurity) AND (LWE, homomorphic or
+           bootstrapping)
+         & 114 & 112 & 87 & 95 & 5 & 20 & 14 \\
+      C2 & the same circular terms AND (counterexample(s) or
+           separation(s))
+         & 26 & 24 & 14 & 21 & 1 & 6 & 13 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+Of the 127 records of tier~1, 66 were kept (47 support the chapter's
+answer and 19 qualify it), 52 were set aside as adjacent or off the
+topic and 9 had no abstract; of the sample of 30, two were kept.
+\Cref{tab:basis-hits} lists the records kept.
+
+\paragraph{Lattices.}
+No record in tier~1 or the sample reports a scheme from another problem
+that is in use.
+The integer family of \cref{sec:secondgen} reduces to lattices in the
+other direction: the records of Chen and Nguyen and of Cohn and Heninger
+give lattice algorithms for approximate common divisors, and the first
+broke the published challenge parameters of that family.
+Two records go beyond \ac{LWE} within lattices: \ac{FHE} from a circular
+variant of the lattice isomorphism problem\autocite{BrancoEtAl2025}, in
+the session of \cref{app:params}, and levelled \ac{FHE} from the same
+problem\autocite{BennettEtAl2026}, which was in the unscreened remainder
+and found when the list of records was searched for the words
+\enquote{lattice isomorphism} after the first had been screened.
+
+\paragraph{Other problems.}
+Twelve proposals from other problems were kept as qualifications: from
+Reed--Muller codes (2016, 2020 and two of 2021, three of them
+symmetric-key), from
+noise-free constructions on non-commutative groups and rings (2014,
+2015, 2019 and 2020, with a study of compression functions in 2025),
+from multivariate polynomials (2013), and the two group-based
+candidates of 2025.
+For the scheme over composite groups the search found no analysis by
+others, and OpenAlex and Semantic Scholar listed no citing work on 25
+December 2026\autocite{MahdaviEtAl2025}.
+For GRAFHEN, a preprint of 2025, the search returned three notes of 2026
+on the IACR's archive whose titles report a key recovery, an
+equivalent-key recovery and a failure of \ac{IND-CPA} security; they had
+no abstracts, and the archive refused automated access, so they were not
+read and the chapter does not report them.
+Two records support the chapter's caution about the group-based route:
+Armknecht and others showed in 2014 that homomorphic encryption over
+groups of the kind they define is broken by quantum computers, and
+Brakerski showed in 2013 that schemes with weakly learnable decryption,
+which includes low-weight decoding, cannot be fully homomorphic.
+The refereed somewhat homomorphic scheme from sparse learning parity with
+noise\autocite{CorriganGibbsEtAl2025} and the three preprints of December
+2026\autocite{GupteEtAl2026,JainLu2026,XiangEtAl2026} were all in
+tier~1; no record assesses the preprints.
+
+\paragraph{Circular security.}
+The supporting records are the counterexamples and separations that the
+chapter describes in \cref{sec:circular}: schemes that are \ac{IND-CPA}
+secure but not circular secure, from obfuscation, from bilinear groups
+and from \ac{LWE}, for cycles of any length, the latest of 2025.
+None of them attacks the schemes in use, and the systematisation of
+Micciancio and Vaikuntanathan of 2024 calls evidence for their circular
+security a long-standing open problem.
+Three works (four records) qualify this: papers of 2016, 2020 and 2023 that
+claim circular security for particular schemes or for one step of
+them, such as key switching.
+They are claims about those schemes, not about the schemes in use, which
+are what the chapter's statement concerns.
+
+\section{Discussion and limitations}
+
+The tiers rest on titles, so a proposal whose title names neither its
+problem nor homomorphic encryption in the words of the rule was not
+screened unless it fell in the sample; the second construction from
+lattice isomorphism shows that this happened at least once.
+The IACR's archive, where much of this field first appears, could be
+searched through its index but not read, and the three notes on GRAFHEN
+stay unread.
+The screen was done by an AI model and has not been checked by a human.
+
+\section{Conclusion}
+
+The literature as of 25 December 2026 agrees with the map: every
+scheme in use rests on lattice problems, most of them on ring-\ac{LWE};
+proposals from codes, groups, rings and multivariate polynomials exist,
+and none of them is in the libraries of \cref{sec:practice}; the
+preprints of December 2026 claim full \ac{FHE} from learning parity with
+noise or from groups, and nobody has assessed them yet.
+The lattice basis has also widened beyond \ac{LWE}, to the lattice
+isomorphism problem.
+
+\section{Future work}
+
+The three preprints of December 2026 need an assessment by
+cryptographers who did not write them, and the notes on GRAFHEN need
+reading.
+A search that follows the citations of Peikert's survey and of Halevi's
+chapter forward would find proposals that the title rule missed.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+  \caption{%
+    The records kept from tier~1 and from the sample (marked s) of
+    \cref{app:basis}: S supports the chapter's answer (48), Q qualifies
+    it (20).
+    Several works appear in two or more records, one per database
+    record.%
+  }\label{tab:basis-hits}\\
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endfirsthead
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \input{literature-search/basis-kept.tex}
+\end{longtable}
+\endgroup
 
 \chapter{Which chosen-ciphertext notions can a homomorphic scheme meet?}
 \label{app:cca}
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-Draft.
+\section{The claim}
+
+\Cref{sec:cca} says that no homomorphic scheme can be IND-CCA2 secure,
+that CCA1 is possible but impractical, and that \ac{IND-CPA} has been
+the standard notion; \cref{sec:ckks} says that decryptions leak the key
+of CKKS and, through decryption failures, of the exact schemes.
+The question is whether this held on 25 December 2026, and what has
+been achieved between CCA1 and CCA2.
+
+\section{Method}
+
+Three queries were run (\cref{tab:cca-queries}): S1 for chosen-ciphertext
+security of homomorphic encryption, S2 for the notion
+IND-CPA\textsuperscript{D}
+and its attacks, and C1 for key recovery and reaction attacks, which is
+where the claims would fail if a scheme in use were attacked in a way
+the chapter does not describe.
+Tier~1 is every record whose title has a word for homomorphic encryption
+together with one of CCA, chosen ciphertext, CPA-D, key recovery,
+reaction, decryption failure, error or oracle, flooding, attack,
+security of, securing, approximate or CPA: 114 of the 394 records.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Queries and hits per database on 25 December 2026, in titles and
+    abstracts; abbreviations as in \cref{tab:basis-queries}.%
+  }[tab:cca-queries]
+    \footnotesize
+    \begin{tabular}{@{}lp{0.36\linewidth}rrrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR & dblp \\
+      \midrule
+      S1 & \enquote{homomorphic encryption} AND (chosen-ciphertext, CCA1,
+           IND-CCA1 or CCA-secure)
+         & 90 & 108 & 75 & 95 & 3 & 14 & 16 \\
+      S2 & (\enquote{homomorphic encryption} or CKKS) AND (IND-CPA-D,
+           CPA-D, CPAD, approximate numbers or noise flooding)
+         & 62 & 49 & 30 & 63 & 4 & 1 & 9 \\
+      C1 & \enquote{homomorphic encryption} AND (key recovery, reaction
+           attack, decryption oracle or decryption failures)
+         & 93 & 100 & 47 & 90 & 7 & 8 & 13 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+Of the 114 records of tier~1, 46 were kept (38 support the chapter and 8
+qualify it), 39 were set aside as adjacent or off the topic and 29 had
+no abstract; none of the sample of 30 was kept.
+\Cref{tab:cca-hits} lists the records kept.
+
+\paragraph{The impossibility and CCA1.}
+No record claims an IND-CCA2 secure homomorphic scheme that held up: the
+one record that claims one in the standard model is answered by a later
+record that shows it is not IND-CCA2 secure.
+The CCA1 constructions of 2017 and later, and the key-recovery attacks
+of 2012 to 2017 on the somewhat homomorphic schemes of the first
+generation, support the chapter.
+
+\paragraph{Beyond CCA1.}
+Two refereed records go further than the guidelines of 2024 say, and
+the chapter now reports them: the notion vCCA of Manulis and Nguyen,
+proved the strongest notion known that \ac{FHE} can
+meet\autocite{ManulisNguyen2024}, and the construction of Yang, Yu and
+Susilo from circular-secure \ac{LWE} with a notion strictly stronger than
+CCA1\autocite{YangYuSusilo2025}.
+A third, funcCPA (2025), is a relaxation of CCA2 for computation aided
+by the client, and was kept as a qualification.
+
+\paragraph{Decryption leaks.}
+The attacks that the chapter cites are all in tier~1: Li and
+Micciancio, Guo and others, Cheon and others, and Checri and others.
+The newer ones qualify how settled the matter is, and the chapter
+reports them: three attacks of November 2026 on BFV and BGV under the
+noise bounds that libraries use\autocite{ChoeEtAl2026}, key recovery in
+federated learning with threshold \ac{FHE}\autocite{BendoukhaEtAl2025},
+key recovery from a client's reactions to decryption
+failures\autocite{ChaturvediEtAl2024}, and a preprint of 2026 that
+reports a key recovery against the switching from CKKS to FHEW in
+OpenFHE.
+On the side of defences, a machine-checked proof of security for noise
+flooding (a preprint of 2026) and the result of Smart and Walter that
+reactive correctness implies IND-CPA\textsuperscript{D} security
+(2026) support the chapter's account of the mitigations.
+
+\section{Discussion and limitations}
+
+Twenty-nine records of tier~1 had no abstract after the look-up, many
+of them copies in dblp of papers that are in the list under another
+record; they are counted, not screened.
+The constructions beyond CCA1 were read in their abstracts only, as
+were most of the attacks; the full text of the attack of 2025 in
+federated learning was read.
+
+\section{Conclusion}
+
+The chapter's account holds, with two additions that it now makes:
+IND-CCA2 remains impossible for homomorphic schemes, and notions
+strictly between CCA1 and CCA2 have been met in theory since 2024, with
+succinct arguments attached to the ciphertexts; and the attacks through
+decryptions and decryption failures have continued into November 2026,
+against the exact schemes as well as CKKS.
+
+\section{Future work}
+
+Whether the constructions beyond CCA1 can be made practical, and how
+the libraries respond to the attacks of 2026, are open; a search a year
+from now should find the answer to the second.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+  \caption{%
+    The records kept from tier~1 of \cref{app:cca}: S supports the
+    chapter (38), Q qualifies it (8).%
+  }\label{tab:cca-hits}\\
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endfirsthead
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \input{literature-search/cca-kept.tex}
+\end{longtable}
+\endgroup
 
 \chapter{How are parameters chosen, and what did November 2026 change?}
 \label{app:params}
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-Draft.
+\section{The claim}
+
+\Cref{sec:params} says that the parameters of \ac{FHE} are chosen from
+the tables of the standard of 2018 and the guidelines of 2024, that
+sparse secrets fall outside both, and that no one has assessed what the
+quantum algorithm of November 2026 means for them.
+The question is whether the literature agrees on 25 December 2026, and
+in particular whether any source assesses that algorithm for the
+parameters of \ac{FHE}.
+
+\section{Method}
+
+Three queries were run (\cref{tab:params-queries}): S1 for the selection
+of parameters and their concrete security, S2 for homomorphic encryption
+together with quantum attacks on lattices in 2026, which is where an
+assessment of the November result would appear, and C1 for the attacks
+on sparse and ternary secrets that would qualify the tables.
+Tier~1 is every record whose title has a word for homomorphic encryption
+together with one of parameter, estimate, concrete security, security
+of, sparse, ternary, hybrid attack, dual attack, quantum or standard, or
+whose title names \ac{LWE}, a lattice or a guideline together with
+hardness, an estimate, concrete security or homomorphic encryption: 73
+of the 412 records.
+Outside the databases, the pages of the Cryptography Incident Review
+Group, of the designers of Kyber and Dilithium and of NIST on the
+November result were read on 25 December 2026 for any mention of
+homomorphic encryption.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Queries and hits per database on 25 December 2026, in titles and
+    abstracts; abbreviations as in \cref{tab:basis-queries}.
+    S2 is limited to 2026; a dash marks the IACR's zero under a year
+    filter, which is not a result.%
+  }[tab:params-queries]
+    \footnotesize
+    \begin{tabular}{@{}lp{0.36\linewidth}rrrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR & dblp \\
+      \midrule
+      S1 & \enquote{homomorphic encryption} AND (security standard,
+           parameter selection, parameter sets, lattice estimator or
+           concrete security)
+         & 210 & 178 & 94 & 184 & 22 & 7 & 4 \\
+      S2 & (\enquote{homomorphic encryption} or \enquote{fully
+           homomorphic}) AND quantum AND (lattice(s) or ring-LWE), 2026
+         & 93 & 68 & 29 & 48 & 11 & -- & 0 \\
+      C1 & \enquote{homomorphic encryption} AND (sparse secret(s),
+           ternary secret, hybrid attack or dual attack)
+         & 29 & 30 & 20 & 26 & 3 & 3 & 4 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+Of the 73 records of tier~1, 18 were kept (12 support the chapter and 6
+qualify it), 50 were set aside as adjacent or off the topic and 5 had no
+abstract; of the sample of 30, three were kept.
+\Cref{tab:params-hits} lists the records kept.
+
+\paragraph{The tables.}
+The guidelines of 2024 and the tools for choosing parameters of 2024
+and 2027 support the chapter's account of how parameters are chosen; the study
+of Curtis and Player of 2019 supports its statement that bootstrapping
+in the libraries uses sparse secrets, which the tables do not cover.
+
+\paragraph{Sparse secrets.}
+The qualifications are attacks that use the shape of the parameters of
+\ac{FHE}: a special-purpose attack on ring-\ac{LWE} with those shapes
+(2017), a dual and enumeration attack on small secrets with estimates
+for schemes of \ac{FHE} (2020), a hybrid of the dual and Meet-LWE
+attacks on sparse and small secrets (2022), the separation of the hard parts of
+sparse binary secrets (2024), the parameter suggestions of Cheon, Son and
+Yhee for sparse secrets (2021), and the attack of Hou, Jiang and Ogilvie
+of CRYPTO 2026, which uses the ring and lowers the concrete security of
+sparse parameter sets of \ac{FHE} by up to 14.2 bits against the
+estimate for plain \ac{LWE}\autocite[462]{HouEtAl2026}.
+The chapter reports the last, which also qualifies the statement of the
+guidelines of 2024 that nobody knew how to exploit the structure of the
+ring.
+
+\paragraph{The quantum question.}
+No record in tier~1 or the sample, and no record of S2 with a title
+about homomorphic encryption and quantum attacks, assesses the quantum
+algorithm of November 2026 for the parameters of \ac{FHE}.
+The records of 2026 that combine the two words are applications that
+call their schemes quantum resistant, or a simulation of Grover's
+algorithm against CKKS, which does not bear on lattice attacks.
+The three assessments of the result that the course's evidence base
+records discuss ML-KEM and ML-DSA and do not mention homomorphic
+encryption\autocite{CIRG2026Lattices,CRYSTALS2026Statement,%
+NISTStatement2026}.
+The preprint itself places the regime of BGV over ring-\ac{LWE} within
+its main theorem as the dimension grows, without a concrete
+cost\autocite[76--77]{Anthropic2026Lattices}.
+Anthropic, which wrote the preprint, also makes the model that wrote
+this appendix, so the chapter takes no position of its own.
+A construction of \ac{FHE} from lattice isomorphism\autocite{BrancoEtAl2025}
+was also in tier~1 and is reported in \cref{app:basis}.
+
+\section{Discussion and limitations}
+
+The search for an assessment can only find what has been written down
+and indexed; an assessment posted on a mailing list or a blog in the
+last weeks of December 2026 would not be in the databases.
+The pages of the three assessments were read, not searched, and other
+statements may exist.
+
+\section{Conclusion}
+
+The literature agrees with the chapter on how parameters are chosen and
+on the gap left by sparse secrets, which the attack of CRYPTO 2026 has
+made wider.
+As of 25 December 2026 no source that we found assesses what the quantum
+algorithm of November 2026 means for the parameters of \ac{FHE}, and the
+chapter says so without an assessment of its own.
+
+\section{Future work}
+
+An assessment of the November result for ring-\ac{LWE} with the large
+moduli of \ac{FHE}, by cryptographers independent of its authors, is the
+missing piece; the next revision of the guidelines of the ISO/IEC effort
+may give one.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+  \caption{%
+    The records kept from tier~1 and from the sample (marked s) of
+    \cref{app:params}: S supports the chapter (13), Q qualifies it (8).%
+  }\label{tab:params-hits}\\
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endfirsthead
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \input{literature-search/params-kept.tex}
+\end{longtable}
+\endgroup
 
 \chapter{How is fully homomorphic encryption used in practice?}
 \label{app:practice}
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-Draft.
+\section{The claim}
+
+\Cref{sec:practice} gives dated speeds, says that the systems in
+production that it could find use somewhat homomorphic encryption
+without bootstrapping, names libraries and the standardisation effort,
+and \cref{sec:limits} says that \ac{FHE} gives no integrity and is
+combined with other tools when integrity is needed.
+The question is whether this matches the literature and the public
+record on 25 December 2026.
+
+\section{Method}
+
+Six queries were run (\cref{tab:practice-queries}): S1 for benchmarks and
+surveys, S2 for deployment, S3 for standardisation, S4 for comparisons
+with trusted hardware and multiparty computation, S5 for verifiable
+computation and integrity, and C1 for statements that homomorphic
+encryption is impractical or limited.
+They returned 8\,691 records, most of them applications.
+Tier~1 is every record whose title has a word for homomorphic
+encryption together with one of SoK, systematisation, survey, benchmark,
+deploy, in production, real-world, ISO or standardisation, or one of
+trusted execution, enclave, SGX, malicious or verifiable: 192 records.
+Outside the databases, the following pages were read on 25 December
+2026: Kun's list of production systems that use
+\ac{FHE}\autocite{KunFHEProduction}, Apple's announcements of
+2024\autocite{SwiftHE2024,AppleHE2024}, and OpenFHE's documentation of
+noise flooding\autocite{OpenFHENoiseFlooding}.
+Microsoft's description of the password checker in Edge refused
+automated access, and the web site of ISO answered with a check for
+robots, so neither was read.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Queries and hits per database on 25 December 2026, in titles and
+    abstracts; abbreviations as in \cref{tab:basis-queries}.
+    Years: S1, S2 and C1 from 2022, S3 from 2020, S5 from 2018.
+    A dash marks a zero of the IACR's index that is not a result; for
+    Scopus, $a/b$ means that $a$ of the $b$ records it reported were
+    returned.%
+  }[tab:practice-queries]
+    \footnotesize
+    \begin{tabular}{@{}lp{0.3\linewidth}rrrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR & dblp \\
+      \midrule
+      S1 & \enquote{homomorphic encryption} AND (benchmark(ing),
+           performance or overhead) AND (survey, systematization, SoK or
+           review)
+         & 409 & 217 & 93 & 269 & 51 & -- & 1 \\
+      S2 & \enquote{homomorphic encryption} AND (deployment, deployed, in
+           production, industry or real-world)
+         & 2\,628 & 1\,761/1\,784 & 980 & 1\,846 & 296 & 2 & 5 \\
+      S3 & \enquote{homomorphic encryption} AND (standardization,
+           ISO/IEC or standard)
+         & 1\,295 & 849/867 & 388 & 888 & 112 & 11 & 2 \\
+      S4 & \enquote{homomorphic encryption} AND (trusted execution, SGX,
+           enclave or multiparty computation) AND (comparison, versus or
+           trade-off)
+         & 592 & 256 & 151 & 460 & 62 & 8 & 0 \\
+      S5 & \enquote{homomorphic encryption} AND (verifiable (computation),
+           integrity or malicious server)
+         & 1\,761 & 1\,420/1\,446 & 814 & 1\,235 & 292 & 9 & 61 \\
+      C1 & \enquote{homomorphic encryption} AND (impractical,
+           limitations, too slow or challenges)
+         & 3\,753 & 2\,757/2\,799 & 1\,389 & 2\,638 & 397 & -- & 6 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+Of the 192 records of tier~1, 21 were kept, all supporting the chapter,
+158 were set aside as adjacent or off the topic and 13 had no abstract;
+none of the sample of 30 was kept, all 30 being applications or off the
+topic.
+\Cref{tab:practice-hits} lists the records kept.
+
+\paragraph{Deployment.}
+No record in tier~1 reports a system in production that uses \ac{FHE}
+with bootstrapping; the records on deployment are proofs of concept,
+benchmarks and assessments of applications.
+Kun's list, which the chapter cites, is in tier~1 too.
+The benchmark of libraries of 2023 in the Proceedings on Privacy
+Enhancing Technologies supports the chapter's statement that the
+libraries and schemes differ in speed, security and ease of use.
+
+\paragraph{Integrity.}
+The kept records are the constructions that add integrity to \ac{FHE}
+by proofs (vFHE, VERITAS, HELIOPOLIS, Phalanx, lattice-based SNARKs,
+verifiable computation for CKKS) or by trusted hardware (Argos,
+Chex-Mix, TFHE-rs with an enclave, and three other combinations with
+trusted execution), together with two surveys.
+They support the chapter's statement that integrity takes another
+mechanism, and the systematic review of 2026 that calls it an open
+challenge is now quoted in \cref{sec:limits}\autocite{BernabeEtAl2026}.
+Viand and others note that a malicious server can use the malleability
+of \ac{FHE} to recover keys, which the chapter reports through the attack
+of Chaturvedi and others (\cref{app:cca}).
+
+\section{Discussion and limitations}
+
+The queries of this cluster return thousands of applications, and only
+the titles that meet the rule were screened; a deployment reported only
+in the body of an application paper would be missed.
+Deployments are often described on company web pages rather than in
+papers, which is why Kun's list is the main source; it is one person's
+list, kept up to date by its author, and the chapter says how it marks
+each system.
+The status of the ISO/IEC standard could not be checked.
+
+\section{Conclusion}
+
+On 25 December 2026 the record agrees with the chapter: the systems in
+production that we found use somewhat homomorphic encryption, the
+schemes with bootstrapping are in libraries and in research, and
+integrity is a separate problem that is still open.
+
+\section{Future work}
+
+The state of the ISO/IEC standard needs a check by someone who can open
+the ISO's pages, and a survey of deployments that asked companies
+directly would replace a list kept by one person.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+  \caption{%
+    The records kept from tier~1 of \cref{app:practice}, all supporting
+    the chapter (21).%
+  }\label{tab:practice-hits}\\
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endfirsthead
+  \toprule
+  & Year & First author & Title \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \input{literature-search/practice-kept.tex}
+\end{longtable}
+\endgroup

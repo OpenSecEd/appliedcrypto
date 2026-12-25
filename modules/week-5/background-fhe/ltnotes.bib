@@ -94,6 +94,12 @@
 %   (modules/week-5/background-lattices/ltnotes.bib);
 %   entry and provenance copied verbatim, used for the same claim
 %   unless a CLAIM (here) line says otherwise.
+% CLAIM (here): in 2016 the only known constructions of FHE (and of
+%   attribute-based encryption) were based on lattice problems.
+% QUOTE (here, p. 63): "To date, the only known constructions of such
+%   objects are based on lattice problems of various kinds." (checked
+%   2026-12-25 in the lattice chapter's copy, physical page 65, printed
+%   63; "such objects" are FHE and ABE for arbitrary circuits)
 % PICKED: the most complete survey of lattice cryptography by a central
 %   author of the field; one good source suffices for settled mathematics.
 % QUOTE (p. 3): "no efficient quantum algorithms are known for the
@@ -172,8 +178,8 @@
 %   distribution (note that this requires p to be prime)"
 % VERIFIED: full-text, read 2026-12-25.  The paper writes p for the
 %   modulus; the notes write q.
-% COUNTER: settled mathematics; the 2009 statement on evidence is
-%   reported as dated and updated with later sources.
+% COUNTER: no counter-search run: settled mathematics -- the 2009 statement on
+%   evidence is reported as dated and updated with later sources.
 % DATE: 2026-12-25
 @article{Regev2009,
   author  = {Regev, Oded},
@@ -205,8 +211,8 @@
 %   still polynomial, under the assumption that the noise distribution is
 %   normal."
 % VERIFIED: full-text, read 2026-12-25.
-% COUNTER: settled mathematics; statements on the state of the art are
-%   dated (2010) in the notes.
+% COUNTER: no counter-search run: settled mathematics -- statements on the
+%   state of the art are dated (2010) in the notes.
 % DATE: 2026-12-25
 @inproceedings{Regev2010Survey,
   author    = {Regev, Oded},
@@ -427,9 +433,11 @@
 %   generally known as verifiable computation"
 % VERIFIED: full-text author's version read; the definitions, the history
 %   and the bootstrapping theorem are quoted from it at each use.
-% COUNTER: none sought for the definitions (settled mathematics); for the
-%   claim that other approaches have not panned out, see app:basis: the
-%   search found the December 2026 preprints, which the text reports.
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- for the claim that other approaches have not
+%   panned out: the search found the December 2026 preprints and earlier
+%   proposals, which the text reports; the definitions (settled mathematics) were
+%   not counter-searched.
 % DATE: 2026-12-25
 @incollection{Halevi2017,
   author    = {Halevi, Shai},
@@ -449,7 +457,10 @@
 % === provenance: HEStandard2018 ===
 % CLAIM: The community security standard for homomorphic encryption
 %   (November 2018): descriptions of BGV, BFV and GSW, the parameter
-%   tables for 128, 192 and 256 bits of security, libraries of the time.
+%   tables for 128, 192 and 256 bits of security, libraries of the time;
+%   its tables of the largest log q (ternary secret, 128 bits, BKZ.sieve;
+%   and BKZ.qsieve for quantum attackers); sparse secrets left out; the
+%   LWE estimator commit used.
 % FOUND-VIA: known item, the standard of the HomomorphicEncryption.org
 %   consortium; fetched on 2026-12-25 with scholar-lock pdf fetch --text
 %   https://homomorphicencryption.org/wp-content/uploads/2018/11/HomomorphicEncryptionStandardv1.1.pdf
@@ -458,9 +469,6 @@
 % QUOTE (p. 1): "Most general-purpose libraries for homomorphic encryption
 %   implement schemes that are based on the ring learning-with-error
 %   (RLWE) problem"
-% CLAIM (here): its tables of the largest log q (ternary secret, 128
-%   bits, BKZ.sieve; and BKZ.qsieve for quantum attackers); sparse
-%   secrets left out; the LWE estimator commit used.
 % QUOTE (p. 24): "the security implications of using such sparse secrets
 %   is not well understood yet"
 % QUOTE (p. 25): "We note that we used commit (560525) of the
@@ -470,8 +478,9 @@
 % NOTE: page numbers are those of the PDF; Table 1 for the ternary
 %   secret is on p. 27 (n = 16384: logq 438), Table 2 on pp. 27-28.
 % VERIFIED: full-text read; quoted at each use.
-% COUNTER: its parameter tables are updated by Bossuat2024 (2024), which
-%   the text cites for current parameters.
+% COUNTER: scholar session tilkry-bg-f-params, queries S1, S2 and C1 (Appendix
+%   E, 2026-12-25) -- its parameter tables are updated by Bossuat2024 (2024),
+%   which the text cites beside them.
 % DATE: 2026-12-25
 @techreport{HEStandard2018,
   author      = {Albrecht, Martin and Chase, Melissa and Chen, Hao and
@@ -491,20 +500,26 @@
 %   FHE (2024): the schemes expected in the standard and their
 %   assumptions; IND-CCA2 impossible for homomorphic schemes, IND-CCA1
 %   impractical, IND-CPA standard; the IND-CPA-D notion and attacks;
-%   noise flooding; parameter tables for 128 bits; libraries.
+%   noise flooding; parameter tables for 128 bits; libraries; the
+%   parameter tables of 2024 (largest log q per N), sample CKKS
+%   parameters, sparse secrets left out, quantum tables removed and why,
+%   the libraries table, the ISO/IEC effort.
 % FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis);
 %   open-access article (CC BY) fetched on 2026-12-25 with scholar-lock
 %   pdf fetch --text https://cic.iacr.org/p/1/4/26/pdf
+% NOTE: written and accepted in 2024 (received 2024-10-08, accepted
+%   2024-12-03, p. 1), published 2025-01-13 (Crossref); the text calls it
+%   the guidelines written in 2024, the year field gives publication.
 % PICKED: the most recent document by the standardisation community
 %   itself, refereed in IACR Communications in Cryptology.
+% QUOTE (p. 8, standard notion): "For the above reasons, IND-CPA has
+%   historically
+%   been the standard security notion for FHE constructions."
 % QUOTE (p. 2): "These FHE schemes are based on well-known variants of the
 %   Learning With Errors (LWE) problem"
 % QUOTE (p. 8): "It is well known that IND-CCA2 cannot be satisfied by any
 %   cryptosystem with homomorphic properties."
 % QUOTE (p. 8): "achieving IND-CCA1-secure FHE is currently impractical"
-% CLAIM (here): the parameter tables of 2024 (largest log q per N),
-%   sample CKKS parameters, sparse secrets left out, quantum tables
-%   removed and why, the libraries table, the ISO/IEC effort.
 % QUOTE (p. 10): "The estimated security of these parameter sets may be
 %   impacted by future advancements in cryptanalysis."
 % QUOTE (p. 10): "only a mild improvement over classical sieving even
@@ -521,7 +536,12 @@
 %   Table 5.7 (p. 17): N = 2^14, base prime 40, L = 7, log2(P) 120,
 %   scaling factor 38; Table 5.9 (p. 19) lists 17 libraries.
 % VERIFIED: full-text read; quoted at each use.
-% COUNTER: see app:basis and app:cca.
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25); scholar session tilkry-bg-f-cca, queries S1, S2 and
+%   C1 (Appendix D, 2026-12-25); scholar session tilkry-bg-f-params, queries S1,
+%   S2 and C1 (Appendix E, 2026-12-25) -- qualified on chosen-ciphertext security
+%   by ManulisNguyen2024 and YangYuSusilo2025, and on the ring structure of
+%   sparse secrets by HouEtAl2026; the text reports both.
 % DATE: 2026-12-25
 @article{Bossuat2024,
   author  = {Bossuat, Jean-Philippe and Cammarota, Rosario and Chillotti,
@@ -535,7 +555,7 @@
   journal = {IACR Communications in Cryptology},
   volume  = {1},
   number  = {4},
-  year    = {2024},
+  year    = {2025},
   doi     = {10.62056/anxra69p1},
 }
 
@@ -553,7 +573,8 @@
 %   associated public key"
 % VERIFIED: full-text read; the assumptions located in Chapters 1, 4 and
 %   11 and quoted at each use.
-% COUNTER: none needed for what the thesis itself assumed.
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- no record disputes what the thesis assumed.
 % DATE: 2026-12-25
 @phdthesis{Gentry2009Thesis,
   author = {Gentry, Craig},
@@ -577,7 +598,8 @@
 %   Shamir, and Adleman in their method of implementing public-key
 %   cryptosystems"
 % VERIFIED: full-text scan read (OCR text).
-% COUNTER: none needed for the origin of a question.
+% COUNTER: no counter-search run: the origin of a question, read in the paper
+%   itself -- not applicable.
 % DATE: 2026-12-25
 @incollection{RAD78,
   author    = {Rivest, Ronald L. and Adleman, Len and Dertouzos, Michael
@@ -613,7 +635,8 @@
 % QUOTE (p. 1011): "This is called the honest majority setting"
 % QUOTE (p. 870): "an isolated “enclave” enforced by the processor"
 % VERIFIED: full-text read.
-% COUNTER: none needed for textbook constructions.
+% COUNTER: no counter-search run: textbook constructions (settled mathematics)
+%   -- not applicable.
 % DATE: 2026-12-25
 @book{BonehShoup2023,
   author  = {Boneh, Dan and Shoup, Victor},
@@ -640,7 +663,9 @@
 %   obfuscation (for deterministic circuits) and one-way functions"
 % VERIFIED: abstract only (Web of Science record); corroborated by
 %   XiangEtAl2026, p. 2, which cites it for the same claim.
-% COUNTER: see app:basis.
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- no record contradicts it; the text reports it as
+%   one of the routes beside lattices.
 % DATE: 2026-12-25
 @inproceedings{CanettiEtAl2015,
   author    = {Canetti, Ran and Lin, Huijia and Tessaro, Stefano and
@@ -671,7 +696,9 @@
 %   additions"
 % VERIFIED: abstract only (Scopus record); corroborated by GupteEtAl2026,
 %   p. i.
-% COUNTER: see app:basis.
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- no record contradicts it; the text reports it as
+%   one of the routes beside lattices.
 % DATE: 2026-12-25
 @inproceedings{CorriganGibbsEtAl2025,
   author    = {Corrigan-Gibbs, Henry and Henzinger, Alexandra and Kalai,
@@ -705,7 +732,8 @@
 %   line."
 % VERIFIED: full text (version 3) read for the abstract, the statement on
 %   AI use and the introduction; the proofs were not checked here.
-% COUNTER: no assessment by others found as of 2026-12-25 (app:basis).
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- no assessment by others found as of 2026-12-25.
 % DATE: 2026-12-25
 @online{GupteEtAl2026,
   author  = {Gupte, Aparna and Ragavan, Seyoon and Vaikuntanathan, Vinod},
@@ -735,7 +763,8 @@
 %   quantum computers."
 % VERIFIED: full text read for the abstract, the AI statement and the
 %   introduction; the proofs were not checked here.
-% COUNTER: no assessment by others found as of 2026-12-25 (app:basis).
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- no assessment by others found as of 2026-12-25.
 % DATE: 2026-12-25
 @online{JainLu2026,
   author  = {Jain, Abhishek and Lu, George},
@@ -765,9 +794,10 @@
 %   secure indistinguishability obfuscation and one-way functions"
 % VERIFIED: full text read for the abstract and introduction; the proofs
 %   were not checked here.
-% COUNTER: the preprint itself gives polynomial-time attacks on some
-%   parameter choices of its assumption; no assessment by others found as
-%   of 2026-12-25 (app:basis).
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25) -- the preprint itself gives polynomial-time attacks
+%   on some parameter choices of its assumption; no assessment by others found as
+%   of 2026-12-25.
 % DATE: 2026-12-25
 @online{XiangEtAl2026,
   author  = {Xiang, Binwu and Pu, Sihang and Cui, Hongrui and Wu, Songyu},
@@ -806,10 +836,10 @@
 % QUOTE (slide 11): "This is just a start: much work still to be done"
 % VERIFIED: full text of the slides read; the paper itself not obtained,
 %   so the text says that the statements come from the slides.
-% COUNTER: tilkry-bg-f-basis C2 (counterexamples to circular security):
-%   found only schemes built as counterexamples (Rothblum2013,
-%   KoppulaWaters2016, AlamatiPeikert2016), none an attack on a scheme in
-%   use; the text reports them.
+% COUNTER: scholar session tilkry-bg-f-basis, query C2 (counterexamples to
+%   circular security, Appendix C) -- found only schemes built as counterexamples
+%   (Rothblum2013, KoppulaWaters2016, AlamatiPeikert2016), none an attack on a
+%   scheme in use; the text reports them.
 % DATE: 2026-12-25
 @misc{MV24Slides,
   author       = {Micciancio, Daniele and Vaikuntanathan, Vinod},
@@ -843,7 +873,7 @@
 %   using a black-box reduction."
 % VERIFIED: abstract only (from the search export; Springer answered HTTP
 %   503 on 2026-12-25); the text states only what the abstract says.
-% COUNTER: see MV24Slides: no attack on schemes in use is known.
+% COUNTER: see MV24Slides
 % DATE: 2026-12-25
 @inproceedings{Rothblum2013,
   author    = {Rothblum, Ron D.},
@@ -936,8 +966,10 @@
 %   compared to 2 15 or so for CKKS"
 % VERIFIED: full text of the TechRxiv version 4 read; page numbers are
 %   those printed in it.
-% COUNTER: the which-family advice is dated 2022 and the text says so;
-%   app:practice searches the newer benchmark literature.
+% COUNTER: scholar session tilkry-bg-f-practice, queries S1 to S5 and C1
+%   (Appendix F, 2026-12-25) -- the which-family advice is dated 2022 and the
+%   text says so; the newer benchmark of libraries (PETS 2023) also finds that
+%   the schemes differ in speed and use.
 % DATE: 2026-12-25
 @article{Marcolla2022,
   author  = {Marcolla, Chiara and Sucasas, Victor and Manzano, Marc and
@@ -973,8 +1005,8 @@
 %   fast bootstrapping is performed after every gate evaluation"
 % VERIFIED: full text of the HAL author version read; page numbers are
 %   those printed in it, not the journal's.
-% COUNTER: none sought: a primary report of the authors' own
-%   measurement, given with its hardware and date.
+% COUNTER: no counter-search run: a primary report of the authors' own
+%   measurement, given with its hardware and date -- not applicable.
 % DATE: 2026-12-25
 @article{CGGI2020,
   author  = {Chillotti, Ilaria and Gama, Nicolas and Georgieva, Mariya and
@@ -1006,8 +1038,8 @@
 % VERIFIED: abstract only (Scopus record in the session; Springer
 %   answered HTTP 503 on 2026-12-25); Bossuat2024 (full text, p. 8)
 %   describes the attack and the notion in the same terms.
-% COUNTER: the same session's C1 query (key recovery and decryption
-%   failures) found the later attacks, cited beside it.
+% COUNTER: scholar session tilkry-bg-f-cca, query C1 (key recovery, decryption
+%   failures; Appendix D) -- found the later attacks, cited beside it.
 % DATE: 2026-12-25
 @inproceedings{LiMicciancio2021,
   author    = {Li, Baiyu and Micciancio, Daniele},
@@ -1031,8 +1063,9 @@
 %   CKKS decryption suffices to achieve IND-CPAD security"
 % QUOTE (abstract): "nearly matching upper and lower bounds"
 % VERIFIED: abstract only (Springer answered HTTP 503 on 2026-12-25).
-% COUNTER: GuoEtAl2024 and BergamaschiEtAl2025 qualify it: flooding from
-%   average-case estimates fails, and provable flooding costs precision.
+% COUNTER: scholar session tilkry-bg-f-cca, query S2 (Appendix D) --
+%   GuoEtAl2024 and BergamaschiEtAl2025 qualify it: flooding from average-case
+%   estimates fails, and provable flooding costs precision.
 % DATE: 2026-12-25
 @inproceedings{LMSS2022,
   author    = {Li, Baiyu and Micciancio, Daniele and Schultz-Wu, Mark and
@@ -1084,8 +1117,9 @@
 %   the secret key using just one shared decryption output."
 % QUOTE (abstract): "We perform the proposed attacks on OpenFHE"
 % VERIFIED: abstract read in the session and in the fetched full text.
-% COUNTER: none found that refutes it; OpenFHENoiseFlooding documents
-%   the library's later changes.
+% COUNTER: none found that refutes it, searched: scholar session
+%   tilkry-bg-f-cca, queries S2 and C1 (Appendix D); OpenFHENoiseFlooding
+%   documents the library's later changes.
 % DATE: 2026-12-25
 @inproceedings{GuoEtAl2024,
   author    = {Guo, Qian and Nabokov, Denis and Suvanto, Elias and
@@ -1114,8 +1148,9 @@
 %   efficient non-adaptive indistinguishability and key-recovery attacks
 %   against all major exact FHE schemes."
 % VERIFIED: abstract only (OpenAlex record; the ACM copy not fetched).
-% COUNTER: see ChecriEtAl2024, which agrees; Bossuat2024 p. 8 gives the
-%   mitigation (negligible failure probability).
+% COUNTER: scholar session tilkry-bg-f-cca, queries S2 and C1 (Appendix D) --
+%   ChecriEtAl2024 agrees and ChoeEtAl2026 adds attacks; Bossuat2024 p. 8 gives
+%   the mitigation (negligible failure probability).
 % DATE: 2026-12-25
 @inproceedings{CheonEtAl2024,
   author    = {Cheon, Jung Hee and Choe, Hyeongmin and Passel{\`e}gue,
@@ -1173,13 +1208,14 @@
 %   (2026-12-03, "Noise flooding fix for noise degree > 1 (#1433)").
 % PICKED: the library's own documentation, dated by its history, for
 %   what the library does.
-% QUOTE: "which would shrink the flooding noise by another factor of
+% QUOTE (web page): "which would shrink the flooding noise by another factor of
 %   $\Delta$ and leave the decryption effectively unflooded"
-% QUOTE: "It first runs the computation on a fresh secret key-public key
+% QUOTE (web page): "It first runs the computation on a fresh secret key-public key
 %   pair, independent of the user's key pair"
 % VERIFIED: full text of the file read (as of commit 2b76a05384).
-% COUNTER: GuoEtAl2024 attacked flooding from estimated noise in OpenFHE;
-%   cited beside it.
+% COUNTER: scholar session tilkry-bg-f-cca, query S2 (Appendix D) --
+%   GuoEtAl2024 attacked flooding from estimated noise in OpenFHE; cited beside
+%   it.
 % DATE: 2026-12-25
 @online{OpenFHENoiseFlooding,
   author  = {{OpenFHE developers}},
@@ -1212,9 +1248,10 @@
 %   whereas Encoding Switching completes in 632 seconds"
 % VERIFIED: full-text read; journal pages 680-696, printed = PDF page +
 %   679.
-% COUNTER: the C1 query of the same session (limitations, too slow)
-%   returned studies with other workloads and numbers; none contradicts the
-%   order of magnitude; the numbers are dated to the study and machine.
+% COUNTER: scholar session tilkry-bg-f-practice, query C1 (limitations, too
+%   slow; Appendix F) -- returned studies with other workloads and numbers; none
+%   contradicts the order of magnitude; the numbers are dated to the study and
+%   machine.
 % DATE: 2026-12-25
 @article{XueEtAl2026,
   author  = {Xue, Jiaqi and Xin, Xin and Zhang, Wei and Zheng, Mengxin and
@@ -1244,15 +1281,15 @@
 % PICKED: the only maintained list of deployments found; it states its
 %   criterion and links its primary sources, which were checked where
 %   they answered (SwiftHE2024, AppleHE2024; Microsoft's blog answered 403).
-% QUOTE: "I will distinguish between cases where the deployed system does
+% QUOTE (web page): "I will distinguish between cases where the deployed system does
 %   “fully” homomorphic encryption (with bootstrapping), aka FHE, and
 %   “somewhat” homomorphic encryption, aka SHE (avoiding bootstrapping)"
-% QUOTE: "This was deployed in Edge as recently as 2021-01."
+% QUOTE (web page): "This was deployed in Edge as recently as 2021-01."
 % VERIFIED: full text of the page read (a blog by a practitioner, not
 %   refereed); the Apple entries checked against Apple's pages.
-% COUNTER: the S2 query returned many papers that call a prototype
-%   deployed; none was a production system missing from the list that we
-%   could verify.
+% COUNTER: scholar session tilkry-bg-f-practice, query S2 (deployment; Appendix
+%   F) -- returned many papers that call a prototype deployed; none was a
+%   production system missing from the list that we could verify.
 % DATE: 2026-12-25
 @online{KunFHEProduction,
   author  = {Kun, Jeremy},
@@ -1270,14 +1307,15 @@
 % FOUND-VIA: link in KunFHEProduction; fetched 2026-12-25 with curl -sL
 %   https://www.swift.org/blog/announcing-swift-homomorphic-encryption/
 % PICKED: the primary source, by the Apple team that built it.
-% QUOTE: "Live Caller ID Lookup uses homomorphic encryption to send an
+% QUOTE (web page): "Live Caller ID Lookup uses homomorphic encryption to send an
 %   encrypted query to a server that can provide information about a phone
 %   number without the server knowing the specific phone number in the
 %   request"
-% QUOTE: "The Swift implementation of homomorphic encryption implements
+% QUOTE (web page): "The Swift implementation of homomorphic encryption implements
 %   the Brakerski-Fan-Vercauteren (BFV) HE scheme"
 % VERIFIED: full text of the page read.
-% COUNTER: none sought: the vendor's description of its own feature.
+% COUNTER: no counter-search run: the vendor's description of its own feature
+%   -- not applicable.
 % DATE: 2026-12-25
 @online{SwiftHE2024,
   author  = {Boemer, Fabian and Tarbe, Karl and Rishi, Rehan},
@@ -1294,11 +1332,12 @@
 % FOUND-VIA: link in KunFHEProduction; fetched 2026-12-25 with curl -sL
 %   https://machinelearning.apple.com/research/homomorphic-encryption
 % PICKED: the primary source.
-% QUOTE: "We have implemented the Brakerski - Fan-Vercauteren (BFV) HE
+% QUOTE (web page): "We have implemented the Brakerski - Fan-Vercauteren (BFV) HE
 %   scheme"
-% QUOTE: "we use differential privacy (DP) with OHTTP relay"
+% QUOTE (web page): "we use differential privacy (DP) with OHTTP relay"
 % VERIFIED: full text of the page read.
-% COUNTER: none sought: the vendor's description of its own feature.
+% COUNTER: no counter-search run: the vendor's description of its own feature
+%   -- not applicable.
 % DATE: 2026-12-25
 @online{AppleHE2024,
   author  = {{Apple Machine Learning Research}},
@@ -1323,7 +1362,10 @@
 %   guarantees and protect the integrity of computation from malicious
 %   cloud adversaries"
 % VERIFIED: abstract only (session record); the IEEE copy not fetched.
-% COUNTER: see Halevi2017, pp. 3-4 and 41: FHE alone gives no integrity.
+% COUNTER: scholar session tilkry-bg-f-practice, queries S4 and S5 (Appendix F)
+%   -- the other combinations with trusted hardware and the constructions with
+%   proofs agree that integrity needs another mechanism, as Halevi2017 pp. 3-4
+%   and 41 says.
 % DATE: 2026-12-25
 @inproceedings{ChexMix2023,
   author    = {Natarajan, Deepika and Loveless, Andrew T. and Dai, Wei and
@@ -1360,9 +1402,10 @@
 %   al."
 % QUOTE (p. 4): "do not appear to affect this foundation"
 % VERIFIED: full-text, the abstract and the introduction (pp. 1-4) read.
-% COUNTER: the paper itself leaves open whether the barriers can be
-%   overcome for ring-LWE; the November 2026 preprint (see
-%   Anthropic2026Lattices) is a different algorithm, reported apart.
+% COUNTER: scholar session tilkry-bg-f-params, queries S1, S2 and C1 (Appendix
+%   E, 2026-12-25) -- the paper itself leaves open whether the barriers can be
+%   overcome for ring-LWE; the November 2026 preprint (Anthropic2026Lattices) is
+%   a different algorithm, reported apart.
 % DATE: 2026-12-25
 @inproceedings{CDPR2016,
   author    = {Cramer, Ronald and Ducas, L{\'e}o and Peikert, Chris and
@@ -1375,4 +1418,315 @@
   year      = {2016},
   pages     = {559--585},
   doi       = {10.1007/978-3-662-49896-5_20},
+}
+
+% === provenance: MahdaviEtAl2025 ===
+% CLAIM: A refereed paper of 2025 builds levelled homomorphic encryption
+%   over composite groups from factoring, which its authors say removes
+%   the circular security assumption; its security footnote leaves
+%   quantum factoring out.
+% FOUND-VIA: scholar search session tilkry-bg-f-basis, query
+%   'GRAFHEN OR "homomorphic encryption over composite groups"'
+%   --in title-abstract (see app:basis); full text by scholar-lock pdf
+%   fetch --text 10.1007/978-3-031-97260-7_2 on 2026-12-25 (the authors'
+%   LaTeX version of 11 May 2025, 27 pages; page numbers are that
+%   version's).
+% PICKED: the only refereed composite-group levelled scheme the search
+%   returned.
+% QUOTE (p. 1): "This paper introduces the first ℓ-leveled homomorphic
+%   encryption schemes over composite groups, based on factoring problem,
+%   that achieve both multiplicative and additive homomorphic properties."
+% QUOTE (p. 1): "removes the requirement for the circular security
+%   assumption"
+% QUOTE (p. 5, footnote 7): "Quantum algorithms for factoring, e.g., Shor
+%   algorithm, are not taken into account."
+% VERIFIED: full-text (authors' version); the claim is only what the
+%   authors write, not an assessment of the scheme.
+% COUNTER: forward citations on 2026-12-25 (OpenAlex
+%   works?filter=cites:W4412380278; Semantic Scholar
+%   paper/DOI:10.1007/978-3-031-97260-7_2/citations) and scholar session
+%   tilkry-bg-f-basis, queries S1, C1, S2 and C2 (Appendix C, 2026-12-25) -- 0
+%   citing works, and no analysis by others found.
+% DATE: 2026-12-25
+@inproceedings{MahdaviEtAl2025,
+  author    = {Mahdavi, Mahdi and Meamari, Ehsan and Heydari Beni, Emad and
+               Sheikhi Garjan, Maryam},
+  title     = {Leveled Homomorphic Encryption over Composite Groups},
+  booktitle = {Progress in Cryptology -- AFRICACRYPT 2025},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2025},
+  pages     = {25--50},
+  doi       = {10.1007/978-3-031-97260-7_2},
+}
+
+% === provenance: BrancoEtAl2025 ===
+% CLAIM: FHE has been built from a circular variant of the lattice
+%   isomorphism problem (TCC 2025), a lattice problem other than LWE.
+% FOUND-VIA: scholar search session tilkry-bg-f-params (see app:params);
+%   full text not obtained (Springer HTTP 503 on 2026-12-25).
+% PICKED: the refereed paper that names the construction.
+% QUOTE (abstract): "we show that the hardness of (a circular variant of)
+%   LIP implies the existence of a fully-homomorphic encryption scheme for
+%   all classical and quantum circuits"
+% VERIFIED: abstract only (session record); Crossref metadata.
+% COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
+%   (Appendix C, 2026-12-25); scholar session tilkry-bg-f-params, queries S1, S2
+%   and C1 (Appendix E, 2026-12-25) -- BennettEtAl2026 builds levelled FHE from
+%   LIP independently; no analysis by others found.
+% DATE: 2026-12-25
+@inproceedings{BrancoEtAl2025,
+  author    = {Branco, Pedro and Malavolta, Giulio and Maradni, Zayd},
+  title     = {Fully-Homomorphic Encryption from Lattice Isomorphism},
+  booktitle = {Theory of Cryptography -- TCC 2025},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2025},
+  pages     = {220--252},
+  doi       = {10.1007/978-3-032-12287-2_8},
+}
+
+% === provenance: BennettEtAl2026 ===
+% CLAIM: Levelled FHE has been built from the lattice isomorphism problem
+%   (CRYPTO 2026).
+% FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis);
+%   no open copy found by scholar-lock pdf fetch on 2026-12-25.
+% PICKED: the second, independent LIP construction.
+% QUOTE (abstract): "we show constructions of two powerful cryptographic
+%   primitives, identity-based encryption (IBE) and leveled fully
+%   homomorphic encryption (FHE). We then prove their security under the
+%   assumption that a suitable version of the Lattice Isomorphism Problem
+%   is hard."
+% VERIFIED: abstract only (session record); Crossref metadata.
+% COUNTER: see BrancoEtAl2025
+% DATE: 2026-12-25
+@inproceedings{BennettEtAl2026,
+  author    = {Bennett, Huck and Lai, Zhengnan and Stephens-Davidowitz,
+               Noah},
+  title     = {Advanced Cryptography from Lattice Isomorphism -- New
+               Constructions of {IBE} and {FHE}},
+  booktitle = {Advances in Cryptology -- CRYPTO 2026},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2026},
+  pages     = {446--476},
+  doi       = {10.1007/978-3-032-35367-2_15},
+}
+
+% === provenance: ManulisNguyen2024 ===
+% CLAIM: vCCA, defined for FHE in 2024, links evaluated ciphertexts to
+%   their inputs and is proved the strongest notion known to be
+%   achievable by FHE; the construction adds a SNARK.
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); no
+%   open copy found by scholar-lock pdf fetch on 2026-12-25.
+% PICKED: the refereed paper that defines the notion.
+% QUOTE (abstract): "we require that a ciphertext obtained by the use of
+%   homomorphic evaluation must be “linked” to the original input
+%   ciphertexts"
+% QUOTE (abstract): "We prove that vCCA security is the strongest notion
+%   known so far, that can be achieved by an FHE scheme; in particular,
+%   vCCA is strictly stronger than CCA1."
+% QUOTE (abstract): "extends it with a succinct non-interactive argument
+%   of knowledge (SNARK) to verifiably control the evaluation algorithm"
+% VERIFIED: abstract only (session record); Crossref metadata.
+% COUNTER: scholar session tilkry-bg-f-cca, queries S1, S2 and C1 (Appendix D,
+%   2026-12-25) -- YangYuSusilo2025 builds a notion beyond CCA1 from
+%   circular-secure LWE; neither reaches IND-CCA2, which Bossuat2024 p. 8 rules
+%   out.
+% DATE: 2026-12-25
+@inproceedings{ManulisNguyen2024,
+  author    = {Manulis, Mark and Nguyen, Jérôme},
+  title     = {Fully Homomorphic Encryption Beyond {IND-CCA1} Security:
+               Integrity Through Verifiability},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2024},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2024},
+  pages     = {63--93},
+  doi       = {10.1007/978-3-031-58723-8_3},
+}
+
+% === provenance: YangYuSusilo2025 ===
+% CLAIM: One-hop FHE from circular-secure LWE in the standard model meets
+%   a notion strictly stronger than CCA1, with a special succinct
+%   argument of ciphertext validity (CRYPTO 2025).
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); no
+%   open copy found by scholar-lock pdf fetch on 2026-12-25.
+% PICKED: the refereed construction from LWE alone.
+% QUOTE (abstract): "We construct (1-hop) fully homomorphic encryption
+%   (FHE) schemes with chosen-ciphertext (CCA) security from the learning
+%   with errors (LWE) assumption in the standard model. Security of our
+%   construction only relies on the circular-secure LWE"
+% QUOTE (abstract): "the scheme achieves a security notion that is
+%   strictly stronger than the CCA1 security"
+% QUOTE (abstract): "we design a special succinct argument to prove the
+%   validity of FHE ciphertexts"
+% VERIFIED: abstract only (session record); Crossref metadata.
+% COUNTER: see ManulisNguyen2024
+% DATE: 2026-12-25
+@inproceedings{YangYuSusilo2025,
+  author    = {Yang, Rupeng and Yu, Zuoxia and Susilo, Willy},
+  title     = {Fully Homomorphic Encryption with Chosen-Ciphertext Security
+               from {LWE}},
+  booktitle = {Advances in Cryptology -- CRYPTO 2025},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2025},
+  pages     = {371--405},
+  doi       = {10.1007/978-3-032-01881-6_12},
+}
+
+% === provenance: ChoeEtAl2026 ===
+% CLAIM: In November 2026 three new IND-CPA-D attacks on BFV and BGV with
+%   heuristic noise bounds were published; one recovers the key in
+%   OpenFHE in minutes to hours.
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); full
+%   text refused by the publisher (Cloudflare check) on 2026-12-25.
+% PICKED: the newest refereed attack on exact schemes in the session.
+% QUOTE (abstract): "This work presents three new attacks in this
+%   situation on the BFV and BGV FHE schemes, when their parameters are
+%   instantiated with heuristic assumptions commonly used to enable
+%   correctness."
+% QUOTE (abstract): "Notably, the second attack implemented in OpenFHE
+%   fully recovers the secret key in a few minutes to a few hours,
+%   depending on the parameters."
+% VERIFIED: abstract only (session record); Crossref metadata (published
+%   14 November 2026).
+% COUNTER: scholar session tilkry-bg-f-cca, queries S1, S2 and C1 (Appendix D,
+%   2026-12-25) -- no record contradicts it.
+% DATE: 2026-12-25
+@inproceedings{ChoeEtAl2026,
+  author    = {Choe, Hyeongmin and Kang, Min-Sik and Stehlé, Damien},
+  title     = {New {IND-CPA-D} Attacks on {BFV} and {BGV}},
+  booktitle = {Proceedings of the 2026 ACM SIGSAC Conference on Computer
+               and Communications Security},
+  publisher = {ACM},
+  year      = {2026},
+  pages     = {4732--4746},
+  doi       = {10.1145/3830454.3846665},
+}
+
+% === provenance: BendoukhaEtAl2025 ===
+% CLAIM: CPA-D attacks were turned into practical key recovery in
+%   federated learning with threshold FHE, by the aggregation server or
+%   a single worker (CSF 2025).
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); full
+%   text by scholar-lock pdf fetch --text 10.1109/csf64896.2025.00025 on
+%   2026-12-25 (HAL copy hal-05105133, submitted 10 June 2025).
+% PICKED: the refereed paper that moves the attack into an application.
+% QUOTE (HAL copy, p. 2): "our findings reveal substantial stealthy
+%   key-recovery threats from both the server and a single worker, with
+%   very limited impact on the FL training progression or final model
+%   quality"
+% QUOTE (HAL copy, p. 3): "to allow an adversary (which may be the
+%   aggregation server or a single worker) to practically recover the
+%   (global) secret key of the FHE scheme"
+% VERIFIED: full-text (authors' version on HAL).
+% COUNTER: scholar session tilkry-bg-f-cca, queries S1, S2 and C1 (Appendix D,
+%   2026-12-25) -- no record contradicts it.
+% DATE: 2026-12-25
+@inproceedings{BendoukhaEtAl2025,
+  author    = {Bendoukha, Adda-Akram and Sirdey, Renaud and Boudguiga, Aymen
+               and Kaaniche, Nesrine},
+  title     = {Unveiling the (in)Security of Threshold {FHE}-Based Federated
+               Learning: The Practical Impact of Recent {CPAD} Attacks},
+  booktitle = {2025 IEEE 38th Computer Security Foundations Symposium
+               (CSF)},
+  publisher = {IEEE},
+  year      = {2025},
+  pages     = {425--440},
+  doi       = {10.1109/csf64896.2025.00025},
+}
+
+% === provenance: HouEtAl2026 ===
+% CLAIM: Concrete-security estimates usually ignore the ring; a classical
+%   ring-aware hybrid attack (CRYPTO 2026) lowers concrete security of
+%   sparse RLWE parameter sets used in FHE by up to 14.2 bits compared
+%   with the corresponding LWE instance.
+% FOUND-VIA: scholar search session tilkry-bg-f-params (see app:params);
+%   full text from scholar's PDF cache (scholar-lock pdf fetch --text
+%   10.1007/978-3-032-35377-1_15 on 2026-12-25 found it there; Springer's
+%   version, 36 pages).
+% PICKED: the refereed attack that names FHE parameter sets.
+% QUOTE (p. 462): "when analyzing the concrete security of lattice-based
+%   schemes, these algebraic structures are usually not considered,
+%   given the absence of techniques to exploit them for accelerating known
+%   attacks"
+% QUOTE (p. 462): "For sparse RLWE parameter sets recently used in Fully
+%   Homomorphic Encryption (FHE), our evaluation reveals that our enhanced
+%   primal hybrid attack reduces concrete security by up to 14.2 bits
+%   compared to the corresponding LWE instance."
+% VERIFIED: full-text; the 14.2 bits are the authors' estimate.
+% COUNTER: scholar session tilkry-bg-f-params, queries S1, S2 and C1 (Appendix
+%   E, 2026-12-25) -- Bossuat2024 p. 2 (2024) knew no way to exploit the ring
+%   structure, which this paper qualifies for sparse secrets.
+% DATE: 2026-12-25
+@inproceedings{HouEtAl2026,
+  author    = {Hou, Jianhua and Jiang, Haodong and Ogilvie, Tabitha},
+  title     = {Careful with the Ring! Concrete Hardness Gaps Between {LWE}
+               and {MLWE}},
+  booktitle = {Advances in Cryptology -- CRYPTO 2026},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2026},
+  pages     = {462--497},
+  doi       = {10.1007/978-3-032-35377-1_15},
+}
+
+% === provenance: BernabeEtAl2026 ===
+% CLAIM: A systematic review of 2026 finds that verifying the inputs and
+%   the execution of FHE computations remains an open challenge.
+% FOUND-VIA: scholar search session tilkry-bg-f-practice (see
+%   app:practice); full text refused by the publisher (Cloudflare check)
+%   on 2026-12-25.
+% PICKED: the newest systematic review of verifiable FHE in the session.
+% QUOTE (abstract): "In particular, verifying that algorithm inputs are
+%   correct or that the intended algorithm was indeed executed remains an
+%   open challenge."
+% VERIFIED: abstract only (session record); Crossref metadata.
+% COUNTER: scholar session tilkry-bg-f-practice, queries S1 to S5 and C1
+%   (Appendix F, 2026-12-25) -- constructions of verifiable FHE exist (Argos,
+%   VERITAS, HELIOPOLIS, SNARK-based), which the review assesses.
+% DATE: 2026-12-25
+@article{BernabeEtAl2026,
+  author    = {Bernabé-Rodríguez, Julen and Lage Serrano, Oscar and
+               Astorga Burgo, Jasone and Jacob Taquet, Eduardo},
+  title     = {Systematic Review on Verifiable Fully Homomorphic
+               Encryption: Integrity, Proofs and Open Problems},
+  journal   = {ACM Computing Surveys},
+  volume    = {58},
+  number    = {11},
+  pages     = {1--27},
+  year      = {2026},
+  doi       = {10.1145/3797902},
+}
+
+% === provenance: ChaturvediEtAl2024 ===
+% CLAIM: A client that reacts to decryption errors acts as a ciphertext
+%   verification oracle for a malicious server, which recovers the full
+%   key of TFHE, FHEW, BFV and BGV (ESORICS 2024).
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); no
+%   open copy found by scholar-lock pdf fetch on 2026-12-25.
+% PICKED: the refereed attack that covers all four exact families.
+% QUOTE (abstract): "we demonstrate reaction-based full-key recovery
+%   attack on four state-of-the-art (R)LWE-based exact FHE schemes: TFHE,
+%   FHEW, B/FV, and BGV"
+% QUOTE (abstract): "a client pursuing FHE services from a malicious
+%   server can inadvertently act as a Ciphertext Verification Oracle (CVO)
+%   when it reacts due to decryption errors"
+% VERIFIED: abstract only (session record); Crossref metadata.
+% COUNTER: scholar session tilkry-bg-f-cca, queries S1, S2 and C1 (Appendix D,
+%   2026-12-25) -- no record contradicts it.
+% DATE: 2026-12-25
+@inproceedings{ChaturvediEtAl2024,
+  author    = {Chaturvedi, Bhuvnesh and Chakraborty, Anirban and
+               Chatterjee, Ayantika and Mukhopadhyay, Debdeep},
+  title     = {{\enquote{Ask and Thou Shall Receive}}: Reaction-Based Full
+               Key Recovery Attacks on {FHE}},
+  booktitle = {Computer Security -- ESORICS 2024},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2024},
+  pages     = {457--477},
+  doi       = {10.1007/978-3-031-70903-6_23},
 }

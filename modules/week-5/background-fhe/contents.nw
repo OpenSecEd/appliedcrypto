@@ -80,7 +80,8 @@ which rest on \ac{LWE}, the second\autocite[4--6]{Halevi2017}.
 Every scheme in use that computes without a bound on the depth uses
 Gentry's bootstrapping (\cref{sec:bootstrapping}), and bootstrapping
 publishes an encryption of the secret key.
-Peikert's survey of 2016 says it plainly: \textcquote[66]{Peikert2016Decade}{all
+Peikert's survey of 2016 says it plainly:
+\textcquote[66]{Peikert2016Decade}{all
 unbounded FHE schemes require an additional assumption of circular
 security for the scheme}.
 Whether \ac{LWE}-based schemes are circular secure is not known, and
@@ -94,8 +95,10 @@ obfuscation, which they describe as
 that does not rely on encryption with circular security}.
 
 \paragraph{FHE without lattices.}
-Until 2025, all known constructions were based on lattice problems of
-various kinds, as Peikert wrote in 2016\autocite[63]{Peikert2016Decade}.
+Peikert wrote in 2016, of \ac{FHE} and of attribute-based encryption, that
+\textcquote[63]{Peikert2016Decade}{\textins*{t}o date, the only known
+constructions of such objects are based on lattice problems of various
+kinds}.
 Halevi described in 2017 the other directions that had been tried,
 from multivariate polynomials, from codes and from groups, and wrote that
 \textcquote[38]{Halevi2017}{as of yet none of these directions have panned
@@ -108,6 +111,23 @@ And a refereed paper of 2025 builds somewhat homomorphic encryption, for
 polynomials of low degree only, from sparse learning parity with noise
 together with a linearly homomorphic scheme such as Paillier's, without
 lattices\autocite{CorriganGibbsEtAl2025}.
+Proposals from codes, from non-commutative rings and from groups have kept
+appearing in refereed venues, and \cref{app:basis} lists those that the
+search found.
+One of 2025 builds levelled homomorphic encryption over composite groups,
+\textcquote{MahdaviEtAl2025}{based on factoring problem}, and its authors
+write that it \textcquote{MahdaviEtAl2025}{removes the requirement for the
+circular security assumption}.
+It rests on factoring, and a footnote on its security says that
+\textcquote[5]{MahdaviEtAl2025}{\textins*{q}uantum algorithms for
+factoring, e.g., Shor algorithm, are not taken into account}.
+The search found no analysis of it by
+others, and on 25 December 2026 neither OpenAlex nor Semantic Scholar
+listed a work that cites it.
+And the lattice side has widened beyond \ac{LWE}: in 2025 and 2026 two
+groups built \ac{FHE} from the lattice isomorphism problem, one from
+\textcquote{BrancoEtAl2025}{a circular variant} of it and one in levelled
+form\autocite{BennettEtAl2026}.
 
 The newest part of the answer is from the last two weeks.
 Between 16 and 22 December 2026 three preprints appeared that claim
@@ -204,7 +224,7 @@ $(g^k, m h^k)$, where $h = g^x$ is the public key.
 Paillier encrypts $m\in\ZZ_n$ as $(n+1)^m u^n \bmod n^2$ for a random unit
 $u$\autocite[462, Exercise~11.13]{BonehShoup2023}.
 
-\begin{frame}[fragile]
+\begin{frame}[fragile,shrink=5]
   \begin{example}[Four schemes]\label{ex:four-code}
     A module with the keys and the three schemes:
 <<[[partial.py]]>>=
@@ -276,7 +296,7 @@ $(n+1)^{m\lambda} \equiv 1 + m\lambda n \pmod{n^2}$, which reveals
 $m\lambda$; the program checks the result.
 Boneh and Shoup use $(p-1)(q-1)/2$ in place of $\lambda$.
 
-\begin{frame}[fragile]
+\begin{frame}[fragile,shrink=15]
   \begin{example}[Paillier]
     Encryption takes a random unit $u$; decryption needs the factors:
 <<Paillier>>=
@@ -496,9 +516,9 @@ of depth two.
   \end{definition}
 \end{frame}
 
-The four schemes of \cref{ex:four-run} are additively or
-multiplicatively homomorphic, in this terminology, for circuits of XOR
-gates or of multiplications only.
+In this terminology the four schemes of \cref{ex:four-run} are
+additively or multiplicatively homomorphic: they evaluate circuits of XOR
+gates only, or of multiplications only.
 
 \subsection{Malleability and chosen ciphertexts}
 \label{sec:cca}
@@ -546,7 +566,8 @@ assert pa_dec(query) == bit
   \end{example}
 \end{frame}
 
-The guidelines of 2024 for the ISO/IEC effort say so: \blockcquote[8]{Bossuat2024}{It
+The guidelines of 2024 for the ISO/IEC effort say so:
+\blockcquote[8]{Bossuat2024}{It
 is well known that IND-CCA2 cannot be satisfied by any cryptosystem with
 homomorphic properties. For instance, in an additive encryption scheme,
 simply adding an encryption of 0 to the challenge ciphertext allows the
@@ -555,15 +576,27 @@ What remains are weaker notions.
 In the non-adaptive form, CCA1, the decryption oracle is available only
 before the challenge.
 \ac{FHE} schemes secure in that sense have been
-studied\autocite[8]{Bossuat2024}, and the same guidelines judge that, \textcquote[8]{Bossuat2024}{\textins*{w}hile
+studied\autocite[8]{Bossuat2024}, and the same guidelines judge that,
+\textcquote[8]{Bossuat2024}{\textins*{w}hile
 theoretically possible, achieving IND-CCA1-secure FHE is currently
 impractical}.
 One reason they give is structural: the schemes publish encrypted key
 material, such as keys for relinearisation and bootstrapping, and a
 decryption oracle that is asked about such a ciphertext reveals key
 material in plaintext\autocite[8]{Bossuat2024}.
-\ac{IND-CPA} has therefore been the standard notion for
-\ac{FHE}\autocite[8]{Bossuat2024}.
+\textcquote[8]{Bossuat2024}{For the above reasons, IND-CPA has
+historically been the standard security notion for FHE constructions}.
+Theory has gone past CCA1, though not to IND-CCA2.
+Manulis and Nguyen defined in 2024 a notion, vCCA, in which an evaluated
+ciphertext must be \enquote{linked} to the ciphertexts it was computed
+from, and proved it \textcquote{ManulisNguyen2024}{the strongest notion
+known so far, that can be achieved by an FHE scheme}.
+In 2025 Yang, Yu and Susilo built one-hop \ac{FHE} from \ac{LWE} that meets
+\textcquote{YangYuSusilo2025}{a security notion that is strictly stronger
+than the CCA1 security}, relying only on circular-secure \ac{LWE}.
+Both rest on succinct arguments: Manulis and Nguyen add a SNARK that
+controls the evaluation, Yang, Yu and Susilo a succinct argument that a
+ciphertext is valid\autocite{ManulisNguyen2024,YangYuSusilo2025}.
 \Cref{sec:ckks} gives a stronger notion than \ac{IND-CPA},
 IND-CPA\textsuperscript{D}, in which the attacker also sees decryptions of
 results whose messages it knows, and shows why it was needed.
@@ -613,7 +646,7 @@ What is wrong is that the server did no work.
 The result is as long as the circuit, and the key holder does all of the
 computing.
 
-\begin{frame}
+\begin{frame}[shrink=7]
   \begin{definition}[Homomorphic encryption scheme]\label{def:he}
     A scheme has four algorithms: $\mathsf{KeyGen}(1^\lambda, 1^\tau)$
     gives keys, where $\tau$ is a parameter for the class of circuits;
@@ -795,7 +828,7 @@ A public-key version adds to the message a random combination of
 and for homomorphic encryption the secret-key and public-key notions are
 essentially equivalent\autocite[10]{Halevi2017}.
 
-\begin{frame}[fragile]
+\begin{frame}[fragile,shrink=5]
   \begin{example}[A toy scheme from LWE]\label{ex:lwe}
     The module has six parts, defined in the frames that follow:
 <<[[lwe.py]]>>=
@@ -946,7 +979,8 @@ def mult(c1, c2, K, q):
 Multiplication switches from $\vect{s}\otimes\vect{s}$ back to $\vect{s}$.
 The two keys are not independent, so the security argument for $K$, that
 its columns are \ac{LWE} samples, does not apply as it stands.
-Peikert's survey says what is done instead: \textcquote[65]{Peikert2016Decade}{we
+Peikert's survey says what is done instead:
+\textcquote[65]{Peikert2016Decade}{we
 can simply make the \enquote{circular security} assumption that publishing
 \(K\) is safe, though this assumption is still not very well understood}.
 A levelled scheme can avoid it with a fresh key per level, switching from
@@ -954,7 +988,8 @@ $\vect{s}_i\otimes\vect{s}_i$ to $\vect{s}_{i+1}$; the toy uses one key
 for brevity.
 In the ring setting a product of two ciphertexts of two ring elements
 has three, and the standard calls the step that shrinks it
-\enquote{Key Switching} or \enquote{Relinearization}\autocite[9]{HEStandard2018}.
+\enquote{Key Switching} or
+\enquote{Relinearization}\autocite[9]{HEStandard2018}.
 
 \subsection{Spending the noise budget}
 
@@ -1116,10 +1151,10 @@ In the low-bit encoding the rounding must also keep each entry's residue
 modulo $t$, and with $q \equiv q' \equiv 1 \pmod t$ the message then
 survives; this variant is our own derivation, which the program checks.
 
-\begin{frame}[fragile]
+\begin{frame}[fragile,shrink=15]
   \begin{example}[Modulus switching]
-    Each entry goes to the integer nearest to $(q'/q)\,c_i$ with the same
-    residue modulo $t$:
+    Each entry $c_i$ becomes the integer that is nearest to
+    $(q'/q)\,c_i$ and has the same residue modulo $t$:
 <<modulus switching>>=
 def mod_switch(c, q, q2, t=2):
     """Scale c from modulus q down to q2, keeping c mod t.
@@ -1527,7 +1562,8 @@ optional, though still useful because smaller moduli make ciphertexts
 smaller and computation faster\autocite[66]{Peikert2016Decade}.
 The standard calls the two schemes \textcquote[6]{HEStandard2018}{very
 similar}, and the two encodings can be converted into each other when the
-plaintext modulus is prime to the ciphertext modulus\autocite[9]{HEStandard2018}.
+plaintext modulus is prime to the ciphertext
+modulus\autocite[9]{HEStandard2018}.
 
 \subsection{Batching: many numbers in one ciphertext}
 \label{sec:batching}
@@ -1747,9 +1783,11 @@ Gentry, Sahai and Waters changed what a ciphertext is.
 In Peikert's notation, an encryption of an integer $x$ is a matrix $A = xG
 - \bar{A}R$, where $\bar{A}$ is the public key and $R$ is short and
 random, so that $\vect{s}^{T}A \approx x \cdot \vect{s}^{T}G$: the secret
-key is an approximate eigenvector of the ciphertext\autocite[67]{Peikert2016Decade}.
+key is an approximate eigenvector of the
+ciphertext\autocite[67]{Peikert2016Decade}.
 Addition adds the matrices, and multiplication is $A_1 \cdot G^{-1}(A_2)$,
-with no tensor product and so no key switching\autocite[67--68]{Peikert2016Decade}.
+with no tensor product and so no key
+switching\autocite[67--68]{Peikert2016Decade}.
 NAND is $1 - x_1 x_2$, \textcquote[68]{Peikert2016Decade}{which is sufficient
 for expressing arbitrary computations}.
 The noise of the product is $R_1 G^{-1}(A_2) + x_1 R_2$, and
@@ -1975,7 +2013,7 @@ KSK = ks_key(z, s, Q, rng, t=1, bound=1)  # z under s: the key cycle
 A bit is encrypted at phase $\mu q/4$, so the sum of two bits has phase
 near $0$, $q/4$ or $q/2$, and a gate is a table on the phase of the sum.
 
-\begin{frame}[fragile]
+\begin{frame}[fragile,shrink=15]
   \begin{example}[Bits and tables]
     Each table entry is $Q/4$, the large scheme's encoding of $1$, or $0$:
 <<bits at phase [[mu q/4]]>>=
@@ -2122,7 +2160,8 @@ and there an error in the last digits is acceptable anyway.
 
 \begin{frame}
   \begin{exercise}\label{ex:approx}
-    How could the toy of \cref{sec:noise} compute with $3.25$ and $-1.5$
+    How could the toy of \only<article>{\cref{sec:noise}}%
+    \only<presentation>{the section on noise} compute with $3.25$ and $-1.5$
     instead of bits?
     What would multiplication do to your encoding, and what would it do
     to the noise?
@@ -2138,7 +2177,8 @@ during encryption is inserted as part of the approximation error that is
 inherently introduced during a computation over real-valued numbers}.
 A product of two phases has scale $\Delta^2$, and the rescaling procedure,
 which is modulus switching from $q_\ell$ to $q_{\ell-1} = q_\ell/\Delta$,
-divides the scale and the noise by $\Delta$ together\autocite[18]{Marcolla2022}.
+divides the scale and the noise by $\Delta$
+together\autocite[18]{Marcolla2022}.
 So the modulus is a ladder with one rung per multiplication, as for BGV in
 \cref{sec:modswitch}, but each rung now also keeps the precision.
 The real scheme encodes a vector of complex numbers in one ring element,
@@ -2295,7 +2335,8 @@ statistical security parameter and the number of
 decryptions\autocite{LMSS2022}.
 The run also shows the price: the largest error grows from about $4
 \cdot 10^{-6}$ to about $4 \cdot 10^{-3}$.
-Bergamaschi and others put the general case plainly: \textcquote{BergamaschiEtAl2025}{the
+Bergamaschi and others put the general case plainly:
+\textcquote{BergamaschiEtAl2025}{the
 variance required for provable security is very high, inducing a large
 loss in message precision}.
 
@@ -2330,6 +2371,15 @@ their basic form}.
 Bossuat and others summarise that for exact schemes the attack is
 mitigated by making the probability of decryption failure
 negligible\autocite[8]{Bossuat2024}.
+The attacks went on after that summary.
+In November 2026 Choe, Kang and Stehlé published three more against BFV
+and BGV \textcquote{ChoeEtAl2026}{when their parameters are instantiated
+with heuristic assumptions commonly used to enable correctness}; one of
+them, run against OpenFHE, \textcquote{ChoeEtAl2026}{fully recovers the
+secret key in a few minutes to a few hours, depending on the parameters}.
+In 2025 Bendoukha and others turned such attacks into a recovery of the
+key in federated learning with threshold \ac{FHE}, by the server or by a
+single worker\autocite{BendoukhaEtAl2025}.
 
 The libraries moved with the attacks.
 OpenFHE's documentation of noise flooding, first added in November
@@ -2339,7 +2389,8 @@ floods with discrete Gaussian noise of standard deviation $\sigma =
 \sqrt{12\tau}\,2^{s/2}\,\mathit{ct}.t$, for $\tau$ adversarial queries,
 $s$ bits of statistical security and the estimated ciphertext error
 $\mathit{ct}.t$\autocite{OpenFHENoiseFlooding}.
-In 2024, Bossuat and others note that OpenFHE \textcquote[18]{Bossuat2024}{automatically
+In 2024, Bossuat and others note that OpenFHE
+\textcquote[18]{Bossuat2024}{automatically
 adds \enquote{small} flooding noise on top of existing approximation error
 as a mitigation for the case when the decryption result may be
 accidentally shared}.
@@ -2508,6 +2559,15 @@ The standard of 2018 had left them out for the same kind of reason:
 sparse secrets is not well understood yet}.
 A parameter set with a sparse secret is therefore outside both tables, and
 its security is the library's own estimate.
+Estimates of concrete security usually leave the ring out: in the words
+of Hou, Jiang and Ogilvie, its algebraic structures
+\textcquote{HouEtAl2026}{are usually not considered, given the absence of
+techniques to exploit them}.
+At CRYPTO 2026 they gave a classical attack that does exploit them, and
+wrote that for \textcquote{HouEtAl2026}{sparse RLWE parameter
+sets recently used in Fully Homomorphic Encryption (FHE), our evaluation
+reveals that our enhanced primal hybrid attack reduces concrete security by
+up to 14.2 bits compared to the corresponding LWE instance}.
 
 \paragraph{The quantum question.}
 The standard of 2018 gave a second set of tables for attackers with a
@@ -2517,9 +2577,12 @@ Bossuat and others removed them in 2024, mainly because estimates of
 quantum sieving show \textcquote[10]{Bossuat2024}{only a mild improvement
 over classical sieving even when very optimistic assumptions are made}.
 They also wrote then that \textcquote[2]{Bossuat2024}{it is not known how
-to cryptanalytically exploit the algebraic structures of RLWE and GLWE}.
+to cryptanalytically exploit the algebraic structures of RLWE and GLWE}; for
+sparse secrets, the classical attack of Hou, Jiang and
+Ogilvie in the last paragraph has done so since.
 
-That changed in November 2026, when a quantum algorithm was published that
+For quantum attackers that changed in November 2026, when a quantum
+algorithm was published that
 solves module-\ac{LWE}, and some versions of ring-\ac{LWE}, much faster
 than was thought possible when the polynomials grow; for the sizes of
 ML-KEM and ML-DSA it is far slower than the known
@@ -2570,7 +2633,8 @@ words, \textcquote[682]{XueEtAl2026}{orders of magnitude
 slower (3-30 seconds per operation) but can amortize costs across thousands
 of SIMD slots}.
 One of their applications, the shortest paths between all nodes of a graph
-of 128 nodes, took 5\,432 seconds with TFHE and 632 seconds with a method that they call
+of 128 nodes, took 5\,432 seconds with TFHE and 632 seconds with a method that
+they call
 encoding switching, built on HElib\autocite[686 and 688]{XueEtAl2026}.
 And they observe what the cost does to the design of systems:
 \textcquote[682]{XueEtAl2026}{most implementations operate in leveled mode
@@ -2693,6 +2757,17 @@ computation was indeed carried out as expected}.
 Checking it is the separate problem of verifiable
 computation\autocite[41]{Halevi2017}, and systems that need it add another
 mechanism.
+A systematic review of 2026 found the problem still unsolved for
+\ac{FHE}: \textcquote{BernabeEtAl2026}{\textins*{v}erifying that algorithm
+inputs are correct or that the intended algorithm was indeed executed
+remains an open challenge}.
+A wrong answer is not the only risk.
+A client who reacts when a result fails to decrypt acts, in the words of
+Chaturvedi and others, as a \textcquote{ChaturvediEtAl2024}{Ciphertext
+Verification Oracle}, and in 2024 they used such reactions for a
+\textcquote{ChaturvediEtAl2024}{reaction-based
+full-key recovery attack on four state-of-the-art (R)LWE-based exact FHE
+schemes: TFHE, FHEW, B/FV, and BGV}.
 Chex-Mix, for example, combines homomorphic encryption for the client's
 data with trusted hardware, used among other things to
 \textcquote{ChexMix2023}{protect the integrity of computation from
@@ -2869,6 +2944,8 @@ asks for the result.
 \ac{IND-CPA} has therefore \textcquote[8]{Bossuat2024}{historically been
 the standard security} notion for \ac{FHE}, and a system must make sure that
 nobody can use the key holder as a decryption oracle (\cref{sec:cca}).
+Notions stronger than CCA1 have been met in theory since 2024, with
+succinct proofs attached to the ciphertexts.
 For CKKS even that is not enough, which is the next question.
 
 \paragraph{Why does CKKS leak the key, and BGV not?}

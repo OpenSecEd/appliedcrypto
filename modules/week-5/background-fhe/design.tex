@@ -40,21 +40,23 @@ granted here.
 \FheLOBasis*
 
 \paragraph{\enquote{Based on lattices} names several different problems.}
-\emph{Offered:} the table of constructions and their assumptions in
-\cref{sec:map}, where the construction varies and the question (what it
-rests on) stays the same.
-\emph{Possible to learn:} yes, since the rows can be compared.
+\emph{Offered:} the short answer and the paragraphs after it in
+\cref{sec:map}, where the construction varies (the schemes in use,
+Gentry's first scheme, the scheme over the integers, the preprints of
+2026) and the question, what it rests on, stays the same.
+\emph{Possible to learn:} in part: the cases can be compared, but they
+are told, not worked with.
 
 \paragraph{An unbounded computation needs more than a bounded one.}
-\emph{Offered:} the same table, where leveled and bootstrapped versions of
-one scheme differ only in the assumption of circular security; the
-argument comes in \cref{sec:bootstrapping}.
+\emph{Offered:} the short answer names circular security as the one
+assumption that unbounded use adds; the argument comes in
+\cref{sec:bootstrapping,sec:circular}.
 \emph{Possible to learn:} yes once bootstrapping is understood; in the map
 it is told.
 
 \paragraph{Whether other assumptions suffice is a dated question.}
 \emph{Offered:} the answer in \cref{sec:map}, with the date of the
-search.
+search, and the search itself in \cref{app:basis}.
 \emph{Possible to learn:} told; it is a fact about the literature.
 
 
@@ -74,15 +76,17 @@ shows them.
 \emph{Possible to learn:} yes.
 
 \paragraph{One operation is not enough, two are.}
-\emph{Offered:} a generalisation: several functions of bits (an adder, a
-comparison, a random truth table) written with addition and
-multiplication modulo two, and checked by a program.
+\emph{Offered:} a try-first question (\cref{ex:complete}), then a
+generalisation: several functions of bits (the carry of a two-bit
+addition, a comparison, a random truth table, and NAND) written with
+addition and multiplication modulo two, and checked by a program.
 \emph{Possible to learn:} yes; the completeness proof is short and given.
 
 \paragraph{Homomorphism and adaptive chosen-ciphertext security exclude
 each other.}
-\emph{Offered:} a try-first question on the challenge ciphertext of the
-\ac{IND-CCA} game, then the attack in three lines.
+\emph{Offered:} a try-first question that asks the reader to win the
+adaptive chosen-ciphertext game against Paillier (\cref{ex:ccagame}),
+then the attack, run by a program.
 It builds on the course's earlier treatment of malleability, which
 contrasts schemes with and without integrity.
 \emph{Possible to learn:} yes for the impossibility; what is known for
@@ -95,16 +99,18 @@ weaker notions is told.
 \FheLODefine*
 
 \paragraph{Correctness alone admits a useless scheme.}
-\emph{Offered:} a try-first question that asks for a scheme that is
-correct for every circuit and \ac{IND-CPA} secure, but useless; the
-answer is the trivial scheme, which compactness then excludes.
+\emph{Offered:} a try-first question (\cref{ex:trivial}) that asks for a
+scheme that is correct for every circuit and \ac{IND-CPA} secure, but
+useless; the answer is the trivial scheme, which compactness then
+excludes.
 \emph{Possible to learn:} yes: the reader constructs the counterexample.
 
 \paragraph{\ac{IND-CPA} security does not hide the circuit.}
-\emph{Offered:} in \cref{sec:noise}, the noise of two results that
-decrypt to the same bit but come from different circuits; the circuit
-varies, the message stays the same.
-\emph{Possible to learn:} yes.
+\emph{Offered:} in \cref{sec:noise}, the noise of a sum of $1024$
+terms beside that of a sum of four, which the reader has just measured;
+the circuit varies and the noise shows it.
+\emph{Possible to learn:} in part: the variation is in the run, but the
+conclusion, that the key holder can learn about the circuit, is told.
 
 
 \section{Noise (\cref{FheLONoise})}
@@ -119,20 +125,29 @@ noise only while it is small.}
 \emph{Possible to learn:} yes.
 
 \paragraph{Addition adds the noise, multiplication multiplies it.}
-\emph{Offered:} a contrast in one program: the same fresh ciphertexts
-combined by repeated addition and by repeated multiplication, with the
-noise printed after each step until decryption fails.
+\emph{Offered:} a try-first question (\cref{ex:noise-predict}) and a
+contrast in one program: a sum of $1024$ fresh ciphertexts and five
+squarings of one, with the noise printed, and then the squarings with a
+modulus of $40$ bits until decryption fails.
 \emph{Possible to learn:} yes.
 
 \paragraph{The depth of the circuit decides, not its size.}
-\emph{Offered:} a contrast: the same product of eight bits computed as a
-chain and as a tree; the function stays the same and the depth varies.
-A try-first question asks which of the two survives.
+\emph{Offered:} the same experiment: $1024$ additions cost little,
+four squarings exhaust the modulus.
+\emph{Possible to learn:} yes, though the depth is named in the text
+after the run rather than varied on its own.
+
+\paragraph{Modulus switching turns the noise budget into a ladder.}
+\emph{Offered:} a try-first question (\cref{ex:ladder}) and a contrast:
+the same tree of $64$ multiplications, with and without switching down
+the modulus after each level; the circuit stays the same and the ladder
+varies.
 \emph{Possible to learn:} yes.
 
 \paragraph{A product is encrypted under a different key.}
-\emph{Offered:} the tensor product and the key switching back, in the
-same program; told with the algebra, checked by the program.
+\emph{Offered:} a try-first question (\cref{ex:addmul}), then the tensor
+product and the key switching back in one program; told with the
+algebra, checked by the program.
 \emph{Possible to learn:} in part: the reader sees that it works and why
 the evaluation key is needed, but only one case.
 
@@ -144,10 +159,11 @@ the evaluation key is needed, but only one case.
 
 \paragraph{Bootstrapping evaluates decryption with an encrypted key, so
 the output's noise does not depend on the input's.}
-\emph{Offered:} a toy bootstrapping in \cref{sec:bootstrapping}: input
-ciphertexts with growing noise, output ciphertexts whose noise stays the
-same.
-The input's noise varies, the output's stays invariant.
+\emph{Offered:} a try-first question (\cref{ex:refresh}) in
+\cref{sec:bootstrapping}, and in \cref{sec:tfhe} a toy bootstrapped gate
+that runs $40$ NAND gates in a chain, each on the previous output, with
+the noise after every gate staying below the same bound.
+The number of gates before varies, the noise after stays invariant.
 \emph{Possible to learn:} yes, if the reader follows the program; the
 algebra of one step is given.
 
@@ -160,8 +176,10 @@ round it.
 
 \paragraph{Circular security is an assumption that \ac{IND-CPA} does not
 imply.}
-\emph{Offered:} the counterexamples in \cref{sec:circular}, dated, against
-the absence of attacks on the schemes in use.
+\emph{Offered:} a try-first question (\cref{ex:cycle}) on how to do
+without the assumption, then the counterexamples in \cref{sec:circular},
+dated, against the absence of attacks on the schemes in use, with the
+search of \cref{app:basis}.
 \emph{Possible to learn:} told; the reader can follow the shape of a
 counterexample but not derive it.
 
@@ -173,23 +191,27 @@ counterexample but not derive it.
 
 \paragraph{The families differ in where the message sits in the
 ciphertext and how the noise is kept down.}
-\emph{Offered:} a contrast in \cref{tab:families}: one row per family,
-with the encoding, the noise management and the natural computation.
-The toy programs of \cref{sec:noise,sec:secondgen,sec:ckks} each show one
-encoding.
+\emph{Offered:} a try-first question on where else the message could
+sit (\cref{ex:msb}); the toy programs of
+\cref{sec:noise,sec:secondgen,sec:tfhe,sec:ckks}, each with one encoding;
+a contrast in GSW, where only the order of the factors varies
+(\cref{ex:order}); and \cref{tab:families}, one row per family.
 \emph{Possible to learn:} in part: the encodings are shown, the
 comparison is told.
 
 \paragraph{Batching comes from the plaintext ring.}
-\emph{Offered:} a program in \cref{sec:secondgen} that multiplies two
-polynomials and gets the products of their slots.
+\emph{Offered:} a try-first question (\cref{ex:slots}) and a program in
+\cref{sec:batching} that multiplies two polynomials and gets the products
+of their slots.
 \emph{Possible to learn:} yes for the algebra.
 
 \paragraph{The choice of family follows from the computation.}
-\emph{Offered:} a generalisation: an exercise with several computations
-(a sum of many integers, a statistical model on real numbers, a
-comparison and a table look-up), each to be matched with a family.
-\emph{Possible to learn:} yes, after the contrast.
+\emph{Offered:} the summary of a survey of 2022 beside
+\cref{tab:families}, and the question \enquote{Which scheme should I
+use?} in \cref{sec:questions}.
+\emph{Possible to learn:} told.
+A student lecture would need an exercise that gives several computations
+to be matched with a family; the notes have none.
 
 
 \section{Approximate arithmetic (\cref{FheLOApprox})}
@@ -198,16 +220,18 @@ comparison and a table look-up), each to be matched with a family.
 \FheLOApprox*
 
 \paragraph{In CKKS the noise is part of the result.}
-\emph{Offered:} a toy approximate scheme in \cref{sec:ckks}, whose
-decryptions differ from the exact result by the noise.
+\emph{Offered:} a try-first question (\cref{ex:approx}) and a toy
+approximate scheme in \cref{sec:ckks}, whose decryptions differ from the
+exact result by the noise.
 \emph{Possible to learn:} yes.
 
 \paragraph{A decrypted result can give away the key.}
-\emph{Offered:} a try-first question, then a program that recovers the
-key from decrypted results; the contrast with an exact scheme, whose
-decryption rounds the noise away, is drawn in the text.
-\emph{Possible to learn:} yes for the attack; the security notion and
-what the libraries changed are told.
+\emph{Offered:} a try-first question (\cref{ex:leak}), then a program
+that recovers the key from decrypted results; the contrast with an exact
+scheme, whose decryption rounds the noise away, is drawn in the text,
+with the attacks on the exact schemes through decryption failures.
+\emph{Possible to learn:} yes for the attack; the security notion, the
+later attacks and what the libraries changed are told.
 
 
 \section{Parameters and the quantum question (\cref{FheLOParams})}
@@ -217,27 +241,36 @@ what the libraries changed are told.
 
 \paragraph{The circuit fixes the modulus, and the modulus fixes the
 dimension.}
-\emph{Offered:} the table of the community standard in
-\cref{sec:params}: the dimension varies with the largest modulus allowed
-at a fixed level of security.
-\emph{Possible to learn:} yes, from the table.
+\emph{Offered:} a try-first question (\cref{ex:depth}), a program that
+goes from the depth to the dimension, and \cref{tab:params}: the
+dimension varies with the largest modulus allowed at a fixed level of
+security, in the standard of 2018 and the guidelines of 2024.
+\emph{Possible to learn:} yes.
+
+\paragraph{The tables leave out what the libraries use.}
+\emph{Offered:} the paragraph on sparse secrets in \cref{sec:params},
+with the attack of 2026 that uses the ring.
+\emph{Possible to learn:} told.
 
 \paragraph{The quantum question is the question for learning with
 errors.}
 \emph{Offered:} the statement in \cref{sec:params}, in the wording of the
-course's evidence base.
+course's evidence base, with the search of \cref{app:params}, which found
+no assessment of the result of November 2026 for the parameters of
+\ac{FHE}.
 \emph{Possible to learn:} told.
 
 
 \section{Limits and practice (\cref{FheLOLimits})}
 \label{sec:design-limits}
 
-\FheLOLimits*
+{\sloppy\FheLOLimits*\par}
 
 \paragraph{Confidentiality is not integrity of the computation.}
-\emph{Offered:} a contrast in \cref{sec:limits}: the same request served
-by an honest server and by one that computes something else; the client
-cannot tell the two apart.
+\emph{Offered:} a try-first question (\cref{ex:server}) and a contrast
+in \cref{sec:limits}: the same tally of votes computed by an honest
+server and by one that computes something else; the client cannot tell
+the two apart.
 \emph{Possible to learn:} yes.
 
 \paragraph{The three techniques trust different parties.}
@@ -259,8 +292,7 @@ definitions), then what makes it possible (noise), then what makes it
 unbounded (bootstrapping), then the schemes, their security and their
 use.
 For a student lecture of 90 minutes, keep \cref{sec:map}, the contrast of
-the four partially homomorphic schemes, the noise program, the chain and
-the tree, the idea of bootstrapping and the table of families, and the
-limits.
+the four partially homomorphic schemes, the noise program, the ladder,
+the idea of bootstrapping and the table of families, and the limits.
 Drop first the key switching, GSW, the attack on CKKS and the parameter
 tables.
