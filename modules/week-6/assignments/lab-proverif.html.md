@@ -1,6 +1,6 @@
 ---
 name: 'MANDATORY Lab (19, 26/2): Introduction to ProVerif  (Karl and Jesper)  ON CAMPUS'
-regex: ^408760$
+regex: ^MANDATORY\ Lab\ \(19,\ 26/2\):\ Introduction\ to\ ProVerif\ \ \(Karl\ and\ Jesper\)\ \ ON\ CAMPUS$
 due_at: '2027-02-19T07:00:00Z'
 points_possible: 1.0
 assignment_group: ^LAB1$

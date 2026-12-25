@@ -1,6 +1,6 @@
 ---
 name: 'Optional: Cryptopals set 1'
-regex: ^408768$
+regex: ^Optional:\ Cryptopals\ set\ 1$
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 0.5
 assignment_group: ^LAB1$

@@ -1,6 +1,6 @@
 ---
 name: 'Video: How Signal [X3DH] Instant Messaging Protocol Works'
-regex: ^408777$
+regex: ^Video:\ How\ Signal\ \[X3DH\]\ Instant\ Messaging\ Protocol\ Works$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

@@ -1,6 +1,6 @@
 ---
 name: 'Mandatory: AES presentation'
-regex: ^408765$
+regex: ^Mandatory:\ AES\ presentation$
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 1.5
 assignment_group: ^LAB1$

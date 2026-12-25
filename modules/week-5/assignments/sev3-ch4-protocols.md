@@ -1,6 +1,6 @@
 ---
 name: SEv3 Ch 4 Protocols
-regex: ^408772$
+regex: ^SEv3\ Ch\ 4\ Protocols$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

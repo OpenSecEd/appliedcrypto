@@ -1,6 +1,6 @@
 ---
 name: 'Mandatory: Cryptanalysis of Ciphertexts'
-regex: ^408766$
+regex: ^Mandatory:\ Cryptanalysis\ of\ Ciphertexts$
 due_at: '2027-03-08T17:00:00Z'
 points_possible: 3.0
 assignment_group: ^LAB1$

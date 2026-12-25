@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 1: Overview of Cryptography'
-regex: ^408742$
+regex: ^HAC\ Ch\ 1:\ Overview\ of\ Cryptography$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

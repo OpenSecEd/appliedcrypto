@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 4: Public-Key Parameters'
-regex: ^408743$
+regex: ^HAC\ Ch\ 4:\ Public\-Key\ Parameters$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

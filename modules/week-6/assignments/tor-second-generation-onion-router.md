@@ -1,6 +1,6 @@
 ---
 name: 'Tor: The Second-Generation Onion Router'
-regex: ^408775$
+regex: ^Tor:\ The\ Second\-Generation\ Onion\ Router$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

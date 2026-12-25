@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 15: Patents and standards'
-regex: ^408741$
+regex: ^HAC\ Ch\ 15:\ Patents\ and\ standards$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

@@ -1,6 +1,6 @@
 ---
 name: MANDATORY Preparation for usability seminar
-regex: ^408762$
+regex: ^MANDATORY\ Preparation\ for\ usability\ seminar$
 due_at: '2027-01-27T18:00:00Z'
 points_possible: 1.0
 assignment_group: ^Mandatory\ prep$

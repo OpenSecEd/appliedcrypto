@@ -1,6 +1,6 @@
 ---
 name: 'MANDATORY Seminar (5/2): Impact considerations around crypto systems (Sonja)  ON CAMPUS'
-regex: ^408764$
+regex: ^MANDATORY\ Seminar\ \(5/2\):\ Impact\ considerations\ around\ crypto\ systems\ \(Sonja\)\ \ ON\ CAMPUS$
 points_possible: 1.0
 assignment_group: ^LAB1$
 published: true

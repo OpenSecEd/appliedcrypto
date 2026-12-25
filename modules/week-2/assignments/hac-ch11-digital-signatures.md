@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 11: Digital Signatures'
-regex: ^408737$
+regex: ^HAC\ Ch\ 11:\ Digital\ Signatures$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

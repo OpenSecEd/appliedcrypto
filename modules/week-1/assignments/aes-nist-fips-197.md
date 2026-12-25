@@ -1,6 +1,6 @@
 ---
 name: Advanced Encryption Standard, NIST FIPS 197-upd1
-regex: ^408733$
+regex: ^Advanced\ Encryption\ Standard,\ NIST\ FIPS\ 197\-upd1$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true
