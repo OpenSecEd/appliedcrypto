@@ -10,6 +10,14 @@ omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
 automatic_peer_reviews: false
+rubric:
+- description: Solved and explained
+  long_description: At least 80 % of the set is solved, and the student can
+    explain and run the code.
+  ratings:
+  - {description: Pass, points: 0.5}
+  - {description: Not yet, points: 0}
+use_rubric_for_grading: true
 modules:
 - module: '^Week 2 \('
   position: 12
