@@ -1,6 +1,6 @@
 ---
 name: The Double Ratchet Algorithm
-regex: ^408774$
+regex: ^The\ Double\ Ratchet\ Algorithm$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

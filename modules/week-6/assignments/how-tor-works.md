@@ -1,6 +1,6 @@
 ---
 name: How Tor Works
-regex: ^408749$
+regex: ^How\ Tor\ Works$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 10: Identification and Entity Authentication'
-regex: ^408736$
+regex: ^HAC\ Ch\ 10:\ Identification\ and\ Entity\ Authentication$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

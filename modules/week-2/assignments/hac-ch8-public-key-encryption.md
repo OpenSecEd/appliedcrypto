@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 8: Public-Key Encryption'
-regex: ^408747$
+regex: ^HAC\ Ch\ 8:\ Public\-Key\ Encryption$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

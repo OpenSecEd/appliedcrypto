@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 9: Hash Functions and Data Integrity'
-regex: ^408748$
+regex: ^HAC\ Ch\ 9:\ Hash\ Functions\ and\ Data\ Integrity$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

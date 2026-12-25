@@ -1,6 +1,6 @@
 ---
 name: SEv3 Ch 20 Advanced Cryptographic Engineering
-regex: ^408771$
+regex: ^SEv3\ Ch\ 20\ Advanced\ Cryptographic\ Engineering$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

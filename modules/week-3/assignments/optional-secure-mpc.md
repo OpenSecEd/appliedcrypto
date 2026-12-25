@@ -1,6 +1,6 @@
 ---
 name: 'Optional: Secure multi-party computation (C, B, A)'
-regex: ^408769$
+regex: ^Optional:\ Secure\ multi\-party\ computation\ \(C,\ B,\ A\)$
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 2
 assignment_group: ^LAB1$

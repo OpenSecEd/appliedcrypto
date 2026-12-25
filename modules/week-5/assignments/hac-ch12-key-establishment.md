@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 12: Key Establishment Protocols'
-regex: ^408738$
+regex: ^HAC\ Ch\ 12:\ Key\ Establishment\ Protocols$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

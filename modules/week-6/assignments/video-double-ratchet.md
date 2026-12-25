@@ -1,6 +1,6 @@
 ---
 name: 'Video: Double Ratchet Messaging Encryption'
-regex: ^408776$
+regex: ^Video:\ Double\ Ratchet\ Messaging\ Encryption$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

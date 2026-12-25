@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 13: Key Management Techniques'
-regex: ^408739$
+regex: ^HAC\ Ch\ 13:\ Key\ Management\ Techniques$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

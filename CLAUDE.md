@@ -104,6 +104,14 @@ MODULE_RE ?= Week 1          # Regex pattern for module matching
 - `assignments/*.md` - Assignment descriptions (pushed to Assignments)
 - `INL1Quiz-*.json` - Quiz definitions with questions (pushed to Quizzes)
 
+**Match by name, never by Canvas id.** The `regex:` in a page's or
+assignment's front matter is `^` plus the escaped title (Python
+`re.escape`) plus `$`, e.g. `^Optional:\ Cryptopals\ set\ 1$`. Canvas ids
+change when the material is copied to the next course round, so a file
+that matches on an id stops working there. To rename an item, push once
+with the old title in `regex:` and the new one in `name:`/`title:`, then
+change `regex:`.
+
 **Typical Workflow**:
 ```bash
 # Pull content from previous year's course

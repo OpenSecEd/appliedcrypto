@@ -1,6 +1,6 @@
 ---
 name: 'MANDATORY Seminar (29/1): usability (Sonja)  ON CAMPUS'
-regex: ^408763$
+regex: ^MANDATORY\ Seminar\ \(29/1\):\ usability\ \(Sonja\)\ \ ON\ CAMPUS$
 points_possible: 1.0
 assignment_group: ^LAB1$
 published: true
