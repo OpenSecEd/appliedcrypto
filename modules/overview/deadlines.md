@@ -53,7 +53,7 @@ All times are Stockholm time.
 | Mon 1/3 19:00 | Optional: Cryptopals set 1, set 2, ..., set 8 | LAB1, recommended |
 | Mon 1/3 19:00 | Optional: Side channels (C, B, A) | LAB1, recommended |
 | Mon 1/3 19:00 | Optional: Secure multi-party computation (C, B, A) | LAB1, recommended |
-| Mon 1/3 19:00 | Optional: Block modes with a library | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Authenticated encryption with a library | LAB1, recommended |
 | Mon 1/3 19:00 | Optional: Computational hardness | LAB1, recommended |
 | Mon 1/3 19:00 | Optional: Key derivation and TLS | LAB1, recommended |
 | Wed 3/3 19:00 | INL1Written Peer Review, feedback to your peer | INL1, strict |
