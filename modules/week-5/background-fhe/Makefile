@@ -58,6 +58,9 @@ EXAMPLES+=	examples/gsw.py
 EXAMPLES+=	examples/asym.py
 EXAMPLES+=	examples/boot.py
 EXAMPLES+=	examples/batch.py
+EXAMPLES+=	examples/ckks.py
+EXAMPLES+=	examples/params.py
+EXAMPLES+=	examples/limits.py
 
 contents.tex: contents.nw
 

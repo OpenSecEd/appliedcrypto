@@ -564,9 +564,9 @@ decryption oracle that is asked about such a ciphertext reveals key
 material in plaintext\autocite[8]{Bossuat2024}.
 \ac{IND-CPA} has therefore been the standard notion for
 \ac{FHE}\autocite[8]{Bossuat2024}.
-\Cref{sec:ckks} gives a notion between the two, \ac{IND-CPA}-D, in which
-the attacker also sees decryptions of results whose messages it knows,
-and shows why it was needed.
+\Cref{sec:ckks} gives a stronger notion than \ac{IND-CPA},
+IND-CPA\textsuperscript{D}, in which the attacker also sees decryptions of
+results whose messages it knows, and shows why it was needed.
 In the voting protocol, the same malleability is why each ciphertext
 comes with a proof of what it holds.
 
@@ -1876,6 +1876,7 @@ $\lambda$, and each NAND a product of two such
 matrices\autocite[37]{Halevi2017}.
 
 \subsection{FHEW and TFHE: bootstrapping after every gate}
+\label{sec:tfhe}
 
 \leavevmode\ltnote{%
   Relevant learning objectives: \cref{FheLOBootstrap},
@@ -2097,3 +2098,673 @@ best option for real numbers arithmetic}.
 
 The survey is from 2022, and the comparison of speed has moved since;
 \cref{sec:practice} gives dated numbers.
+
+\section{CKKS: approximate numbers, and what decryptions leak}
+\label{sec:ckks}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOApprox}
+  (\cref{sec:design-approx}).
+  \textbf{Variation pattern}: contrast, twice.
+  First, what happens to the noise: removed by the reduction modulo $t$
+  (BGV, \cref{sec:noise}) or kept as part of the result (CKKS).
+  Second, what the decryptor does with the result: keeps it, publishes
+  it, or publishes it with flooding noise, with the attack program
+  invariant.
+  \Cref{ex:leak} asks for the leak before \cref{ex:ckks-run} shows it.
+  The critical aspect is that a CKKS decryption is a function of the
+  key, which \ac{IND-CPA} does not model.
+}%
+The schemes so far compute exactly on integers modulo $t$: the noise sits
+below or above the message and decryption removes it.
+Applications in statistics and machine learning compute on real numbers,
+and there an error in the last digits is acceptable anyway.
+
+\begin{frame}
+  \begin{exercise}\label{ex:approx}
+    How could the toy of \cref{sec:noise} compute with $3.25$ and $-1.5$
+    instead of bits?
+    What would multiplication do to your encoding, and what would it do
+    to the noise?
+  \end{exercise}
+\end{frame}
+
+Cheon, Kim, Kim and Song's answer, CKKS, scales the number by a large
+factor $\Delta$, rounds, and puts it in the phase with no plaintext
+modulus at all: the phase is $\Delta x + e$, and decryption returns
+$x + e/\Delta$.
+In Marcolla and others' words, \textcquote[18]{Marcolla2022}{the error
+during encryption is inserted as part of the approximation error that is
+inherently introduced during a computation over real-valued numbers}.
+A product of two phases has scale $\Delta^2$, and the rescaling procedure,
+which is modulus switching from $q_\ell$ to $q_{\ell-1} = q_\ell/\Delta$,
+divides the scale and the noise by $\Delta$ together\autocite[18]{Marcolla2022}.
+So the modulus is a ladder with one rung per multiplication, as for BGV in
+\cref{sec:modswitch}, but each rung now also keeps the precision.
+The real scheme encodes a vector of complex numbers in one ring element,
+by evaluating it at the complex roots of $X^N + 1$\autocite[18]{Marcolla2022},
+the analogue of the slots of \cref{sec:batching}.
+The toy below encodes one real number in one plain \ac{LWE} ciphertext.
+
+\begin{frame}[fragile]
+  \begin{example}[CKKS in one slot]\label{ex:ckks}
+    The scale is $\Delta = 2^{20}$ and the modulus $q = 2^{60}$, room for
+    one multiplication:
+<<[[ckks.py]]>>=
+"""CKKS in one slot: approximate numbers, and what decryptions leak."""
+
+import random
+
+from lwe import encrypt, key_switch, keygen, ks_key, mod_switch, phase
+from lwe import tensor
+
+rng = random.Random(5)
+n, DELTA = 8, 2**20  # toy dimension and scale: no security at all
+q = 2**60  # room for one multiplication: q = DELTA^2 * 2^20
+s = keygen(n, rng)
+K = ks_key(tensor(s, s), s, q, rng, t=1)  # from s (x) s back to s
+
+
+def enc(x):
+    """Encrypt a real number x as phase round(DELTA x) + e."""
+    return encrypt(s, round(DELTA * x), q, rng, t=1, bound=4)
+
+
+def dec(c, mod):
+    """Return the phase divided by the scale: x plus a small error."""
+    return phase(s, c, mod) / DELTA
+
+
+def mul(c1, c2):
+    """Multiply, switch back to s, rescale by DELTA: mod q to q/DELTA."""
+    c = key_switch(K, tensor(c1, c2, q), q)
+    return mod_switch(c, q, q // DELTA, t=1)
+<<a product of approximate numbers>>
+<<recover the key from published decryptions>>
+@
+  \end{example}
+\end{frame}
+
+The first part of the run decrypts two fresh ciphertexts and their
+product.
+
+\begin{frame}[fragile]
+  \begin{example}[A product of approximate numbers]
+    The product is decrypted at the lower modulus $q/\Delta$:
+<<a product of approximate numbers>>=
+x1, x2 = 3.25, -1.5
+c1, c2 = enc(x1), enc(x2)
+print("decryptions:", dec(c1, q), dec(c2, q))
+print("product:    ", dec(mul(c1, c2), q // DELTA), "exact:", x1 * x2)
+@
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}\label{ex:leak}
+    The owner of the key decrypts the product and publishes the result,
+    $-4.875004768\dots$ instead of $-4.875$.
+    The server knows the ciphertext.
+    What has the owner given away?
+  \end{exercise}
+\end{frame}
+
+The published number times $\Delta$ is the whole phase $b + \langle
+\vect{a}, \vect{s}\rangle$, and the server knows $b$ and $\vect{a}$.
+So every published decryption is a linear equation in the secret key,
+and $n$ independent equations determine it.
+Li and Micciancio found this in 2021 and presented
+\textcquote{LiMicciancio2021}{passive attacks against CKKS}, which led
+\textcquote{LiMicciancio2021}{to complete key recovery with high
+probability and very modest running times}; they tested them against the
+libraries HEAAN, SEAL, HElib and PALISADE\autocite{LiMicciancio2021}.
+The attacker only encrypts and reads decryptions, which \ac{IND-CPA} does
+not model.
+Their new notion, IND-CPA\textsuperscript{D}, lets the adversary
+\textcquote[8]{Bossuat2024}{request decryptions of ciphertexts for which it
+knows the underlying message}.
+The notion \textcquote{CheonEtAl2024}{strengthens IND-CPA security by
+giving the attacker access to a decryption oracle for ciphertexts for which
+it should know the underlying plaintexts}.
+Unlike IND-CCA2, which no \ac{FHE} scheme can meet
+(\cref{sec:cca}), IND-CPA\textsuperscript{D} can be met, as the next
+paragraphs show.
+
+The countermeasure is to add noise before the result leaves the
+decryptor.
+Bossuat and others: \textcquote[8]{Bossuat2024}{\textins*{i}n the case of
+CKKS, the most common technique is noise flooding \textelp{}, which
+consists of adding a large noise in \(2^{\Omega(s)}\) to the message during
+the decryption step, effectively hiding the key-related information}, for a
+statistical security parameter $s$.
+Li, Micciancio, Schultz and Sorrell proved in 2022 that Gaussian noise of
+the right size gives IND-CPA\textsuperscript{D} security, with
+\textcquote{LMSS2022}{nearly matching upper and lower bounds} on that size.
+The second part of the run does the attack twice, once on exact
+decryptions and once with noise up to $2^{12}$ added to the phase.
+
+\begin{frame}[fragile]
+  \begin{example}[The key from published decryptions]\label{ex:ckks-run}
+    The attacker solves the linear system modulo $q = 2^{60}$, so a pivot
+    must be odd to be invertible:
+<<recover the key from published decryptions>>=
+def solve(rows, rhs, mod):
+    """Solve rows s = rhs modulo a power of two, by Gaussian elimination."""
+    rows = [list(r) + [y] for r, y in zip(rows, rhs)]
+    m = len(rows[0]) - 1
+    for col in range(m):
+        k = next(i for i in range(col, len(rows)) if rows[i][col] % 2)
+        rows[col], rows[k] = rows[k], rows[col]  # an odd, invertible pivot
+        inv = pow(rows[col][col], -1, mod)
+        rows[col] = [x * inv % mod for x in rows[col]]
+        for i in range(len(rows)):
+            if i != col and rows[i][col]:
+                f = rows[i][col]
+                rows[i] = [(x - f * y) % mod
+                           for x, y in zip(rows[i], rows[col])]
+    return [rows[i][m] - mod if rows[i][m] > mod // 2 else rows[i][m]
+            for i in range(m)]
+
+
+def attack(flood):
+    """Encrypt 4n random numbers, read their decryptions, solve for s."""
+    rows, rhs, lost = [], [], 0
+    for _ in range(4 * n):
+        x = rng.uniform(-1, 1)
+        c = enc(x)
+        out = dec(c, q) + rng.randint(-flood, flood) / DELTA  # published
+        lost = max(lost, abs(out - x))
+        rows.append(c[1:])  # b + <a, s> = round(DELTA out): linear in s
+        rhs.append((round(DELTA * out) - c[0]) % q)
+    return solve(rows, rhs, q) == s[1:], lost
+
+
+for flood in (0, 2**12):
+    found, lost = attack(flood)
+    print(f"flooding noise up to {flood:4}: key found {found},"
+          f" largest error {lost:.6f}")
+@
+    \runpython[showcommand, chdir]{examples/ckks.py}
+  \end{example}
+\end{frame}
+
+The flooding in the toy only stops plain linear algebra.
+Noise of that size would not stop an attacker with lattice reduction,
+which is why the provable countermeasure sets the noise from a
+statistical security parameter and the number of
+decryptions\autocite{LMSS2022}.
+The run also shows the price: the largest error grows from about $4
+\cdot 10^{-6}$ to about $4 \cdot 10^{-3}$.
+Bergamaschi and others put the general case plainly: \textcquote{BergamaschiEtAl2025}{the
+variance required for provable security is very high, inducing a large
+loss in message precision}.
+
+\begin{frame}
+  \begin{block}{What changed after 2021}
+    \begin{itemize}
+    \item 2021: key recovery from CKKS decryptions; the notion
+      IND-CPA\textsuperscript{D}.\autocite{LiMicciancio2021}
+    \item 2022: noise flooding proved enough, with bounds on its
+      size.\autocite{LMSS2022}
+    \item 2024: attacks on flooding with average-case noise estimates,
+      and on exact schemes through decryption
+      failures.\autocite{GuoEtAl2024,CheonEtAl2024,ChecriEtAl2024}
+    \item OpenFHE: flooding mode documented in 2022, a fix for
+      unrescaled results in December 2026.\autocite{OpenFHENoiseFlooding}
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The story did not end in 2022.
+Guo, Nabokov, Suvanto and Johansson showed in 2024 that flooding based on
+estimated rather than worst-case noise fails, and recovered the key from
+OpenFHE \textcquote{GuoEtAl2024}{using just one shared decryption
+output}.
+In the same year two groups showed that the exact schemes are not immune
+either: their implementations allow a noticeable probability of decryption
+failure, and failures leak the key, so
+\textcquote{CheonEtAl2024}{efficient non-adaptive indistinguishability and
+key-recovery attacks against all major exact FHE schemes} are possible,
+and BFV, BGV and TFHE \textcquote{ChecriEtAl2024}{are not CPAD secure in
+their basic form}.
+Bossuat and others summarise that for exact schemes the attack is
+mitigated by making the probability of decryption failure
+negligible\autocite[8]{Bossuat2024}.
+
+The libraries moved with the attacks.
+OpenFHE's documentation of noise flooding, first added in November
+2022, describes, as read on 25 December 2026, a mode in which the library
+first runs the computation on a fresh key to estimate the noise and then
+floods with discrete Gaussian noise of standard deviation $\sigma =
+\sqrt{12\tau}\,2^{s/2}\,\mathit{ct}.t$, for $\tau$ adversarial queries,
+$s$ bits of statistical security and the estimated ciphertext error
+$\mathit{ct}.t$\autocite{OpenFHENoiseFlooding}.
+In 2024, Bossuat and others note that OpenFHE \textcquote[18]{Bossuat2024}{automatically
+adds \enquote{small} flooding noise on top of existing approximation error
+as a mitigation for the case when the decryption result may be
+accidentally shared}.
+And on 3 December 2026 the same documentation gained a section on
+results that still carry a pending rescale, for which the earlier
+flooding \textcquote{OpenFHENoiseFlooding}{would shrink the flooding noise
+by another factor of \(\Delta\) and leave the decryption effectively
+unflooded}; decryption now rescales first and floods
+after\autocite{OpenFHENoiseFlooding}.
+For the lecture the lesson is short: with CKKS a decrypted result is a
+function of the key.
+Either it never leaves the key owner, or it is flooded with noise sized
+for the number of decryptions that will be shared.
+
+\section{Parameters, and the quantum question}
+\label{sec:params}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOParams}
+  (\cref{sec:design-params}).
+  \textbf{Variation pattern}: contrast, then generalisation.
+  In \cref{ex:params} the depth of the circuit varies while the level of
+  security and the distributions stay invariant, so that the reader sees
+  the dimension jump at the thresholds of \cref{tab:params}.
+  The two editions of the table then vary the estimator with the depth
+  invariant.
+  \Cref{ex:depth} asks for the consequence before the program shows it.
+}%
+The schemes of \cref{sec:secondgen,sec:ckks} have the same handful of
+parameters: the ring dimension $N$, the largest modulus $q$, the
+distributions of the secret and the noise, and for BGV and BFV the
+plaintext modulus.
+They are not free to choose one by one.
+
+\begin{frame}
+  \begin{exercise}\label{ex:depth}
+    A CKKS computation runs with depth 7 at 128 bits of security.
+    The analyst adds one more multiplication, and later three more.
+    What must change in the parameters, and what does each change cost?
+  \end{exercise}
+\end{frame}
+
+The depth fixes the modulus: each level of the ladder of
+\cref{sec:modswitch} is one prime of the modulus, so a deeper circuit needs a
+larger $q$.
+The modulus in turn fixes the dimension.
+With the noise and the secret fixed, a larger $q$ makes the noise
+relatively smaller and the \ac{LWE} problem easier, so a larger $q$ needs
+a larger $N$ for the same security.
+Bossuat and others tabulate, for each $N$, the largest $\log_2 q$ that
+reaches each level, estimated with the Lattice Estimator at its commit of
+27 August 2024\autocite[10]{Bossuat2024}; \cref{tab:params} gives their
+column for 128 bits and a ternary secret, beside the corresponding column
+of the community standard of 2018.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The largest modulus that 128 bits of security allow, for each ring
+    dimension, with a ternary secret and noise of standard deviation about
+    $3.2$: the modulus must stay below the bound, so a deeper circuit
+    needs a larger dimension.
+    The column of 2018 is from the community
+    standard\parencite[27, Table~1]{HEStandard2018}, that of 2024 from
+    Bossuat and others\parencite[12, Table~5.2]{Bossuat2024}, who
+    used a newer estimator and cost model.
+  }[tab:params]
+    \begin{tabular}{rrr}
+      \toprule
+      $N$ & $\log_2 q$, 2018 & $\log_2 q$, 2024 \\
+      \midrule
+      $2^{10}$ & 27 & 26 \\
+      $2^{11}$ & 54 & 53 \\
+      $2^{12}$ & 109 & 106 \\
+      $2^{13}$ & 218 & 214 \\
+      $2^{14}$ & 438 & 430 \\
+      $2^{15}$ & 881 & 868 \\
+      $2^{16}$ & & 1747 \\
+      $2^{17}$ & & 3523 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+The toy below turns a depth into a modulus with the sizes that Bossuat and
+others use in their sample parameters for CKKS at 128 bits: a base prime of
+40 bits, a scale of 38 bits per level and 120 bits of auxiliary modulus
+for key switching\autocite[17, Table~5.7]{Bossuat2024}.
+It is a toy: a library chooses the auxiliary modulus with the method of key
+switching, and checks more than the modulus.
+
+\begin{frame}[fragile]
+  \begin{example}[From the depth to the dimension]\label{ex:params}
+    The program looks up the smallest $N$ whose bound holds the modulus,
+    and the size of a fresh ciphertext, two ring elements:
+<<[[params.py]]>>=
+"""From the depth of a circuit to the ring dimension, for CKKS."""
+
+# Largest log2(q) at 128 bits, ternary secret: Bossuat and others,
+# Table 5.2 (2024), and the community standard, Table 1 (2018).
+MAX_LOGQ_2024 = {2**10: 26, 2**11: 53, 2**12: 106, 2**13: 214,
+                 2**14: 430, 2**15: 868, 2**16: 1747, 2**17: 3523}
+MAX_LOGQ_2018 = {2**10: 27, 2**11: 54, 2**12: 109, 2**13: 218,
+                 2**14: 438, 2**15: 881}
+BASE, SCALE, P = 40, 38, 120  # bits, as in their Table 5.7 for 128 bits
+
+
+def log_modulus(depth):
+    """Bits of PQ: a base prime, one scale per level, the key-switch P."""
+    return BASE + depth * SCALE + P
+
+
+def dimension(depth, table):
+    """The smallest N whose largest secure modulus holds the circuit."""
+    need = log_modulus(depth)
+    return min((N for N, q in table.items() if q >= need), default=None)
+
+
+def ciphertext_kib(depth, N):
+    """A fresh ciphertext: two ring elements mod Q = PQ / P, in KiB."""
+    return 2 * N * (log_modulus(depth) - P) / 8 / 1024
+
+
+assert dimension(7, MAX_LOGQ_2024) == 2**14  # their Table 5.7: N = 2^14
+for depth in (1, 4, 7, 8, 11, 20, 40, 80, 100):
+    N = dimension(depth, MAX_LOGQ_2024)
+    size = f"{ciphertext_kib(depth, N):6.0f} KiB" if N else "none fits"
+    print(f"depth {depth:3}: {log_modulus(depth):4} bits,"
+          f" N = {N or '-':6}, ciphertext {size}")
+print("2018 and 2024 for N = 2^14:", MAX_LOGQ_2018[2**14],
+      MAX_LOGQ_2024[2**14], "bits")
+@
+    \runpython[showcommand, chdir]{examples/params.py}
+  \end{example}
+\end{frame}
+
+So the answer to \cref{ex:depth} is a step function.
+Depth 7 just fits in $N = 2^{14}$, as in the sample parameters of Bossuat
+and others.
+One more level crosses the bound of 430 bits, the dimension doubles, a
+fresh ciphertext more than doubles in the run, and every operation works on
+twice as many coefficients.
+Three more levels, depth 11, cost nothing further in dimension: the next
+bound is at 868 bits.
+This is why the multiplicative depth, not the number of operations, is the
+figure that a designer of an \ac{FHE} application watches.
+
+The two columns of \cref{tab:params} differ by a few bits.
+The standard of 2018 used an earlier version of the estimator and another
+cost model\autocite[25]{HEStandard2018}, and Bossuat and others warn about
+their own numbers that
+\textcquote[10]{Bossuat2024}{\textins*{t}he estimated security of these
+parameter sets may be impacted by future advancements in
+cryptanalysis}.
+So a table of parameters is dated, like any estimate of an attack.
+
+\paragraph{Sparse secrets.}
+Both documents leave out one choice that libraries make.
+A secret with few non-zero coefficients makes bootstrapping cheaper, and
+\textcquote[7]{Bossuat2024}{many implementations of BFV, BGV, and CKKS
+bootstrapping use sparse secret keys}.
+But attacks exploit sparse secrets, the Lattice Estimator does not cover
+them, and so \textcquote[7]{Bossuat2024}{we have opted not to include
+parameter sets with sparse secrets in the current study}.
+The standard of 2018 had left them out for the same kind of reason:
+\textcquote[24]{HEStandard2018}{the security implications of using such
+sparse secrets is not well understood yet}.
+A parameter set with a sparse secret is therefore outside both tables, and
+its security is the library's own estimate.
+
+\paragraph{The quantum question.}
+The standard of 2018 gave a second set of tables for attackers with a
+quantum computer, estimated with a model of quantum
+sieving\autocite[27--28, Table~2]{HEStandard2018}.
+Bossuat and others removed them in 2024, mainly because estimates of
+quantum sieving show \textcquote[10]{Bossuat2024}{only a mild improvement
+over classical sieving even when very optimistic assumptions are made}.
+They also wrote then that \textcquote[2]{Bossuat2024}{it is not known how
+to cryptanalytically exploit the algebraic structures of RLWE and GLWE}.
+
+That changed in November 2026, when a quantum algorithm was published that
+solves module-\ac{LWE}, and some versions of ring-\ac{LWE}, much faster
+than was thought possible when the polynomials grow; for the sizes of
+ML-KEM and ML-DSA it is far slower than the known
+attacks\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
+The preprint, which is not refereed, itself places one scheme of this
+chapter in the range of its main theorem:
+\textcquote[76--77]{Anthropic2026Lattices}{\textins*{r}oughly speaking, in
+the parameter regime of the homomorphic encryption scheme of [BGV12,
+Section 4.4] from Ring-LWE over R, where q is much larger than n, the search
+problem lies in this range as n grows if the coefficients of the secret and
+of the error are independent and bounded}.
+Its statements are asymptotic, and they do not say what an attack costs
+at $N = 2^{16}$.
+The independent assessments of the result, by the Cryptography Incident
+Review Group, the designers of Kyber and Dilithium, and NIST, discuss ML-KEM
+and ML-DSA; none of the three mentions homomorphic encryption, as read on
+25 December 2026\autocite{CIRG2026Lattices,CRYSTALS2026Statement,%
+NISTStatement2026}.
+We found no assessment of what the result means for \ac{FHE} parameters
+(\cref{app:params}).
+Anthropic, which wrote the preprint, also makes the model that helped to
+write this chapter, so the chapter gives no assessment of its own.
+The honest answer for a lecture is that the quantum question for \ac{FHE}
+is the quantum question for ring-\ac{LWE}, and that for the parameters of
+\ac{FHE} it is open.
+
+
+\section{FHE in practice}
+\label{sec:practice}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOLimits}
+  (\cref{sec:design-limits}).
+  This section is told, not varied: dated numbers and names that the
+  teacher needs for questions in class.
+  It is short on purpose, since every number in it will age.
+}%
+Numbers on speed age fast, so each one here comes with its date and its
+hardware.
+In 2020 Chillotti and others bootstrapped one gate of TFHE in 13
+milliseconds on one core of a laptop processor (\cref{sec:tfhe}).
+In a study published in 2026, Xue and others compared three general
+methods on one thread of an AMD Ryzen Threadripper PRO 3955WX at
+2.2~GHz\autocite[686]{XueEtAl2026}.
+They put the gate bootstrapping of TFHE at around 10 to 20 milliseconds
+per gate\autocite[682]{XueEtAl2026}, and BGV or BFV bootstrapping, in their
+words, \textcquote[682]{XueEtAl2026}{orders of magnitude
+slower (3-30 seconds per operation) but can amortize costs across thousands
+of SIMD slots}.
+One of their applications, the shortest paths between all nodes of a graph
+of 128 nodes, took 5\,432 seconds with TFHE and 632 seconds with a method that they call
+encoding switching, built on HElib\autocite[686 and 688]{XueEtAl2026}.
+And they observe what the cost does to the design of systems:
+\textcquote[682]{XueEtAl2026}{most implementations operate in leveled mode
+with sufficiently large parameters to avoid bootstrapping entirely}.
+
+The deployed systems confirm that observation.
+Kun keeps a list of production systems that use \ac{FHE}, last edited on 4
+December 2026, which marks each one as fully homomorphic, with
+bootstrapping, or somewhat homomorphic, without\autocite{KunFHEProduction}.
+All three that it lists are somewhat homomorphic.
+Microsoft's password checker in the Edge browser compares a user's
+passwords with a database of leaked ones using BFV, and was deployed in
+Edge, in Kun's words, \textcquote{KunFHEProduction}{as recently as
+2021-01}; Microsoft's own description refused automated access, so this is
+from the list.
+Apple announced in July 2024 that the caller identification of iOS~18
+\textcquote{SwiftHE2024}{uses homomorphic encryption to send an encrypted
+query to a server that can provide information about a phone number
+without the server knowing the specific phone number in the request}, with
+BFV, and in October 2024 it described a visual search of photos that
+combines BFV with differential privacy\autocite{AppleHE2024}.
+
+Bossuat and others list seventeen open-source libraries in 2024; among the
+best known, OpenFHE implements BFV, BGV, CKKS and the bootstrapped schemes
+of \cref{sec:tfhe}, Microsoft SEAL implements BFV, BGV and CKKS, and
+TFHE-rs the scheme of Chillotti and others\autocite[19,
+Table~5.9]{Bossuat2024}.
+Standardisation began with the community group HomomorphicEncryption.org in
+2017, whose standard of 2018 gave the tables of \cref{sec:params}.
+In 2024 an \textcquote[2]{Bossuat2024}{ongoing effort to formally
+standardize FHE schemes by ISO/IEC} expected to include BFV, BGV, CKKS
+and the two bootstrapped schemes of \cref{sec:tfhe}\autocite[2]{Bossuat2024}.
+We could not check its state in December 2026: the web site of ISO answered
+our automated requests with a check for robots.
+
+
+\section{What FHE does not give}
+\label{sec:limits}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{FheLOLimits}
+  (\cref{sec:design-limits}).
+  \textbf{Variation pattern}: contrast.
+  In \cref{ex:cheat} the server varies, honest or cheating, while the
+  ciphertexts, the key and the client's view stay invariant.
+  \Cref{ex:server} asks what the client can check before the run shows
+  that it can check nothing.
+  The critical aspect is that confidentiality and correctness are
+  different properties, and \ac{FHE} gives only the first.
+  \Cref{tab:compare} then generalises over three techniques with the
+  question \enquote{whom must we trust, and for what} invariant.
+}%
+\ac{FHE} keeps the data secret from the party that computes on it.
+Everything else that a user of a cloud service may want has to come from
+somewhere else.
+
+\begin{frame}
+  \begin{exercise}\label{ex:server}
+    A client encrypts seven votes and asks a server to return the
+    encrypted tally.
+    The result decrypts, without error, to a plausible number.
+    What does that tell the client about what the server did?
+  \end{exercise}
+\end{frame}
+
+It tells the client nothing.
+The server holds ciphertexts that it can add in any combination, and every
+combination decrypts.
+The toy uses the plain \ac{LWE} scheme of \cref{sec:noise} with a plaintext
+modulus of 101, room for a tally; the cheating server counts the second
+ballot in place of the first.
+
+\begin{frame}[fragile]
+  \begin{example}[An honest and a cheating server]\label{ex:cheat}
+    Both servers return one ciphertext of the same form:
+<<[[limits.py]]>>=
+"""An honest and a cheating server: the client cannot tell them apart."""
+
+import random
+
+from lwe import add, decrypt, encrypt, keygen, phase
+
+rng = random.Random(7)
+n, q, T = 16, 2**20, 101  # toy sizes, and room for tallies up to 100
+s = keygen(n, rng)
+votes = [1, 0, 1, 1, 0, 1, 1]
+ballots = [encrypt(s, v, q, rng, t=T, bound=2) for v in votes]
+
+
+def honest(cs):
+    """Add every ballot."""
+    total = cs[0]
+    for c in cs[1:]:
+        total = add(total, c, q)
+    return total
+
+
+def cheating(cs):
+    """Count the second ballot in place of the first."""
+    return honest([cs[1]] + cs[1:])
+
+
+for name, server in (("honest", honest), ("cheating", cheating)):
+    c = server(ballots)
+    noise = (phase(s, c, q) - decrypt(s, c, q, t=T)) // T
+    print(f"{name:8}: tally {decrypt(s, c, q, t=T)}, noise {noise},"
+          f" {len(c)} numbers below {q}")
+    assert abs(noise) < q // (4 * T)  # both decrypt without error
+print("true tally:", sum(votes))
+@
+    \runpython[showcommand, chdir]{examples/limits.py}
+  \end{example}
+\end{frame}
+
+Both results have the same length, small noise and a plausible tally, and
+only one is right.
+Halevi states the general fact: homomorphic encryption
+\textcquote[3--4]{Halevi2017}{does not offer any way of checking that the
+computation was indeed carried out as expected}.
+Checking it is the separate problem of verifiable
+computation\autocite[41]{Halevi2017}, and systems that need it add another
+mechanism.
+Chex-Mix, for example, combines homomorphic encryption for the client's
+data with trusted hardware, used among other things to
+\textcquote{ChexMix2023}{protect the integrity of computation from
+malicious cloud adversaries}.
+The voting protocol of \cref{sec:partial} met the same principle from the
+other side: there each voter proves what a ballot holds, and here the
+server would have to prove what it computed.
+
+\paragraph{What the server still sees.}
+The server must know the circuit to evaluate it, so \ac{FHE} hides the data
+and not the function.
+The reverse protection, that the client learns nothing about the server's
+circuit beyond its output, is circuit privacy, which a scheme gets only
+with extra work such as the flooding of
+\cref{sec:ckks}\autocite[12 and 34]{Halevi2017}.
+A circuit also cannot jump to the one record that a query needs:
+\textcquote[40]{Halevi2017}{the table lookup function \(f_T(i) = T[i]\)
+cannot be evaluated for an encrypted index in its RAM complexity of
+\(O(1)\)}.
+So the server touches every record, which hides the access pattern, and the
+price is work linear in the size of the database.
+By our reading of the definitions, what stays visible is the shape of the
+computation: how many ciphertexts come in, which circuit runs, and how many
+results go out.
+
+\paragraph{Several keys.}
+In the basic setting \textcquote[3]{Halevi2017}{all inputs must be
+encrypted under the same key}, so data from several owners cannot be
+combined unless one party holds the key for all.
+Multikey schemes lift this: the cloud computes on data under several keys,
+and recovering the result \textcquote[41]{Halevi2017}{would then
+depend on all the parties cooperating, each bringing its corresponding
+secret key}.
+The known constructions have costs, such as a bound on the number of
+parties fixed at key generation or a common reference
+string\autocite[41]{Halevi2017}.
+
+\paragraph{Compared with secure computation and trusted hardware.}
+The question \enquote{whom must we trust, and for what} separates the three
+techniques that compute on private data, \cref{tab:compare}.
+In secure multiparty computation the service of a trusted party is
+distributed over several servers, so that the computation stays secure if
+only one or a few of them are compromised\autocite[998]{BonehShoup2023};
+the protocols of Boneh and Shoup assume, for example, an honest majority of
+three parties\autocite[1011]{BonehShoup2023}.
+Trusted hardware runs the computation in the clear inside
+\textcquote[870]{BonehShoup2023}{an isolated \enquote{enclave} enforced by
+the processor}.
+These are complements more than rivals, as Chex-Mix shows.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Whom each technique must trust: \ac{FHE} trusts only the key holder
+    with the data, but nobody checks the result; multiparty computation
+    trusts that not too many parties collude; trusted hardware trusts the
+    processor.
+    Sources: \parencite[3--4]{Halevi2017},
+    \parencite[870, 998 and 1011]{BonehShoup2023} and
+    \parencite{ChexMix2023}; the comparison is ours.
+  }[tab:compare]
+    \begin{tabular}{p{0.2\linewidth}p{0.22\linewidth}p{0.22\linewidth}%
+      p{0.22\linewidth}}
+      \toprule
+      & \ac{FHE} & Multiparty computation & Trusted hardware \\
+      \midrule
+      Data in the clear at & the key holder only & no single party &
+      the enclave \\
+      Secrecy rests on & a lattice assumption, and circular security
+      when bootstrapping & a bound on colluding parties & the processor \\
+      Correct result & not checked & with the protocol's checks & from the
+      enclave \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
