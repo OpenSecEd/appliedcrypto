@@ -22,6 +22,8 @@ ASSIGNMENTS += assignments/applied-hash-logging.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-4.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-5.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
+ASSIGNMENTS += assignments/optional-authenticated-encryption.md
+ASSIGNMENTS += assignments/optional-computational-hardness.md
 
 include ../module.mk
 
@@ -58,3 +60,5 @@ pull-assignments:
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Applied hash functions: Logging" > assignments/applied-hash-logging.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Applied hash functions: Logging" > assignments/applied-hash-logging.md
 	$(call pull_cryptopals_sets,4 5 6)
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "^Optional: Authenticated encryption with a library$$" > assignments/optional-authenticated-encryption.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "^Optional: Computational hardness$$" > assignments/optional-computational-hardness.md

@@ -1,0 +1,149 @@
+---
+name: 'Optional: Authenticated encryption with a library'
+regex: '^Optional: Authenticated encryption with a library$'
+due_at: '2027-03-01T18:00:00Z'
+points_possible: 0.5
+assignment_group: ^LAB1$
+published: false
+grading_type: points
+omit_from_final_grade: false
+allowed_attempts: -1
+peer_reviews: false
+automatic_peer_reviews: false
+modules:
+- module: '^Week 2 \('
+  position: 14
+---
+Use a crypto library for authenticated encryption with AES-GCM: find out
+what it protects you against and what it doesn't, what a reused nonce
+costs, and how AES-GCM-SIV ([RFC
+8452](https://www.rfc-editor.org/rfc/rfc8452)) differs. Then choose
+nonces for a real system with the NIST standard.
+
+**Predict first.** Before each run, write down what you expect to see.
+Then run it, and explain every difference between your prediction and
+the result. A wrong prediction is fine; the explanation is what counts.
+
+**Individual work.** You may discuss the lab with others, but do the
+work on your own.
+
+**Before you start.** This lab builds on Cryptopals sets 1--3: AES in ECB
+mode (set 1, challenge 7), CBC mode and padding (set 2, challenges 9 and
+10), and CTR mode and what a reused nonce does to it (set 3, challenges
+18--20). Do those sets too, if you haven't: each gives 0.5 points of its
+own.
+
+## Library calls you may use
+
+Use a maintained library for AES-GCM and AES-GCM-SIV. Do not implement
+a mode yourself. Any programming language is fine; the examples here are
+in Python, with [pyca/cryptography](https://cryptography.io/), version 42
+or later:
+
+- `AESGCM(key)` and `AESGCMSIV(key)`, with `encrypt` and `decrypt`;
+- `os.urandom` for keys and nonces.
+
+If your library has no AES-GCM-SIV, do the GCM-SIV parts (in getting
+started and task 2) in Python. Everything else (packets, XOR,
+comparisons, the receiver's checks) is your own code. Find out from the
+library's documentation how long the nonce is, where the tag ends up,
+how to pass associated data, and how a failed check is reported.
+
+## The messages
+
+Use one random 128-bit key for the whole lab, and these messages (ASCII):
+
+```
+M  = ATTACK AT DAWN!!ATTACK AT DAWN!!PAY BOB 100 SEK
+M1 = ATTACK AT DAWN!!PAY BOB 100 SEK
+M2 = ATTACK AT DAWN!!PAY EVE 900 SEK
+```
+
+In task 1 the sender sends three packets. Each packet is a fresh nonce,
+a header sent in clear, and the ciphertext with its tag. The headers are
+`to:bob;seq:1`, `to:bob;seq:2` and `to:bob;seq:3`, and the messages
+`PAY BOB 100 SEK`, `PAY BOB 200 SEK` and `PAY BOB 300 SEK`.
+
+## Tasks
+
+**Getting started.** Encrypt M with GCM and with GCM-SIV, with a fresh
+nonce. For each, record how many bytes you must send in total and what
+they are.
+
+1. **What does GCM protect you against?** Write three receivers that
+   decrypt with the library:
+
+   - R1: the sender passes the header as associated data, and the
+     receiver only calls the library's decrypt;
+   - R2: the sender sends the header in clear but doesn't pass it as
+     associated data, and the receiver only calls decrypt;
+   - R3: as R1, but the receiver also checks that each sequence number
+     is one more than the one before.
+
+   As the attacker, do each of the following against each receiver:
+   (a) flip a bit of the ciphertext of packet 1; (b) change its header to
+   `to:bob;seq:9`; (c) put the header of packet 2 on packet 1; (d) cut
+   off the last byte of packet 1; (e) change its nonce; (f) send packet 1
+   twice; (g) send packet 2 before packet 1; (h) drop packet 2; (i) drop
+   packet 3. Record what each receiver accepts and reads. Which of
+   (a)--(i) does each receiver detect, and why?
+2. **Nonce reuse: GCM against GCM-SIV.** In each of the two modes,
+   encrypt M1 and M2 with the same nonce. Compare the XOR of the two
+   ciphertexts with M1 XOR M2. What can you learn about M2 from the
+   ciphertexts and M1? Then encrypt M1 twice with the same nonce, and
+   twice with different nonces. Are the ciphertexts equal?
+3. **Choose nonces.** 1000 sensors share one AES-GCM key, and each sends
+   one message per second. Use [NIST SP
+   800-38D](https://doi.org/10.6028/NIST.SP.800-38D), sections 8 and 9.1,
+   and appendix A, and [RFC 8452](https://www.rfc-editor.org/rfc/rfc8452),
+   section 9. (a) With random 96-bit nonces, after how long do you reach
+   the limit in section 8.3, and what must you do then? (b) With the
+   deterministic construction, what goes in the fixed field and the
+   invocation field, and what must a sensor keep when it loses power?
+   (c) What more than what you saw in task 2 does a reused nonce cost in
+   GCM? (d) A colleague says: "Let's use AES-GCM-SIV with a fixed nonce,
+   then we need no counter." What do you answer? Answer each in a few
+   sentences.
+
+## What to upload
+
+A pdf with one table for getting started and one for each of tasks 1
+and 2: a row per case, with your prediction, the result of your run and
+a one-line explanation. Below each table, explain any difference between
+prediction and result that one line can't. Then your answers to task 3.
+Add your code, in the pdf or as a zip file. During the presentation you
+should be able to run your code, since the TA may ask you to.
+
+**To pass (0.5 points):** all tasks done, with the predictions written
+before the runs, and you can run your code and explain each result
+correctly when you present it to a TA, in a lab session or in a
+presentation slot booked in the Canvas calendar.
+
+You get points for both this lab and the Cryptopals sets. Where a task
+touches a challenge, it builds on it: task 2 uses the effect of a reused
+nonce from set 3 only as the baseline for GCM-SIV, and in task 3(c) you
+read about the attack that set 8 has you implement (challenge 63).
+
+**Deadline:** the deadline is recommended, not enforced. You can also
+present or submit later, at the latest in Lab Week in June.
+
+**Use of AI:** The purpose is that you predict, run and explain the
+effects yourself, and find out from the library's documentation and the
+standards how to use the modes. Your predictions, your code for the
+experiments and your explanations must be your own, not written by AI
+or by someone else, and AI code completion (such as Copilot) must be
+turned off for that code. Before you have predicted and run an
+experiment, don't ask an AI anything about its effect. After the run,
+you may let an AI quiz you on your results, and ask it about the
+library's interface and about the modes in general, but not to explain
+your results: the explanations in your report are your own. If you are
+stuck, you may ask an AI for a hint, as you would ask a TA. At the
+presentation you explain and run your solution without AI. See [Use of
+generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use
+an AI agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md)
+in your working folder; it tells the agent these rules. From a terminal:
+
+```
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md
+```
