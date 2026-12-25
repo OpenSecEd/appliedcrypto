@@ -20,7 +20,9 @@ textbook, a survey, a standard or the paper that introduced them, which
 was opened and read at the page cited; its entry in the bibliography
 quotes the passage.
 Every number in a worked example comes from a program that the build
-runs, and the program asserts what the text says about it.
+runs; the programs assert the main claims made about them (correct
+decryptions, recovered keys, slot products), and the text reads the rest
+from the printed run.
 Statements about the state of the world (what has been built, broken,
 deployed or standardised, what is believed, and dates) rest on searches
 in both directions, one chapter of this appendix for each cluster of
@@ -174,7 +176,7 @@ topic and 9 had no abstract; of the sample of 30, two were kept.
 \paragraph{Lattices.}
 No record in tier~1 or the sample reports a scheme from another problem
 that is in use.
-The integer family of \cref{sec:secondgen} reduces to lattices in the
+The integer family of \cref{sec:map} reduces to lattices in the
 other direction: the records of Chen and Nguyen and of Cohn and Heninger
 give lattice algorithms for approximate common divisors, and the first
 broke the published challenge parameters of that family.
@@ -483,7 +485,8 @@ abstract; of the sample of 30, three were kept.
 
 \paragraph{The tables.}
 The guidelines of 2024 and the tools for choosing parameters of 2024
-and 2027 support the chapter's account of how parameters are chosen; the study
+and 2027 (a volume of the Journal of Cryptology for 2027, published online
+in 2026) support the chapter's account of how parameters are chosen; the study
 of Curtis and Player of 2019 supports its statement that bootstrapping
 in the libraries uses sparse secrets, which the tables do not cover.
 
@@ -513,11 +516,19 @@ The three assessments of the result that the course's evidence base
 records discuss ML-KEM and ML-DSA and do not mention homomorphic
 encryption\autocite{CIRG2026Lattices,CRYSTALS2026Statement,%
 NISTStatement2026}.
+One sentence of the Cryptography Incident Review Group bears on the
+question all the same: a note says that the speed-up applies as the
+degree of the ring grows, while ML-KEM and ML-DSA keep the degree at 256
+and grow the rank\autocite[n.~3]{CIRG2026Lattices}.
+The ring-\ac{LWE} schemes of \ac{FHE} grow the degree; the note does not
+discuss them, and it gives no cost at their sizes.
 The preprint itself places the regime of BGV over ring-\ac{LWE} within
 its main theorem as the dimension grows, without a concrete
 cost\autocite[76--77]{Anthropic2026Lattices}.
-Anthropic, which wrote the preprint, also makes the model that wrote
-this appendix, so the chapter takes no position of its own.
+The result comes from Anthropic, which makes the model that wrote this
+appendix; its importance is therefore cited from the designers of Kyber
+and Dilithium, NIST and independent cryptographers, and the chapter takes
+no position of its own.
 A construction of \ac{FHE} from lattice isomorphism\autocite{BrancoEtAl2025}
 was also in tier~1 and is reported in \cref{app:basis}.
 
@@ -535,8 +546,11 @@ The literature agrees with the chapter on how parameters are chosen and
 on the gap left by sparse secrets, which the attack of CRYPTO 2026 has
 made wider.
 As of 25 December 2026 no source that we found assesses what the quantum
-algorithm of November 2026 means for the parameters of \ac{FHE}, and the
-chapter says so without an assessment of its own.
+algorithm of November 2026 means for the parameters of \ac{FHE}; one note
+of the Cryptography Incident Review Group names the property in which
+they differ from ML-KEM, the degree of the ring, without drawing a
+conclusion for them, and the chapter says so without an assessment of its
+own.
 
 \section{Future work}
 

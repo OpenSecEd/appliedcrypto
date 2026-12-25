@@ -18,6 +18,12 @@
   maxbibnames=99,
 ]{biblatex}
 \addbibresource{ltnotes.bib}
+% A citation in a narrow side caption, without the URL and the note (where
+% Halevi2017 keeps its URL): a long URL there is stretched into spaced
+% fragments.  The margin notes and the bibliography keep both.  Robust,
+% since captions move.
+\newrobustcmd{\parencitenourl}[2][]{%
+  \AtNextCitekey{\clearfield{url}\clearfield{note}}\parencite[#1]{#2}}
 
 \usepackage[all]{foreign}
 \renewcommand{\foreignfullfont}{}

@@ -39,8 +39,8 @@ The first scheme for all functions came from Gentry in
       sparse subset sum problem and circular security.
     \item Unbounded FHE in use needs one assumption more than the
       encryption itself: circular security.
-    \item In December 2026 three unrefereed preprints claim FHE without
-      lattices, with impractical parameters.
+    \item In December 2026 three unrefereed preprints claim FHE, or
+      levelled FHE, without lattices, with impractical parameters.
     \end{itemize}
   \end{block}
 \end{frame}
@@ -52,7 +52,7 @@ and CGGI, and state that \textcquote[2]{Bossuat2024}{\textins*{t}hese FHE
 schemes are based on well-known variants of the Learning With Errors (LWE)
 problem}, among them ring-\ac{LWE} and its module form.
 DM is the scheme known as FHEW, and CGGI the one known as
-TFHE\autocite[2]{Bossuat2024}.
+TFHE\autocite[14--16]{Marcolla2022}.
 These are the names of \cref{sec:secondgen,sec:ckks}.
 So the libraries and the standard work under the same assumption as
 ML-KEM, and the chapter on post-quantum cryptography covers that
@@ -66,15 +66,16 @@ Its basic, somewhat homomorphic, scheme is secure if the
 \enquote{ideal coset problem} is hard\autocite[4]{Gentry2009Thesis}.
 To make the scheme bootstrappable, Gentry put a hint about the secret key
 in the public key, which is secure if a sparse subset sum problem is
-hard\autocite[16 and 104]{Gentry2009Thesis}.
+hard\autocite[16, 104]{Gentry2009Thesis}.
 And to get a scheme whose keys do not grow with the depth of the
 computation, he assumed that one can safely encrypt the secret key under
 its own public key: circular security\autocite[43]{Gentry2009Thesis}.
 A scheme over the integers, by van Dijk, Gentry, Halevi and
 Vaikuntanathan, followed in 2010; its security rests on the approximate
 greatest common divisor problem\autocite[5]{Halevi2017}.
-Halevi calls these the first generation, and the schemes of 2011 onwards,
-which rest on \ac{LWE}, the second\autocite[4--6]{Halevi2017}.
+Halevi calls these the first generation; the second began in 2011 with
+the works of Brakerski and others and rests on \ac{LWE}, and a third
+began in 2013 with the GSW scheme\autocite[4--6]{Halevi2017}.
 
 \paragraph{What unbounded schemes need.}
 Every scheme in use that computes without a bound on the depth uses
@@ -83,11 +84,13 @@ publishes an encryption of the secret key.
 Peikert's survey of 2016 says it plainly:
 \textcquote[66]{Peikert2016Decade}{all
 unbounded FHE schemes require an additional assumption of circular
-security for the scheme}.
+security for the secret key}.
 Whether \ac{LWE}-based schemes are circular secure is not known, and
 \cref{sec:circular} gives what is known.
-Schemes for a depth fixed in advance, called levelled, need no such
-assumption.
+Schemes for a depth fixed in advance, called levelled, can do without
+it, at the price of a fresh key for each level (\cref{sec:circular}); a
+levelled scheme that switches back to one key after every multiplication
+needs a circular assumption of its own (\cref{sec:keyswitch}).
 The only known way around it is theoretical: in 2015 Canetti, Lin, Tessaro
 and Vaikuntanathan built \ac{FHE} from a form of indistinguishability
 obfuscation, which they describe as
@@ -105,8 +108,8 @@ from multivariate polynomials, from codes and from groups, and wrote that
 out}.
 Two qualifications are older.
 The obfuscation route just mentioned avoids lattices in principle, but
-its known instantiations, like those of the group-based route below, are
-broken by quantum computers, as Jain and Lu note\autocite[1]{JainLu2026}.
+its known instantiations use bilinear maps and are broken by quantum
+computers, as Jain and Lu note\autocite[1--2]{JainLu2026}.
 And a refereed paper of 2025 builds somewhat homomorphic encryption, for
 polynomials of low degree only, from sparse learning parity with noise
 together with a linearly homomorphic scheme such as Paillier's, without
@@ -118,7 +121,7 @@ One of 2025 builds levelled homomorphic encryption over composite groups
 and rests it on factoring; its authors write that it
 \textcquote{MahdaviEtAl2025}{removes the requirement for the circular
 security assumption}, which levelled schemes from \ac{LWE} can also
-avoid, with a new key for each level (\cref{sec:circular}).
+avoid, with a fresh key for each level (\cref{sec:circular}).
 A footnote on its security says that
 \textcquote[5]{MahdaviEtAl2025}{\textins*{q}uantum algorithms for
 factoring, e.g., Shor algorithm, are not taken into account}.
@@ -131,7 +134,7 @@ groups built \ac{FHE} from the lattice isomorphism problem, one from
 form\autocite{BennettEtAl2026}.
 
 The newest part of the answer is from the last two weeks.
-Between 16 and 22 December 2026 three preprints appeared that claim
+In December 2026 three preprints appeared that claim
 \ac{FHE} without lattices and without obfuscation: from a circular
 variant of the composite residuosity assumption together with learning
 parity with noise, or from Diffie--Hellman on group
@@ -145,12 +148,15 @@ galactic\autocite{GupteEtAl2026,XiangEtAl2026}, and the third says that
 feasibility}.
 Two of them say that AI models found the schemes: one names
 \textcquote{JainLu2026}{GPT Astra 6.3}, and the other says that
-\textcquote[ii]{GupteEtAl2026}{most of the mathematics came from
-them}.
-That second preprint was, by its own statement, drafted by the model
-that also helped to write this chapter, which checked its proofs
-as well\autocite[ii--iii]{GupteEtAl2026}.
-So its assessment cannot come from here.
+\textcquote[ii]{GupteEtAl2026}{most of the mathematics came from them},
+adding that \textcquote[ii]{GupteEtAl2026}{\textins*{t}he authors have
+not yet checked the proofs line by line}.
+By their own statements, the model that helped to write this chapter
+drafted the second preprint and checked its proofs, and was used for
+writing and proofreading the first\autocite[i]{JainLu2026}%
+\autocite[ii--iii]{GupteEtAl2026}.
+So no assessment of either can come from here, and this chapter has not
+checked their proofs.
 As of 25 December 2026 we found no assessment of any of the three by
 anyone else; \cref{app:basis} gives the search.
 Until there is one, the correct statement for a lecture is that
@@ -162,15 +168,28 @@ Since the schemes in use rest on \ac{LWE}, the quantum question for them
 is the quantum question for \ac{LWE}, which the chapter on post-quantum
 cryptography treats.
 For general lattices no efficient quantum algorithm is known.
-For the structured lattices of ring- and module-\ac{LWE} the algorithm
-published in November 2026 is much faster asymptotically, though for the
-sizes of ML-KEM and ML-DSA it is far slower than the known
+For module-\ac{LWE}, and some versions of ring-\ac{LWE}, a quantum
+algorithm published in November 2026 is much faster than was thought
+possible when the polynomials grow; for the sizes of ML-KEM and ML-DSA it
+is far slower than the known
 attacks\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
+The result comes from Anthropic, which makes the model that helped to
+write this chapter; its importance is therefore cited from the designers
+of Kyber and Dilithium, NIST and independent cryptographers
+(\cref{sec:params}).
 \Cref{sec:params} says what is and is not known about \ac{FHE}
 parameters in this respect.
-The non-lattice preprints do not help here: composite residuosity and
-Diffie--Hellman over $\ZZ_{N^2}^*$ are, in the words of one of them,
-\textcquote[2]{XiangEtAl2026}{broken quantumly}.
+The non-lattice preprints are mixed on this point.
+The routes through composite residuosity and Diffie--Hellman over
+$\ZZ_{N^2}^*$ are, in the words of one of them,
+\textcquote[2]{XiangEtAl2026}{broken quantumly by Shor's algorithm}.
+The other routes, from learning parity with noise and from
+Diffie--Hellman on group actions (which needs a quantum evaluator), are
+offered as plausibly post-quantum\autocite[1]{JainLu2026}%
+\autocite[2]{XiangEtAl2026}.
+That rests on the hardness of learning parity with noise and of group
+actions against quantum attackers, which is believed and not proved, and
+on the constructions themselves, which nobody else has checked yet.
 
 \paragraph{The route through the chapter.}
 \Cref{sec:partial} starts with schemes that compute one operation, which
@@ -215,7 +234,8 @@ We start with four of them, each with the same operation on ciphertexts.
 \end{frame}
 
 The program below implements the four schemes with tiny primes.
-It is a toy: the primes have ten bits, there is no padding and no
+It is a toy: the primes have ten or eleven bits, there is no padding
+and no
 encoding of messages, and nothing in it is constant time.
 RSA and Paillier share the modulus $n = pq$.
 Textbook RSA encrypts $m$ as $m^e \bmod n$.
@@ -291,7 +311,8 @@ def exp_dec(c):  # a discrete logarithm, by search: m must be small
 \end{frame}
 
 Paillier decrypts with $\lambda = \operatorname{lcm}(p-1, q-1)$.
-By our sketch, raising $c$ to $\lambda$ removes the random factor $u^n$,
+In our own sketch, not from Boneh and Shoup, raising $c$ to $\lambda$
+removes the random factor $u^n$,
 since $u^{n\lambda} \equiv 1 \pmod{n^2}$, and the binomial theorem gives
 $(n+1)^{m\lambda} \equiv 1 + m\lambda n \pmod{n^2}$, which reveals
 $m\lambda$; the program checks the result.
@@ -451,7 +472,7 @@ two two-bit numbers, and a function of five bits drawn at random.
 
 \begin{frame}[fragile]
   \begin{example}[Three functions and NAND]
-    The program prints how many products each form needs:
+    The program prints how many terms each form has:
 <<three functions>>=
 def check(f, k):
     inputs = [[x >> i & 1 for i in range(k)] for x in range(2**k)]
@@ -499,7 +520,7 @@ Boneh, Goh and Nissim described in 2005 a scheme with any number of
 additions and one multiplication, from a subgroup problem in groups with
 a bilinear map\autocite[4]{Halevi2017}.
 One multiplication is enough for a quadratic form, but not for a circuit
-of depth two.
+of multiplicative depth two.
 
 \begin{frame}
   \begin{definition}[Classes of homomorphic schemes]
@@ -518,8 +539,10 @@ of depth two.
 \end{frame}
 
 In this terminology the four schemes of \cref{ex:four-run} are
-additively or multiplicatively homomorphic: they evaluate circuits of XOR
-gates only, or of multiplications only.
+homomorphic for one operation on their message space: sums in $\ZZ_n$ or
+in the exponent, or products in $\ZZ_n$ or in a group.
+Halevi's additively homomorphic schemes, for circuits of XOR gates, are
+the Boolean case, such as Goldwasser--Micali\autocite[9]{Halevi2017}.
 
 \subsection{Malleability and chosen ciphertexts}
 \label{sec:cca}
@@ -685,9 +708,10 @@ Security is the ordinary notion.
 Halevi notes that $\mathsf{Eval}$ is a public algorithm with no secrets,
 so the definition of semantic security does not mention
 it\autocite[9]{Halevi2017}.
-This is also why \ac{IND-CPA} is the most one gets, as
-\cref{sec:cca} showed: the attacker can compute anything that
-$\mathsf{Eval}$ computes.
+This is also why IND-CCA2 is out of reach, as \cref{sec:cca}
+showed: after seeing the challenge, the attacker can compute with it as
+$\mathsf{Eval}$ does and ask for the decryption of the result.
+In practice \ac{IND-CPA} is the standard notion\autocite[8]{Bossuat2024}.
 
 \paragraph{Circuit privacy.}
 \ac{IND-CPA} protects the inputs from the server.
@@ -748,9 +772,10 @@ What follows is the part that this chapter uses, in the same notation.
 Without the errors, Gaussian elimination finds $\vect{s}$ from $n$
 samples.
 With them, \textcquote[3]{Regev2010Survey}{the best known algorithms for
-LWE run in exponential time}, and Regev proved that an efficient
-algorithm for \ac{LWE} would give an efficient quantum algorithm for
-worst-case lattice problems\autocite[2]{Regev2009}.
+LWE run in exponential time}, and Regev proved that, for suitable
+parameters (a Gaussian error of width at least about $2\sqrt{n}$), an
+efficient algorithm for \ac{LWE} would give an efficient quantum
+algorithm for worst-case lattice problems\autocite[2]{Regev2009}.
 Two variants matter here.
 In the \emph{normal form} the secret is drawn from the error
 distribution, so it is short; this is at least as hard as the form with
@@ -769,9 +794,10 @@ and ring products cost quasi-linear time\autocite[31]{Peikert2016Decade}.
 Module-\ac{LWE}, with secrets in $R_q^k$, lies between the two; for
 $k = 1$ it is ring-\ac{LWE}, and over $\ZZ$ in place of $R$ it is plain
 \ac{LWE}\autocite[32]{Peikert2016Decade}.
-The schemes in use are built on ring-\ac{LWE} or module-\ac{LWE}, for
-their speed, and \cref{sec:batching} uses the ring for one more
-purpose.
+The schemes in use rest on \ac{LWE} and mostly on its ring or module
+form, for speed; FHEW and TFHE also compute on plain \ac{LWE}
+ciphertexts (\cref{sec:secondgen}), and \cref{sec:batching} uses the ring
+for one more purpose.
 The program below uses plain \ac{LWE}, since the mechanism is the same
 and easier to see.
 
@@ -850,8 +876,9 @@ position: a ciphertext c under key s has phase <c, s> = m + t e (mod q).
 
 Two helpers do the arithmetic: the representative of a residue in
 $[-q/2, q/2)$, and the inner product modulo $q$.
-The key is $(1, s_1, \dots, s_n)$ with each $s_i\in\{-1, 0, 1\}$, which is
-the normal form for an error distribution on $\{-1, 0, 1\}$.
+The key is $(1, s_1, \dots, s_n)$ with each $s_i\in\{-1, 0, 1\}$: a
+short secret, as modulus switching needs (in the normal form it would be
+drawn from the error distribution itself).
 
 \begin{frame}[fragile]
   \begin{example}[Keys, encryption and decryption]
@@ -1011,13 +1038,13 @@ How fast does the noise grow?
     A fresh ciphertext has noise of a few units.
     Predict the noise after summing $1024$ fresh ciphertexts, and after
     squaring one ciphertext five times.
-    With $q$ of $40$ bits, how many squarings can decryption survive?
+    With $q = 2^{40} + 1$, how many squarings can decryption survive?
   \end{exercise}
 \end{frame}
 
 The program measures both.
-To see the noise without wrap-around it first works with a modulus of
-$200$ bits, larger than any noise that occurs; then it repeats the
+To see the noise without wrap-around it first works with the modulus
+$2^{200} + 1$, larger than any noise that occurs; then it repeats the
 squarings with $q = 2^{40} + 1$ and counts how often decryption is right
 in twenty runs.
 
@@ -1042,7 +1069,7 @@ def setup(q):
 
 
 <<measure the noise with a large modulus>>
-<<count right decryptions with a 40-bit modulus>>
+<<count right decryptions with a small modulus>>
 @
   \end{example}
 \end{frame}
@@ -1069,8 +1096,8 @@ for depth in range(1, 6):
     c = mult(c, c, K, BIG)
     bits = abs(phase(s, c, BIG)).bit_length()
     print(f"squared {depth} times: noise {bits:3} bits")
-<<count right decryptions with a 40-bit modulus>>=
-Q = 2**40 + 1  # a 40-bit modulus: decryption needs noise below q/2
+<<count right decryptions with a small modulus>>=
+Q = 2**40 + 1  # decryption needs noise below Q/2, that is below 2**39
 s, K = setup(Q)
 right = [0] * 6
 for _ in range(TRIALS):
@@ -1088,17 +1115,22 @@ assert right[1:4] == [TRIALS] * 3
 
 The two operations differ by far more than one would guess from counting
 them.
-A sum of $1024$ ciphertexts has noise of a few dozen, about twice that of
-a sum of $256$: the errors have random signs, so the sum grows like the
-square root of the number of terms, an observation of ours that the
-numbers bear out.
+A sum of $1024$ ciphertexts has noise of about ninety, between two and
+three times that of a sum of $256$: the errors have random signs, so the
+sum grows like the square root of the number of terms, which predicts a
+factor of two, and twenty runs are too few to show it more exactly (the
+square-root argument is ours).
 A squaring doubles the number of bits of the noise, since the noise of a
-product is the product of the noises, plus a little from key
-switching\autocite[65]{Peikert2016Decade}.
-After four squarings the noise has $50$ bits.
-With a modulus of $40$ bits the noise must stay below $2^{39}$, so three
-squarings are safe and the fourth is not: at depth four and five the
-decryption is right only in some of the runs, near the half that guessing
+product is the product of the noises, plus the noise of key switching,
+which is small beside it from the second squaring
+on\autocite[65]{Peikert2016Decade}.
+After four squarings the noise of this run has $50$ bits.
+With $q = 2^{40} + 1$ the noise must stay below $2^{39}$, so three
+squarings are safe in every run.
+At depth four the decryption is right in $15$ of the $20$ runs: the noise
+after four squarings lies near the limit, below it in some runs and above
+it in others.
+At depth five it is right in $11$, close to the half that guessing
 gives.
 
 So the budget is spent by multiplicative depth, the longest chain of
@@ -1239,17 +1271,22 @@ for switch in (False, True):
     leaves = [encrypt(s, b, LADDER[-1], rng) for b in bits]
     root, q = tree(leaves, LADDER[-1], switch)
     print(f"  result {decrypt(s, root, q)}, expected {expected}")
+    print(f"  decrypted with q of {q.bit_length()} bits")
 assert decrypt(s, root, q) == expected
 @
     \runpython[showcommand, chdir]{examples/ladder.py}
   \end{example}
 \end{frame}
 
-Without switching, the noise doubles in bits at each level until it
-reaches the size of the modulus, and the result is wrong.
+Without switching, the noise grows with each level, to $39$ bits after
+the fourth; the product of two such noises has about $78$ bits, more
+than the $60$ that a modulus of $61$ bits allows, so at the fifth level
+the phase wraps around.
+From there on the printed noise is a random residue and the decrypted
+bit a coin toss: wrong in this run, and right by chance in others.
 With switching, the noise stays at a few bits at every level, while the
-modulus loses $8$ bits per level, and the result is right with $21$ bits
-of modulus to spare.
+modulus loses $8$ bits per level, and the result is right, decrypted with
+a modulus of $13$ bits.
 The noise budget is now the modulus itself, spent a fixed number of bits
 per level.
 This is the arbitrage that Peikert describes: a depth-$d$ circuit needs a
@@ -1374,7 +1411,8 @@ In Gentry's words: \textcquote[16]{Gentry2009Thesis}{We (half facetiously)
 say that the \enquote{encrypter starts decryption}}.
 The hint is safe if a sparse subset sum problem is
 hard\autocite[104]{Gentry2009Thesis}.
-The schemes of 2011 onwards no longer need squashing, and
+The schemes of 2011 onwards no longer need squashing\autocite[6]{Halevi2017},
+and
 \cref{sec:secondgen} shows a bootstrapping with no hint.
 
 \subsection{The price: circular security}
@@ -1493,9 +1531,11 @@ the December 2026 preprints of \cref{sec:map} still assume circular
 variants for their unbounded schemes\autocite{GupteEtAl2026,XiangEtAl2026}.
 
 So the honest summary for a lecture is this.
-Levelled \ac{FHE} rests on \ac{LWE} alone.
+Levelled \ac{FHE} can rest on \ac{LWE} alone, with a fresh key per
+level; with one key, its key switching already needs a circular
+assumption.
 Unbounded \ac{FHE} in practice rests on \ac{LWE} plus circular security,
-an assumption with no known attack, no reduction to \ac{LWE}, few
+an assumption with no known attack, no known reduction to \ac{LWE}, few
 attempts to break it, and contrived counterexamples that show it is a
 genuine extra assumption.
 
@@ -1536,6 +1576,8 @@ This section takes the second and third; CKKS gets \cref{sec:ckks}.
   \end{exercise}
 \end{frame}
 
+The plaintext modulus is $p$ in the standard's notation, $t$ in this
+chapter's prose and [[T]] in the program below; all three are the same.
 BGV is the toy of \cref{sec:noise} in a ring: the secret is a ring element
 $s$, a ciphertext is a pair of ring elements whose phase is
 $\hat{M} + p e$, addition adds the pairs, and multiplication gives three
@@ -1581,9 +1623,10 @@ modulus\autocite[9]{HEStandard2018}.
   slot-wise operations would conclude that slots cannot interact.
 }%
 In the ring, a plaintext is a polynomial modulo $X^N + 1$ and $t$.
-When $t \equiv 1 \pmod{2N}$, the polynomial $X^N + 1$ has $N$ distinct roots
-modulo $t$, and the Chinese remainder theorem turns one polynomial into
-$N$ independent numbers, its values at the roots.
+When $t$ is a prime with $t \equiv 1 \pmod{2N}$ and $N$ a power of two,
+the polynomial $X^N + 1$ has $N$ distinct roots modulo $t$, and the
+Chinese remainder theorem turns one polynomial into $N$ independent
+numbers, its values at the roots.
 
 \begin{frame}
   \begin{exercise}\label{ex:slots}
@@ -1626,7 +1669,7 @@ the program.
 import random
 
 N, T = 8, 17  # plaintexts in Z_T[X]/(X^N + 1), T = 1 mod 2N: a toy
-Q = 2**40 + 1  # ciphertext modulus, Q = 1 mod T
+Q = 2**40 + 1  # ciphertext modulus, much larger than T
 Z = 3  # a root of X^N + 1 mod T: 3^8 = -1 mod 17
 EXPONENTS = [5**j % (2 * N) for j in range(N // 2)]
 EXPONENTS += [-e % (2 * N) for e in EXPONENTS]  # two rows of N/2 slots
@@ -1783,9 +1826,11 @@ cost of one operation is shared by all the slots.
 Gentry, Sahai and Waters changed what a ciphertext is.
 In Peikert's notation, an encryption of an integer $x$ is a matrix $A = xG
 - \bar{A}R$, where $\bar{A}$ is the public key and $R$ is short and
-random, so that $\vect{s}^{T}A \approx x \cdot \vect{s}^{T}G$: the secret
-key is an approximate eigenvector of the
-ciphertext\autocite[67]{Peikert2016Decade}.
+random, so that $\vect{s}^{T}A \approx x \cdot
+\vect{s}^{T}G$\autocite[67]{Peikert2016Decade}.
+In the original presentation the ciphertext is a square matrix and the
+expanded key is an approximate eigenvector of it, with the message as the
+eigenvalue\autocite[23]{Halevi2017}.
 Addition adds the matrices, and multiplication is $A_1 \cdot G^{-1}(A_2)$,
 with no tensor product and so no key
 switching\autocite[67--68]{Peikert2016Decade}.
@@ -1905,7 +1950,7 @@ With the new factor on the left, the accumulated noise is only multiplied
 by the bit $1$ each time, and the fresh noise that is expanded is always
 the noise of a fresh ciphertext: the noise stays at a few bits.
 With the new factor on the right, the accumulated noise is expanded at
-every step, and with six factors it fills the modulus.
+every step, and with about six factors it fills the modulus.
 Brakerski and Vaikuntanathan used this: a chain of bit multiplications on
 fresh ciphertexts, \textcquote[68]{Peikert2016Decade}{if done in a
 right-associative manner, incurs only polynomial error growth}, and
@@ -1976,7 +2021,8 @@ cost but not for the idea: the accumulator is a vector of $q$
 \ac{LWE} ciphertexts instead of one ring element, so rotation is a
 permutation of columns and the table may be any function on all of
 $\mathbb{Z}_q$, where the ring versions rotate by multiplying with a
-power of $X$ and need half of the range as padding because $X^N = -1$;
+power of $X$ and, by our own explanation, need half of the range as
+padding because $X^N = -1$;
 and the parameters give no security at all.
 The two lines that make the keys are the point to look at:
 [[BK]] encrypts the small key $\vect{s}$ under the large key $\vect{z}$,
@@ -2093,8 +2139,9 @@ together with the noise reduction\autocite[16]{Marcolla2022}.
 \begin{table}[tbp]
     \begin{sidecaption}{%
       The families in use, as Marcolla and others compare them in 2022
-      \parencite[18]{Marcolla2022}, with the schemes that the HE Standard
-      describes \parencite[6]{HEStandard2018}.
+      \parencite[18]{Marcolla2022}, with BGV and BFV as the HE Standard
+      describes them \parencite[6]{HEStandard2018}; the standard of 2018
+      does not describe CKKS, FHEW or TFHE.
       All rest on \acs{LWE} or ring-\acs{LWE}; unbounded use of each
       needs bootstrapping and so circular security.%
     }[tab:families]
@@ -2176,10 +2223,11 @@ $x + e/\Delta$.
 In Marcolla and others' words, \textcquote[18]{Marcolla2022}{the error
 during encryption is inserted as part of the approximation error that is
 inherently introduced during a computation over real-valued numbers}.
-A product of two phases has scale $\Delta^2$, and the rescaling procedure,
-which is modulus switching from $q_\ell$ to $q_{\ell-1} = q_\ell/\Delta$,
-divides the scale and the noise by $\Delta$
-together\autocite[18]{Marcolla2022}.
+A product of two phases has scale $\Delta^2$, and the rescaling procedure
+switches from $q_\ell$ to $q_{\ell-1}$; Marcolla and others' moduli
+$q_\ell = p^\ell q_0$ differ by one factor $p$ per
+level\autocite[17--18]{Marcolla2022}, and with $p \approx \Delta$, as in the
+toy below, this divides the scale and the noise by $\Delta$ together.
 So the modulus is a ladder with one rung per multiplication, as for BGV in
 \cref{sec:modswitch}, but each rung now also keeps the precision.
 The real scheme encodes a vector of complex numbers in one ring element,
@@ -2277,7 +2325,8 @@ Bossuat and others: \textcquote[8]{Bossuat2024}{\textins*{i}n the case of
 CKKS, the most common technique is noise flooding \textelp{}, which
 consists of adding a large noise in \(2^{\Omega(s)}\) to the message during
 the decryption step, effectively hiding the key-related information}, for a
-statistical security parameter $s$.
+statistical security parameter written $s$, here and in OpenFHE's formula
+below, and not to be confused with the key $\vect{s}$.
 Li, Micciancio, Schultz and Sorrell proved in 2022 that Gaussian noise of
 the right size gives IND-CPA\textsuperscript{D} security, with
 \textcquote{LMSS2022}{nearly matching upper and lower bounds} on that size.
@@ -2454,8 +2503,8 @@ of the community standard of 2018.
     $3.2$: the modulus must stay below the bound, so a deeper circuit
     needs a larger dimension.
     The column of 2018 is from the community
-    standard\parencite[27, Table~1]{HEStandard2018}, that of 2024 from
-    Bossuat and others\parencite[12, Table~5.2]{Bossuat2024}, who
+    standard~\parencite[27, Table~1]{HEStandard2018}, that of 2024 from
+    Bossuat and others~\parencite[12, Table~5.2]{Bossuat2024}, who
     used a newer estimator and cost model.
   }[tab:params]
     \begin{tabular}{rrr}
@@ -2597,18 +2646,30 @@ problem lies in this range as n grows if the coefficients of the secret and
 of the error are independent and bounded}.
 Its statements are asymptotic, and they do not say what an attack costs
 at $N = 2^{16}$.
+The Cryptography Incident Review Group adds in a note that
+\textcquote[n.~3]{CIRG2026Lattices}{the asymptotic speedup applies as the
+degree n of each structured component grows. By contrast, ML-KEM and
+ML-DSA reach higher security levels by increasing the number of
+components (the rank k) while keeping n =256 fixed}.
+The ring-\ac{LWE} schemes of \cref{tab:params} grow the degree instead.
+The note does not discuss \ac{FHE}, and it does not say what the
+speed-up costs or saves at those sizes.
 The independent assessments of the result, by the Cryptography Incident
 Review Group, the designers of Kyber and Dilithium, and NIST, discuss ML-KEM
 and ML-DSA; none of the three mentions homomorphic encryption, as read on
 25 December 2026\autocite{CIRG2026Lattices,CRYSTALS2026Statement,%
 NISTStatement2026}.
-We found no assessment of what the result means for \ac{FHE} parameters
+Apart from that note we found no assessment that bears on \ac{FHE}
+parameters, and none that says what the result means for them
 (\cref{app:params}).
-Anthropic, which wrote the preprint, also makes the model that helped to
-write this chapter, so the chapter gives no assessment of its own.
+The result comes from Anthropic, which makes the model that helped to
+write this chapter; its importance is therefore cited from the designers
+of Kyber and Dilithium, NIST and independent cryptographers, and the
+chapter gives no assessment of its own.
 The honest answer for a lecture is that the quantum question for \ac{FHE}
-is the quantum question for ring-\ac{LWE}, and that for the parameters of
-\ac{FHE} it is open.
+is the quantum question for \ac{LWE} and its ring and module forms; the
+algorithm of November 2026 concerns the structured forms, and for the
+parameters of \ac{FHE} it is open.
 
 
 \section{FHE in practice}
@@ -2628,8 +2689,9 @@ milliseconds on one core of a laptop processor (\cref{sec:tfhe}).
 In a study published in 2026, Xue and others compared three general
 methods on one thread of an AMD Ryzen Threadripper PRO 3955WX at
 2.2~GHz\autocite[686]{XueEtAl2026}.
-They put the gate bootstrapping of TFHE at around 10 to 20 milliseconds
-per gate\autocite[682]{XueEtAl2026}, and BGV or BFV bootstrapping, in their
+In their overview they put the gate bootstrapping of TFHE at around 10
+to 20 milliseconds per gate\autocite[682]{XueEtAl2026}, a figure they do
+not measure themselves, and BGV or BFV bootstrapping, in their
 words, \textcquote[682]{XueEtAl2026}{orders of magnitude
 slower (3-30 seconds per operation) but can amortize costs across thousands
 of SIMD slots}.
@@ -2782,8 +2844,9 @@ The server must know the circuit to evaluate it, so \ac{FHE} hides the data
 and not the function.
 The reverse protection, that the client learns nothing about the server's
 circuit beyond its output, is circuit privacy, which a scheme gets only
-with extra work such as the flooding of
-\cref{sec:ckks}\autocite[12 and 34]{Halevi2017}.
+with extra work, such as flooding the evaluated ciphertext with noise
+before it is returned (a relative of the decryption-side flooding of
+\cref{sec:ckks})\autocite[12, 34]{Halevi2017}.
 A circuit also cannot jump to the one record that a query needs:
 \textcquote[40]{Halevi2017}{the table lookup function \(f_T(i) = T[i]\)
 cannot be evaluated for an encrypted index in its RAM complexity of
@@ -2825,21 +2888,23 @@ These are complements more than rivals, as Chex-Mix shows.
     with the data, but nobody checks the result; multiparty computation
     trusts that not too many parties collude; trusted hardware trusts the
     processor.
-    Sources: \parencite[3--4]{Halevi2017},
+    Sources: \parencitenourl[3--4]{Halevi2017},
     \parencite[870, 998 and 1011]{BonehShoup2023} and
     \parencite{ChexMix2023}; the comparison is ours.
   }[tab:compare]
-    \begin{tabular}{p{0.2\linewidth}p{0.22\linewidth}p{0.22\linewidth}%
-      p{0.22\linewidth}}
+    \begin{tabular}{>{\raggedright}p{0.2\linewidth}%
+      >{\raggedright}p{0.22\linewidth}>{\raggedright}p{0.22\linewidth}%
+      >{\raggedright\arraybackslash}p{0.22\linewidth}}
       \toprule
       & \ac{FHE} & Multiparty computation & Trusted hardware \\
       \midrule
       Data in the clear at & the key holder only & no single party &
       the enclave \\
-      Secrecy rests on & a lattice assumption, and circular security
-      when bootstrapping & a bound on colluding parties & the processor \\
-      Correct result & not checked & with the protocol's checks & from the
-      enclave \\
+      Secrecy rests on & \acs{LWE} in one of its forms, and circular
+      security when bootstrapping & a bound on colluding parties & the
+      processor \\
+      Correct result & not checked & checked if the protocol is secure
+      against malicious parties & from the enclave \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
@@ -2866,36 +2931,44 @@ expected in the ISO/IEC standard, all rest on \ac{LWE} in its plain, ring or
 module form\autocite[2]{Bossuat2024}.
 Gentry's first scheme of 2009 used ideal lattices too, but also needed a
 sparse subset sum problem and circular
-security\autocite[16 and 104]{Gentry2009Thesis}, and a scheme over the
+security\autocite[16, 104]{Gentry2009Thesis}, and a scheme over the
 integers followed in 2010\autocite[5]{Halevi2017}.
 In December 2026 three unrefereed preprints claimed \ac{FHE} without
-lattices, at impractical sizes, and nobody else had yet assessed
+lattices, two of them at, in their word, galactic sizes, the third as a
+feasibility result, and nobody else had yet assessed
 them\autocite{GupteEtAl2026,JainLu2026,XiangEtAl2026}.
 So the answer is yes for everything that runs, and not necessarily for
 what is possible (\cref{sec:map}).
 
 \paragraph{Is FHE quantum-safe, then?}
 Not a claim to make.
-Its security is that of ring- or module-\ac{LWE}, so its quantum question
-is the quantum question for those problems, which the chapter on
-post-quantum cryptography treats.
+Its security is that of \ac{LWE} in its plain, ring or module form, so
+its quantum question is the quantum question for those problems, which
+the chapter on post-quantum cryptography treats.
 Since November 2026 there is a quantum algorithm that solves
 module-\ac{LWE}, and some versions of ring-\ac{LWE}, much faster than was
 thought possible when the polynomials grow; for the sizes of ML-KEM and
 ML-DSA it is far slower than the known
 attacks\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
 Its unrefereed preprint places the regime of BGV in the range of its main
-theorem as the dimension grows\autocite[76--77]{Anthropic2026Lattices},
-and we found no assessment of what that means for the parameters of
-\ac{FHE}.
-Anthropic, which wrote the preprint, also makes the model that helped to
-write this chapter, so the answer gives no assessment of its own.
+theorem as the dimension grows, for secrets and errors with independent,
+bounded coefficients\autocite[76--77]{Anthropic2026Lattices}.
+The Cryptography Incident Review Group notes that the speed-up applies as
+the degree of the ring grows\autocite{CIRG2026Lattices}, which is how
+BGV, BFV and CKKS grow, and we found no assessment of what that means
+for their parameters (\cref{sec:params}).
+The result comes from Anthropic, which makes the model that helped to
+write this chapter; its importance is therefore cited from the designers
+of Kyber and Dilithium, NIST and independent cryptographers, and the
+answer gives no assessment of its own.
 A vendor's \textcquote{SwiftHE2024}{quantum resistant} is the vendor's
-word (\cref{sec:params}).
+word, not an assessment.
 
 \paragraph{Did Gentry's original scheme survive?}
-Not all of its relatives did.
-A simplified variant of Gentry's scheme by Smart and Vercauteren relies
+Its blueprint did; the scheme itself is not among those in use
+(\cref{sec:map}).
+The sources read here report no attack on the scheme of 2009 as such,
+but a simplified variant of it by Smart and Vercauteren relies
 on short generators of principal ideals\autocite[2]{CDPR2016}, and for
 that problem Cramer, Ducas, Peikert and Regev confirmed in 2016 a
 quantum algorithm in polynomial time; with a classical component in place
@@ -2905,7 +2978,7 @@ The schemes in use rest on ring-\ac{LWE} instead, and of its foundation the
 same authors wrote that their algorithms \textcquote[4]{CDPR2016}{do not
 appear to affect this foundation}; the result of November 2026 is another
 matter (the previous question).
-Gentry's blueprint, bootstrapping, is what survived
+Gentry's blueprint, bootstrapping, is what is used
 (\cref{sec:bootstrapping}).
 
 \paragraph{If levelled schemes need no circular security, why bootstrap at
@@ -2947,7 +3020,8 @@ the standard security} notion for \ac{FHE}, and a system must make sure that
 nobody can use the key holder as a decryption oracle (\cref{sec:cca}).
 Notions stronger than CCA1 have been met in theory since 2024, with
 succinct proofs attached to the ciphertexts.
-For CKKS even that is not enough, which is the next question.
+For CKKS the notion that matters in practice is a different one,
+IND-CPA\textsuperscript{D}, which is the next question.
 
 \paragraph{Why does CKKS leak the key, and BGV not?}
 A CKKS decryption returns the message with its noise, and the noise is a
@@ -2961,11 +3035,11 @@ The defence is not to publish decryptions, or to add flooding noise sized
 for the number of them (\cref{sec:ckks}).
 
 \paragraph{How much slower than computing in the clear is it?}
-It depends on the task, so the honest answer is a dated measurement.
-In 2026, on one thread of an AMD Threadripper processor, a bootstrapped gate of
-TFHE took around 10 to 20 milliseconds, and the shortest paths in a graph
-of 128 nodes took more than an hour with TFHE\autocite[682 and
-688]{XueEtAl2026}.
+It depends on the task, so the honest answer is a dated figure.
+A survey of 2026 puts a bootstrapped TFHE gate at around 10 to 20
+milliseconds, and in its own measurements on one thread of an AMD
+Threadripper the shortest paths in a graph of 128 nodes took more than an
+hour with TFHE\autocite[682, 688]{XueEtAl2026}.
 Levelled computation with slots is much cheaper per number, which is why
 deployed systems use it (\cref{sec:practice}).
 
@@ -3003,11 +3077,16 @@ trusts only the key holder with the data, but nobody with the result.
 Systems combine them (\cref{tab:compare}).
 
 \paragraph{Why is the ring so much larger than in ML-KEM?}
-ML-KEM fixes the degree at $n = 256$\autocite{Anthropic2026Lattices},
+ML-KEM fixes the degree at $n = 256$\autocite[Sec.~2.4]{FIPS203},
 and it computes nothing on its ciphertexts.
 In \ac{FHE} the modulus must hold the whole depth of the circuit, and a
-larger modulus needs a larger dimension for the same security, so the
-degree is $2^{13}$ to $2^{17}$ (\cref{tab:params}).
+larger modulus needs a larger dimension for the same security
+(\cref{tab:params}), so the sample parameters of BGV, BFV and CKKS in the
+guidelines of 2024 use degrees of $2^{14}$ to
+$2^{16}$\autocite[Tables~5.4, 5.5 and~5.7]{Bossuat2024}.
+TFHE and FHEW keep moduli of $2^{27}$ to $2^{64}$ and use rings of degree
+$2^9$ to $2^{11}$, beside plain \ac{LWE} of dimension $447$ to
+$841$\autocite[Table~5.6]{Bossuat2024}.
 
 \paragraph{Can data from several owners be combined?}
 Not under basic \ac{FHE}, where all inputs must be under one

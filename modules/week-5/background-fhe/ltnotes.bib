@@ -176,6 +176,10 @@
 % QUOTE (Lemma 4.2): "if k = s1 then this transformation also takes
 %   As,χ to itself. Finally, if k 6= s1 then it takes As,χ to the uniform
 %   distribution (note that this requires p to be prime)"
+% QUOTE (p. 2, Theorem 1.1): "Let n, p be integers and α ∈ (0, 1) be such that
+%   αp > 2√n"
+% QUOTE (p. 2): "for certain choices of p and χ, a solution to LWEp,χ implies a
+%   quantum solution to worst-case lattice problems"
 % VERIFIED: full-text, read 2026-12-25.  The paper writes p for the
 %   modulus; the notes write q.
 % COUNTER: no counter-search run: settled mathematics -- the 2009 statement on
@@ -319,6 +323,12 @@
 %   believed"
 % QUOTE (passage 7): "A key question is whether such improvements will
 %   actually reduce the cost of breaking the NIST standards"
+% QUOTE (footnote 3, whole): "the asymptotic speedup applies as the degree n of
+%   each structured component grows. By contrast, ML-KEM and ML-DSA reach higher
+%   security levels by increasing the number of components (the rank k ) while
+%   keeping n =256 fixed"
+% CLAIM (here): the speed-up grows with the ring degree, which ML-KEM keeps at
+%   256; the note does not mention FHE (re-read 2026-12-25, dl/assess).
 % VERIFIED: full-text of the web page (2 1000 is two to the power 1000). The cost
 %   estimate was made with the help of AI models, as the group says.
 % COUNTER: see Anthropic2026Lattices
@@ -431,6 +441,13 @@
 %   bringing its corresponding secret key"
 % QUOTE (p. 41): "Verifying the integrity of remote computation is
 %   generally known as verifiable computation"
+% QUOTE (p. 23): "The high-level intuition for the GSW scheme [48] comes from the
+%   concepts of eigenvectors and eigenvalues"
+% QUOTE (p. 6, first generation): "additional complex transformations (involving
+%   ad hoc hardness assumptions) are needed to enable bootstrapping"
+% QUOTE (p. 9): "One example of additive homomorphism is the Goldwasser–Micali"
+% QUOTE (p. 4, generations): "The third generation began with the scheme of
+%   Gentry et al. [48]"
 % VERIFIED: full-text author's version read; the definitions, the history
 %   and the bootstrapping theorem are quoted from it at each use.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
@@ -535,6 +552,11 @@
 % NOTE: Table 5.2 (p. 12), ternary, 128 bits: N = 2^14 gives 430 bits;
 %   Table 5.7 (p. 17): N = 2^14, base prime 40, L = 7, log2(P) 120,
 %   scaling factor 38; Table 5.9 (p. 19) lists 17 libraries.
+% QUOTE (Table 5.4): "Sample SEAL parameters for BFV/BGV without
+%   bootstrapping"; its row of log2(n) reads "14 15 16", as in Table 5.5
+%   (OpenFHE), and Table 5.7 (RNS-CKKS) reads "14 15 15"
+% QUOTE (Table 5.6): "Sample parameters for CGGI and DM"; log2(N) 9 to 11,
+%   n from 447 to 841, q from about 2^27 to 2^64
 % VERIFIED: full-text read; quoted at each use.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
 %   (Appendix C, 2026-12-25); scholar session tilkry-bg-f-cca, queries S1, S2 and
@@ -730,6 +752,7 @@
 % QUOTE (p. iii): "This paper was drafted by Claude Opus 5.5"
 % QUOTE (p. ii): "The authors have not yet checked the proofs line by
 %   line."
+% QUOTE (p. ii): "The authors have not yet checked the proofs line by line."
 % VERIFIED: full text (version 3) read for the abstract, the statement on
 %   AI use and the introduction; the proofs were not checked here.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
@@ -761,6 +784,11 @@
 % QUOTE (p. 2): "Our construction establishes feasibility."
 % QUOTE (p. 1): "The known instantiations of both approaches are broken by
 %   quantum computers."
+% QUOTE (p. 1): "Like LWE, LPN is plausibly hard for quantum computers."
+% QUOTE (p. 2): "The known constructions of obfuscation from well-founded
+%   assumptions [JLS21, RVV24] use bilinear maps."
+% QUOTE (p. i): "GPT Astra 6.3 and Claude Opus 5.5 were used for writing and
+%   proofreading."
 % VERIFIED: full text read for the abstract, the AI statement and the
 %   introduction; the proofs were not checked here.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
@@ -792,6 +820,9 @@
 % QUOTE (p. 2): "both of which are broken quantumly"
 % QUOTE (p. 2): "FHE without circularity is known from sub-exponentially
 %   secure indistinguishability obfuscation and one-way functions"
+% QUOTE (p. 2, whole): "both of which are broken quantumly by Shor’s algorithm
+%   [Sho94], and from group-action Diffie–Hellman, which is plausibly
+%   post-quantum but requires a quantum evaluator"
 % VERIFIED: full text read for the abstract and introduction; the proofs
 %   were not checked here.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
@@ -964,6 +995,10 @@
 %   for real numbers arithmetic"
 % QUOTE (p. 18): "in BGV the number of slots is only about 1000 as
 %   compared to 2 15 or so for CKKS"
+% QUOTE (p. 17, Scheme V.4): "For a base p, a modulus q0 and a natural integer L
+%   (chosen level), let qℓ = p ℓ · q0 for ℓ = 1, . . . , L."
+% QUOTE (pp. 14-16, FHEW): "Ducas and Micciancio [116] proposed a ring variant,
+%   the FHEW scheme"
 % VERIFIED: full text of the TechRxiv version 4 read; page numbers are
 %   those printed in it.
 % COUNTER: scholar session tilkry-bg-f-practice, queries S1 to S5 and C1
@@ -1230,7 +1265,8 @@
 % === provenance: XueEtAl2026 ===
 % CLAIM: Measured costs of three general FHE methods on one thread of an
 %   AMD Ryzen Threadripper PRO 3955WX (2.2 GHz); gate bootstrapping around
-%   10-20 ms; BGV/BFV bootstrapping 3-30 s, amortised over slots; most
+%   10-20 ms (a figure of their overview, p. 682, not of their own
+%   measurements); BGV/BFV bootstrapping 3-30 s, amortised over slots; most
 %   implementations avoid bootstrapping; a 128-node Floyd-Warshall took
 %   5432 s with TFHE and 632 s with encoding switching.
 % FOUND-VIA: scholar search session tilkry-bg-f-practice, query S1/C1
@@ -1239,6 +1275,7 @@
 %   https://petsymposium.org/popets/2026/popets-2026-0066.pdf
 % PICKED: a refereed systematisation of 2026 that measures several
 %   methods on one stated machine, the most recent such study found.
+% QUOTE (p. 682): "uses gate bootstrapping (around 10 − 20 ms per gate)"
 % QUOTE (p. 682): "orders of magnitude slower (3-30 seconds per
 %   operation) but can amortize costs across thousands of SIMD slots"
 % QUOTE (p. 682): "most implementations operate in leveled mode with
@@ -1729,4 +1766,45 @@
   year      = {2024},
   pages     = {457--477},
   doi       = {10.1007/978-3-031-70903-6_23},
+}
+
+% === provenance: FIPS203 ===
+% CLAIM: ML-KEM is a key-encapsulation mechanism whose security rests on the
+%   Module Learning with Errors problem; ML-KEM-768 has a 1184-byte
+%   encapsulation key and a 1088-byte ciphertext.
+% FOUND-VIA: known item, retrieved by DOI 10.6028/NIST.FIPS.203 at nvlpubs.nist.gov
+% FOUND-VIA (here, 2026-12-25): backed in the student lecture's evidence
+%   base (modules/week-5/lecture-quantum/ltnotes.bib and its claims files);
+%   entry and provenance copied verbatim, used for the same claim.
+% FOUND-VIA (here, 2026-12-25): backed in the chapter on post-quantum
+%   cryptography (modules/week-5/background-lattices/ltnotes.bib); entry and
+%   provenance copied verbatim, used for the ring degree.
+% CLAIM (here): ML-KEM fixes the ring degree at n = 256.
+% PICKED: the standard itself, the primary source for definition and sizes.
+% QUOTE (Sec. 3.2): "The security of ML-KEM is based on the presumed hardness of
+%   the so-called Module Learning with Errors (MLWE) problem"
+% QUOTE (Sec. 3.2, the LWE problem): "the input is a set of random “noisy” linear
+%   equations in some secret variables"
+% QUOTE (Sec. 8, Table 3): "ML-KEM-768 1184 2400 1088 32"
+% QUOTE (Sec. 8): "NIST recommends using ML-KEM-768 as the default parameter set"
+% QUOTE (Sec. 2.4): "All algorithms are understood to have access to two global
+%   integer constants: 𝑛 = 256 and 𝑞 = 3329."
+% VERIFIED: full-text; the standard states assumption and sizes. NIST's list of
+%   potential corrections (two entries, the last of November 2025) changes neither.
+% COUNTER: scholar search '("FIPS 203" OR "FIPS 204" OR "FIPS 205") AND (erratum OR
+%   errata OR correction OR ambiguity OR flaw OR inconsistency)' -p openalex -p
+%   scopus -p arxiv -p iacr -p s2 -p wos (session tilkry-pq-standards) -- no work
+%   that corrects algorithm or sizes; one that qualifies the assumption, see
+%   Anthropic2026Lattices.
+% DATE: 2026-12-23
+@techreport{FIPS203,
+  author      = {{National Institute of Standards and Technology (US)}},
+  title       = {Module-Lattice-Based Key-Encapsulation Mechanism Standard},
+  institution = {National Institute of Standards and Technology},
+  type        = {Federal Information Processing Standard},
+  number      = {FIPS 203},
+  year        = {2024},
+  month       = aug,
+  doi         = {10.6028/NIST.FIPS.203},
+  url         = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf},
 }
