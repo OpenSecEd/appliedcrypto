@@ -22,6 +22,7 @@ ASSIGNMENTS += assignments/applied-hash-logging.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-4.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-5.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
+ASSIGNMENTS += assignments/optional-password-hashing.md
 
 include ../module.mk
 
