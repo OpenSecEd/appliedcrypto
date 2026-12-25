@@ -49,8 +49,7 @@ over non-quantum algorithms}.
   \end{block}
 \end{frame}
 
-That is a belief, not a theorem, and it is of exactly the same kind as
-the belief that factoring is hard for classical computers.
+It is not a theorem.
 Nobody has proved that factoring needs more than polynomial time on a
 classical computer; no polynomial-time classical algorithm is publicly
 known\autocite[Sec.~3.A]{BagourdEtAl2025}, and that is all the evidence
@@ -67,6 +66,9 @@ problems behind ML-KEM and ML-DSA much faster than was thought possible,
 asymptotically, though it is far slower than the known attacks at the
 sizes those standards use
 (\cref{sec:rings-cost})\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
+It comes from Anthropic, which also makes the model that helped write
+this chapter, so its assessment in \cref{sec:rings-cost} is taken from
+others.
 So the line must be drawn twice.
 For general lattices no efficient quantum algorithm is known.
 For the structured lattices of the standards no practical attack is
@@ -97,7 +99,8 @@ chapter treats them in that order.
 Multivariate, isogeny and zero-knowledge signatures are candidates in
 NIST's process for additional signatures, in its third round since May
 2026, where a signature from codes also
-remains\autocite{NISTRound3News}.
+remains\autocite{NISTRound3News}; HAWK, a lattice signature in that
+round, was withdrawn in July (\cref{sec:families}).
 \Cref{tab:families} in \cref{sec:families} compares them all.
 
 \paragraph{The route through the chapter.}
@@ -162,12 +165,16 @@ conjecture is that there are no known quantum algorithms for lattice
 problems that outperform classical algorithms, even though this is
 probably one of the most important open questions in the field of
 quantum computing}.
-Lattice problems have one advantage that factoring lacks: the
-worst-case reductions of \cref{sec:worstcase} prove that breaking the
-cryptographic version on random instances is as hard as solving a
-lattice problem on its hardest instances.
+Lattice problems have one advantage that factoring lacks: for some
+parameters, the reductions of \cref{sec:worstcase} prove that solving
+the cryptographic problem on random instances is at least as hard as
+solving an approximate lattice problem on its hardest instances, with a
+quantum computer in Regev's version.
 That moves the belief from random instances to the worst case of
-standard lattice problems, but it does not turn it into a proof.
+standard lattice problems, but it does not turn it into a proof, and the
+parameters of the standards lie outside those theorems: for ML-KEM the
+reductions are evidence that the design is sound, not a proof about its
+instances (\cref{sec:worstcase}).
 
 \begin{table}[tbp]
   \begin{sidecaption}{%
@@ -186,9 +193,14 @@ standard lattice problems, but it does not turn it into a proof.
       \midrule
       Factoring & belief: no polynomial-time algorithm known &
         theorem: polynomial time (Shor) \\
-      Lattice problem & belief: best known algorithms take exponential
-        time & belief: best known algorithms take exponential time,
-        with smaller constants \\
+      Lattice problem, general (\acs{LWE}) & belief: best known
+        algorithms take exponential time & belief: best known algorithms
+        take exponential time, with smaller constants \\
+      Lattice problem, module (ML-KEM) & belief: as for the general
+        problem, at the sizes in use (\cref{sec:rings-cost}) & belief at the
+        sizes in use: exponential, with smaller
+        constants; for growing degree and small rank a quasi-polynomial
+        algorithm since November 2026 (\cref{sec:rings-cost}) \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
@@ -282,13 +294,15 @@ def mat_vec(A, s, q):
 def solve_mod(A, b, q):
     """Solve A x = b (mod q) by Gauss-Jordan elimination.
 
-    A has at least as many rows as columns and full column rank, and q is
-    a prime.
+    A has at least as many rows as columns, and q is a prime.  Raise
+    ValueError if A does not have full column rank modulo q.
     """
     n = len(A[0])
     rows = [list(A[i]) + [b[i]] for i in range(len(A))]
     for c in range(n):
-        p = next(r for r in range(c, len(rows)) if rows[r][c] % q)
+        p = next((r for r in range(c, len(rows)) if rows[r][c] % q), None)
+        if p is None:
+            raise ValueError("A does not have full column rank modulo q")
         rows[c], rows[p] = rows[p], rows[c]
         inv = pow(rows[c][c], -1, q)
         rows[c] = [x * inv % q for x in rows[c]]
@@ -297,6 +311,27 @@ def solve_mod(A, b, q):
                 f = rows[r][c]
                 rows[r] = [(x - f * y) % q for x, y in zip(rows[r], rows[c])]
     return [rows[i][n] for i in range(n)]
+@
+
+A random square matrix modulo $97$ is singular with probability
+$1 - \prod_{k=1}^{n}(1 - 97^{-k})$, about $1.04\,\%$ by our count, and
+elimination then has no unique answer.
+The programs do not fail on such a draw: they draw again, with a helper
+that uses the same elimination to test the first rows.
+
+<<[[modq.py]]>>=
+
+
+def rand_matrix(rows, cols, q, rng):
+    """Return a random rows x cols matrix mod q, drawing again until its
+    first cols rows are invertible modulo q."""
+    while True:
+        A = [[rng.randrange(q) for _ in range(cols)] for _ in range(rows)]
+        try:
+            solve_mod(A[:cols], [0] * cols, q)
+        except ValueError:
+            continue
+        return A
 @
 
 The program draws $\matr{A}$, $\vect{s}$ and $\vect{e}$, solves
@@ -316,13 +351,13 @@ one explains none of them.
 
 import random
 
-from modq import centred, mat_vec, solve_mod
+from modq import centred, mat_vec, rand_matrix, solve_mod
 
 Q = 97
 N = 6
 
 rng = random.Random(4)
-A = [[rng.randrange(Q) for _ in range(N)] for _ in range(N)]
+A = rand_matrix(N, N, Q, rng)
 s = [rng.randrange(Q) for _ in range(N)]
 e = [rng.randint(-2, 2) for _ in range(N)]
 exact = mat_vec(A, s, Q)
@@ -417,6 +452,14 @@ The distinguisher therefore tells us whether the guess is right, and
 $q$ guesses per coordinate find the secret\autocite[Lemma~4.2]{Regev2009}.
 The converse is immediate: whoever finds $\vect{s}$ can check
 whether $\vect{b} - \matr{A}\vect{s}$ is small.
+This is a sketch.
+The distinguisher is assumed to work for the one secret at hand, with
+an error probability exponentially small, while the definition asks
+only that it works for a random secret with some advantage.
+Regev closes both gaps: a known uniform $\vect{t}$ turns $(\vect{a},
+b)$ into $(\vect{a}, b + \inner{\vect{a}}{\vect{t}})$, a sample with
+the random secret $\vect{s} + \vect{t}$, and repetition amplifies the
+advantage\autocite[Lemmas~4.1 and~4.2]{Regev2009}.
 The proof uses that $q$ is prime and that there are only polynomially
 many guesses; for other moduli there are other proofs with more
 conditions\autocite[13]{Regev2010Survey}.
@@ -519,14 +562,22 @@ By our own count, the number of monomials of degree at most $d$ in $n$
 variables is $\binom{n+d}{d}$, and the attack needs about that many
 samples; that is polynomial in $n$ for a fixed $d$, and grows
 exponentially once $d$ grows with $n$.
-For the Gaussian or binomial errors that schemes use, $d$ grows with
-$n$, and the attack is far from practical: the designers of Dilithium
-note that this family of algorithms is \textcquote[App.~C.4]{DilithiumSpec}{far
-from competitive} for their parameters.
+For Gaussian errors $d$ grows with the width.
+The binomial and uniform errors of ML-KEM and ML-DSA take only five to
+nine values, so $d$ is small, but by the same count the attack then needs
+about $\binom{n+d}{d}$ samples, about $3\cdot 10^{11}$ for $n = 512$ and
+$d = 5$, far more than the $n$ samples that a public key of that
+dimension gives away.
+The designers of Dilithium find this family of algorithms
+\textcquote[App.~C.4]{DilithiumSpec}{far from competitive} for their
+parameters, without giving the reason; the count above is ours.
 What the example shows is that the errors must not be too small, and
 that the number of samples an attacker gets is part of the problem.
-A scheme gives away a fixed number of samples in its public key, which is
-one reason the theorems are stated for a bounded number.
+Peikert states it for errors of small support: \ac{LWE} stays hard
+\textcquote[26]{Peikert2016Decade}{provided that the number $m$ of
+samples available to the attacker is appropriately bounded}, and
+\textcquote[26--27]{Peikert2016Decade}{for small support, some sample
+bound is necessary in light of the Arora-Ge attack}.
 
 \paragraph{Small secrets.}
 The secret need not be uniform.
@@ -572,8 +623,12 @@ The same argument gives a hash function: $f_{\matr{A}}(\vect{x}) =
 bits, and a collision is a solution to \ac{SIS}.
 So collision resistance follows from the hardness of
 \ac{SIS}\autocite[19]{Peikert2016Decade}.
-\ac{SIS} gives one-way functions, hash functions and signatures, but not
-public-key encryption, which needs \ac{LWE}\autocite[18]{Peikert2016Decade}.
+\ac{SIS} has served as the foundation for one-way and collision-resistant
+hash functions, signatures and other
+\textcquote[18]{Peikert2016Decade}{\enquote{minicrypt} primitives (but
+not public-key encryption)}: no public-key encryption is known from
+\ac{SIS} alone, and the encryption schemes of this chapter use
+\ac{LWE}.
 ML-DSA rests on both: on \ac{MLWE} for its keys, and on a variant of
 \ac{SIS} for unforgeability\autocite[Sec.~3.2]{FIPS204}.
 
@@ -661,10 +716,10 @@ the cell, and so on the basis.
         }
         \draw[thick] (5.0,2.3) -- (5.6,2.9) (5.0,2.9) -- (5.6,2.3);
       }
-      \draw[gray] (-2.5,-1.5) rectangle (10.5,10.5);
+      \draw[gray] (-2.5,-1.5) rectangle (10.5,11.8);
       \node[below] at (4,-1.5) {good basis};
       \begin{scope}
-        \clip (-2.5,-1.5) rectangle (10.5,10.5);
+        \clip (-2.5,-1.5) rectangle (10.5,11.8);
         \fill[blue!15] (5,0.5) -- (8,1.5) -- (7,3.5) -- (4,2.5) -- cycle;
         \draw[-{Stealth}, thick, blue] (0,0) -- (3,1);
         \draw[-{Stealth}, thick, blue] (0,0) -- (-1,2);
@@ -673,11 +728,11 @@ the cell, and so on the basis.
         \latticepoints
       \end{scope}
       \begin{scope}[xshift=15cm]
-        \draw[gray] (-2.5,-1.5) rectangle (10.5,10.5);
+        \draw[gray] (-2.5,-1.5) rectangle (10.5,11.8);
         \node[below] at (4,-1.5) {bad basis};
       \end{scope}
       \begin{scope}[xshift=15cm]
-        \clip (-2.5,-1.5) rectangle (10.5,10.5);
+        \clip (-2.5,-1.5) rectangle (10.5,11.8);
         \fill[orange!20] (3,-2.5) -- (8,8.5) -- (11,16.5) -- (6,5.5)
           -- cycle;
         \draw[-{Stealth}, thick, orange!80!black] (0,0) -- (5,11);
@@ -728,7 +783,7 @@ exact problem\autocite[7--8]{Peikert2016Decade}.
 
 Here $\lambda_n$ is the smallest radius that holds $n$ linearly
 independent lattice vectors.
-The closest vector problem, \ac{CVP}, asks for the closest lattice point
+The \ac{CVP} asks for the closest lattice point
 to an arbitrary target; \ac{BDD} is its special case with a promise that
 the target is close, which makes the answer unique.
 The promise is what \ac{LWE} provides.
@@ -761,8 +816,7 @@ Both lattices contain $q\ZZ^m$, which is why they are called $q$-ary.
 An algorithm that turns a bad basis into a good one solves the problems
 approximately: its first vector is short, and rounding in it finds close
 points.
-The classical such algorithm is the one of Lenstra, Lenstra and Lovász,
-\ac{LLL}.
+The classical such algorithm is \ac{LLL}, after its three authors.
 It works with the Gram--Schmidt orthogonalisation
 $\vect{b}^*_1,\dots,\vect{b}^*_n$ of the basis, with
 $\mu_{i,j} = \inner{\vect{b}_i}{\vect{b}^*_j}/\inner{\vect{b}^*_j}
@@ -963,8 +1017,10 @@ polynomial}.
     Approximation factor against running time for the known algorithms
     for \acs{SVP}$_\gamma$ and the related problems in dimension $n$, as
     summarised by \parencite[8]{Peikert2016Decade}.
-    Peikert adds that this is also the state of the art for quantum
-    algorithms, with somewhat smaller constants in some exponents.%
+    Peikert wrote in 2016 that, for general lattices, this is also the
+    state of the art for quantum algorithms, with somewhat smaller
+    constants in some exponents; for structured lattices see
+    \cref{sec:rings-cost}.%
   }[tab:tradeoff]
     \footnotesize
     \begin{tabular}{@{}lll@{}}
@@ -988,8 +1044,9 @@ Given $(\matr{A}, \vect{b})$, we want the error $\vect{e}$; with it,
 $\matr{A}\vect{s} = \vect{b} - \vect{e}$ is solved by elimination, as in
 \cref{ex:elimination}.
 The lattice $\Lat(\matr{A})$ has an easy basis.
-Split $\matr{A}$ into its first $n$ rows $\matr{A}_1$, assumed
-invertible modulo $q$, and the rest $\matr{A}_2$, and let
+Split $\matr{A}$ into its first $n$ rows $\matr{A}_1$, invertible
+modulo $q$ (the program draws again otherwise), and the rest $\matr{A}_2$, and
+let
 $\matr{C} = \matr{A}_2\matr{A}_1^{-1} \bmod q$.
 Every lattice point is $(\vect{y}, \matr{C}\vect{y})$ plus a multiple of
 $q$ in each of the last $m - n$ coordinates, for an integer vector
@@ -1038,7 +1095,7 @@ import random
 import time
 
 from lattice import lll
-from modq import solve_mod
+from modq import rand_matrix, solve_mod
 
 Q = 97
 WIDTH = 2
@@ -1048,7 +1105,7 @@ TRIALS = 4
 def lwe_instance(n, m, rng):
     """Return A, s, e, b = A s + e mod Q with errors in [-WIDTH, WIDTH]."""
     s = [rng.randrange(Q) for _ in range(n)]
-    A = [[rng.randrange(Q) for _ in range(n)] for _ in range(m)]
+    A = rand_matrix(m, n, Q, rng)
     e = [rng.randint(-WIDTH, WIDTH) for _ in range(m)]
     b = [(sum(a * x for a, x in zip(row, s)) + y) % Q for row, y in zip(A, e)]
     return A, s, e, b
@@ -1150,7 +1207,8 @@ Counting the cost of moving data through memory, Jaques finds that the
 classical exponent stays $0.2925$ for a computer in three or more spatial
 dimensions\autocite{Jaques2024Memory}.
 For quantum sieving, Cho, Hhan, Kim, Lee and Shen show, in a query model
-that covers a wide range of sieving algorithms, that
+that covers a wide range of sieving algorithms and
+\textcquote{ChoEtAl2024QRAM}{under reasonable assumptions}, that
 \textcquote{ChoEtAl2024QRAM}{no quantum speedup is possible without
 QRAM}.
 \Cref{app:attacks} has the search behind these statements.
@@ -1196,8 +1254,8 @@ bits\autocite[2]{KyberSpec}.
 Third, they are Kyber's numbers.
 ML-KEM keeps Kyber's parameter sets: the differences that FIPS~203 lists
 from the third-round submission concern the length of the shared key, the
-variant of the Fujisaki--Okamoto transform, a hash of the encapsulation
-randomness, input checks and domain
+variant of the Fujisaki--Okamoto transform, the removal of a hash of the
+encapsulation randomness, input checks and domain
 separation\autocite[App.~C]{FIPS203}.
 The sieving exponents are asymptotic results with stated publication
 dates, and the quantum one has since been lowered a little, as said
@@ -1220,9 +1278,9 @@ above.
 }%
 For factoring and discrete logarithms, cryptography assumes that random
 instances of a particular size are hard.
-For lattices there is something more: a proof that random instances of
-\ac{SIS} and \ac{LWE} are as hard as the hardest instances of a standard
-lattice problem.
+For lattices there is something more: a proof that, for suitable
+parameters, random instances of \ac{SIS} and \ac{LWE} are at least as
+hard as the hardest instances of a standard lattice problem.
 Ajtai gave the first such reduction in 1996, for \ac{SIS}, and with it the
 first cryptographic function based on a worst-case complexity
 assumption\autocite[13]{Peikert2016Decade}.
@@ -1256,7 +1314,7 @@ lattice, with polynomial losses in time and in the approximation factor.
 It would not tell us how many bits of security a parameter set has.
 The losses are polynomial but not small, the factor $\tilde O(n/\alpha)$
 hides constants, and the lattice dimension of the worst-case problem is
-the dimension of the \ac{LWE} problem, a few hundred.
+the dimension of the \ac{LWE} problem, 768 for ML-KEM-768.
 Lindner and Peikert, who chose concrete parameters for \ac{LWE}
 encryption, put it plainly in a footnote: the theoretical worst-case
 reduction asks for a larger error than they use,
@@ -1271,8 +1329,14 @@ lattices and binomial errors; \cref{sec:rings} returns to the reductions
 for structured problems.
 What the reduction does give is qualitative.
 It rules out that random instances are much easier than the worst case,
-as long as the worst-case problem is hard, so the scheme has no weak
-distribution of keys that an attacker could aim at.
+as long as the worst-case problem is hard, so a scheme whose parameters
+satisfy the theorem has no weak distribution of keys that an attacker
+could aim at.
+The parameters of ML-KEM do not satisfy it: its errors are centred
+binomial with $\eta = 2$ or $3$\autocite[Table~2]{FIPS203}, so their
+standard deviation is $\sqrt{\eta/2}$, at most about $1.2$, where the
+theorem asks for $\alpha q > 2\sqrt n$, which is $32$ for $n=256$.
+For ML-KEM the argument is therefore a heuristic one.
 
 \subsection{Why the reduction is quantum}
 
@@ -1314,7 +1378,8 @@ His survey lists the price: the classical reduction works for GapSVP but
 not for SIVP, and it needs a modulus $q\ge 2^{n/2}$, while the quantum
 one works for any $q\ge2\sqrt n/\alpha$\autocite[25--26]{Peikert2016Decade}.
 In 2013 Brakerski, Langlois, Peikert, Regev and Stehlé showed that
-\ac{LWE} is classically as hard as standard worst-case lattice problems
+\ac{LWE} is classically at least as hard as standard worst-case lattice
+problems
 also with a polynomial modulus\autocite[1]{BrakerskiEtAl2013}, by trading
 dimension for modulus: the same GapSVP problem reduces classically to
 \ac{LWE} in dimension $n^2$ with a polynomial
@@ -1355,7 +1420,8 @@ modulus\autocite[26]{Peikert2016Decade}.
 
 One might hope to base cryptography on an NP-hard problem.
 \Cref{fig:factors} shows why the reductions do not do that.
-Approximate \ac{SVP} is NP-hard, under randomised reductions, only for
+Approximate \ac{SVP} is known to be NP-hard, under randomised
+reductions, only for
 factors below every polynomial, $n^{o(1)}$; but cryptographic
 constructions rest on factors $\gamma\ge\sqrt n$, and from $\sqrt n$ on
 the problems lie in $\mathsf{NP}\cap\mathsf{coNP}$, which is evidence
@@ -1578,8 +1644,10 @@ failures\autocite[Sec.~5.5]{KyberSpec}.
 
 \subsection{Security against passive attackers}
 
-The scheme is \ac{IND-CPA} secure if decision-\ac{LWE} is hard, and the
-proof is two game hops\autocite[9, Theorem~3.2]{LindnerPeikert2011}.
+The scheme is \ac{IND-CPA} secure if decision-\ac{LWE} is hard in normal
+form, with the secret drawn from the error distribution (the paragraph
+on small secrets in \cref{sec:noise}), since both $\vect{s}$ and $\vect{r}$ are
+small; the proof is two game hops\autocite[9, Theorem~3.2]{LindnerPeikert2011}.
 
 \begin{description}
 \item[Game 0] The real \ac{IND-CPA} game: the adversary gets
@@ -1761,8 +1829,10 @@ $8q_{\mathrm{RO}}^2\delta$, where $\delta$ is the failure probability,
 and they write that it \textcquote[20]{KyberSpec}{can only serve as an
 asymptotic indication of Kyber.CCAKEM's CCA-security in the quantum
 random oracle model}.
-That is one reason why the failure probability is kept so far below the
-security level.
+By our reading, the term $8q_{\mathrm{RO}}^2\delta$ is one more reason
+why the failure probability is kept so far below the security level;
+the designers also treat failures as a security concern of their
+own\autocite[Sec.~5.5]{KyberSpec}.
 
 \subsection{No drop-in Diffie--Hellman}
 
@@ -1775,7 +1845,8 @@ In the lattice version each party ends with $\vect{s}_A^t\matr{A}
 approximately, and rounding them may give different bits.
 Interactive protocols repair this.
 In a \ac{KEM} the sender chooses the bit and sends it masked, as above;
-in the reconciliation of Peikert, used in NewHope, one party sends a short
+in reconciliation, introduced by Peikert and made more efficient in
+NewHope, one party sends a short
 hint that lets both derive the same key from the approximately agreed
 value\autocite[329]{AlkimEtAl2016NewHope}.
 Either way, one party's message depends on the other's, so the protocol is
@@ -1966,18 +2037,24 @@ elements for numbers; \cref{sec:standards} does it as a program.
 
 The worst-case guarantee carries over too, with a change of lattices.
 Lyubashevsky, Peikert and Regev proved that ring-\ac{LWE} over a
-cyclotomic ring is at least as hard as quantumly solving SVP$_\gamma$ on
-arbitrary ideal lattices in the ring, for some $\gamma =
-\poly(n)/\alpha$; Langlois and Stehlé extended it to module-\ac{LWE} and
-module lattices\autocite[32]{Peikert2016Decade}.
-So the guarantee for the standards rests on module lattices, not on all
-lattices, and there is no classical counterpart for rings: according to
+cyclotomic ring, with \textcquote[32]{Peikert2016Decade}{appropriate
+choices of modulus $q$ and error distribution $\chi$}, is at least as
+hard as quantumly solving SVP$_\gamma$ on arbitrary ideal lattices in the
+ring, for some $\gamma = \poly(n)/\alpha$; Langlois and Stehlé extended
+it to module-\ac{LWE} and module lattices\autocite[32]{Peikert2016Decade}.
+So a guarantee of this kind for ring- and module-\ac{LWE} rests on ideal
+and module lattices, not on all lattices, and, like Regev's, it does not
+cover the binomial errors of the standards.
+In 2016 no classical counterpart was known for rings: according to
 Peikert, \textcquote[75]{Peikert2016Decade}{no meaningful analogue of the
 classical LWE hardness reduction of [Pei09] is known, because GapSVP for
 ideal lattices is easy for the relevant polynomial approximation
 factors}.
 The original paper of Langlois and Stehlé was not obtained; the statement
 is taken from Peikert's survey.
+A preprint of November 2026 claims quantum algorithms for the worst-case
+problems behind these reductions; \cref{sec:rings-cost} says what it
+claims and what follows.
 
 \subsection{What the structure may cost}
 \label{sec:rings-cost}
@@ -1997,9 +2074,11 @@ The lesson is that the error distribution matters, not that the rings are
 weak.
 
 \paragraph{Ideal lattices.}
-For principal ideals and then for all ideals in cyclotomic rings, quantum
-algorithms find vectors within a factor $\exp(\tilde O(\sqrt n))$ of the
-shortest in polynomial time, which Cramer, Ducas and Wesolowski call
+For principal ideals and then, under
+\textcquote[324]{CDW2017}{some plausible number-theoretical hypothesis},
+for all ideals in cyclotomic rings, quantum algorithms find vectors
+within a factor $\exp(\tilde O(\sqrt n))$ of the shortest in polynomial
+time, which Cramer, Ducas and Wesolowski call
 \textcquote[324]{CDW2017}{an unexpected hardness gap between general
 lattices and some structured ones}; they add that
 \textcquote[324]{CDW2017}{it does not seem that the security of Ring-LWE
@@ -2007,6 +2086,8 @@ based cryptosystems is directly affected}.
 The factor is subexponential, far above the polynomial factors that the
 reductions use, and the result is about ideal lattices, not about
 ring-\ac{LWE} samples.
+That was the state until November 2026; the paragraph on the result of
+November 2026 below gives a preprint that claims polynomial factors.
 
 \paragraph{Classical attacks on the standard.}
 For the parameters of ML-KEM a refereed study finds that the ring
@@ -2017,6 +2098,26 @@ with plain \ac{LWE}, against known classical attacks\autocite{Hou2026Ring}.
 In November 2026 a quantum algorithm was published that solves
 module-\ac{LWE} much faster than was thought possible when the degree of
 the ring grows, with the rank held small\autocite{Anthropic2026Lattices}.
+The preprint, which is not refereed, claims more than an attack on
+module-\ac{LWE}.
+Its algorithms, its abstract says,
+\textcquote[1]{Anthropic2026Lattices}{approximate shortest vectors in
+ideals of cyclotomic fields within polynomial factors}, and for module
+lattices of rank $k \le \log^{O(1)} n$ its overview says that
+\textcquote[3]{Anthropic2026Lattices}{they solve the worst-case problem
+that Langlois and Stehlé \textelp{} reduce to the search version of module
+learning with errors (Module-LWE), with the approximation factor that
+corresponds to any noise rate at which polynomially many samples can
+determine the secret}.
+By our reading, if these claims hold, the worst-case problems behind the
+guarantees for ring- and module-\ac{LWE} of \cref{sec:rings} have
+quasi-polynomial quantum algorithms at the factors that those reductions
+use.
+Since the reductions are quantum themselves, the guarantees then give no
+evidence of asymptotic hardness against quantum attackers for ring-\ac{LWE}
+and for module-\ac{LWE} of small rank.
+The guarantee for plain \ac{LWE} of \cref{sec:worstcase} is not affected,
+and the bounds are asymptotic, as the next paragraphs say.
 Anthropic, the authors, also make the AI model that helped to write this
 chapter, so the judgement of the result is taken from others.
 The Cryptography Incident Review Group, academic and industrial
@@ -2360,9 +2461,11 @@ With them it is noise around zero, and about a third of the attempts are
 thrown away, as the count of the smaller box against the larger
 predicts.
 In ML-DSA the challenge is a polynomial with $\tau$ coefficients $\pm 1$,
-so that $\beta = \tau\eta$, a second check rejects responses that would
-spoil correctness, and the parameters keep the expected number of
-repetitions around four\autocite[4]{DilithiumSpec}.
+so that $\beta = \tau\eta$, and a second check, which the Dilithium
+designers call \textcquote[4]{DilithiumSpec}{necessary for both security
+and correctness}, rejects more responses; they chose the parameters so
+that the expected number of repetitions
+\textcquote[4]{DilithiumSpec}{is not too high (e.g. around 4)}.
 Unforgeability rests on more than module-\ac{LWE}: FIPS~204 states that
 the security of ML-DSA is based on module-\ac{LWE} and on a nonstandard
 variant of module-\ac{SIS} called SelfTargetMSIS\autocite[9]{FIPS204}.
@@ -2409,15 +2512,21 @@ published, not even as a draft\autocite{Perlner2026FNDSA}.
 
 \Cref{tab:sizes} gathers the sizes, against the elliptic-curve schemes
 they replace.
-The price of lattices is size, not speed.
+The price of lattices is size, not speed: in the words of one
+measurement, \textcquote[1]{Demir2026}{\textins*{t}he main cost is
+bandwidth}.
+\Cref{tab:sizes} takes the sizes of ML-KEM from
+FIPS~203\autocite[Table~3]{FIPS203},
+of ML-DSA from FIPS~204\autocite[Table~2]{FIPS204}, of Falcon from its
+submission\autocite[51]{FalconSpec}, of X25519 from its
+RFC\autocite[Sec.~5]{RFC7748} and the ECDSA signature from
+RFC~7518\autocite[Sec.~3.4]{RFC7518}.
 
 \begin{table}[tbp]
   \begin{sidecaption}{%
-    Sizes in bytes.
-    ML-KEM \parencite[Table~3]{FIPS203}, ML-DSA \parencite[Table~2]{FIPS204},
-    Falcon as submitted, not yet a standard \parencite[51]{FalconSpec},
-    X25519 \parencite[Sec.~5]{RFC7748}, ECDSA with P-256
-    \parencite[Sec.~3.4]{RFC7518}.
+    Sizes in bytes, from the sources named in the text; Falcon as
+    submitted, not yet a standard, and no public-key size for ECDSA
+    with P-256 in its source.
     A key exchange with ML-KEM-768 sends $1184 + 1088 = 2272$ bytes,
     against $64$ for X25519.%
   }[tab:sizes]
@@ -2436,7 +2545,7 @@ The price of lattices is size, not speed.
       ML-DSA-87 & 2592 & 4627 \\
       Falcon-512 & 897 & 666 \\
       Falcon-1024 & 1793 & 1280 \\
-      ECDSA P-256 & & 64 \\
+      ECDSA P-256 & -- & 64 \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
@@ -2482,9 +2591,11 @@ elimination finds $\vect{s}$ classically (\cref{ex:elimination}).
 With noise the samples are not values of a function that repeats exactly
 on anything.
 The secret is hidden by an error that is small but has no algebraic
-structure, and the reductions of \cref{sec:worstcase} turn it into a
-lattice problem in which one wants a short vector, which is a geometric
-property and not a subgroup.
+structure.
+As a lattice problem (\cref{sec:lattices}), \ac{LWE} asks for the
+lattice point closest to $\vect{b}$, or for the short vector
+$(\vect{e}, 1)$ of the embedding in \cref{ex:primal}: a geometric
+property, not a subgroup.
 This is our explanation, not a theorem; the honest summary is that nobody
 has found a way to phrase the problems as an abelian hidden subgroup
 problem.
@@ -2505,13 +2616,16 @@ reduction.
 The reduction produces a dihedral problem whose modulus has a bit length
 of the order of $n^2$, with an inverse-polynomial fraction of wrong
 states\autocite[21]{Anthropic2026Lattices}, and with $\log N \approx n^2$
-Kuperberg's bound is $2^{O(n)}$, of the same exponential form as classical
-sieving; by our arithmetic, the route gains nothing.
+Kuperberg's algorithm uses $2^{O(\sqrt{\log N})}$ coset states, which is
+$2^{O(n)}$, and it is not known to tolerate the wrong ones.
+So even at best the route gives an exponential attack, like classical
+sieving: by our arithmetic, it gains nothing.
 Variants of the coset problem have faster algorithms.
 \ac{LWE} also reduces to an extrapolated form of the dihedral coset
 problem, and in 2025 Bai, Jangir, Kirshanova, Ngo and Youmans gave a
 quasi-polynomial quantum algorithm for that form over power-of-two
-moduli; they stress that it \textcquote{BaiEtAl2025EDCP}{does not affect
+moduli; they stress in their abstract, the part we could obtain, that it
+\textcquote{BaiEtAl2025EDCP}{does not affect
 the security of LWE with standard parameters, as the reduction from
 standard LWE to EDCP limits the number of samples to be polynomial}.
 
@@ -2539,7 +2653,7 @@ constant of the exponent; for module lattices of large degree and small
 rank an asymptotic gain is known, which the independent assessments
 cited there find impractical at the parameters in use.
 
-\subsection{Claimed algorithms that did not hold}
+\subsection{Claimed algorithms: withdrawn, disputed, unconfirmed}
 
 Announcements of quantum algorithms for lattice problems have come and
 gone.
@@ -2574,7 +2688,7 @@ survives such claims is not thereby proved secure.
   is the one whose security argument a cryptographer can check in a few
   lines.
 }%
-Lattices are one of five families, and the others matter for two reasons:
+Lattices are one of six families, and the others matter for two reasons:
 they rest on different problems, which is the point of a hybrid of two
 post-quantum schemes, and some of them trade size in a different way.
 For each family the questions are the same as for lattices: which
@@ -2681,11 +2795,11 @@ better\autocite{BBBV1997}.
 
 \subsection{Error-correcting codes}
 
-McEliece's idea of 1978 is to hide a code that one can decode
-efficiently, a binary Goppa code, behind a random-looking parity-check
-matrix.
-In Classic McEliece the public key is that matrix $\matr{H} =
-(\matr{I}_{mt}\mid\matr{T})$, a ciphertext is $\matr{H}\vect{e}$ for a
+Code-based schemes keep secret the structure of a code that one can
+decode efficiently and publish only a matrix of it.
+In Classic McEliece the code is a binary Goppa code, the public key is a
+parity-check matrix $\matr{H} = (\matr{I}_{mt}\mid\matr{T})$ of it, a
+ciphertext is $\matr{H}\vect{e}$ for a
 random vector $\vect{e}$ of weight $t$, and only the holder of the Goppa
 structure can find $\vect{e}$ again\autocite[7]{CMspec}.
 Decoding a random linear code is the code-based relative of \ac{LWE}:
@@ -2722,10 +2836,9 @@ assert round(public_key / MLKEM512_KEY) == 326
 
 The key is about $326$ times the size of an ML-KEM-512 encapsulation key
 of $800$ bytes (\cref{tab:sizes}), and the ciphertext is the smallest of any
-scheme in
-this chapter.
-Its security, long regarded as the most conservative, changed in 2025 and
-2026.
+post-quantum \ac{KEM} in this chapter.
+Its security, long regarded as the most conservative, changed from 2024
+on.
 A preprint assessing the new results reports that
 \textcquote[1]{Fernandez2026McEliece}{classical structural attacks on
 McEliece with binary Goppa codes progressed further, at the parameters of
@@ -2760,8 +2873,15 @@ cryptography}, and the Oil and Vinegar scheme of 1997
 \textcquote[1]{MAYOspec}{has withstood the test of time remarkably
 well}.
 That judgement needs its date.
-Key-recovery attacks of 2025 and 2026 use the characteristic of the
-field.
+In the second round of NIST's additional signatures, NIST writes,
+\textcquote[5]{NISTIR8610}{\textins*{t}he series of attacks on the
+multivariate candidates had the most significant effect on certain
+parameter sets of UOV, MAYO, and SNOVA}, and
+\textcquote[5]{NISTIR8610}{these attacks bring the maturity of the UOV
+family of schemes into question}, while each of these schemes keeps
+parameter sets that have never been broken.
+One example: key-recovery attacks of 2025 and 2026 use the characteristic
+of the field.
 Furue and Ikematsu report in the abstract of their paper, which is the
 part we could obtain, that an intersection attack in their framework
 \textcquote{FurueIkematsu2026}{reduces the security of multiple
@@ -2776,8 +2896,9 @@ Rainbow, from 2005 and late in NIST's process, had its lowest level
 broken in 2022 by an attack that \textcquote{Beullens2022}{returns the
 corresponding secret key after on average 53 h (one weekend) of
 computation time on a standard laptop}.
-UOV and MAYO, a variant of Oil and Vinegar\autocite[1]{MAYOspec}, are in
-the third round of NIST's additional signatures.
+UOV, MAYO, a variant of Oil and Vinegar\autocite[1]{MAYOspec}, QR-UOV and
+SNOVA are in the third round of NIST's additional
+signatures\autocite{NISTRound3News}.
 
 \subsection{Isogenies}
 
@@ -2793,7 +2914,8 @@ commutative group action exposes it to Kuperberg's quantum algorithm for
 the abelian hidden-shift problem, with complexity $2^{O(\sqrt{\log N})}$
 in a group of order $N$\autocite[21]{CSIDH2018}, a subexponential attack
 that its parameters must be chosen against.
-SQIsign has the smallest signatures of all, $148$ bytes with a public key
+SQIsign has the smallest signatures of the post-quantum schemes here, $148$
+bytes with a public key
 of $65$ at the lowest level\autocite[5]{SQIspec}.
 NIST writes that a primary challenge for SQIsign, as for HAWK, is
 \textcquote[5]{NISTIR8610}{a more complete understanding of their
@@ -2801,10 +2923,17 @@ relatively novel security assumptions}.
 
 \subsection{Proofs of knowledge: MPC and VOLE in the head}
 
-The last family turns a symmetric primitive into a signature.
-The public key is a pair $(x, y)$ with $E_k(x) = y$ for a block cipher
-$E$, the secret key is $k$, and a signature is a non-interactive proof of
-knowledge of $k$\autocite[Sec.~1]{FAESTspec}.
+The last family is defined by its proof technique: a signature is a
+non-interactive zero-knowledge proof of knowledge of a secret, built by
+simulating a multiparty computation in the head of the prover.
+The secret varies.
+In FAEST the public key is a pair $(x, y)$ with $E_k(x) = y$ for a block
+cipher $E$, the secret key is $k$, and a signature is a proof of
+knowledge of $k$\autocite[Sec.~1]{FAESTspec}; MQOM rests instead on
+\textcquote[13]{NISTIR8610}{the hardness of solving random multivariate
+systems of quadratic equations over a finite field}, and SDitH on
+\textcquote[16]{NISTIR8610}{unstructured linear codes over the binary
+field}.
 Picnic did this with MPC-in-the-head, in which the prover secret-shares
 the key among simulated parties; FAEST uses AES and a newer proof system,
 VOLE-in-the-head, which starts with the same kind of sharing but whose
@@ -2818,7 +2947,10 @@ proofs}.
 
 \subsection{Comparison and status}
 
-\Cref{tab:families} summarises the families as of 24 December 2026.
+\Cref{tab:families} summarises the families as of 24 December 2026, when
+NIST's pages were read for \cref{app:families}; the statements dated
+23 December rest on the evidence collected that day for the student
+lecture of this week.
 In May 2026 NIST advanced nine candidates to the third round of its
 additional signatures: FAEST, HAWK, MAYO, MQOM, QR-UOV, SDitH, SNOVA,
 SQIsign and UOV, for a round expected to last about two
@@ -2851,11 +2983,13 @@ standardised lattice schemes\autocite{HawkWithdrawal2026}.
         HQC selected; Classic McEliece 261\,120 B key, 96 B ciphertext,
         advised against for new use \\
       multivariate & quadratic systems &
-        UOV, MAYO in round 3; Rainbow broken in 2022 \\
+        UOV, MAYO, QR-UOV, SNOVA in round 3; parameter sets of UOV, MAYO,
+        SNOVA broken in round 2; Rainbow broken in 2022 \\
       isogenies & maps between curves &
         SQIsign in round 3, 148 B signature; SIKE broken in 2022 \\
-      MPC, VOLE in the head & a block cipher's key &
-        FAEST and others in round 3 \\
+      MPC, VOLE in the head & a secret of AES (FAEST), of quadratic
+        equations (MQOM) or of a code (SDitH) &
+        FAEST, MQOM, SDitH in round 3 \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
@@ -2921,9 +3055,21 @@ Cortex-M4F, and from a single power trace of a masked implementation
 \textcquote{WangDubrova2024}{a full shared key can be recovered with a 91\%
 probability on average}.
 Decryption failures (\cref{ex:failures}) and the re-encryption check of
-the transform (\cref{ex:cca}) are further places where timing can leak.
-That last sentence is our inference from the structure of the schemes,
-not a reported attack.
+the transform (\cref{ex:cca}) can leak as well, and attacks on the check
+are published.
+Ueno and others report that a timing attack of Guo, Johansson and Nilsson
+\textcquote[300]{Ueno2022Curse}{exploits the equality check between the
+ciphertext and re-encryption result}, and that its authors
+\textcquote[301]{Ueno2022Curse}{demonstrate the application of this
+attack to FrodoKEM}; implementations have since made the comparison
+constant-time, so that \textcquote[301]{Ueno2022Curse}{the timing attack
+is prevented at this time}.
+Their own attack reads power or electromagnetic leakage of the
+re-encryption, and they show that it
+\textcquote[296]{Ueno2022Curse}{can be applied to most NIST PQC
+third-round KEM candidates, namely, Kyber, Saber, FrodoKEM, NTRU, NTRU
+Prime, HQC, BIKE, and SIKE}.
+The paper of Guo and others itself was not obtained.
 
 \paragraph{Sizes in protocols.}
 The cost of the lattice schemes in TLS is mainly bandwidth:
@@ -2934,9 +3080,12 @@ In September 2026 \textcquote{CloudflareVisibility2026}{about 70\% of
 browser-generated traffic hitting Cloudflare's network} used hybrid
 ML-KEM, but \textcquote{CloudflareVisibility2026}{just about 15\% of
 origins that Cloudflare connects to}.
-A measurement of the top million domains found that by March 2026 the
-share negotiating a hybrid group by default had risen
-\textcquote[Sec.~5.1]{Wickramasinghe2026}{further to 49.22\%}, and that
+A measurement of the top million domains followed the 684\,494 of them
+that completed a TLS~1.3 handshake in all three rounds: the share
+negotiating hybrid X25519MLKEM768 by default rose from
+\textcquote[Sec.~5.1]{Wickramasinghe2026}{31.26\%} in July 2025
+\textcquote[Sec.~5.1]{Wickramasinghe2026}{further to 49.22\%} in March
+2026, and the authors add that
 \textcquote[Sec.~5.1]{Wickramasinghe2026}{we do not observe any successful
 negotiation of PQ signature algorithms}.
 In a certificate chain several signatures and public keys of
@@ -2967,14 +3116,15 @@ The one quantum algorithm that uses its structure, published in November
 2026, is asymptotic and, according to independent cryptographers,
 \textcquote{CIRG2026Lattices}{requires vastly more computation than the
 best previously known attacks}.
-What we have is belief backed by much effort, as with factoring before
-Shor (\cref{sec:claim,sec:rings-cost}).
+What we have is belief backed by much effort, as with the classical
+hardness of factoring (\cref{sec:claim,sec:rings-cost}).
 
 \paragraph{Is LWE NP-hard?}
 Not as far as anyone knows, and probably not in the form cryptography
 uses.
-The lattice problems are NP-hard only for approximation factors
-$n^{o(1)}$, while cryptography needs polynomial factors, and from
+NP-hardness is known, partly only under randomised reductions, for
+approximation factors $n^{o(1)}$\autocite[8]{Peikert2016Decade}, while
+cryptography needs factors of at least $\sqrt{n}$, and from
 $\sqrt{n}$ on GapCVP and GapSVP lie in NP $\cap$
 coNP\autocite[1]{AharonovRegev2005}, which makes NP-hardness there
 unlikely.
@@ -3000,7 +3150,8 @@ function.
 The nearest connection runs through the dihedral group: a coset-sampling
 algorithm for its hidden subgroup problem would solve unique-SVP with a
 polynomial gap\autocite[2]{Regev2004}, but the best algorithm known for it,
-Kuperberg's, gains nothing at the sizes that reduction produces.
+Kuperberg's, would still take exponential time at the sizes that
+reduction produces, by our own estimate.
 This is no proof that no adaptation exists, and nobody knows whether one
 does (\cref{sec:quantum}).
 
@@ -3014,9 +3165,16 @@ attacks}, NIST \textcquote{NISTStatement2026}{remains confident}, and the
 independent review group recommends to continue the transition and to
 choose the highest security level each application can
 support\autocite{CIRG2026Lattices}.
-The same group expects the attack to be improved, so the honest answer is
-that the margin is smaller than it was believed to be, by an amount
-nobody can yet state (\cref{sec:rings-cost}).
+The same group expects the attack to be improved.
+So the honest answer is that at the sizes in use the new attack
+\textcquote{CIRG2026Lattices}{requires vastly more computation than the
+best previously known attacks}, so it does not lower today's margin;
+what it shows, in the group's words, is that
+\textcquote{CIRG2026Lattices}{if these standards were scaled up in a
+certain way, their quantum security would increase much more slowly
+than previously believed}, and \textcquote{CIRG2026Lattices}{\textins*{a}
+key question is whether such improvements will actually reduce the cost
+of breaking the NIST standards} (\cref{sec:rings-cost}).
 The authors of the result also make the model that helped to write this
 chapter, which is why the judgement is quoted from others.
 
@@ -3054,19 +3212,22 @@ Because its response $\vect{z} = \vect{y} + c\vect{s}$ is computed over
 the integers and would leak $\vect{s}$: averaging $c\vect{z}$ over many
 signatures gives the secret, as \cref{ex:aborts} shows.
 Rejecting the responses outside a smaller box makes the accepted ones
-uniform on that box, whatever the secret is, and the parameters keep the
-expected number of repetitions around four\autocite[4]{DilithiumSpec}
+uniform on that box, whatever the secret is, and the Dilithium designers
+chose the parameters so that the expected number of repetitions
+\textcquote[4]{DilithiumSpec}{is not too high (e.g. around 4)}
 (\cref{sec:standards}).
 
 \paragraph{Rings make the schemes smaller. Do they make them weaker?}
 Possibly a little, and that is the open question of the field.
 Against known classical attacks the ring structure costs ML-KEM about one
 bit\autocite{Hou2026Ring}.
-Some ring instantiations with ill-shaped errors were broken, ideal
-lattices are easier than general ones for subexponential factors, and
-the November 2026 algorithm is the first that exploits module structure
-asymptotically (\cref{sec:rings-cost}); none of them breaks the
-standards.
+Some ring instantiations with ill-shaped errors were broken; in
+cyclotomic rings, quantum algorithms find short vectors in ideal
+lattices within subexponential factors, which they cannot do for general
+lattices; and the November 2026 algorithm gives an asymptotic quantum
+gain for module lattices of large degree and small rank
+(\cref{sec:rings-cost}).
+None of them breaks the standards.
 
 \paragraph{How many bits of security does ML-KEM-768 have?}
 The Kyber designers estimate its core-SVP hardness at about $183$ bits
@@ -3085,14 +3246,15 @@ SLH-DSA signatures are $7856$ bytes at the smallest
 level\autocite[Table~2]{FIPS205}, and the UK's NCSC writes that they are
 \textcquote{NCSCUKNextSteps}{not suitable for general purpose use as the
 signatures are large and the algorithms are much slower than ML-DSA}.
-They are a good choice where signatures are rare and long-lived, such as
-firmware; that last remark is ours (\cref{sec:families}).
+The same page says that they \textcquote{NCSCUKNextSteps}{may be a good
+fit for use cases such as signing firmware and software where speed is
+not a bottleneck} (\cref{sec:families}).
 
 \paragraph{Is Classic McEliece the safe alternative to lattices?}
 It is the oldest scheme, with large keys, and not an obviously safer
 choice.
-Structural attacks on its binary Goppa codes advanced more in 2025 and
-2026 than in the four decades before, though so far in conditional
+Structural attacks on its binary Goppa codes advanced more since 2024
+than in the four decades before, though so far in conditional
 estimates, not in a demonstrated attack\autocite[1]{Fernandez2026McEliece}.
 Germany's BSI advised in September 2026 that it should no longer be used
 in new developments, while knowing of no practical attack on the

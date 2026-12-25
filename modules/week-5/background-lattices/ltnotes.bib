@@ -502,6 +502,16 @@
 %   are asymptotic, and the algorithms are not practical for the parameter sets of
 %   ML-KEM and ML-DSA."
 % QUOTE (Overview, parameter families): "The standards fix n = 256."
+% QUOTE (abstract, p. 1, passage 2): "approximate shortest vectors in
+%   ideals of cyclotomic fields within polynomial factors"
+% QUOTE (Overview, p. 3, Module lattices): "they solve the worst-case
+%   problem that Langlois and Stehlé [LS15] reduce to the search version of
+%   module learning with errors (Module-LWE), with the approximation factor
+%   that corresponds to any noise rate at which polynomially many samples
+%   can determine the secret"
+% FOUND-VIA (here, 2026-12-25, round 2): the two quotes above added for
+%   the preprint's claims on the worst-case problems, read in the full text
+%   (Anthropic, November 2026, abstract and p. 3).
 % VERIFIED: full-text: abstract, overview and the passages on parameter sets read;
 %   the proofs were not checked.
 % COUNTER: WebSearch "improved quantum attack Module-LWE rank dependence December
@@ -545,6 +555,11 @@
 %   smallest parameter sets (ML-KEM-512 and ML-DSA-44)"
 % QUOTE (footnote 3): "ML-KEM and ML-DSA reach higher security levels by increasing
 %   the number of components (the rank k ) while keeping n =256 fixed"
+% QUOTE (passage 6): "if these standards were scaled up in a certain way,
+%   their quantum security would increase much more slowly than previously
+%   believed"
+% QUOTE (passage 7): "A key question is whether such improvements will
+%   actually reduce the cost of breaking the NIST standards"
 % VERIFIED: full-text of the web page (2 1000 is two to the power 1000). The cost
 %   estimate was made with the help of AI models, as the group says.
 % COUNTER: see Anthropic2026Lattices
@@ -1162,6 +1177,8 @@
 % QUOTE (web page, next sentence): "The security of hash functions such as SHA-256 is
 %   also not significantly affected, and secure hash functions can also continue to be
 %   used."
+% QUOTE (web page, firmware): "may be a good fit for use cases such as signing
+%   firmware and software where speed is not a bottleneck"
 % VERIFIED: full-text; version 2.0 of 14 August 2024.
 % COUNTER: see NISTPQCFAQ
 % DATE: 2026-12-23
@@ -1357,6 +1374,16 @@
 % QUOTE (p. 23): "the LWE problem also has a normal form, in which the
 %   coordinates of the secret s are chosen independently from the error
 %   distribution"
+% QUOTE (p. 26, sample bound): "provided that the number m of samples
+%   available to the attacker is appropriately bounded"
+% QUOTE (pp. 26-27, Arora-Ge): "for small support, some sample bound is
+%   necessary in light of the Arora-Ge attack"
+% QUOTE (p. 32, Theorem 4.4.3): "appropriate choices of modulus q and error
+%   distribution χ"
+% QUOTE (p. 8, NP-hardness): "many lattice problems are known to be NP-hard
+%   (sometimes under randomized reductions)"
+% QUOTE (p. 18, minicrypt): "“minicrypt” primitives (but not public-key
+%   encryption)"
 % VERIFIED: full-text, read 2026-12-25 on the pages cited; p. 26 read as a
 %   rendered page image, since the text layer loses the exponent.  The
 %   statement on quantum algorithms is dated 2016 and concerns the
@@ -1459,6 +1486,8 @@
 %   ML-DSA.
 % QUOTE (App. C.4): "For our parameters, the BKW [BKW03] and Arora–Ge
 %   [AG11] families of algorithms are far from competitive."
+% QUOTE (p. 4, passage 2): "necessary for both security and correctness"
+% QUOTE (p. 4, passage 3): "is not too high (e.g. around 4)"
 % VERIFIED: full-text, read 2026-12-25.
 % COUNTER: not a contested claim; the attack's cost is also given by
 %   Peikert2016Decade.
@@ -1484,10 +1513,10 @@
 %   URL https://csrc.nist.gov/News/2026/nist-advances-9-candidates-to-the-3rd-round-of-pqc
 %   and https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures
 % PICKED: the primary source for the status of the process.
-% QUOTE: "After 18 months of evaluation, NIST has selected nine candidates
+% QUOTE (news item): "After 18 months of evaluation, NIST has selected nine candidates
 %   for the third round of the Additional Digital Signatures for the
 %   Post-Quantum Cryptography (PQC) Standardization Process."
-% QUOTE: "This third phase of evaluation and review is expected to last
+% QUOTE (news item, passage 2): "This third phase of evaluation and review is expected to last
 %   approximately two years."
 % QUOTE (round-3 page): "The submission team has withdrawn HAWK from the
 %   additional digital signatures standardization process."
@@ -2237,6 +2266,14 @@
 %   they have intricate designs and complex security proofs."
 % QUOTE (p. 5, passage 2): "A primary challenge for HAWK and SQIsign will be a more
 %   complete understanding of their relatively novel security assumptions."
+% QUOTE (p. 5, passage 3): "The series of attacks on the multivariate
+%   candidates had the most significant effect on certain parameter sets of
+%   UOV, MAYO, and SNOVA"
+% QUOTE (p. 5, passage 4): "these attacks bring the maturity of the UOV family
+%   of schemes into question"
+% QUOTE (p. 13): "the hardness of solving random multivariate systems of
+%   quadratic equations over a finite field"
+% QUOTE (p. 16): "unstructured linear codes over the binary field"
 % VERIFIED: full-text, section 2 read 2026-12-25.
 % COUNTER: scholar search, session tilkry-bg-l-families (S1 multivariate, S2
 %   isogenies, S3 codes, S4 MPC/VOLE in the head and hash-based, 2025 on,
@@ -2537,4 +2574,54 @@
   publisher = {Springer},
   year      = {2025},
   doi       = {10.1007/978-3-032-01878-6_14}
+}
+
+% === provenance: Ueno2022Curse ===
+% CLAIM: The re-encryption check of the Fujisaki-Okamoto transform leaks:
+%   Guo, Johansson and Nilsson attacked its timing (FrodoKEM), and Ueno et
+%   al. give a power/EM attack on the re-encryption that applies to most
+%   third-round KEM candidates.
+% FOUND-VIA: named by reviewer B (round 1 review of this chapter); then
+%   scholar search '("re-encryption" OR "Fujisaki-Okamoto" OR "FO
+%   transformation") AND ("side-channel" OR timing OR power OR
+%   electromagnetic) AND (KEM OR Kyber OR "ML-KEM")' -n
+%   tilkry-bg-l-sidechannels -l 0 -p s2 -p openalex -p scopus --in
+%   title-abstract (52 records, 2026-12-25), which returns it; scholar pdf
+%   fetch --text 10.46586/tches.v2022.i1.296-322.
+% PICKED: a refereed paper that both reports the earlier timing attack on
+%   the check and gives a generic power/EM attack on it; the timing attack
+%   of Guo et al. (CRYPTO 2020) is cited only as Ueno et al. report it,
+%   since its full text was not obtained.
+% QUOTE (p. 300): "the timing attack exploits the equality check between
+%   the ciphertext and re-encryption result"
+% QUOTE (p. 301, passage 1): "demonstrate the application of this attack to
+%   FrodoKEM"
+% QUOTE (p. 301, passage 2): "the timing attack is prevented at this time"
+% QUOTE (p. 296): "can be applied to most NIST PQC third-round KEM
+%   candidates, namely, Kyber, Saber, FrodoKEM, NTRU, NTRU Prime, HQC,
+%   BIKE, and SIKE"
+% VERIFIED: full-text (TCHES open access), abstract and Sections 1 and 2.2
+%   read 2026-12-25.
+% COUNTER: scholar search '("re-encryption" OR "Fujisaki-Okamoto" OR "FO
+%   transformation") AND ("side-channel" OR timing OR power OR
+%   electromagnetic) AND (KEM OR Kyber OR "ML-KEM")' (session
+%   tilkry-bg-l-sidechannels; it requires only the subject) -- the other
+%   records are further attacks on the check
+%   (Ravi et al. 2020; a systematic study of decryption and re-encryption
+%   leakage of Kyber, 2022; "(Un)breakable Curses", 2025) and
+%   countermeasures (masked comparison, 2020 to 2026); one 2026 title asks
+%   how strong such oracles are against masked software, not read. No
+%   record refutes that the check leaks without countermeasures.
+% DATE: 2026-12-25
+@article{Ueno2022Curse,
+  author  = {Ueno, Rei and Xagawa, Keita and Tanaka, Yutaro and Ito, Akira and
+             Takahashi, Junko and Homma, Naofumi},
+  title   = {Curse of Re-encryption: A Generic Power/{EM} Analysis on
+             Post-Quantum {KEMs}},
+  journal = {IACR Transactions on Cryptographic Hardware and Embedded Systems},
+  volume  = {2022},
+  number  = {1},
+  pages   = {296--322},
+  year    = {2021},
+  doi     = {10.46586/tches.v2022.i1.296-322},
 }
