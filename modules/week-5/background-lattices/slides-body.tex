@@ -71,7 +71,16 @@
 
 \AtBeginSection[]{%
   \begin{frame}<beamer>
-    \tableofcontents[currentsection]
+    \tableofcontents[currentsection,sectionstyle=show/hide,
+      subsectionstyle=show/show/hide]
+  \end{frame}
+}
+% The chapter has a dozen sections, so a table of contents that lists
+% them all runs off the frame: show only the current section.
+\AtBeginSubsection[]{%
+  \begin{frame}<beamer>
+    \tableofcontents[currentsection,sectionstyle=show/hide,
+      subsectionstyle=show/shaded/hide]
   \end{frame}
 }
 

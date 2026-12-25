@@ -885,7 +885,8 @@ bad basis.
 
 \begin{frame}[fragile]
   \begin{example}[Rounding in two bases, and \acs{LLL}]\label{ex:lll}
-    The program computes the numbers of \cref{fig:bases}:
+    The program computes the numbers of the figure of the two
+    bases\only<article>{ (\cref{fig:bases})}:
 <<[[bases.py]]>>=
 """The lattice of the bases figure: rounding in two bases, then LLL."""
 
@@ -939,7 +940,8 @@ assert cell(GOOD, [6, 2])[0] == [5, 0.5] and cell(BAD, [7, 7])[2] == [11, 16.5]
 
 \ac{LLL} returns $(-1,2)$ and $(-3,-1)$, which is the good basis up to
 order and sign.
-In high dimensions it finds only an approximation, and how good an approximation one can buy
+In high dimensions it finds only an approximation, and how good an
+approximation one can buy
 for how much time is what decides security.
 
 \paragraph{Time against quality.}
@@ -1135,7 +1137,23 @@ Laarhoven\autocite{BeckerEtAl2016Sieving}; the quantum figure comes from
 speeding up parts of the sieve with Grover's search.
 In 2021 Chailloux and Loyer lowered the quantum exponent to
 $2^{0.2570b+o(b)}$ with quantum random walks, an algorithm that needs
-quantum random-access memory\autocite{ChaillouxLoyer2021}.
+quantum random-access memory\autocite{ChaillouxLoyer2021}, and in 2023
+Bonnetain, Chailloux, Schrottenloher and Shen lowered it to
+$2^{0.2563b+o(b)}$, in the same model\autocite{BCSS2023}.
+The classical exponent has not moved since 2016 in the works we found,
+and Kirshanova and Laarhoven showed that within
+\textcquote{KirshanovaLaarhoven2021}{a broad class of lattice sieving
+algorithms covering almost all approaches to date, their asymptotic time
+complexity of $2^{0.292d+o(d)}$ is optimal}.
+Two results from 2024 bear on the cost models.
+Counting the cost of moving data through memory, Jaques finds that the
+classical exponent stays $0.2925$ for a computer in three or more spatial
+dimensions\autocite{Jaques2024Memory}.
+For quantum sieving, Cho, Hhan, Kim, Lee and Shen show, in a query model
+that covers a wide range of sieving algorithms, that
+\textcquote{ChoEtAl2024QRAM}{no quantum speedup is possible without
+QRAM}.
+\Cref{app:attacks} has the search behind these statements.
 
 \begin{table}[tbp]
   \begin{sidecaption}{%
@@ -1182,8 +1200,8 @@ variant of the Fujisaki--Okamoto transform, a hash of the encapsulation
 randomness, input checks and domain
 separation\autocite[App.~C]{FIPS203}.
 The sieving exponents are asymptotic results with stated publication
-dates; whether they are still the best known is a statement about the
-state of research, which \cref{app:attacks} checks.
+dates, and the quantum one has since been lowered a little, as said
+above.
 
 
 \section{From the worst case to the average case}
@@ -1226,7 +1244,8 @@ For \ac{LWE}, Regev's theorem reads as follows.
 \begin{frame}
   \begin{exercise}\label{ex:reduction}
     Suppose the theorem applied to ML-KEM-768 as it is.
-    What would it tell you about the 183 bits of \cref{tab:coresvp}?
+    What would it tell you about the 183 bits of the estimate for
+    ML-KEM-768\only<article>{ in \cref{tab:coresvp}}?
     What would it not tell you?
   \end{exercise}
 \end{frame}
@@ -1240,7 +1259,8 @@ hides constants, and the lattice dimension of the worst-case problem is
 the dimension of the \ac{LWE} problem, a few hundred.
 Lindner and Peikert, who chose concrete parameters for \ac{LWE}
 encryption, put it plainly in a footnote: the theoretical worst-case
-reduction asks for a larger error than they use, \textcquote[16]{LindnerPeikert2011}{\textelp{}
+reduction asks for a larger error than they use,
+\textcquote[16]{LindnerPeikert2011}{\textelp{}
 the constant factors are not tight, and here we are concerned with
 concrete hardness against known attacks}.
 That is how the standards set their parameters too: by the estimated
@@ -1310,7 +1330,8 @@ modulus\autocite[26]{Peikert2016Decade}.
     $\mathsf{NP}\cap\mathsf{coNP}$ and so unlikely to be NP-hard;
     cryptography rests on polynomial factors; \acs{LLL} reaches almost
     exponential factors in polynomial time.
-    Sources: \parencite[8]{Peikert2016Decade}, \parencite[1]{AharonovRegev2005},
+    Sources: \parencite[8]{Peikert2016Decade},
+\parencite[1]{AharonovRegev2005},
     \parencite[2]{Regev2009}.%
   }[fig:factors]
     \begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
@@ -1762,7 +1783,8 @@ not non-interactive in the way that Diffie--Hellman is.
 A non-interactive lattice key exchange does exist, but needs parameters
 that make the two values agree with overwhelming probability; Swoosh, a
 2024 design based on module-\ac{LWE}, has public keys of about
-220 KB\autocite[487]{GajlandEtAl2024Swoosh}, against 1184 bytes for an ML-KEM-768
+220 KB\autocite[487]{GajlandEtAl2024Swoosh}, against 1184 bytes for an
+ML-KEM-768
 encapsulation key\autocite[Table~3]{FIPS203}.
 So ML-KEM replaces Diffie--Hellman as a key-establishment mechanism in
 protocols such as TLS, but not as a drop-in replacement wherever the
@@ -2031,7 +2053,8 @@ use.
 
 The authors state the dependence themselves.
 The running times they prove are quasi-polynomial in $n$ exactly when
-$k \le \log^{O(1)} n$, and for lattices without a module structure, the case $n = 1$,
+$k \le \log^{O(1)} n$, and for lattices without a module structure, the case
+$n = 1$,
 \textcquote[49]{Anthropic2026Lattices}{they give no sub-exponential bound
 for LWE and SIS}.
 So for plain \ac{LWE}, the rank-only end of the scale, the bounds are no
@@ -2484,6 +2507,13 @@ of the order of $n^2$, with an inverse-polynomial fraction of wrong
 states\autocite[21]{Anthropic2026Lattices}, and with $\log N \approx n^2$
 Kuperberg's bound is $2^{O(n)}$, of the same exponential form as classical
 sieving; by our arithmetic, the route gains nothing.
+Variants of the coset problem have faster algorithms.
+\ac{LWE} also reduces to an extrapolated form of the dihedral coset
+problem, and in 2025 Bai, Jangir, Kirshanova, Ngo and Youmans gave a
+quasi-polynomial quantum algorithm for that form over power-of-two
+moduli; they stress that it \textcquote{BaiEtAl2025EDCP}{does not affect
+the security of LWE with standard parameters, as the reduction from
+standard LWE to EDCP limits the number of samples to be polynomial}.
 
 \subsection{What quantum computers do give}
 
@@ -2494,8 +2524,9 @@ constant factors in the exponents are somewhat smaller}.
 For the sieving at the heart of \ac{BKZ} those constants are the exponents
 of \cref{tab:coresvp}, $0.265$ against $0.292$, which is why the quantum
 column of that table is $11$ to $24$ bits below the classical one.
-That is a real speed-up, but a gain in the constant of the exponent: the
-attack stays exponential in the block size.
+That is a gain in the constant of the exponent: the attack stays
+exponential in the block size, and the speed-up needs quantum
+random-access memory (\cref{sec:lattices}).
 
 Since November 2026 there is more.
 The result of \cref{sec:rings-cost} is a quantum algorithm for structured
@@ -2662,11 +2693,48 @@ the syndrome decoding problem
 \textcquote[9]{HQCspec}{can also be seen as the Learning Parity with Noise
 (LPN) problem with a fixed number of samples}; in the Hamming metric it is
 NP-complete in the worst case\autocite[9]{HQCspec}.
-The price is the public key: for the smallest parameter set, $m = 12$, $n = 3488$ and $t = 64$
-give a matrix $\matr{T}$ of $mt\times(n - mt) = 768\times 2720$ bits,
-$261\,120$ bytes, against a ciphertext of $mt$ bits, $96$
-bytes\autocite[5, 15]{CMspec}.
-Germany's BSI nevertheless advised in October 2026 that
+The price is the public key, which the next program computes from the
+parameters of the smallest set\autocite[5, 15]{CMspec}.
+
+\begin{frame}[fragile]
+  \begin{example}[The sizes of Classic McEliece]
+    The public key is the $mt\times(n - mt)$ binary matrix $\matr{T}$ and
+    the ciphertext the $mt$ bits of $\matr{H}\vect{e}$:
+<<[[mceliece.py]]>>=
+"""Sizes of mceliece348864 from its parameters m, n and t."""
+
+M, N, T = 12, 3488, 64
+
+rows, cols = M * T, N - M * T
+public_key = rows * cols // 8
+ciphertext = M * T // 8
+MLKEM512_KEY = 800
+print("public key:", public_key, "bytes")
+print("ciphertext:", ciphertext, "bytes")
+print("ML-KEM-512 keys per key:", round(public_key / MLKEM512_KEY))
+assert (rows, cols) == (768, 2720)
+assert (public_key, ciphertext) == (261120, 96)
+assert round(public_key / MLKEM512_KEY) == 326
+@
+    \runpython[showcommand, chdir]{examples/mceliece.py}
+  \end{example}
+\end{frame}
+
+The key is about $326$ times the size of an ML-KEM-512 encapsulation key
+of $800$ bytes (\cref{tab:sizes}), and the ciphertext is the smallest of any
+scheme in
+this chapter.
+Its security, long regarded as the most conservative, changed in 2025 and
+2026.
+A preprint assessing the new results reports that
+\textcquote[1]{Fernandez2026McEliece}{classical structural attacks on
+McEliece with binary Goppa codes progressed further, at the parameters of
+Classic McEliece, than in the previous four decades}, with conditional
+estimates of key recovery that for the four larger parameter sets fall
+far below their targeted levels, and adds that
+\textcquote[1]{Fernandez2026McEliece}{none of this is a demonstrated
+attack}.
+Germany's BSI advised on 29 September 2026 that
 \textcquote[1]{BSIMcEliece2026}{Classic McEliece should currently no
 longer be used in new developments or when planning new cryptographic
 applications}, while stating that
@@ -2691,6 +2759,15 @@ Solving such a system is NP-hard in general and
 cryptography}, and the Oil and Vinegar scheme of 1997
 \textcquote[1]{MAYOspec}{has withstood the test of time remarkably
 well}.
+That judgement needs its date.
+Key-recovery attacks of 2025 and 2026 use the characteristic of the
+field.
+Furue and Ikematsu report in the abstract of their paper, which is the
+part we could obtain, that an intersection attack in their framework
+\textcquote{FurueIkematsu2026}{reduces the security of multiple
+parameters compared to their claimed security levels}, and they credit
+an earlier attack by Ran with \textcquote{FurueIkematsu2026}{reducing the
+security of its proposed parameters}.
 Its signatures are short and its public keys large: the classic version
 of UOV has a public key of 272 KB at the lowest level, and variants
 reduce it to 43 KB at a cost in verification speed\autocite[4]{UOVspec}.
@@ -2771,7 +2848,8 @@ standardised lattice schemes\autocite{HawkWithdrawal2026}.
       hash & preimages and related &
         SLH-DSA standard; 32 B key, 7856 B signature \\
       codes & decoding random codes &
-        HQC selected; Classic McEliece 261\,120 B key, 96 B ciphertext \\
+        HQC selected; Classic McEliece 261\,120 B key, 96 B ciphertext,
+        advised against for new use \\
       multivariate & quadratic systems &
         UOV, MAYO in round 3; Rainbow broken in 2022 \\
       isogenies & maps between curves &
@@ -2789,7 +2867,7 @@ standardised lattice schemes\autocite{HawkWithdrawal2026}.
 
 \leavevmode\ltnote{%
   Relevant learning objectives: \cref{LatLOStandards,LatLOFamilies}
-  (\cref{sec:design-standards}).
+  (\cref{sec:design-practice}).
   No objective is about practice alone, and the section is told, not
   varied: it gathers the facts a teacher needs
   when students ask what is deployed and what has gone wrong, each with
@@ -2903,7 +2981,8 @@ unlikely.
 So the hardness is a belief about a problem between P and NP-complete,
 like factoring (\cref{sec:worstcase}).
 
-\paragraph{Does Regev's reduction prove that ML-KEM is as hard as the worst case?}
+\paragraph{Does Regev's reduction prove that ML-KEM is as hard as the worst
+  case?}
 No.
 The reduction is asymptotic, its approximation factor is polynomial but
 not small, and it is quantum; the parameters in use are set by the cost
@@ -2925,7 +3004,8 @@ Kuperberg's, gains nothing at the sizes that reduction produces.
 This is no proof that no adaptation exists, and nobody knows whether one
 does (\cref{sec:quantum}).
 
-\paragraph{Does the November 2026 result break ML-KEM? Should we stop using it?}
+\paragraph{Does the November 2026 result break ML-KEM? Should we stop using
+  it?}
 It does not break it, and none of the assessments cited here advises to
 stop.
 The CRYSTALS team writes that \textcquote{CRYSTALS2026Statement}{\textins*{a}t
@@ -2998,7 +3078,8 @@ designers themselves call too coarse for an accurate
 estimate\autocite[25]{KyberSpec}, so the number is an estimate in a model,
 not a measurement (\cref{sec:lattices}).
 
-\paragraph{Why not use hash-based signatures everywhere, since they rely on the least?}
+\paragraph{Why not use hash-based signatures everywhere, since they rely on
+  the least?}
 Because they are large and slow.
 SLH-DSA signatures are $7856$ bytes at the smallest
 level\autocite[Table~2]{FIPS205}, and the UK's NCSC writes that they are
@@ -3010,9 +3091,13 @@ firmware; that last remark is ours (\cref{sec:families}).
 \paragraph{Is Classic McEliece the safe alternative to lattices?}
 It is the oldest scheme, with large keys, and not an obviously safer
 choice.
-Germany's BSI advised in October 2026 that it should no longer be used in
-new developments, while knowing of no practical attack on the parameters
-it had recommended\autocite[1, 3]{BSIMcEliece2026} (\cref{sec:families}).
+Structural attacks on its binary Goppa codes advanced more in 2025 and
+2026 than in the four decades before, though so far in conditional
+estimates, not in a demonstrated attack\autocite[1]{Fernandez2026McEliece}.
+Germany's BSI advised in September 2026 that it should no longer be used
+in new developments, while knowing of no practical attack on the
+parameters it had recommended\autocite[1, 3]{BSIMcEliece2026}
+(\cref{sec:families}).
 
 \paragraph{How can a scheme that was studied for years suddenly fall?}
 Rainbow, from 2005, lost its lowest level to an attack that ran
@@ -3023,7 +3108,8 @@ Both attacks were classical, and both came late in NIST's process.
 The lesson is that study is evidence, not proof, which is why hybrids and
 different families are kept (\cref{sec:families,sec:practice}).
 
-\paragraph{If the classical part of a hybrid is broken by a quantum computer, does the hybrid still protect us?}
+\paragraph{If the classical part of a hybrid is broken by a quantum computer,
+  does the hybrid still protect us?}
 Only through its post-quantum part.
 A hybrid is secure if one of its parts is\autocite{Giacon2018}, so
 against a quantum attacker it is as strong as its post-quantum scheme,

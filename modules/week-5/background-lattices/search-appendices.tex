@@ -8,20 +8,339 @@
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-Two kinds of statement in this chapter are backed in two ways.
+Statements in this chapter are backed in three ways.
 Mathematics, definitions and the descriptions of schemes cite a
 textbook, a survey, a standard or the paper that introduced them, which
-was opened and read at the page cited; its provenance block in the
-bibliography quotes the passage.
+was opened and read at the page cited; its entry in the bibliography
+quotes the passage.
 Every number in a worked example comes from a program that the build
 runs, and the program asserts what the text says about it.
 Statements about the state of the world (what is broken, deployed,
 standardised or believed, the best known attacks, dates) rest on
-searches in both directions, which the following chapters document.
+searches in both directions.
 
-\chapter{What are the best known attacks on lattice problems?}
+Most of those searches were made for the student lecture on quantum
+computers and post-quantum cryptography in the same week of the course,
+and are documented in that lecture's evidence base, dated 23 December
+2026.
+Its chapters on the standardised algorithms, on confidence in the new
+assumptions and hybrids, on deployment and on leaking implementations
+back the following statements of this chapter: the contents and sizes
+of FIPS~203, 204 and 205 and the selection of HQC; the breaks of SIKE and
+Rainbow, the withdrawal of HAWK, the advice of Germany's BSI on Classic
+McEliece, the result of November 2026 on structured lattices and its
+assessments, and the claimed quantum algorithms that did not hold; the
+arguments for and against hybrids; the measurements of deployment in TLS;
+and the side-channel attacks on implementations of Kyber.
+The sources are cited here with the same entries, and their provenance
+records say which search found them.
+They were not searched again.
+
+Two clusters were not covered there, and were searched for this
+chapter on 24 and 25 December 2026: the best known attacks on lattice
+problems (\cref{app:attacks}) and the standing of the other families
+(\cref{app:families}).
+Both searches ran on OpenAlex, Scopus, Web of Science, Semantic Scholar
+(its bulk search), arXiv and the IACR's index, through the university's
+network, with no limit on the number of results, and searched titles
+and abstracts.
+A cell that failed was run again; the matrices in each chapter show the
+final counts.
+The records were screened in two tiers.
+Tier~1, defined by a rule stated in each chapter before the screen, was
+screened record by record on title and abstract; of the rest, a sample
+of 30 records drawn with a fixed seed was screened in the same way, and
+the remainder is counted but not screened.
+The screening was done by the writer of this chapter, an AI model, and
+recorded as such in the search sessions; no human has checked it yet.
+The full lists of tier~1, with a verdict and a reason for each record,
+are files beside this chapter's sources.
+
+\chapter{Are the sieving exponents still the best known?}
 \label{app:attacks}
 \chapterprecis{The author has not yet reviewed the results in this
   appendix in full.}
 
-To be written.
+\section{The claim}
+
+\Cref{sec:lattices} explains the security estimates of ML-KEM and
+ML-DSA through the cost of one call to an exact \ac{SVP} solver in the
+block size $b$, which the Kyber designers took to be $2^{0.292b}$
+classically and $2^{0.265b}$ quantumly\autocite[26]{KyberSpec}.
+The exponents come from asymptotic results of 2016 and later.
+The question is whether they are still the lowest known on 25 December
+2026, and whether anything changes how they should be read.
+
+\section{Method}
+
+Three queries were run as described in \cref{app:checking}, with the
+counts of \cref{tab:attacks-queries}.
+S1 asks for sieving and its cost, S2 for the concrete attacks on
+\ac{LWE} since 2022, and C1 for quantum algorithms against \ac{LWE} and
+\ac{SVP}, the direction in which the claim would fail.
+Tier~1 is every record whose abstract states an exponent of the form
+$0.2\ldots$, which is how a new sieving result is reported: 29 records.
+The sieving records since 2016 outside tier~1, 83 of them, were read by
+title for a result that would lower an exponent.
+The research question and the four labels (supports, qualifies,
+adjacent, off topic) were declared before the screen.
+The test of a provider that returned no results showed that the IACR's
+index returns nothing whenever a year is given, so the zero in S2 is not
+a result.
+The known items that the queries had to return, the sieves of
+Becker, Ducas, Gama and Laarhoven and of Chailloux and Loyer, were both
+returned.
+
+% Author's note: session tilkry-bg-l-attacks (scholar), export in the
+%   writer's scratch directory; the s2 cells of S1 and S2 were run again
+%   on 2026-12-25 after a rate limit.
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Queries and hits per database, 24 and 25 December 2026, in titles and
+    abstracts.
+    S = supporting query, C = counter-query; OA = OpenAlex, WoS = Web of
+    Science, S2 = Semantic Scholar.
+    The IACR's zero in S2 comes from the year filter, which that index
+    does not support.%
+  }[tab:attacks-queries]
+    \footnotesize
+    \begin{tabular}{@{}lp{0.38\linewidth}rrrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv & IACR \\
+      \midrule
+      S1 & (\enquote{lattice sieving}, \enquote{lattice sieve},
+           \enquote{sieving for shortest vectors} or \enquote{heuristic
+           sieving}) AND (quantum, complexity or cost)
+         & 70 & 59 & 35 & 53 & 14 & 11 \\
+      S2 & (\enquote{learning with errors} or LWE) AND (\enquote{dual},
+           \enquote{primal} or \enquote{hybrid attack}, or \enquote{concrete
+           hardness} or \enquote{security}), 2022 on
+         & 65 & 64 & 32 & 53 & 9 & -- \\
+      C1 & (\enquote{learning with errors}, LWE, \enquote{shortest vector
+           problem} or \enquote{lattice problems}) AND (\enquote{quantum
+           algorithm(s)} or \enquote{quantum speedup})
+         & 219 & 156 & 108 & 190 & 60 & 13 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+The 486 distinct records hold no lower classical exponent for heuristic
+sieving than $0.292$.
+Kirshanova and Laarhoven showed in 2021 that within
+\textcquote{KirshanovaLaarhoven2021}{a broad class of lattice sieving
+algorithms covering almost all approaches to date, their asymptotic time
+complexity of $2^{0.292d+o(d)}$ is optimal}.
+One record lowers the quantum exponent, from $2^{0.2570d+o(d)}$ to
+$2^{0.2563d+o(d)}$, in a model with quantum random-access memory: the
+paper of Bonnetain, Chailloux, Schrottenloher and
+Shen\autocite{BCSS2023}.
+The chapter gives this figure.
+Two works qualify how the exponents are read, one from tier~1 and one
+from the sieving records read by title.
+Jaques counts the cost of moving data and finds that a computer in three
+or more spatial dimensions still reaches the classical
+$0.2925$\autocite{Jaques2024Memory}.
+Cho, Hhan, Kim, Lee and Shen show that in a query model covering a wide
+range of sieving algorithms \textcquote{ChoEtAl2024QRAM}{no quantum
+speedup is possible without QRAM}.
+The other kept records state or use the exponents; the discarded ones
+are tuple sieves that trade time for memory, older sieves with higher
+exponents, or works that take the exponents as given.
+The sample of 30 records outside tier~1 held nothing that bears on the
+exponents.
+\Cref{tab:attacks-hits} lists tier~1.
+
+The counter-query C1 also returns the work on the dihedral coset
+problem, to which \ac{LWE} reduces (\cref{sec:quantum}); the sixteen
+records that name the dihedral, coset or hidden subgroup problem in their
+titles were read as well.
+Two give quasi-polynomial quantum algorithms for variants of it, the
+extrapolated problem over power-of-two moduli\autocite{BaiEtAl2025EDCP}
+and, in a preprint of 2026, the vector form over smooth moduli; the
+authors of the first state that it does not affect \ac{LWE} with
+standard parameters, and the chapter quotes them.
+A claim of 2013, in a journal on computer engineering, of a
+polynomial-time algorithm for the dihedral problem has no follow-up among
+the records, and the chapter does not discuss it.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Tier~1 of the search on sieving exponents, classified: S supports
+    the claim (7), Q qualifies it (3, two of them the two versions of one
+    paper), A adjacent (18), O off topic (1).
+    The reason for each verdict is in the file beside the chapter's
+    sources.%
+  }[tab:attacks-hits]
+    \scriptsize
+    \begin{tabular}{@{}llp{0.12\linewidth}p{0.62\linewidth}@{}}
+      \toprule
+      & Year & First author & Title \\
+      \midrule
+      \input{literature-search/attacks-tier1.tex}
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Discussion and limitations}
+
+The exponents are asymptotic and heuristic; the estimates of the
+standards also depend on the model of one call per block, which the Kyber
+designers themselves call too coarse for an accurate estimate
+(\cref{sec:lattices}).
+Tier~1 relies on an abstract stating an exponent; a paper that improves
+sieving without one in its abstract is found only among the 83 sieving
+records read by title, or not at all.
+The full text of the lower bound of 2021 was refused by its publisher,
+and only its abstract was read.
+The screen is the work of one AI screener, not yet checked by a person.
+
+\section{Conclusion}
+
+Yes for the classical exponent: on 25 December 2026, $2^{0.292b}$ is
+still the lowest known for heuristic sieving and is optimal within a
+broad class of algorithms.
+The quantum exponent has moved from $0.2570$ to $0.2563$, and every
+quantum speed-up of sieving known assumes quantum random-access memory.
+
+\section{Future work}
+
+A search of the full texts for new sieving exponents would close the gap
+left by tier~1, and the cost of quantum random-access memory is the open
+question on which the quantum column of the estimates rests.
+
+\chapter{Where do the other families stand?}
+\label{app:families}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The claim}
+
+\Cref{sec:families} says which schemes of the other families are
+standardised, selected or in NIST's third round of additional
+signatures, which have been broken, and what changed in 2025 and 2026.
+The standards and the breaks before 2025 are backed in the student
+lecture's evidence base (\cref{app:checking}).
+This chapter asks what the literature since 2025 adds: has any of the
+named schemes been broken or weakened, and where does NIST's process
+stand on 24 December 2026?
+
+\section{Method}
+
+NIST's status was read on its own pages, saved on 24 December 2026: the
+announcement of the third round and the page of that round\autocite{%
+NISTRound3News}, and NIST's report on the second round\autocite{%
+NISTIR8610}.
+Four queries, one per family, were run as described in
+\cref{app:checking} for 2025 onward, with the counts of
+\cref{tab:families-queries}.
+They require only the names of the schemes and families, so attacks
+and defences are found alike; the direction is sorted in the screen.
+Tier~1 is every record that names one of the schemes of
+\cref{sec:families} and has a word for an attack in its title: 132 of the
+2225 distinct records.
+The IACR's index returns nothing for any query with a year, as the test
+of \cref{app:attacks} showed, so its cells are not results.
+
+% Author's note: session tilkry-bg-l-families (scholar).
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Queries and hits per database, 24 December 2026, in titles and
+    abstracts, 2025 on.
+    The abbreviations are those of \cref{tab:attacks-queries}; the IACR's
+    index returned nothing, for the reason given in the text.%
+  }[tab:families-queries]
+    \footnotesize
+    \begin{tabular}{@{}lp{0.42\linewidth}rrrrr@{}}
+      \toprule
+      & Keywords & OA & Scopus & WoS & S2 & arXiv \\
+      \midrule
+      S1 & \enquote{oil and vinegar}, UOV, SNOVA, QR-UOV or
+           \enquote{multivariate signature(s)}
+         & 221 & 103 & 55 & 135 & 8 \\
+      S2 & SQIsign, CSIDH, \enquote{isogeny-based} or \enquote{endomorphism
+           ring problem}
+         & 326 & 210 & 98 & 188 & 31 \\
+      S3 & \enquote{Classic McEliece}, \enquote{McEliece cryptosystem},
+           \enquote{Hamming Quasi-Cyclic}, \enquote{code-based cryptography}
+           or \enquote{syndrome decoding}
+         & 533 & 357 & 205 & 330 & 71 \\
+      S4 & \enquote{MPC-in-the-head}, \enquote{VOLE-in-the-head}, FAEST,
+           \enquote{threshold-computation-in-the-head}, SLH-DSA or SPHINCS+
+         & 830 & 320 & 170 & 380 & 63 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Results}
+
+NIST advanced nine candidates to the third round on 14 May 2026, and the
+designers of HAWK withdrew it in July\autocite{NISTRound3News,%
+HawkWithdrawal2026}; nothing in the search changes that list.
+Two results since 2025 change the picture that \cref{sec:families} would
+otherwise give.
+For Classic McEliece, structural attacks on binary Goppa codes advanced
+in 2025 and 2026; a preprint assessing them finds conditional estimates
+of key recovery far below the targeted levels for the four larger
+parameter sets, and no demonstrated attack\autocite{%
+Fernandez2026McEliece}, which matches the BSI's advice of September
+2026.
+For UOV, attacks that use the characteristic of the field reduced the
+security of several proposed parameter sets below their claimed
+levels\autocite{FurueIkematsu2026}.
+The other kept records are further papers on the structural attacks on
+McEliece, attacks that lower the margin of SNOVA, which the chapter does
+not discuss, and two analyses that find the proposed parameters of the
+UOV family resistant to an extended MinRank attack.
+Most of the remaining tier~1 records are implementation attacks (side
+channels, faults, Rowhammer) on SLH-DSA, HQC, MAYO, FAEST and the
+schemes of MPC in the head, which bear on implementations, not on the
+problems, and attacks on other variants of the families.
+The sample of 30 records outside tier~1 held designs, implementations
+and surveys, and nothing that bears on the claim.
+\Cref{tab:families-hits} lists the kept records of tier~1.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The kept records of tier~1 of the search on the other families: S
+    supports the claim (2), Q qualifies it (15).
+    Of the 115 discarded, 68 are adjacent, 39 off topic and 8 without an
+    abstract; all 132, with reasons, are in the file beside the
+    chapter's sources.%
+  }[tab:families-hits]
+    \scriptsize
+    \begin{tabular}{@{}llp{0.12\linewidth}p{0.62\linewidth}@{}}
+      \toprule
+      & Year & First author & Title \\
+      \midrule
+      \input{literature-search/families-tier1.tex}
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\section{Discussion and limitations}
+
+Tier~1 needs a word for an attack in the title, so an attack reported
+under another title is found only by chance.
+Seventeen records of tier~1 had no abstract and were judged by title.
+The paper on UOV was read in its abstract only, since its publisher's
+server did not answer.
+The two results that qualify the chapter come from one preprint and one
+paper at a refereed conference.
+
+\section{Conclusion}
+
+On 24 December 2026, eight candidates remain in NIST's third round of
+additional signatures, HQC is selected and SLH-DSA standardised, and no
+named scheme of these families has been broken since 2025 at its
+proposed parameters by a demonstrated attack; but Classic McEliece and
+UOV have lost security margin in conditional estimates and in attacks on
+some parameter sets, and the chapter says so.
+
+\section{Future work}
+
+The third round is expected to last about two years, and the chapter's
+table is a snapshot to be redone when it ends.

@@ -63,6 +63,7 @@ EXAMPLES+=	examples/toykem.py
 EXAMPLES+=	examples/kem.py
 EXAMPLES+=	examples/aborts.py
 EXAMPLES+=	examples/lamport.py
+EXAMPLES+=	examples/mceliece.py
 
 contents.tex: contents.nw
 

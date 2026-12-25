@@ -83,6 +83,9 @@ the scheme lives, is only told.
 \paragraph{The dimension is the security parameter.}
 \emph{Offered:} a contrast in \cref{ex:primal}: the same attack, the same
 noise and modulus, and the dimension grows until the attack fails.
+The reader first predicts how success and time change with the dimension
+(\cref{ex:predict-primal}); the run shows that the failures come from the
+approximation factor, not from the time.
 \emph{Possible to learn:} yes, with the reservation, stated in the text,
 that a toy attack on a laptop says little about real parameters.
 
@@ -96,18 +99,21 @@ that a toy attack on a laptop says little about real parameters.
 the problems are to solve.}
 \emph{Offered:} a contrast in \cref{fig:bases}: one lattice, a good and a
 bad basis, and the same target point rounded with each.
+The try-first question \cref{ex:rounding} asks the reader to find a close
+lattice point from a basis before the figure shows when rounding works.
 \emph{Possible to learn:} yes.
 
 \paragraph{Reduction trades time for quality.}
 \emph{Offered:} \ac{LLL} run on a bad basis (\cref{ex:lll}), and the
-table of approximation factor against time in \cref{sec:lattices}.
+table of approximation factor against time in \cref{tab:tradeoff}.
 \emph{Possible to learn:} in part: the reader sees one point of the
 trade-off run and the rest as a table.
 
 \paragraph{A security level is an estimate of the cost of the best known
 attack.}
 \emph{Offered:} the chain from block size to bits of security in
-\cref{sec:lattices}, with the sieving exponents.
+\cref{sec:lattices}, with the sieving exponents, their dates and their
+cost models, and the estimates of \cref{tab:coresvp}.
 \emph{Possible to learn:} told, not varied.
 That is accepted: the reader needs to know what the number means, not to
 compute it.
@@ -160,9 +166,16 @@ twice.}
 
 \paragraph{\ac{IND-CPA} is not enough: a decryption oracle gives away the
 key.}
-\emph{Offered:} a contrast in \cref{ex:cca}: the same ciphertexts sent to
-the scheme with and without the Fujisaki--Okamoto transform.
+\emph{Offered:} the try-first question \cref{ex:predict-cca}, in which the
+reader designs the ciphertexts, then a contrast in \cref{ex:cca}: the same
+ciphertexts sent to the scheme with and without the Fujisaki--Okamoto
+transform.
 \emph{Possible to learn:} yes.
+
+\paragraph{Lattices give no drop-in Diffie--Hellman.}
+\emph{Offered:} the subsection on key exchange in \cref{sec:encryption},
+with reconciliation and the sizes of a non-interactive scheme.
+\emph{Possible to learn:} told.
 
 
 \section{Structure (\cref{LatLOStructure})}
@@ -172,16 +185,21 @@ the scheme with and without the Fujisaki--Okamoto transform.
 
 \paragraph{The ring replaces an unstructured matrix by one that is
 determined by its first column.}
-\emph{Offered:} \cref{ex:negacyclic} checks that multiplication in the
-ring is a matrix with that structure, and counts the sizes.
-\emph{Possible to learn:} yes.
+\emph{Offered:} the try-first question \cref{ex:predict-ring} asks for
+the matrix of multiplication by a ring element; \cref{ex:negacyclic} then
+checks that it is the negacyclic matrix, and counts the sizes of a plain
+and a module matrix of the same dimension.
+\emph{Possible to learn:} yes: the dimension stays and the structure
+varies.
 
 \paragraph{Structure can cost security.}
 \emph{Offered:} the insecure ring choices, the attacks on ideal lattices
-and the result of November 2026 in \cref{sec:rings}, with what depends on
-the ring degree and what on the module rank.
+and the result of November 2026 in \cref{sec:rings-cost}, with what
+depends on the ring degree and what on the module rank;
+\cref{ex:degree-rank} asks the reader to apply the result to plain
+\ac{LWE} and to the choice of parameter set.
 \emph{Possible to learn:} told; the reader sees the results, not the
-attacks.
+attacks, and applies one of them.
 
 
 \section{The standards (\cref{LatLOStandards})}
@@ -197,7 +215,8 @@ parts of \cref{sec:encryption,sec:rings}.
 context changes.
 
 \paragraph{A signature without aborts leaks the key.}
-\emph{Offered:} a contrast in \cref{ex:aborts}: Schnorr's response
+\emph{Offered:} Schnorr's protocol and its lattice analogue side by side
+in \cref{tab:schnorr}, then a contrast in \cref{ex:aborts}: the response
 $z = y + cs$ over the integers, with and without rejection, and the key
 estimated from many signatures.
 \emph{Possible to learn:} yes.
@@ -211,16 +230,18 @@ not leak modulo $q$ and this one does.
 \LatLOQuantum*
 
 \paragraph{Period finding needs an exact period, which noise destroys.}
-\emph{Offered:} a contrast in \cref{sec:quantum}: the function of Shor's
-algorithm for discrete logarithms, and the nearest analogue for
-\ac{LWE}, side by side.
+\emph{Offered:} the try-first question \cref{ex:hsp}, in which the reader
+looks for a function with an exact period for \ac{LWE}, then the contrast
+in \cref{sec:quantum} between the function of Shor's algorithm and the
+noisy samples, and the route through the dihedral group.
 \emph{Possible to learn:} in part: the reader sees why the direct
 analogue fails, not a proof that every approach fails.
 That is the honest limit of what anybody knows.
 
 \paragraph{Quantum algorithms do give something.}
 \emph{Offered:} sieving, ideal lattices and the result of November 2026,
-each with what it achieves.
+each with what it achieves, and the claimed algorithms that did not
+hold.
 \emph{Possible to learn:} told.
 
 
@@ -239,7 +260,29 @@ case.
 
 \paragraph{One-time keys become many-time keys with a tree.}
 \emph{Offered:} \cref{ex:lamport}: a Lamport key used once and twice.
-\emph{Possible to learn:} yes.
+\emph{Possible to learn:} yes for the one-time property; the tree is
+told.
+
+\paragraph{Each family pays in a different size.}
+\emph{Offered:} the sizes of Classic McEliece computed from its
+parameters, and the sizes in \cref{tab:families,tab:sizes}.
+\emph{Possible to learn:} in part: the sizes vary across the families,
+but only one is computed.
+
+\paragraph{Standing changes: schemes are broken and weakened late.}
+\emph{Offered:} Rainbow, SIKE, the weakening of Classic McEliece and UOV,
+and the status of NIST's process, each dated.
+\emph{Possible to learn:} told, as in \cref{sec:design-belief}.
+
+
+\section{Practice and the questions}
+\label{sec:design-practice}
+
+No objective is about practice alone.
+\Cref{sec:practice} gathers what a teacher is asked about hybrids, side
+channels and sizes in protocols, and is told.
+\Cref{sec:questions} works as retrieval for the teacher: each answer
+points back to the section with the argument.
 
 
 \section{The order, and what to drop}
