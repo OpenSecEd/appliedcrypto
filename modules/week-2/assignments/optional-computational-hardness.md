@@ -159,15 +159,16 @@ but choose one of your own. The list is shown to the whole course, so
 choose an alias that is not your name. Without an alias you are not
 listed.
 
-**Individual work:** You may discuss, but you should do the work on
-your own. Do not copy each other's code, results or flags. You may
-share the computing, though: to climb further, for instance for the
-high score, you may give your program and your challenge to other
-students who run your program, unchanged, on their machines and give
-you back what it found. The code, the measurements and the report stay
-your own, and a flag counts only for the student whose challenge it
-came from. Say in your report which program and which machine found
-each flag, so that the TA can ask about it.
+**Individual work:** You may discuss, but you should do the work on your
+own. Do not copy each other's code, results or flags. You may share the
+computing, though: to climb further, for instance for the high score,
+you may give your program and your challenge to other students who run
+your program, unchanged, on their machines and give you back what it
+found. This is optional: running everything on your own machine is just
+as fine. The code, the measurements and the report stay your own, and a
+flag counts only for the student whose challenge it came from. Say in
+your report which program and which machine found each flag, so that the
+TA can ask about it.
 
 **Deadline:** the deadline is recommended, not enforced. You can also
 present or submit later, at the latest in Lab Week in June.
