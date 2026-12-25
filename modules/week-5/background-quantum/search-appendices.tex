@@ -1,0 +1,585 @@
+% The appendices that back the chapter's claims.  The first says how
+% they were backed; then one chapter per claim that needed a search of
+% its own.
+
+\chapter{How the claims are backed}
+\label{app:checking}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+The chapter makes two kinds of claims, and they are backed in two ways.
+
+Claims of mathematics, such as the analysis of an algorithm or a lower
+bound, are settled results.
+Each is cited from a textbook, a survey or the original paper that was
+opened and read, and the passage that supports it is quoted in the
+provenance block of its bibliography entry.
+One good source is enough for such a claim, so these claims have no
+appendix of their own.
+Where the chapter adds a step of its own, the text says so, and the
+step is either checked by a program that runs when the notes are built
+or written out in full.
+
+Claims about the state of the world, such as resource estimates, the
+advice of standards bodies or the status of a research question, change
+with time.
+Most of them are the claims of the student lecture on quantum
+computing, whose evidence base was compiled on 23 December 2026 with
+two-sided searches; the chapter uses the wordings agreed there and
+cites the same sources.
+Those searches are documented in the appendices of that lecture's
+notes, and the entries copied from it say so in their provenance.
+
+Four claims needed searches of their own, because the student lecture's
+evidence base does not cover them: the status of the dihedral hidden
+subgroup problem, whether quantum computers can solve NP-complete
+problems, what annealers have factored, and how quantum key
+distribution relates to post-quantum cryptography.
+Each has a chapter below.
+The searches were run on 24 and 25 December 2026 with the literature
+tool \texttt{scholar}, in one named session per claim, without a limit
+on the number of results, on OpenAlex, Web of Science, Scopus, arXiv,
+Semantic Scholar, IEEE Xplore and, for the queries of plain words,
+DBLP.
+Each claim had a Boolean query on the concept, in several wordings, and
+a query of plain words.
+OpenAlex was searched in titles and abstracts only, Web of Science and
+Scopus in their topic fields.
+ArXiv treats plain words as alternatives, which made its plain-word
+queries return hundreds of thousands of records; those cells were
+retired and are not counted, and the plain-word queries went to DBLP
+instead.
+
+The first tier of each session, the records at place 20 or better in
+some database's answer ordered by relevance, was screened against
+criteria declared before the screen: \emph{supports} or
+\emph{qualifies} the claim to keep a record, \emph{adjacent},
+\emph{off-topic} or \emph{no abstract} to discard it.
+Every record was screened from its title and abstract, and records
+without an abstract were looked up before they were decided.
+Of the rest, a sample of 40 drawn with a fixed seed (20261225) was
+screened in the same way, to estimate what the tier missed.
+Then a search by meaning, a ranked list of works that the tool finds
+close to the claim stated in words, was held against the session, and a
+relevant work in no session counted as a gap in the queries.
+The screening was done by the writer of this chapter, an AI agent, and
+has not been reviewed by the author; the tables of hits say so in their
+captions.
+A claim that the chapter states rests on the sources cited for it, not
+on the counts.
+
+\chapter[Is no efficient quantum algorithm known for the dihedral hidden
+  subgroup problem?][The dihedral hidden subgroup problem]{Is no
+  efficient quantum algorithm known for the dihedral hidden subgroup
+  problem?}
+\label{app:dihedral}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The claim}
+
+\Cref{sec:kuperberg} says that the best known quantum algorithm for the
+dihedral \ac{HSP} is Kuperberg's, which is subexponential, and that no
+efficient algorithm is known.
+Childs's lecture notes state the status:
+\textcquote[Ch.~13]{ChildsNotes2025}{No polynomial-time algorithm for
+this problem is known.}
+The claim is about the state of research, so it can be overturned by a
+new result.
+The question is whether any work after Kuperberg's claims an efficient
+algorithm, and what the claims that come near it say.
+
+\section{Method}
+
+The session is \texttt{tilkry-bg-q-dihedral-v2}.
+\Cref{tab:query-dihedral} gives the queries and their hits.
+The known studies that the queries had to return were Kuperberg's
+paper\autocite{Kuperberg2005} and Regev's variant with polynomial
+space,\autocite{Regev2004dihedral} found first through Childs's notes;
+both came back.
+Of 6\,295 unique records, the first tier held 72 and the sample 40.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{The queries of the dihedral search and the
+    records each database returned, 24 December 2026.
+    Q1 is the Boolean query, B1 the plain words.
+    The arXiv cell of B1 was retired: arXiv treats the words as
+    alternatives.}[tab:query-dihedral]
+    \footnotesize
+    \begin{tabular}{@{}lrrrrrrr@{}}
+      \toprule
+      & OpenAlex & WoS & Scopus & arXiv & S2 & IEEE & DBLP \\
+      \midrule
+      Q1 & 296 & 162 & 208 & 203 & 262 & 10 & --- \\
+      B1 & 60 & 34 & 38 & retired & 62 & 2 & 7 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\begin{flushleft}
+Q1 is \texttt{("dihedral hidden subgroup" OR "dihedral coset" OR
+"dihedral group" OR "hidden shift") AND quantum}; B1 is
+\texttt{dihedral hidden subgroup problem}.
+\end{flushleft}
+
+\section{Results}
+
+The first tier kept 38 records and discarded 34.
+About half of what was kept supports the claim: Kuperberg's algorithm,
+its variants with polynomial space or fewer qubits, and analyses of what
+measurements can and cannot do.
+A survey of 2024 treats the question as open and important for
+cryptography: \textcquote[Abstract]{ChenSun2024}{\textins*{t}he quantum
+hardness of the HSP problem for the dihedral group is a critical
+question for post-quantum cryptosystems based on learning with errors}.
+
+Three kinds of record qualify the claim.
+The first are faster algorithms for variants.
+A quasi-polynomial algorithm is known for the extrapolated dihedral
+coset problem over moduli that are powers of two, and its authors
+\textcquote[Abstract]{BaiEtAl2025}{stress that \textins{their}
+algorithm does not affect the security of LWE with standard parameters,
+as the reduction from standard LWE to EDCP limits the number of samples
+to be polynomial}.
+A preprint of November 2026 extends it to smooth moduli and says the
+same: \textcquote[Abstract]{Gupte2026}{our result does not yield a new
+attack on LWE in any regime}.
+These use more samples than Regev's reduction allows, which is the same
+gap as for Kuperberg's sieve in \cref{sec:kuperberg}.
+The second are algorithms for special cases of the dihedral problem.
+The third is one preprint that claims more: its author writes
+\textcquote[Abstract]{Wang2022}{\textins*{t}hen we solve the HSP and
+problems that can be reduced to both the Abelian and the non-Abelian
+HSP in polynomial time by using this algorithm}.
+We found no refereed version of it, no work that cites it, and no
+assessment of it; we did not evaluate its argument.
+Childs's notes of 2025 state that none is known, and no survey in the
+session reports one in its abstract.
+
+The sample of the rest held no relevant record: 37 of its 40 were off
+topic, mostly from the arXiv noise.
+The search by meaning returned 50 works for the question
+\enquote{polynomial-time quantum algorithm for the dihedral hidden
+subgroup problem}, and 18 of them bear on it; the 14 in no session are
+algorithms for other non-abelian groups, which this claim does not
+concern.
+It also found the preprint above, which the tier had missed.
+
+\section{Discussion and limitations}
+
+The answer rests on the absence of a refereed claim, and an absence is
+only as good as the search.
+The first tier was ranked by the databases, the rest was only sampled,
+and the screening was done from abstracts by one screener.
+A claim like the preprint's could be missed if its title and abstract
+do not use the words of the queries.
+
+\section{Conclusion}
+
+Yes: no refereed work in the search claims an efficient quantum
+algorithm for the dihedral \ac{HSP}, and the best known remains
+subexponential.
+Faster algorithms exist for variants that need many samples, and their
+authors say that they do not affect \ac{LWE}; one unrefereed preprint
+claims a polynomial algorithm for every hidden subgroup problem.
+
+\section{Future work}
+
+The preprint deserves a reading by someone who can judge it, or a
+search for a reply to it.
+A search of the citations of Kuperberg's two papers would find
+improvements that do not use the words of the queries.
+The table below lists the records that bear on the claim.
+
+% Author's note: scholar sessions export tilkry-bg-q-dihedral-v2
+%   -f table --bearing-only --lang en --label search-dihedral
+%   --track "The dihedral hidden subgroup problem"
+%   --cited-from ltnotes.bib -o literature-search/dihedral-full
+\input{literature-search/dihedral-full}
+
+\chapter[Is it known whether quantum computers can solve NP-complete
+  problems efficiently?][NP-complete problems]{Is it known whether
+  quantum computers can solve NP-complete problems efficiently?}
+\label{app:np}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The claim}
+
+\Cref{sec:limits} and the questions of \cref{sec:questions} say that
+quantum computers are believed not to solve NP-complete problems in
+polynomial time, that this is not proved, and that the evidence is the
+lower bound for black-box search.\autocite{BBBV1997}
+De Wolf states the belief and its basis in the same
+words.\autocite[Sec.~13.2]{deWolf2026}
+The question here is whether anything published since changes either
+half: a proof in one direction, or an accepted algorithm in the other.
+
+\section{Method}
+
+The session is \texttt{tilkry-bg-q-np-v2}; \cref{tab:query-np} gives its
+queries.
+The known study that had to come back was the lower bound of Bennett,
+Bernstein, Brassard and Vazirani.\autocite{BBBV1997}
+Q1 and B1 did not return it, and the search by meaning showed the gap:
+the paper speaks of NP and quantum Turing machines, not of
+NP-completeness.
+Q2 was added on that concept, returned the paper, and its records were
+screened as a second tier.
+Of 2\,335 unique records, the two tiers held 77 and 51, and the sample
+of the rest 40.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{The queries of the NP search and the records each
+    database returned, 24 and 25 December 2026; a pair gives the records
+    stored and those the database reported, where they differ.
+    Q1 and Q2 are Boolean, B1 is plain words, whose arXiv cell was
+    retired.
+    The Scopus cell of Q1 is incomplete.}[tab:query-np]
+    \footnotesize
+    \begin{tabular}{@{}lrrrrrrr@{}}
+      \toprule
+      & OpenAlex & WoS & Scopus & arXiv & S2 & IEEE & DBLP \\
+      \midrule
+      Q1 & 1\,060/1\,067 & 637/639 & 886/890 & 358 & 923/929 & 577 & --- \\
+      B1 & 283/284 & 101 & 235 & retired & 219/221 & 148 & 0 \\
+      Q2 & 265/268 & 124 & 128/130 & 113 & 229 & 32 & --- \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\begin{flushleft}
+Q1 is \texttt{("NP-complete" OR "NP complete" OR "NP-hard" OR
+"NP-completeness") AND (BQP OR "quantum computer" OR "quantum
+computers" OR "quantum computation" OR "quantum computing")}, B1 is
+\texttt{NP-complete problems quantum computers}, and Q2 is
+\texttt{NP AND (BQP OR "quantum Turing machine" OR "quantum Turing
+machines" OR "quantum complexity" OR "quantum polynomial time")}.
+DBLP's 0 is a real answer: it returned records for the plain words of
+the other searches.
+\end{flushleft}
+
+\section{Results}
+
+The records kept fall into four groups.
+The first supports the claim: the oracle lower bound and work on where
+BQP lies among the classical classes.
+Aaronson's survey of physical proposals for solving NP-complete
+problems concludes: \textcquote[Abstract]{Aaronson2005}{\textins*{w}hile
+I do not believe that any of the proposals will let us solve
+NP-complete problems efficiently}.
+The second are conditional results, which show what a change of
+physics would allow; one shows that \textcquote[Abstract]{Gossett1998}{if
+one modifies the laws of Quantum Mechanics to allow nonlinear evolution
+of quantum states, \textelp{} NP-complete problems would be efficiently
+solvable in polynomial time with bounded probability (NP in BQP)}.
+The third are claims of polynomial algorithms for NP-complete problems
+on a quantum computer: in models with chaos dynamics, by layered search,
+or by period finding.
+Some are preprints, the others appeared in journals of physics,
+applied mathematics or quantum information, and one was withdrawn by its
+authors; we did not evaluate them, and the table lists them.
+The fourth is a claim in the other direction: a preprint of 2023
+concludes that \textcquote[Abstract]{Czerwinski2023}{Grover's algorithm
+is optimal for NP-complete problems}, and a note of 2024 finds one major
+and two minor issues and concludes that the paper
+\textcquote[Abstract]{Chavrimootoo2024}{does not establish what
+\textins{it claims}}.
+
+The sample of the rest kept one record of 40, a survey of quantum
+algorithms of 2005.
+The search by meaning after Q2 returned 50 works, 15 bearing and 19 in
+no session.
+Most of those 19 are papers on relativised classical complexity, which
+do not bear on the claim, but they include an early paper on oracles in
+quantum computing and three more unrefereed claims of polynomial
+algorithms, so the queries do miss works that speak of oracles without
+naming BQP.
+
+\section{Discussion and limitations}
+
+The question is a mathematical one, so a single correct proof would
+settle it; the search can only show that none has been accepted.
+The screening was from abstracts, by one screener.
+The claims of polynomial algorithms were not evaluated one by one;
+they were recorded as qualifying the claim because they contradict it,
+not because they were judged correct.
+
+\section{Conclusion}
+
+No: it is not known.
+No accepted proof shows that NP-complete problems lie outside BQP, and
+no accepted algorithm puts them inside; the belief that they lie
+outside rests on the black-box lower bound, as the chapter says.
+
+\section{Future work}
+
+A query on oracles and relativisation in quantum computing would close
+the gap the search by meaning found.
+The claims of polynomial algorithms could be traced forward to their
+replies, as was possible for the claim of 2023.
+
+% Author's note: scholar sessions export tilkry-bg-q-np-v2 -f table
+%   --bearing-only --lang en --label search-np --track "NP-complete
+%   problems and quantum computers" --cited-from ltnotes.bib
+%   -o literature-search/np-full
+\input{literature-search/np-full}
+
+\chapter{What have quantum annealers factored?}
+\label{app:anneal}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The claim}
+
+\Cref{sec:machines,sec:questions} say that an annealer does not run
+Shor's algorithm, and that the claims that annealers have factored large
+numbers, among them an RSA-2048 number, concern numbers of a special
+form.
+The student lecture's evidence base found the second from the abstract
+of the paper that makes the claim.
+The question here is what the largest factorisations by annealing are,
+and what they rest on.
+
+\section{Method}
+
+The session is \texttt{tilkry-bg-q-anneal-v2}; \cref{tab:query-anneal}
+gives its queries.
+The known study that had to come back was the paper on RSA-2048 from
+the student lecture's evidence base;\autocite{WangEtAl2025RSA} it did.
+Of 4\,151 unique records, the first tier held 69 and the sample 40.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{The queries of the annealing search and the
+    records each database returned, 24 and 25 December 2026.
+    Q1 is the Boolean query, B1 the plain
+    words.}[tab:query-anneal]
+    \footnotesize
+    \begin{tabular}{@{}lrrrrrrr@{}}
+      \toprule
+      & OpenAlex & WoS & Scopus & arXiv & S2 & IEEE & DBLP \\
+      \midrule
+      Q1 & 2\,628 & 1\,814 & 231 & 817 & 2\,215 & 549 & --- \\
+      B1 & 38 & 23 & 28 & --- & 33 & 10 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\begin{flushleft}
+Q1 is \texttt{(annealing OR annealer OR "D-Wave" OR adiabatic) AND
+quantum AND (factoring OR factorization OR factorisation OR RSA)}, and
+B1 is \texttt{quantum annealing integer factorization}.
+The plain words of B1 went to DBLP instead of arXiv; its 0 is a real
+answer, as DBLP returned records for the plain words of the other
+searches.
+\end{flushleft}
+
+\section{Results}
+
+The first tier kept 38 records.
+They fall into three groups.
+
+The first encode the multiplication of two unknown factors as a problem
+of minimisation and let the annealer find the factors.
+The numbers are small: one group reports that the product
+$8\,219\,999 = 32\,749 \times 251$
+\textcquote[Abstract]{DingEtAl2024}{was the highest prime product we were
+able to factorize}, after a long process of trial and error.
+An analysis of this encoding finds that the space it needs grows at
+least quadratically, so that \textcquote[Abstract]{YuanEtAl2026}{the
+spatial constraints render a generalpurpose QUBO-based attack against
+RSA-2048 physically unrealizable in the short term}.
+
+The second use the annealer for a step of a classical method.
+A paper of 2023 searches for smooth numbers, a step of the quadratic
+sieve, with an annealer and does the linear algebra classically; its
+authors note that \textcquote[Abstract]{ZolnierczykWronski2023}{it is
+impossible to run Shor’s algorithm on a quantum annealer} and report
+that \enquote{we factorized the 26-bit integer}.
+A paper of 2025 by one of its authors reports the largest
+instance \textcquote[Abstract]{Zolnierczyk2025}{ever announced as
+solved using quantum annealing, with a size of 29 bits}, and says of
+its method that it \enquote{does not reduce the complexity class}.
+A paper of 2025 claims to factor 80-bit RSA integers with a hybrid in
+which the annealer helps Babai's closest-vector method find smooth
+pairs;\autocite{HongEtAl2025} that is a classical lattice method with
+an annealer inside, and we found no independent assessment of it.
+A second paper of 2025 by three of its authors, with the same method,
+reports \textcquote[Abstract]{HongPeiWang2025}{the maximum
+factorization of 90-bit RSA integer}; nor did we find an assessment of
+that one.
+
+The third is the claim on RSA-2048.
+Its abstract says that it attacks
+\textcquote[Abstract]{WangEtAl2025RSA}{RSA-2048 which is composed of a
+class of special integers}, so it is not a factorisation of RSA-2048
+moduli in general.
+
+The sample of the rest kept one record of 40, a design of an annealing
+machine for factoring.
+The search by meaning, for \enquote{factoring RSA integers with a
+quantum annealer}, returned 24 works in no session; most are about
+gate-based machines, and one more design of an annealing machine was
+missing.
+
+\section{Discussion and limitations}
+
+The sizes are those the authors report; the search did not check them,
+and the claims with the largest numbers lean most on classical
+computation.
+The screening was from abstracts, by one screener.
+A comparison with the classical cost of the same factorisations would
+say more than the bit sizes do, and none of the records kept gives one.
+
+\section{Conclusion}
+
+The largest numbers factored with an annealer as the main tool have
+about two dozen bits; methods in which the annealer does one step of a
+classical algorithm report 26 to 29 bits, and two hybrids with an
+annealer inside a classical lattice method claim 80 and 90 bits.
+The claim on RSA-2048 concerns special integers, as the chapter says.
+
+\section{Future work}
+
+A search for replies to the claims of 80 and 90 bits and of RSA-2048
+would show whether others reproduced them.
+Records of the hardware used, the number of runs and the classical time
+spent would allow the comparison that is missing.
+
+% Author's note: scholar sessions export tilkry-bg-q-anneal-v2 -f table
+%   --bearing-only --lang en --label search-anneal --track "Factoring
+%   with quantum annealers" --cited-from ltnotes.bib
+%   -o literature-search/anneal-full
+\input{literature-search/anneal-full}
+
+\chapter[How do quantum key distribution and post-quantum cryptography
+  relate?][Quantum key distribution]{How do quantum key distribution and
+  post-quantum cryptography relate?}
+\label{app:qkd}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The claim}
+
+\Cref{sec:machines} says that quantum key distribution is not
+post-quantum cryptography, that the NSA does not recommend it, with
+similar views in the United Kingdom and France, and that Renner and
+Wolf answer that some of the NSA's points are unjustified and others
+can be expected to be resolved.\autocite{RennerWolf2023}
+The question here is what the literature says about the roles of the
+two, and whether the debate has other sides.
+
+\section{Method}
+
+The session is \texttt{tilkry-bg-q-qkd-v2}; \cref{tab:query-qkd} gives
+its queries.
+The known study that had to come back was Renner and Wolf's
+reply.\autocite{RennerWolf2023}
+Q1 and B1 did not return it: they asked for post-quantum cryptography,
+and the reply speaks of the NSA.
+Q2 was added on the concept of agencies and their guidance, returned
+the reply, and its records were screened as a second tier.
+Of 3\,147 unique records, the two tiers held 91 and 51, and the sample
+of the rest 40.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{The queries of the search on quantum key
+    distribution and the records each database returned, 24 and 25
+    December 2026; a pair gives the records stored and those the
+    database reported, where they differ.
+    The Scopus cells of Q1 and B1 are incomplete.}[tab:query-qkd]
+    \footnotesize
+    \begin{tabular}{@{}lrrrrrrr@{}}
+      \toprule
+      & OpenAlex & WoS & Scopus & arXiv & S2 & IEEE & DBLP \\
+      \midrule
+      Q1 & 1\,428/1\,429 & 428 & 951/963 & 121 & 922 & 736 & --- \\
+      B1 & 1\,359/1\,361 & 418/419 & 951/957 & --- & 796 & 745 & 15/17 \\
+      Q2 & 249 & 109 & 165/169 & 35 & 182/184 & 273 & --- \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\begin{flushleft}
+Q1 is \texttt{("quantum key distribution" OR QKD) AND ("post-quantum"
+OR "post quantum" OR "quantum-resistant" OR "quantum-safe")}, B1 is
+\texttt{quantum key distribution post-quantum cryptography}, and Q2 is
+\texttt{("quantum key distribution" OR QKD) AND (NSA OR NCSC OR ANSSI
+OR BSI OR agency OR agencies OR guidance OR recommendation OR
+recommendations)}.
+\end{flushleft}
+
+\section{Results}
+
+The first tier kept 59 records and the second 11.
+Most of those kept combine the two: systems in which post-quantum
+signatures authenticate the classical channel that quantum key
+distribution needs, and hybrids that mix keys from both.
+The reason for the first is stated in an experiment of 2021:
+\textcquote[Abstract]{WangEtAl2021QKD}{QKD requires the classical
+channel to be authenticated, the current method for which is
+pre-sharing symmetric keys}.
+So quantum key distribution in a network does not do without classical
+cryptography; it uses post-quantum cryptography for authentication.
+
+Two refereed records compare the two roles.
+An analysis of migration of 2026 concludes that its
+\textcquote[Abstract]{Bajric2026}{guidance positions PQC as the
+principal Internet-scale migration path while preserving a careful role
+for QKD as a possible complementary mechanism in high-value, physically
+controlled communication settings}.
+A study of deployed use cases compares each with post-quantum
+cryptography and discusses \textcquote[Abstract]{AquinaEtAl2025}{which
+use cases QKD is suited for, considering factors such as implementation
+complexity, scalability, and long-term security}.
+Several records report attacks on implementations, which is the NSA's
+point that a real system is as secure as its hardware.
+
+The other side is in two replies to the NSA.
+Besides Renner and Wolf's, a reply from the company Terra Quantum
+argues that \textcquote[Abstract]{SychEtAl2023}{such a sceptical
+approach to evaluation of quantum security is not well justified}.
+
+The sample of the rest kept one record of 40, on post-quantum
+authentication of relays.
+The search by meaning after Q2 returned 50 works, 12 bearing and 8 in
+no session; two of those eight are on quantum key distribution (one on
+a possible problem with its security proofs, one on changes to quantum
+cryptography), the others are on post-quantum cryptography in general.
+
+\section{Discussion and limitations}
+
+The search was not designed to find the agencies' own documents; the
+chapter takes their positions from Renner and Wolf's summary.
+Many of the records kept are designs of systems, which show what is
+built, not what is wise.
+The screening was from abstracts, by one screener, and the Scopus cells
+of two queries are incomplete.
+
+\section{Conclusion}
+
+They are different things that are often combined: quantum key
+distribution needs an authenticated classical channel, for which
+post-quantum signatures are used, and the comparison of 2026 places
+post-quantum cryptography as the main path and quantum key distribution
+as a complement for special links.
+That matches the agencies' position as the chapter reports it; the two
+replies to the NSA dispute it, and the chapter cites one of them.
+
+\section{Future work}
+
+The agencies' own statements should be cited from the documents, not
+from a reply to them.
+The two records on the security proofs of quantum key distribution that
+the search by meaning found deserve a reading, and a query on the
+security of implementations would cover the NSA's third point.
+
+% Author's note: scholar sessions export tilkry-bg-q-qkd-v2 -f table
+%   --bearing-only --lang en --label search-qkd --track "Quantum key
+%   distribution and post-quantum cryptography" --cited-from ltnotes.bib
+%   -o literature-search/qkd-full
+\input{literature-search/qkd-full}

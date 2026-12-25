@@ -1,0 +1,3589 @@
+\mode*
+
+\section{The short answer, and a map}
+\label{sec:map}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: all of them, from
+  \cref{QuantumLOAmplitudes} to \cref{QuantumLOMachines}.
+
+  The whole comes before the parts (\cref{sec:design-order}): the
+  reader gets the verdict on each primitive before any mechanism, so
+  that every later section answers a question the reader already holds.
+  The table is the one place where all the speed-ups stand side by
+  side; the sections then open its rows one at a time.
+}%
+A cryptographer asks two things about quantum computers: what they
+break, and why that and not the rest.
+The first question has a short answer, given in this section.
+The second needs a model of computation, and most of the chapter builds
+it.
+
+\paragraph{What breaks.}
+A large quantum computer with error
+correction\autocite{Cai2024} would factor integers and compute discrete
+logarithms in polynomial time.
+That is Shor's algorithm.\autocite{Shor1997}
+It works for elliptic curves too.\autocite{ProosZalka2003,RoettelerEtAl2017}
+So RSA, finite-field and elliptic-curve Diffie-Hellman, ElGamal,
+DSA, Schnorr and ECDSA all fall to the same machine, and the short
+zero-knowledge proofs built on pairings lose their soundness: they can
+be forged.\autocite{BenSasson2019}
+Larger keys are not a realistic way out.\autocite{RoettelerEtAl2017}
+
+\paragraph{What does not break.}
+For \ac{AES} the best known quantum attack is a generic search,
+Grover's algorithm; some other block-cipher constructions fall faster
+(\cref{sec:superposition-attacks}).
+It finds a key among $2^n$ in about $2^{n/2}$ evaluations of the
+cipher,\autocite{Grover1996} no algorithm that treats the cipher as a
+black box does better,\autocite{BBBV1997,Zalka1999} and the search
+parallelises badly.\autocite{Zalka1999}
+\Ac{NIST} answers no to the question whether \ac{AES} keys must be
+doubled.\autocite{NISTPQCFAQ}
+For hash functions the square root applies to preimages; for collisions
+the quantum algorithm with fewer queries is not cheaper than classical
+parallel collision search once its hardware is
+counted.\autocite{BHT1998,Bernstein2009}
+
+\paragraph{What is believed.}
+Quantum computers are not believed to solve NP-complete problems
+efficiently, but that is not proved.\autocite[Sec.~13.2]{deWolf2026}
+Post-quantum cryptography rests on problems, most of them about
+lattices, for which no quantum algorithm is known that is practical at
+the sizes in use.
+That is a belief of the same kind as the classical belief that
+factoring is hard.
+Two kinds of lattice are kept apart.
+For general lattices, quantum sieving lowers the exponent of the best
+attacks a little, heuristically and with quantum memory.
+For the structured (module) lattices of ML-KEM and ML-DSA, a quantum
+algorithm was published in November 2026.
+At the sizes in use it is far slower than known attacks, but its
+asymptotic gain comes from the structure that the standards use, and
+independent cryptographers expect it to be
+improved.\autocite{Anthropic2026Lattices,CIRG2026Lattices}
+It comes from Anthropic, which makes the model that wrote this chapter,
+so its weight is taken from others (\cref{sec:limits}).
+
+\Cref{tab:map} puts these rows together, with the section that opens
+each of them.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The short answer.
+    For each problem, the quantum algorithm that this chapter derives,
+    its cost, and what follows for the cryptography built on it.
+    \enquote{Polynomial} is in the size of the input, $\log N$;
+    $n$ is the number of key or output bits.
+    The classical side is the best algorithm publicly known, which is
+    not a proof of hardness.
+  }[tab:map]
+    \small
+    \begin{tabular}{>{\raggedright}p{0.2\linewidth}
+                    >{\raggedright}p{0.22\linewidth}
+                    >{\raggedright\arraybackslash}p{0.36\linewidth}}
+      \toprule
+      Problem & Quantum algorithm & What follows \\
+      \midrule
+      Factoring, discrete logarithms, also on curves
+        & Shor, polynomial time (\cref{sec:shor})
+        & RSA, Diffie-Hellman, ElGamal, Schnorr, ECDSA break;
+          pairing-based proofs become forgeable \\
+      Searching $2^n$ keys
+        & Grover, about $2^{n/2}$ evaluations (\cref{sec:grover})
+        & \ac{AES} stays usable; parallel search gains only the
+          square root of the number of machines \\
+      Preimage of an $n$-bit hash
+        & Grover, about $2^{n/2}$
+        & the same square root \\
+      Collision of an $n$-bit hash
+        & about $2^{n/3}$ queries, with as much memory
+        & no gain over classical parallel collision search when
+          hardware is counted \\
+      Hidden periods in keyed devices
+        & Simon, $O(n)$ queries (\cref{sec:queries})
+        & breaks some modes only if the device answers queries in
+          superposition \\
+      NP-complete problems
+        & no more than Grover's square root known
+          (\cref{sec:limits})
+        & believed hard, not proved \\
+      General lattice problems
+        & quantum sieving, a slightly lower exponent
+          (\cref{sec:limits})
+        & schemes on unstructured lattices; their hardness a belief \\
+      Structured (module) lattices
+        & an algorithm of November 2026, far from practical at the sizes
+          in use (\cref{sec:hsp,sec:limits})
+        & ML-KEM and ML-DSA kept by NIST; improvements expected \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\paragraph{The one idea.}
+The rest of the chapter explains these rows from one idea.
+A quantum computer is a probabilistic computer in which the
+probabilities are replaced by \emph{amplitudes}: numbers that can be
+negative, or complex, and therefore can cancel.
+A computation is a sequence of steps that make amplitudes cancel on
+wrong answers and add up on right ones.
+Where a problem has a structure that lets us arrange this, as a hidden
+period has, the gain can be exponential.
+Where it has none, as an unstructured key space has, the gain is a
+square root, and for algorithms that use the function only as a black
+box that is proved.
+
+\paragraph{The route.}
+\Cref{sec:amplitudes} replaces probabilities by amplitudes on a single
+bit, and \cref{sec:qubits} extends this to many bits, with a small
+simulator that runs every example later.
+\Cref{sec:queries} shows what one query on a superposition gives, and
+what it does not, ending with Simon's algorithm and its use against
+symmetric constructions.
+\Cref{sec:shor} derives Shor's algorithms, \cref{sec:hsp} puts them
+under the roof of the \ac{HSP} and shows where the roof ends, and
+\cref{sec:grover} treats Grover's algorithm.
+\Cref{sec:limits} says what quantum computers are not believed to do,
+and \cref{sec:machines} what is known about building one.
+\Cref{sec:questions} collects questions that students may ask.
+
+\section{From probabilities to amplitudes}
+\label{sec:amplitudes}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOAmplitudes}.
+
+  Critical aspects (\cref{sec:design-amplitudes}): an amplitude is not
+  a probability, it can cancel; a measurement gives one outcome and
+  destroys the rest; a relative phase matters and a global phase does
+  not.
+
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the kind of number in the matrix, non-negative
+  probabilities in \cref{ex:coin-flip} against signed amplitudes in
+  \cref{ex:hadamard}.
+  \textbf{What stays invariant}: the shape of the step, the starting
+  bit and the question asked of it, what two steps give.
+  The try-first question in \cref{ex:undo-coin} is one a cryptographer
+  can settle with two lines of algebra, and the impossibility it finds
+  is what the negative entry then removes.
+}%
+We start with one bit and a machine that may flip coins.
+This is a computer every cryptographer knows: the adversary in a
+security game is one.
+Its state after some steps is a probability distribution, so for one
+bit it is a vector $(p_0, p_1)$ with non-negative entries that sum to
+one.
+A step that may depend on coin flips is a matrix that maps such vectors
+to such vectors: a stochastic matrix, whose columns are distributions.
+Flipping a fair coin into the bit, whatever it held, is the step
+\begin{equation*}
+  C = \frac{1}{2}
+  \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}.
+\end{equation*}
+
+\begin{frame}
+  \begin{exercise}[A step that undoes a coin flip]\label{ex:undo-coin}
+    The bit starts as a certain 0, the vector $(1, 0)$.
+    Is there a stochastic matrix $M$ such that one step of $M$ makes the
+    bit a fair coin, $(1/2, 1/2)$, and a second step of the same $M$
+    makes it a certain 0 again?
+  \end{exercise}
+\end{frame}
+
+There is none.
+The first step fixes the first column of $M$: $M(1, 0)^\top$ is that
+column, so it is $(1/2, 1/2)^\top$.
+Write the second column as $(c, 1 - c)^\top$ with $0 \le c \le 1$.
+The second step gives
+$M(1/2, 1/2)^\top = (1/4 + c/2,\; 3/4 - c/2)^\top$,
+and for that to be $(1, 0)^\top$ we need $c = 3/2$, which is not a
+probability.
+So no single random step both makes the coin fair and undoes it: once
+$M$'s first column is the fair coin, $M$ maps $(1/2, 1/2)$ to an
+average of that column and another distribution, whose first entry is
+at most $3/4$.
+A stochastic matrix can make a bit certain, by resetting it, but only
+by forgetting what the bit held; it cannot undo the coin flip.
+(The algebra is our own; it is the two-line case of the fact that a
+column-stochastic matrix maps the uniform vector to an average of its
+columns.)
+
+Now allow one entry to be negative, and scale the matrix so that it
+keeps the sum of \emph{squares} instead of the sum of entries:
+\begin{equation*}
+  H = \frac{1}{\sqrt{2}}
+  \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}.
+\end{equation*}
+This is the Hadamard gate.
+\Cref{ex:coin-flip,ex:hadamard} apply each matrix twice to the same
+starting bit.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Two steps of each matrix]\label{ex:coin-flip}
+    The program applies $C$ and $H$ once and twice to the vector
+    $(1, 0)$, and prints the vectors.
+<<[[coin.py]]>>=
+import numpy as np
+
+coin = np.array([[1, 1], [1, 1]]) / 2
+hadamard = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+start = np.array([1, 0])
+
+for name, step in [("coin", coin), ("H", hadamard)]:
+    once = step @ start
+    twice = step @ once
+    print(f"{name:4} once {once.round(3)} twice {twice.round(3)}")
+    <<check the two runs>>
+@
+    \runpython[showcommand, chdir]{examples/coin.py}
+  \end{example}
+\end{frame}
+
+The program checks what it prints, so the build fails if the numbers
+change:
+
+<<check the two runs>>=
+if name == "coin":
+    assert np.allclose(twice, [0.5, 0.5])
+else:
+    assert np.allclose(twice, [1, 0])
+@
+
+After one step the two vectors differ only in what the numbers mean.
+The coin gives $(0.5, 0.5)$, two probabilities.
+The Hadamard gate gives $(0.707, 0.707)$, two amplitudes, and the
+probability of each outcome is the square, again $0.5$.
+If we looked at the bit now we could not tell the two machines apart.
+After the second step they differ: the coin is still fair, and the
+Hadamard gate has made the bit a certain 0.
+
+\begin{frame}
+  \begin{example}[Where the 1 went]\label{ex:hadamard}
+    Write $\ket{0}$ and $\ket{1}$ for the vectors $(1, 0)$ and $(0, 1)$.
+    One step of $H$ gives
+    $\frac{1}{\sqrt{2}}\ket{0} + \frac{1}{\sqrt{2}}\ket{1}$.
+    The second step sends $\ket{0}$ to
+    $\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and $\ket{1}$ to
+    $\frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$, so the state becomes
+    \begin{equation*}
+      \tfrac{1}{2}(\ket{0} + \ket{1}) + \tfrac{1}{2}(\ket{0} - \ket{1})
+      = \ket{0}.
+    \end{equation*}
+  \end{example}
+\end{frame}
+
+The two paths that lead to $\ket{1}$ carry the amplitudes $+1/2$ and
+$-1/2$, and they cancel.
+The two paths to $\ket{0}$ carry $+1/2$ each, and they add.
+\Textcite[Sec.~1.4]{deWolf2026} puts it this way:
+\textcquote[Sec.~1.4]{deWolf2026}{The positive and negative amplitudes
+for $\ket{1}$ have canceled each other out! This effect is called
+interference}.
+With probabilities, two paths to the same outcome can only add, which
+is why \cref{ex:undo-coin} has no solution.
+Everything a quantum computer does that a probabilistic one cannot
+comes from this cancellation: in de Wolf's words,
+\textcquote[Sec.~1.3]{deWolf2026}{quantum states are much more powerful
+than distributions, because amplitudes may have negative (or even
+complex) parts which can lead to interference effects. Amplitudes only
+become probabilities when we square them.}
+
+\subsection{Measurement}
+
+Looking at the bit is a measurement, and it is the only way to get
+anything out.
+The rule for it is \emph{Born's rule}: a state with amplitudes
+$\alpha_j$ gives outcome $j$ with probability $|\alpha_j|^2$, and
+afterwards the state is $\ket{j}$.
+De Wolf stresses what is lost:
+\textcquote[Sec.~1.2]{deWolf2026}{observing $\ket{\phi}$
+\enquote{collapses} the quantum superposition $\ket{\phi}$ to the
+classical state $\ket{j}$ that we saw, and all \enquote{information}
+that might have been contained in the amplitudes $\alpha_i$ is gone.}
+So a measurement in the middle of \cref{ex:coin-flip} would have
+turned the Hadamard machine into the coin: after it, the bit is
+$\ket{0}$ or $\ket{1}$, each with probability one half, and the second
+step makes a fair coin of either.
+Every algorithm in this chapter therefore measures the qubits whose
+amplitudes must interfere only at the end.
+Simon's and Shor's algorithms also measure another register in the
+middle; that only selects which superposition is left, and is not even
+necessary (\cref{sec:queries}).
+
+\subsection{Phase}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOAmplitudes}, the
+  aspect of phase (\cref{sec:design-amplitudes}).
+
+  \textbf{Variation pattern}: contrast, then generalisation.
+  \textbf{What varies}: the sign pattern of the amplitudes, $\ket{+}$
+  against $\ket{-}$ (a relative phase), then $\ket{-}$ against
+  $-\ket{-}$ (a global one).
+  \textbf{What stays invariant}: the measured distribution, which is
+  the same in all three, and the one step of $H$ before the second
+  measurement.
+}%
+Amplitudes that give the same probabilities need not be the same
+state.
+The states
+$\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and
+$\ket{-} = \frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$ both give a fair
+coin when measured.
+One step of $H$ tells them apart: it sends $\ket{+}$ to $\ket{0}$ and
+$\ket{-}$ to $\ket{1}$.
+\Cref{ex:phase} measures three states, with and without that step.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Three states that look alike]\label{ex:phase}
+    The program prints the distribution of $\ket{+}$, $\ket{-}$ and
+    $-\ket{-}$ when measured at once, and after one step of $H$.
+<<[[phase.py]]>>=
+import numpy as np
+
+hadamard = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+plus = np.array([1, 1]) / np.sqrt(2)
+minus = np.array([1, -1]) / np.sqrt(2)
+
+for name, state in [("+", plus), ("-", minus), ("minus -", -minus)]:
+    direct = abs(state) ** 2
+    after = abs(hadamard @ state) ** 2
+    print(f"{name:7}  measured now: {direct.round(3)}", end="  ")
+    print(f"after H: {after.round(3)}")
+
+assert np.allclose(abs(plus) ** 2, abs(minus) ** 2)
+assert np.allclose(abs(hadamard @ minus) ** 2, [0, 1])
+assert np.allclose(abs(hadamard @ -minus) ** 2, [0, 1])
+@
+    \runpython[showcommand, chdir]{examples/phase.py}
+  \end{example}
+\end{frame}
+
+The sign between the two amplitudes of $\ket{-}$ is a \emph{relative
+phase}.
+It cannot be seen by measuring, but one more gate turns it into a
+difference that can.
+The sign in front of all of $-\ket{-}$ is a \emph{global phase}, and
+nothing can turn it into anything: the third state behaves as the
+second after every step, since every step is linear.
+\Textcite[Sec.~1.2]{deWolf2026} says that \textcquote[Sec.~1.2]{deWolf2026}{the
+\enquote{global phase} $e^{i\theta}$ has no physical significance.}
+Phases are complex in general, $e^{i\theta}$ rather than $\pm 1$; the
+Fourier transform of \cref{sec:shor} uses them.
+Most algorithms work by writing information into relative phases and
+then turning the phases into amplitudes that can be measured.
+
+\begin{frame}
+  \begin{definition}[A qubit, a gate, a measurement]\label{def:qubit}
+    A \emph{qubit} is a unit vector $\alpha_0\ket{0} + \alpha_1\ket{1}$
+    in $\mathbb{C}^2$, with $|\alpha_0|^2 + |\alpha_1|^2 = 1$.
+    A \emph{gate} is a unitary matrix $U$, one with
+    $U^\dagger U = I$; it keeps the sum of squares and can be undone by
+    $U^\dagger$.
+    A \emph{measurement} gives $j$ with probability $|\alpha_j|^2$ and
+    leaves the state $\ket{j}$.
+  \end{definition}
+\end{frame}
+
+The definition is the probabilistic bit with one change, the kind of
+number, and the condition that keeps the numbers meaningful changes
+with it: from columns that sum to one to a matrix that keeps the
+length of the vector.
+Unitary matrices are invertible, so every gate can be undone; a
+stochastic matrix such as $C$ cannot.
+That will matter in \cref{sec:qubits}, when a quantum computer has to
+compute an ordinary function.
+
+\section{Many qubits}
+\label{sec:qubits}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOCircuits}.
+
+  Critical aspects (\cref{sec:design-circuits}): $n$ qubits are $2^n$
+  amplitudes, and some of these states are not made of $n$ separate
+  qubits; a classical function must be computed reversibly; garbage
+  left behind destroys interference; a state cannot be copied.
+
+  The simulator is written once here and used by every later program,
+  so that the reader meets each later algorithm as a few lines on top
+  of a tool already understood.
+}%
+Two probabilistic bits have four outcomes, so their state is a
+distribution on four values.
+Two qubits likewise have four amplitudes, one for each of the basis
+states $\ket{00}$, $\ket{01}$, $\ket{10}$ and $\ket{11}$, and $n$
+qubits have $2^n$.
+Two qubits prepared apart, $a_0\ket{0} + a_1\ket{1}$ and
+$b_0\ket{0} + b_1\ket{1}$, have the amplitudes
+$a_0b_0, a_0b_1, a_1b_0, a_1b_1$: the \emph{tensor product} of the two
+vectors, which numpy calls [[np.kron]].
+This is the same rule as for two independent random bits, whose joint
+distribution is the product of the two.
+
+A gate on one qubit of many acts on that qubit's index and leaves the
+others alone.
+We need a program that does this for any number of qubits, since every
+later example runs on it.
+
+\subsection{A small simulator}
+
+The simulator keeps the $2^n$ amplitudes in a numpy vector.
+Qubit 0 is the leftmost bit of the index, so in $\ket{01}$ qubit 0 is
+0 and qubit 1 is 1.
+A toy of this kind is enough to check small quantum
+algorithms; it is not a quantum computer, and \cref{sec:simulation-cost}
+says what its cost does and does not show.
+
+<<[[simulator.py]]>>=
+"""A state-vector simulator: n qubits are 2**n amplitudes.
+
+Qubit 0 is the leftmost bit of the index.
+"""
+
+import numpy as np
+
+H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+
+<<simulator functions>>
+@
+
+A computation starts in a basis state, most often all zeros.
+
+<<simulator functions>>=
+def basis(n, x):
+    """Return the state |x> of n qubits."""
+    state = np.zeros(2**n, dtype=complex)
+    state[x] = 1
+    return state
+@
+
+To apply a gate to some of the qubits we view the vector as an array
+with one axis of length two per qubit.
+Moving the gate's qubits to the front makes the gate a matrix that
+multiplies the first axes, whatever the other qubits hold; moving them
+back restores the order.
+That is exactly the rule that a gate acts on its qubits and leaves the
+others alone.
+
+<<simulator functions>>=
+def apply(gate, state, *qubits):
+    """Apply a gate, a unitary matrix, to the given qubits."""
+    n, k = len(state).bit_length() - 1, len(qubits)
+    front = range(k)
+    tensor = np.moveaxis(state.reshape([2] * n), qubits, front)
+    result = gate @ tensor.reshape(2**k, -1)
+    tensor = result.reshape([2] * n)
+    return np.moveaxis(tensor, front, qubits).reshape(-1)
+
+
+def hadamards(state, *qubits):
+    """Apply H to each of the given qubits."""
+    for qubit in qubits:
+        state = apply(H, state, qubit)
+    return state
+@
+
+A measurement of some qubits needs the probability of each of their
+values, summed over the values of the other qubits, and then the state
+that is left: the part with the value seen, scaled back to length one.
+
+<<simulator functions>>=
+def distribution(state, *qubits):
+    """Return the probability of each value of the given qubits."""
+    n, k = len(state).bit_length() - 1, len(qubits)
+    squares = abs(state.reshape([2] * n)) ** 2
+    front = np.moveaxis(squares, qubits, range(k))
+    return front.reshape(2**k, -1).sum(axis=1)
+
+
+def measure(state, rng, *qubits):
+    """Measure the qubits: return the value and the state left."""
+    n, k = len(state).bit_length() - 1, len(qubits)
+    odds = distribution(state, *qubits)
+    value = int(rng.choice(2**k, p=odds / odds.sum()))
+    tensor = np.moveaxis(state.reshape([2] * n), qubits, range(k))
+    kept = np.zeros((2**k, 2 ** (n - k)), dtype=complex)
+    kept[value] = tensor.reshape(2**k, -1)[value]
+    kept /= np.sqrt(odds[value])
+    tensor = np.moveaxis(kept.reshape([2] * n), range(k), qubits)
+    return value, tensor.reshape(-1)
+@
+
+\subsection{Entanglement}
+
+The controlled-not gate, CNOT, flips its second qubit when the first is
+1: it maps $\ket{a, b}$ to $\ket{a, b \oplus a}$.
+On basis states it is an ordinary, reversible, classical gate.
+\Cref{ex:bell} applies $H$ to the first of two qubits and then CNOT.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Two qubits that agree]\label{ex:bell}
+    The program prepares the state, prints its amplitudes, and measures
+    both qubits of a fresh copy twelve times.
+<<[[bell.py]]>>=
+import numpy as np
+from simulator import apply, basis, hadamards, measure
+
+CNOT = np.eye(4)[[0, 1, 3, 2]]
+
+pair = apply(CNOT, hadamards(basis(2, 0), 0), 0, 1)
+print("H, then CNOT:", pair.real.round(3))
+
+rng = np.random.default_rng(1)
+seen = []
+for _ in range(12):
+    first, rest = measure(pair, rng, 0)
+    second, _ = measure(rest, rng, 1)
+    seen.append(f"{first}{second}")
+print("measured:    ", *seen)
+assert set(seen) == {"00", "11"}
+@
+    \runpython[showcommand, chdir]{examples/bell.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Two qubits or one pair]\label{ex:product}
+    The state of \cref{ex:bell} is
+    $\frac{1}{\sqrt{2}}(\ket{00} + \ket{11})$.
+    Could it be the state of two qubits prepared apart, each in some
+    state of its own?
+  \end{exercise}
+\end{frame}
+
+It cannot.
+Two qubits prepared apart have the amplitudes
+$a_0b_0, a_0b_1, a_1b_0, a_1b_1$, and so the product of the first and
+last equals the product of the middle two: both are $a_0a_1b_0b_1$.
+Here the first and last are $1/\sqrt{2}$ and the middle two are 0, and
+$1/2 \ne 0$.
+A state that is not a tensor product of states of its parts is
+\emph{entangled}.
+The measurements in \cref{ex:bell} show what it means: each qubit alone
+is a fair coin, but the two always agree.
+For probabilities this is nothing strange, two bits that are equal and
+random; the point is that the amplitudes of an entangled state are not
+products, so the qubits cannot be described or acted on one at a time:
+a gate on one qubit cannot make two paths interfere when they differ in
+the other, as \cref{sec:reversible} shows.
+The comparison with probabilities is de Wolf's: product states are the
+analogue of independent random variables.\autocite[Sec.~1.3]{deWolf2026}
+
+\subsection{Circuits and a universal set of gates}
+
+A quantum algorithm is a \emph{circuit}: a sequence of gates, each on
+a few qubits, followed by a measurement.
+Its cost is the number of gates.
+A small fixed set of gates suffices for everything, up to any precision
+we ask for.
+De Wolf lists three such sets.
+\textcquote[Sec.~2.2]{deWolf2026}{The set consisting of CNOT, Hadamard,
+and the phase-gate $T = R_{\pi/4}$ is universal in the sense of
+approximation, meaning that any other unitary can be arbitrarily well
+approximated using circuits of only these gates.}
+The cost of the approximation is small: by the Solovay-Kitaev theorem,
+approximating one gate on one or two qubits to error $\varepsilon$
+costs $\operatorname{polylog}(1/\varepsilon)$ gates from the
+set.\autocite[Sec.~2.2]{deWolf2026}
+And if only real amplitudes are wanted, Hadamard and the Toffoli gate,
+which flips its third bit when the first two are 1, are
+enough.\autocite[Sec.~2.2]{deWolf2026}
+So the cost of a quantum algorithm is a count of gates from a fixed
+set, as the cost of a classical algorithm is a count of Boolean gates,
+and the two can be compared.
+
+\subsection{Computing a classical function}
+\label{sec:reversible}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOCircuits}, the aspect of
+  garbage (\cref{sec:design-circuits}).
+
+  \textbf{Variation pattern}: contrast with three values.
+  \textbf{What varies}: what happens to the qubit that holds $f(x)$,
+  never written, left behind, and uncomputed.
+  \textbf{What stays invariant}: the input qubit, the two Hadamard
+  gates around the computation and the probability asked for.
+  The three runs of \cref{ex:garbage} differ in one line each, and the
+  middle one loses the interference.
+}%
+Every algorithm later in the chapter computes an ordinary function on
+a superposition of inputs, so we need a quantum circuit for a classical
+function $f$.
+Gates are reversible, and $x \mapsto f(x)$ in general is not, so the
+circuit keeps its input and adds the value into a second register:
+\begin{equation*}
+  U_f\colon \ket{x, a} \mapsto \ket{x, a \oplus f(x)}.
+\end{equation*}
+This is reversible, since applying it twice gives back $\ket{x, a}$.
+Any classical circuit can be made into one of this form, because the
+Toffoli gate computes AND and NOT reversibly when some of its inputs
+are fixed: it \textcquote[Sec.~2.1]{deWolf2026}{is complete for classical
+reversible computation: any classical computation can be implemented
+by a circuit of Toffoli gates.}
+The price is extra qubits, which hold the intermediate values of the
+classical circuit; for a circuit of $s$ gates that is at most $s$ of
+them plus two wires fixed to 1 for the NOT gates, by our own count of
+one Toffoli gate per classical gate.
+
+Those extra qubits are a problem.
+The simulator applies a classical function to the basis states as a
+permutation of them:
+
+<<simulator functions>>=
+def compute(g, state):
+    """Apply |x> -> |g(x)>, where g permutes the basis states."""
+    assert len({g(x) for x in range(len(state))}) == len(state)
+    result = np.zeros_like(state)
+    for x, amplitude in enumerate(state):
+        result[g(x)] += amplitude
+    return result
+
+
+def oracle(f, m):
+    """Make |x, a> -> |x, a XOR f(x)>, where a has m bits."""
+
+    def g(index):
+        x, a = index >> m, index % 2**m
+        return x << m | a ^ f(x)
+
+    return g
+@
+
+\begin{frame}
+  \begin{exercise}[A copy left behind]\label{ex:garbage-question}
+    One qubit starts in $\ket{0}$ and gets $H$, so it is $\ket{+}$.
+    Then $U_f$ for $f(x) = x$ adds its value into a second qubit, which
+    starts in $\ket{0}$.
+    Then the first qubit gets $H$ again.
+    What is the probability that the first qubit is now 0?
+    Without $U_f$ it would be 1, as in \cref{ex:coin-flip}.
+  \end{exercise}
+\end{frame}
+
+\Cref{ex:garbage} runs three versions: without $U_f$, with $U_f$, and
+with $U_f$ applied a second time before the last $H$.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Garbage stops interference]\label{ex:garbage}
+    The program prints the probability for each version.
+<<[[garbage.py]]>>=
+from simulator import basis, compute, distribution, hadamards, oracle
+
+write_f = oracle(lambda x: x, 1)
+start = hadamards(basis(2, 0), 0)
+
+print("chance that the first qubit is 0 after the second H")
+clean = hadamards(start, 0)
+print("  nothing written:  ", distribution(clean, 0)[0].round(3))
+
+written = compute(write_f, start)
+dirty = hadamards(written, 0)
+print("  f(x) left behind: ", distribution(dirty, 0)[0].round(3))
+
+erased = compute(write_f, written)
+again = hadamards(erased, 0)
+print("  f(x) uncomputed:  ", distribution(again, 0)[0].round(3))
+
+assert round(distribution(dirty, 0)[0], 9) == 0.5
+assert round(distribution(again, 0)[0], 9) == 1
+@
+    \runpython[showcommand, chdir]{examples/garbage.py}
+  \end{example}
+\end{frame}
+
+With $f(x)$ left behind the state before the last $H$ is
+$\frac{1}{\sqrt{2}}(\ket{00} + \ket{11})$, the pair of
+\cref{ex:bell}.
+The two paths that met in $\ket{0}$ before now end in $\ket{00}$ and
+$\ket{01}$, different basis states, and amplitudes on different basis
+states do not cancel.
+The second qubit records which path was taken, and a record of the path
+is as good as a measurement of it.
+Applying $U_f$ once more sets the second qubit back to 0 on both paths,
+the paths meet again, and the interference returns.
+This is \emph{uncomputing}, and every algorithm does it with its
+scratch qubits: compute $f$ with its intermediate values, copy the
+result into a fresh register with CNOT, then run the computation
+backwards.
+De Wolf's comment on an exercise of the same kind says why:
+\textcquote[Exercise 2.11]{deWolf2026}{the unintended entanglement
+between the address and workspace registers can thwart the intended
+interference effects.}
+
+\subsection{No copies}
+
+A classical adversary can copy its state and try two continuations.
+A quantum one cannot.
+Suppose a unitary $U$ maps $\ket{\psi}\ket{0}$ to
+$\ket{\psi}\ket{\psi}$ for every state $\ket{\psi}$.
+Unitaries keep inner products, so for two states $\ket{\psi}$ and
+$\ket{\phi}$ we get
+$\braket{\phi}{\psi} = \braket{\phi}{\psi}^2$, and the inner product is
+0 or 1.
+So $U$ can copy only states that are equal or orthogonal, such as the
+basis states, and no unitary copies all states.
+This is the no-cloning theorem, which de Wolf sets as an exercise:
+\textcquote[Exercise 1.12]{deWolf2026}{there does not exist a 2-qubit
+unitary U that maps $\ket{\phi}\ket{0} \mapsto \ket{\phi}\ket{\phi}$ for
+every qubit $\ket{\phi}$.}
+(The proof here is the standard one, written out by us.)
+CNOT copies $\ket{0}$ and $\ket{1}$, and applied to $\ket{+}$ it makes
+the entangled pair of \cref{ex:bell}, not two copies of $\ket{+}$.
+For a cryptographer the consequence is that the $2^n$ amplitudes of a
+state cannot be read out one by one: a measurement gives $n$ bits and
+destroys the rest, and there is no second copy to measure
+differently.
+That $n$ qubits can give no more than $n$ bits of information is
+Holevo's theorem.\autocite[Sec.~15.2]{deWolf2026}
+
+\subsection{What a simulation costs, and what that shows}
+\label{sec:simulation-cost}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOCircuits}.
+
+  This subsection is told, not varied: the size of the state vector is
+  one computation, and the two caveats after it are facts from the
+  sources.
+  They are there because \enquote{a classical computer cannot even
+  store the state} is the most common argument for quantum advantage,
+  and it is not one.
+}%
+The simulator stores $2^n$ complex numbers of 16 bytes each.
+\Cref{ex:memory} prints what that comes to.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[The size of a state vector]\label{ex:memory}
+    The program prints the memory for the amplitudes of $n$ qubits.
+<<[[memory.py]]>>=
+units = ["bytes", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
+
+for n in (10, 20, 30, 40, 50, 60):
+    size, unit = 16 * 2**n, 0
+    while size >= 1024:
+        size, unit = size / 1024, unit + 1
+    print(f"{n} qubits: {size:4.0f} {units[unit]}")
+@
+    \runpython[showcommand, chdir]{examples/memory.py}
+  \end{example}
+\end{frame}
+
+At fifty qubits the vector alone takes 16 PiB.
+That is a fact about this method of simulation, and it is tempting to
+read it as a proof that quantum computers are more powerful than
+classical ones.
+It is not, for two reasons.
+
+The first is that some circuits whose states are hugely entangled are
+easy to simulate in another way.
+The Gottesman-Knill theorem says that circuits of $H$, CNOT and the
+phase gate $\operatorname{diag}(1, i)$, started in a basis state and
+measured in the basis, can be simulated efficiently by keeping track of
+a short description of the state, not of its amplitudes.
+\Textcite{JozsaLinden2003} state it and draw the point:
+\textcquote{JozsaLinden2003}{such computations can generate large amounts
+of multi-partite entanglement of unboundedly many parties (e.g. by
+repeated use of H and controlled-NOT) so that in contrast to the
+stabiliser formalism, if we use the amplitude formalism then the
+computation will have an exponentially growing description.}
+So entanglement, and an exponentially long state vector, are not
+enough for an advantage.
+Adding the gate $T$ gives the universal set of the previous subsection,
+and for general circuits de Wolf writes that
+\textcquote[Sec.~20.3]{deWolf2026}{we do not expect all quantum
+circuits to be efficiently simulable}.
+
+The second is that a cleverer simulation needs much less memory.
+Every quantum circuit of polynomial size can be simulated classically
+in polynomial space and exponential time.\autocite[Sec.~13.3 and
+20.3]{deWolf2026}
+Whether the time must be exponential is open.
+What is known is conditional: if factoring has no polynomial-time
+classical algorithm, then Shor's algorithm has no efficient classical
+simulation.\autocite[Sec.~20.3]{deWolf2026}
+\Cref{sec:limits} returns to what is proved and what is believed.
+
+\section{What one query on a superposition gives}
+\label{sec:queries}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOQueries}.
+
+  Critical aspects (\cref{sec:design-queries}): a query on a
+  superposition gives one value when measured, no more than a random
+  classical query; the gain comes from a global property that
+  interference can read; the model of access decides whether a
+  superposition attack applies at all.
+
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: what follows the one query, a measurement in
+  \cref{ex:one-query} against Hadamard gates and then a measurement in
+  \cref{ex:bv}.
+  \textbf{What stays invariant}: one query on a uniform superposition
+  of all inputs.
+  The first program is built to show the misconception at work: a
+  student who believes that the machine tries all inputs expects it to
+  return all values.
+}%
+Here is the misconception that a cryptographer meets first: a quantum
+computer tries all keys at once.
+There is something true in it, and this section separates the true
+part from the false one.
+
+A function is given to the algorithm as a \emph{query}, a gate that
+computes it.
+For a function $f\colon \{0, 1\}^n \to \{0, 1\}^m$ it is the gate
+$U_f\colon \ket{x, a} \mapsto \ket{x, a \oplus f(x)}$ of
+\cref{sec:reversible}.
+A quantum computer can apply it to a superposition of inputs, which a
+classical one cannot.\autocite[Sec.~2.4]{deWolf2026}
+In the query model the cost of an algorithm is its number of queries,
+and the function is a black box: the algorithm learns about $f$ only
+through $U_f$.
+This is the model of a generic attack in cryptography, a key search
+that uses the cipher only to encrypt, or a collision search that uses
+the hash function only to hash.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[All inputs in one query]\label{ex:one-query}
+    The program puts four qubits into the uniform superposition of
+    all 16 inputs, applies $U_f$ for $f(x) = x^2 \bmod 16$ once, and
+    measures, five times over.
+<<[[one_query.py]]>>=
+import numpy as np
+from simulator import basis, compute, hadamards, measure, oracle
+
+
+def f(x):
+    return x * x % 16
+
+
+inputs, values = range(4), range(4, 8)
+state = hadamards(basis(8, 0), *inputs)
+state = compute(oracle(f, 4), state)
+print("inputs in the superposition:", np.sum(abs(state) > 0))
+
+rng = np.random.default_rng(3)
+for _ in range(5):
+    value, rest = measure(state, rng, *inputs, *values)
+    x, y = value >> 4, value % 16
+    print(f"one run gives f({x}) = {y}")
+    assert y == f(x)
+@
+    \runpython[showcommand, chdir]{examples/one_query.py}
+  \end{example}
+\end{frame}
+
+After the query the state holds all 16 pairs $\ket{x, f(x)}$, each with
+amplitude $1/4$.
+That is the true part.
+But a measurement gives one pair, chosen at random, and the rest are
+gone; five runs give five random pairs, exactly what five classical
+queries on random inputs would give.
+De Wolf calls this quantum parallelism and adds at once that
+\textcquote[Sec.~2.3]{deWolf2026}{by itself this is not very useful and
+does not give more than classical randomization, since observing the
+final superposition will give just one uniformly random
+$\ket{z}\ket{f(z)}$ and all other information will be lost.}
+\Textcite{Aaronson2021} calls the picture of a computer that tries all
+answers at once \textcquote{Aaronson2021}{the fundamental misstep of
+quantum computing popularization, the one that leads to all the
+rest.}
+
+\subsection{A global property in one query}
+
+What one query can give is a property of $f$ as a whole, if the
+algorithm makes the values interfere before it measures.
+The cleanest example is due to Bernstein and Vazirani.
+The function is $f(x) = s \cdot x \bmod 2$, the parity of the bits of
+$x$ that a secret $s \in \{0, 1\}^n$ selects, and the task is to find
+$s$.
+
+\begin{frame}
+  \begin{exercise}[A secret parity]\label{ex:bv-question}
+    Each classical query to $f(x) = s \cdot x \bmod 2$ returns one
+    bit.
+    How many classical queries are needed to find $s$, and could a
+    randomised algorithm do better?
+  \end{exercise}
+\end{frame}
+
+Classically $n$ queries are needed, and $n$ suffice: querying the unit
+vectors $e_1, \ldots, e_n$ reads the bits of $s$ one by one.
+Randomness does not help, for the reason de Wolf gives:
+\textcquote[Sec.~2.4.2]{deWolf2026}{the final answer consists of $n$
+bits and one classical query gives at most 1 bit of information.}
+
+The quantum algorithm needs one query.
+It first turns the query into a \emph{phase query}.
+If the target qubit holds
+$\ket{-} = \frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$, then $U_f$ maps
+$\ket{x}\ket{-}$ to $(-1)^{f(x)}\ket{x}\ket{-}$: adding $f(x) = 1$
+swaps $\ket{0}$ and $\ket{1}$, which flips the sign of $\ket{-}$, and
+adding $f(x) = 0$ does nothing.\autocite[Sec.~2.4]{deWolf2026}
+The value has moved from the target qubit into a relative phase of the
+input, as in \cref{ex:phase}.
+On the uniform superposition the query therefore gives
+\begin{equation*}
+  \frac{1}{\sqrt{2^n}} \sum_{x \in \{0,1\}^n} (-1)^{s \cdot x}
+  \ket{x}.
+\end{equation*}
+Hadamard gates on all $n$ qubits map $\ket{s}$ to exactly this state,
+since $H^{\otimes n}\ket{s} = 2^{-n/2}\sum_x (-1)^{s \cdot x}\ket{x}$
+\autocite[Eq.~2.1]{deWolf2026}, and $H$ is its own inverse.
+So $n$ more Hadamard gates turn the state into $\ket{s}$, and a
+measurement gives $s$ with certainty.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[The secret in one query]\label{ex:bv}
+    The program finds a secret of six bits with one query.
+<<[[bernstein_vazirani.py]]>>=
+import numpy as np
+from simulator import basis, compute, hadamards, measure, oracle
+
+n = 6
+secret = 0b101101
+
+
+def f(x):
+    """The parity of the bits of x that the secret selects."""
+    return (x & secret).bit_count() % 2
+
+
+inputs, target = range(n), n
+state = hadamards(basis(n + 1, 1), *inputs, target)
+state = compute(oracle(f, 1), state)
+state = hadamards(state, *inputs)
+found, _ = measure(state, np.random.default_rng(0), *inputs)
+print(f"one query gives {found:0{n}b}")
+assert found == secret
+@
+    \runpython[showcommand, chdir]{examples/bernstein_vazirani.py}
+  \end{example}
+\end{frame}
+
+The program starts the target in $\ket{1}$ and applies $H$ to it, which
+gives $\ket{-}$.
+Compared with \cref{ex:one-query}, the query is the same kind of gate on
+the same uniform superposition; what differs is that the values are put
+into phases and the Hadamard gates make the $2^n$ terms interfere.
+They cancel everywhere except on $\ket{s}$.
+This is the pattern of every algorithm in the chapter: prepare a
+superposition, query, transform so that the wanted global property
+becomes a basis state, measure.
+Here the gain is one query against $n$, a polynomial gap.
+
+\subsection{Simon's algorithm: an exponential gap}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOQueries}.
+
+  The try-first question in \cref{ex:simon-question} uses what a
+  cryptographer already knows, the birthday bound, so the classical
+  cost is found by the reader before the quantum algorithm is shown.
+  The algorithm itself is generalised from \cref{ex:bv}: the same three
+  steps, now with a measurement of the value register in the middle.
+}%
+Simon's problem gives a function $f\colon \{0, 1\}^n \to
+\{0, 1\}^n$ with a hidden $s \ne 0$ such that $f(x) = f(y)$ exactly
+when $y = x$ or $y = x \oplus s$.
+So $f$ is two-to-one, and $s$ is its period under
+$\oplus$.\autocite[Sec.~3.1]{deWolf2026}
+The task is to find $s$.
+
+\begin{frame}
+  \begin{exercise}[A hidden XOR period]\label{ex:simon-question}
+    How many classical queries does it take to find $s$?
+    Think of what a collision $f(x) = f(y)$ with $x \ne y$ tells you.
+  \end{exercise}
+\end{frame}
+
+A collision gives $s = x \oplus y$, and collisions come at the birthday
+bound: $O(\sqrt{2^n})$ random queries find one with good
+probability.\autocite[Sec.~3.3.1]{deWolf2026}
+Simon proved that no classical randomised algorithm does better: it
+needs $\Omega(\sqrt{2^n})$ queries.
+De Wolf calls this \textcquote[Sec.~3.3.2]{deWolf2026}{the first proven
+exponential separation between quantum algorithms and classical
+bounded-error algorithms}, and adds a warning that matters below:
+\textcquote[Sec.~3.3.2]{deWolf2026}{this does not prove an exponential
+separation in the usual circuit model, because we are counting queries
+rather than ordinary operations here}.
+
+The quantum algorithm follows the pattern of Bernstein and Vazirani,
+with the value kept in a register of its own.\autocite[Sec.~3.2]{deWolf2026}
+Start with $2n$ qubits at zero and apply $H$ to the first $n$; query
+$U_f$; the state is
+$2^{-n/2}\sum_x \ket{x}\ket{f(x)}$.
+Measure the second register.
+It shows some value $f(x_0)$, and the first register is left with the
+two inputs that have that value:
+$\frac{1}{\sqrt{2}}(\ket{x_0} + \ket{x_0 \oplus s})$.
+Now apply $H$ to each of the first $n$ qubits.
+By the formula for $H^{\otimes n}$ above, and since
+$(x_0 \oplus s) \cdot y = x_0 \cdot y \oplus s \cdot y$, the state
+becomes
+\begin{equation*}
+  \frac{1}{\sqrt{2^{n+1}}} \sum_{y} (-1)^{x_0 \cdot y}
+  \bigl(1 + (-1)^{s \cdot y}\bigr) \ket{y}.
+\end{equation*}
+The amplitude of $\ket{y}$ is zero when $s \cdot y = 1$: the two paths
+from $x_0$ and $x_0 \oplus s$ cancel.
+So a measurement gives a uniformly random $y$ with $s \cdot y = 0$, one
+linear equation for $s$ over $\mathbb{F}_2$.
+Once $n - 1$ of them are independent, only $0^n$ and $s$ solve
+them;\autocite[Sec.~3.2]{deWolf2026} if the $y$ seen so far span a
+space of $2^k$ vectors with $k < n - 1$, the next one is new with
+probability at least one half, so $O(n)$ runs suffice in expectation,
+followed by Gaussian elimination.\autocite[Sec.~3.2]{deWolf2026}
+The value $f(x_0)$ that the middle measurement showed is never used;
+it serves only to leave a two-term superposition behind, and de Wolf
+notes that the measurement is not even
+necessary.\autocite[Sec.~3.2]{deWolf2026}
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Simon's algorithm]\label{ex:simon}
+    The program builds a random two-to-one function with period
+    $s = 10110$ on five bits, samples eight values of $y$, and then
+    finds the period.
+<<[[simon.py]]>>=
+import numpy as np
+from simulator import basis, compute, hadamards, measure, oracle
+
+<<Simon's quantum step>>
+<<Simon's classical step>>
+
+if __name__ == "__main__":
+    n, secret = 5, 0b10110
+    rng = np.random.default_rng(5)
+    labels = rng.permutation(2**n)
+
+    def f(x):
+        return int(labels[min(x, x ^ secret)])
+
+    ys = [sample(f, n, rng) for _ in range(8)]
+    print("samples:", *(f"{y:05b}" for y in ys))
+    assert all(dot(y, secret) == 0 for y in ys)
+    found, queries = simon(f, n, rng)
+    print(f"period:  {found:05b} after {queries} queries")
+    assert found == secret
+@
+    \runpython[showcommand, chdir]{examples/simon.py}
+  \end{example}
+\end{frame}
+
+The quantum step is the four lines of the derivation: Hadamard gates,
+the query, the measurement of the value register, Hadamard gates again,
+then a measurement of the inputs.
+
+<<Simon's quantum step>>=
+def sample(f, n, rng):
+    """One query to f: return a random y with y.s = 0."""
+    inputs, values = range(n), range(n, 2 * n)
+    state = hadamards(basis(2 * n, 0), *inputs)
+    state = compute(oracle(f, n), state)
+    _, state = measure(state, rng, *values)
+    state = hadamards(state, *inputs)
+    y, _ = measure(state, rng, *inputs)
+    return y
+@
+
+The classical step should be Gaussian elimination over $\mathbb{F}_2$.
+On five bits the toy simply tries every nonzero $s$ and keeps those
+orthogonal to all the samples, which costs $2^n$ and is the one part of
+the program that would not scale; it asks for samples until one
+candidate is left.
+
+<<Simon's classical step>>=
+def dot(y, s):
+    return (y & s).bit_count() % 2
+
+
+def solutions(ys, n):
+    """The nonzero s with y.s = 0 for every y seen."""
+    return [
+        s for s in range(1, 2**n) if not any(dot(y, s) for y in ys)
+    ]
+
+
+def simon(f, n, rng):
+    """Return the period of f and the number of queries used."""
+    ys = []
+    while len(left := solutions(ys, n)) > 1:
+        ys.append(sample(f, n, rng))
+    return left[0], len(ys)
+@
+
+Every sample is orthogonal to $s$, as the derivation says, and a few
+samples pin $s$ down.
+The function is a black box to the algorithm: it is evaluated only
+inside [[oracle]], and the toy's table of labels is never read by
+[[sample]].
+
+\subsection{Simon against symmetric constructions}
+\label{sec:superposition-attacks}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOQueries}, the aspect of
+  the model (\cref{sec:design-queries}).
+
+  \textbf{Variation pattern}: generalisation.
+  \textbf{What varies}: where the hidden period comes from, a function
+  built to have one in \cref{ex:simon}, a cipher in
+  \cref{ex:even-mansour}.
+  \textbf{What stays invariant}: the algorithm, the same [[simon]]
+  function imported from the earlier program.
+  The paragraph on the two models comes right after, so that the reader
+  sees the attack work before asking when it applies.
+}%
+Hidden XOR periods occur in symmetric cryptography.
+The Even-Mansour cipher builds a block cipher from a public permutation
+$P$ and two keys: $E(x) = P(x \oplus k_1) \oplus k_2$.
+Classically it is secure in the random-permutation model up to about
+$2^{n/2}$ queries.\autocite[Sec.~3.2]{KaplanEtAl2016}
+Kuwakado and Morii observed that the function
+$f(x) = E(x) \oplus P(x) = P(x \oplus k_1) \oplus P(x) \oplus k_2$
+satisfies $f(x \oplus k_1) = f(x)$, so $k_1$ is a Simon period;
+$f$ has other collisions too, which the analysis has to
+handle.\autocite[Sec.~3.2]{KaplanEtAl2016}
+Once $k_1$ is known, $k_2 = E(0) \oplus P(k_1)$.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Even-Mansour with superposition queries]%
+    \label{ex:even-mansour}
+    The program builds the cipher on five bits from a random
+    permutation and recovers both keys with the [[simon]] function of
+    \cref{ex:simon}.
+<<[[even_mansour.py]]>>=
+import numpy as np
+from simon import simon
+
+n = 5
+rng = np.random.default_rng(8)
+permutation = [int(y) for y in rng.permutation(2**n)]
+k1, k2 = 0b01101, 0b11010
+
+
+def encrypt(x):
+    """Even-Mansour: a public permutation between two keys."""
+    return permutation[x ^ k1] ^ k2
+
+
+def f(x):
+    return encrypt(x) ^ permutation[x]
+
+
+period, queries = simon(f, n, rng)
+print(f"k1 = {k1:05b}, period = {period:05b}, {queries} queries")
+assert period == k1
+print(f"k2 = {encrypt(0) ^ permutation[period]:05b}")
+assert encrypt(0) ^ permutation[period] == k2
+@
+    \runpython[showcommand, chdir]{examples/even_mansour.py}
+  \end{example}
+\end{frame}
+
+This is a toy: five-bit blocks, a permutation from numpy's generator,
+and a simulator in place of a quantum computer.
+What it leaves out is the point of the next paragraph, not a detail.
+The query $U_f$ computes $E$ on a superposition of plaintexts, so the
+attack needs the keyed device itself to answer in superposition.
+
+The same idea breaks much more.
+\Textcite{KaplanEtAl2016} show that with such queries
+\textcquote[Abstract]{KaplanEtAl2016}{the most widely used modes of
+operation for authentication and authenticated encryption (e.g.
+CBC-MAC, PMAC, GMAC, GCM, and OCB) are completely broken in this
+security model.}
+The model is the catch.
+In what is called the Q2 model the adversary may query the keyed
+oracle in superposition; in the Q1 model it has a quantum computer for
+its own computation but queries the keyed device only classically, as
+an
+attacker who talks to a server over a network does.
+In Q1 the attacks above \textcquote[Sec.~1]{BonnetainEtAl2019}{do not
+give any improvement when the adversary only has classical access.}
+What can be done in Q1 is much weaker: Even-Mansour falls in time
+about $2^{n/3}$ with about $2^{n/3}$ classical
+queries,\autocite{BonnetainEtAl2019} below the classical security
+bound of about $2^{n/2}$ queries.\autocite[Sec.~3.2]{KaplanEtAl2016}
+Even authors who develop superposition attacks write that they
+\textcquote[Abstract]{BonnetainSchrottenloher2024}{do not necessarily
+threaten the security of the modes themselves, since they rely on a
+strong adversary model}.
+So a statement that CBC-MAC or GCM is \enquote{broken by quantum
+computers} is true only with the model named.
+Why use so strong a model at all?
+\Textcite[Sec.~1]{KaplanEtAl2016} give two reasons.
+A protocol proved secure in it \textcquote[Sec.~1]{KaplanEtAl2016}{may
+truthfully be used in a quantum world}, and keeping every device from
+answering in superposition would need
+\textcquote[Sec.~1]{KaplanEtAl2016}{meticulous engineering of quantum
+devices whose outcome remains uncertain}.
+The model also \textcquote[Sec.~1]{KaplanEtAl2016}{covers more advanced
+scenarios, for example when an encryption device is given to the
+adversary as an obfuscated algorithm.}
+Whether a given system can be queried in superposition is therefore
+the question to ask of any attack in Q2: if it can, the attack is a
+break; if it cannot, the attack marks a limit of what can be proved.
+
+\section{Shor's algorithms}
+\label{sec:shor}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOShor}.
+
+  Critical aspects (\cref{sec:design-shor}): the quantum part finds a
+  period and nothing else, the rest is classical number theory; the
+  measured value is only near a multiple of $Q/r$, and continued
+  fractions recover $r$ from it; the same algorithm is a
+  two-dimensional period search for discrete logarithms, on any group;
+  what is a theorem and what is an assumption.
+
+  The section starts with the classical reduction as a try-first
+  question, since a cryptographer can find it unaided and then sees
+  that the quantum computer is needed for one subroutine only.
+}%
+Shor's factoring algorithm is a classical algorithm with one quantum
+subroutine.
+The subroutine finds the order of an element modulo $N$; everything
+else is number theory that a cryptographer already knows.
+
+\subsection{From factoring to order finding}
+
+Let $N$ be odd, composite and not a prime power; those cases are easy
+to handle classically.\autocite[Sec.~5.2]{deWolf2026}
+Pick $x$ at random in $\{2, \ldots, N - 1\}$.
+If $\gcd(x, N) > 1$ we have a factor; otherwise $x$ is a unit, and its
+\emph{order} $r$ is the least $r > 0$ with $x^r \equiv 1 \pmod N$.
+
+\begin{frame}
+  \begin{exercise}[Factoring with an order oracle]%
+    \label{ex:order-oracle}
+    Suppose a box returns the order $r$ of any unit $x$ modulo $N$.
+    How would you use it to factor $N$, and when would it fail?
+  \end{exercise}
+\end{frame}
+
+If $r$ is even, then
+$x^r - 1 = (x^{r/2} - 1)(x^{r/2} + 1) \equiv 0 \pmod N$.
+The first factor is not divisible by $N$, since $r$ is the least
+exponent with $x^r \equiv 1$.
+If the second is not divisible by $N$ either, that is, if
+$x^{r/2} \not\equiv -1$, then $N$ divides a product without dividing
+either factor, and $\gcd(x^{r/2} - 1, N)$ is a proper factor.
+So $x$ fails only if $r$ is odd or $x^{r/2} \equiv -1 \pmod N$.
+Shor bounds how often that happens: the procedure
+\textcquote[Sec.~5]{Shor1997}{yields a factor of $n$ with probability at
+least $1 - 1/2^{k-1}$, where $k$ is the number of distinct odd prime
+factors of $n$.}
+His proof sketch goes through the Chinese remainder theorem: write
+$r_i$ for the order of $x$ modulo the prime power $p_i^{a_i}$; then $x$
+fails only if the largest powers of two dividing the $r_i$ are all
+equal, and since each group modulo $p_i^{a_i}$ is cyclic, each of those
+powers agrees with any given value with probability at most one
+half.\autocite[Sec.~5]{Shor1997}
+\Cref{ex:useful} counts the useful $x$ for a few small $N$.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[How many $x$ are useful]\label{ex:useful}
+    For each $N$ the program finds the order of every unit by brute
+    force and counts the share for which the order splits $N$.
+<<[[useful.py]]>>=
+from math import gcd
+
+
+def order(x, N):
+    r, power = 1, x % N
+    while power != 1:
+        r, power = r + 1, power * x % N
+    return r
+
+
+def useful(x, N):
+    """Does the order of x split N?"""
+    r = order(x, N)
+    return r % 2 == 0 and pow(x, r // 2, N) != N - 1
+
+
+<<the distinct prime factors>>
+
+
+for N in (15, 21, 77, 3 * 5 * 7, 3233, 25, 27):
+    units = [x for x in range(1, N) if gcd(x, N) == 1]
+    share = sum(useful(x, N) for x in units) / len(units)
+    print(f"N = {N:4}: {share:.3f} of the x are useful")
+    k = len(primes(N))
+    assert share >= 1 - 1 / 2 ** (k - 1)
+@
+    \runpython[showcommand, chdir]{examples/useful.py}
+  \end{example}
+\end{frame}
+
+For two prime factors at least half the units are useful, and for
+$105 = 3 \cdot 5 \cdot 7$ at least three quarters, as the bound says.
+The prime powers $25$ and $27$ show why they are excluded, and the
+bound, which is zero for $k = 1$, says nothing about them: modulo an
+odd prime power the group of units is cyclic,\autocite[Sec.~5]{Shor1997}
+so its only element of order two is $-1$, every $x$ of even order has
+$x^{r/2} \equiv -1$, and no $x$ helps.
+To check the bound the program needs $k$, the number of distinct prime
+factors, and finds them by trial division:
+
+<<the distinct prime factors>>=
+def primes(N):
+    """The distinct prime factors of N, by trial division."""
+    found, p = set(), 2
+    while N > 1:
+        while N % p == 0:
+            found.add(p)
+            N //= p
+        p += 1
+    return found
+@
+
+What is left is to find $r$, and that is the quantum part.
+
+\subsection{Order finding as period finding}
+
+The function $f(a) = x^a \bmod N$ is periodic with period $r$, and it
+is efficiently computable by square-and-multiply.
+Its quantum circuit $U_f$ is built as in \cref{sec:reversible}.
+Choose $Q = 2^\ell$ with $N^2 < Q \le 2N^2$.\autocite[Sec.~5.3]{deWolf2026}
+The algorithm is the one of Simon with the Hadamard gates replaced by
+the Fourier transform over $\Z_Q$:
+\begin{enumerate}
+\item prepare $Q^{-1/2}\sum_{a=0}^{Q-1}\ket{a}\ket{0}$;
+\item query: $Q^{-1/2}\sum_a \ket{a}\ket{x^a \bmod N}$;
+\item measure the second register; it shows some $x^{a_0}$, and the
+  first register is left with the $a$ that give that value,
+  $m^{-1/2}\sum_{j=0}^{m-1}\ket{a_0 + jr}$, where $m$ is about $Q/r$;
+\item apply the Fourier transform $F_Q\colon \ket{a} \mapsto
+  Q^{-1/2}\sum_{b} e^{2\pi i ab/Q}\ket{b}$ and measure $b$.
+\end{enumerate}
+De Wolf notes the resemblance, and why it is there: Shor
+\textcquote[Sec.~5.3, footnote 2]{deWolf2026}{was inspired by reading
+Simon's paper}.
+The offset $a_0$ is random and unknown, and it does not matter, for the
+same reason as the value $f(x_0)$ in Simon's algorithm: it sits in a
+phase that the measurement ignores.
+
+\paragraph{Where the peaks are.}
+After step four the amplitude of $\ket{b}$ is
+\begin{equation*}
+  \frac{1}{\sqrt{mQ}}\, e^{2\pi i a_0 b/Q}
+  \sum_{j=0}^{m-1} e^{2\pi i jrb/Q}.
+\end{equation*}
+The factor in front has absolute value $1/\sqrt{mQ}$ for every $b$, so
+the offset changes nothing that can be measured.
+The sum is a geometric series.
+If $r$ divides $Q$, it is $m$ when $b$ is a multiple of $Q/r$ and zero
+otherwise, so $b = cQ/r$ for a uniformly random $c$ in
+$\{0, \ldots, r - 1\}$.\autocite[Sec.~5.3]{deWolf2026}
+If $r$ does not divide $Q$, which is the usual case since $Q$ is a power
+of two, the terms of the sum turn slowly round the unit circle when
+$b$ is near a multiple of $Q/r$ and add up, and they spread evenly and
+cancel when it is not.
+De Wolf states the result, writing $q$ for $Q$:
+\textcquote[Sec.~5.3]{deWolf2026}{with
+probability at least $4/\pi^2$ \textelp{} the measurement yields a $b$
+such that $|b/q - c/r| \le 1/2q$, for a random
+$c \in \{0, \ldots, r - 1\}$.}
+Shor's own bound is per outcome of both registers: each pair of such
+a $b$ and a value $x^k \bmod N$ has probability at least
+$4/(\pi^2 r^2)$ asymptotically, and at least $1/(3r^2)$ for large
+enough $N$.
+Since $x^k$ takes $r$ values, each such $b$ has probability at least
+about $1/(3r)$.\autocite[Sec.~5]{Shor1997}
+\Cref{ex:peaks} computes the exact distribution for $r = 6$ and
+$Q = 512$, the sizes that factoring 21 needs.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[The peaks for $r = 6$]\label{ex:peaks}
+    The program averages the distribution of $b$ over the six offsets
+    $a_0$, using numpy's discrete Fourier transform, and prints the
+    probability of the integer nearest to each $cQ/r$.
+<<[[peaks.py]]>>=
+import numpy as np
+
+
+def peaks(r, Q):
+    """The probability of each b, when the period is r."""
+    chance = np.zeros(Q)
+    for offset in range(r):
+        state = np.zeros(Q)
+        state[offset::r] = 1
+        chance += abs(np.fft.fft(state)) ** 2 / Q**2
+    return chance
+
+
+if __name__ == "__main__":
+    r, Q = 6, 512
+    chance = peaks(r, Q)
+    assert np.isclose(chance.sum(), 1)
+    nearest = [round(c * Q / r) for c in range(r)]
+    for c, b in enumerate(nearest):
+        print(f"c = {c}: c*Q/r = {c * Q / r:6.2f}", end="  ")
+        print(f"b = {b:3}  probability {chance[b]:.3f}")
+    total = chance[nearest].sum()
+    print(f"together {total:.3f}; the bound is {4 / np.pi**2:.3f}")
+    assert total > 4 / np.pi**2
+@
+    \runpython[showcommand, chdir]{examples/peaks.py}
+  \end{example}
+\end{frame}
+
+The program takes a shortcut: each offset occurs with probability
+$1/r$ in step three, so it averages over the offsets and lets numpy
+compute the transform, instead of simulating the circuit.
+The six values nearest to $cQ/r$ carry nearly four fifths of the
+probability; the two multiples that fall on integers, $0$ and $256$,
+carry exactly $1/r$ each.
+
+\subsection{The Fourier transform as a circuit}
+
+The transform $F_Q$ is a $Q \times Q$ matrix, and $Q$ is about $N^2$:
+it cannot be applied as a matrix.
+What makes it fast is that it maps each basis state to a product state.
+Write $k = k_1 k_2 \ldots k_\ell$ in binary, $k_1$ the most significant
+bit.
+Then\autocite[Sec.~4.5]{deWolf2026}
+\begin{equation*}
+  F_Q\ket{k} = \bigotimes_{j=1}^{\ell}
+  \frac{1}{\sqrt{2}}\Bigl(\ket{0} + e^{2\pi i k/2^j}\ket{1}\Bigr).
+\end{equation*}
+The phase of the $j$-th factor depends only on the last $j$ bits of
+$k$, since $e^{2\pi i m} = 1$ for an integer $m$.
+So each output qubit is made by one Hadamard gate and a few phase
+rotations $R_s = \operatorname{diag}(1, e^{2\pi i/2^s})$ controlled by
+the other bits, and the qubits come out in reverse order, which a few
+swaps repair.
+\Cref{fig:qft} shows the circuit for three qubits.
+
+\begin{figure}[tbp]
+  \begin{sidecaption}{%
+    The Fourier transform on three qubits.
+    A box is a gate on its wire; a dot joined to a box makes that gate
+    controlled by the dot's qubit; the crossed pair at the end swaps
+    the outer qubits.
+    The top qubit ends with the phase that depends on all three bits.
+    In general $\ell$ qubits take $\ell$ Hadamard gates and
+    $\ell(\ell{-}1)/2$ controlled rotations.
+  }[fig:qft]
+    \begin{tikzpicture}[x=10mm, y=8mm,
+        gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+        dot/.style={circle, fill, inner sep=1.4pt}]
+      \foreach \y/\name in {0/k_1, -1/k_2, -2/k_3} {
+        \draw (0, \y) node[left] {$\ket{\name}$} -- (7.6, \y);
+      }
+      \node[gate] at (0.6, 0) {$H$};
+      \draw (1.6, -1) node[dot] {} -- (1.6, 0);
+      \node[gate] at (1.6, 0) {$R_2$};
+      \draw (2.6, -2) node[dot] {} -- (2.6, 0);
+      \node[gate] at (2.6, 0) {$R_3$};
+      \node[gate] at (3.6, -1) {$H$};
+      \draw (4.6, -2) node[dot] {} -- (4.6, -1);
+      \node[gate] at (4.6, -1) {$R_2$};
+      \node[gate] at (5.6, -2) {$H$};
+      \draw (6.8, 0) -- (6.8, -2);
+      \foreach \y in {0, -2} {
+        \draw (6.65, \y + 0.15) -- (6.95, \y - 0.15)
+              (6.65, \y - 0.15) -- (6.95, \y + 0.15);
+      }
+    \end{tikzpicture}
+  \end{sidecaption}
+\end{figure}
+
+\Cref{ex:qft} builds this circuit with the simulator and checks it
+against the definition.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[The circuit is the transform]\label{ex:qft}
+    The program applies the circuit to every basis state on three, six
+    and nine qubits, compares each result with the formula for $F_Q$,
+    and prints the number of gates.
+<<[[qft.py]]>>=
+import numpy as np
+from simulator import H, apply, basis
+
+
+<<controlled phase and swap>>
+<<the Fourier circuit>>
+
+
+if __name__ == "__main__":
+    for n in (3, 6, 9):
+        Q = 2**n
+        for x in range(Q):
+            expected = np.exp(2j * np.pi * x * np.arange(Q) / Q)
+            result = fourier(basis(n, x), range(n))
+            assert np.allclose(result, expected / np.sqrt(Q))
+        gates = len(list(fourier_gates(range(n))))
+        assert gates == n + n * (n - 1) // 2 + n // 2
+        print(f"{n} qubits: {gates:2} gates, {Q} amplitudes")
+@
+    \runpython[showcommand, chdir]{examples/qft.py}
+  \end{example}
+\end{frame}
+
+A controlled phase multiplies $\ket{11}$ by $e^{i\theta}$ and leaves the
+other three basis states alone, so it does not matter which of its two
+qubits we call the control.
+
+<<controlled phase and swap>>=
+def phase(angle):
+    """Multiply |11> by exp(i angle); leave the rest alone."""
+    return np.diag([1, 1, 1, np.exp(1j * angle)])
+
+
+SWAP = np.eye(4)[[0, 2, 1, 3]]
+@
+
+The circuit follows the figure: for each qubit in turn a Hadamard gate,
+then the rotations controlled by the later qubits, with the angle
+halving each step, and at the end the swaps.
+It is written as a list of gates, so that the program can both apply
+the circuit and count its gates.
+
+<<the Fourier circuit>>=
+def fourier_gates(qubits):
+    """The Fourier circuit's gates in order, with their qubits."""
+    qubits, n = list(qubits), len(qubits)
+    for i in range(n):
+        yield H, [qubits[i]]
+        for j in range(i + 1, n):
+            angle = 2 * np.pi / 2 ** (j - i + 1)
+            yield phase(angle), [qubits[j], qubits[i]]
+    for i in range(n // 2):
+        yield SWAP, [qubits[i], qubits[n - 1 - i]]
+
+
+def fourier(state, qubits):
+    """Apply the quantum Fourier transform to the given qubits."""
+    for gate, wires in fourier_gates(qubits):
+        state = apply(gate, state, *wires)
+    return state
+@
+
+So the transform on $\ell$ qubits takes $O(\ell^2)$ gates, while the
+vector it acts on has $2^\ell$ entries; a classical fast Fourier
+transform of that vector takes $O(\ell 2^\ell)$
+steps.\autocite[Sec.~4.2 and 4.5]{deWolf2026}
+This is not a speed-up by itself: the output is a state that can only
+be measured, not a list of Fourier coefficients that can be read.
+It is useful only because Shor's algorithm needs one sample from the
+output distribution, not the coefficients.
+
+\subsection{From the measured value to the period}
+
+\begin{frame}
+  \begin{exercise}[Reading the period]\label{ex:read-period}
+    In factoring $N = 21$ with $Q = 512$, one run measures $b = 427$.
+    The period $r$ is less than $21$, and $b/Q$ is within $1/(2Q)$ of
+    some $c/r$.
+    What is $r$?
+  \end{exercise}
+\end{frame}
+
+The fraction $427/512 = 0.834$ is close to $5/6 = 0.833$, and that is
+the answer: $r = 6$, with $c = 5$.
+The general tool is the continued fraction expansion of $b/Q$.
+\textcquote[Sec.~5.3]{deWolf2026}{\textins*{t}wo distinct fractions,
+each with denominator $\le N$, must be at least $1/N^2 > 1/q$ apart},
+so $c/r$ is the only fraction with denominator at most $N$ within
+$1/(2Q)$ of $b/Q$, and the continued fraction expansion of $b/Q$ finds
+it efficiently.\autocite[Sec.~5.3 and 5.4]{deWolf2026}
+\Cref{ex:convergents} lists the convergents, the fractions at which the
+expansion can be cut off.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[The convergents of $427/512$]\label{ex:convergents}
+    The program prints each partial quotient of $427/512$ with the
+    convergent it gives, and whether its denominator is below 21.
+<<[[convergents.py]]>>=
+from fractions import Fraction
+
+
+def convergents(b, Q):
+    """The convergents of the continued fraction of b/Q."""
+    terms = []
+    while Q:
+        terms.append(b // Q)
+        b, Q = Q, b % Q
+        value = Fraction(terms[-1])
+        for term in reversed(terms[:-1]):
+            value = term + 1 / value
+        yield terms[-1], value
+
+
+for term, value in convergents(427, 512):
+    size = "small enough" if value.denominator < 21 else "too large"
+    print(f"{term:3} {str(value):>8}  denominator {size}")
+@
+    \runpython[showcommand, chdir]{examples/convergents.py}
+  \end{example}
+\end{frame}
+
+The last convergent with a small enough denominator is $5/6$.
+The run finds $c/r$ in lowest terms, so it finds $r$ only when $c$ and
+$r$ have no common factor; otherwise it finds a divisor of $r$, which
+the algorithm notices because $x$ raised to it is not 1, and it runs
+again.
+A random $c$ is coprime to $r$ with probability
+$\Omega(1/\log\log r)$, so few runs are needed.\autocite[Sec.~5.3]{deWolf2026}
+
+\subsection{A complete run}
+
+\Cref{ex:shor} puts the pieces together and factors 21 on the
+simulator: 9 qubits for $a$, since $Q = 512 > 21^2$, and 5 for the
+value.
+Python's [[Fraction.limit_denominator]] returns the closest fraction
+with a bounded denominator, which is the continued-fraction step.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Shor's algorithm factors 21]\label{ex:shor}
+    The program runs the quantum part on the simulator and the rest
+    classically, printing each attempt.
+<<[[shor.py]]>>=
+from fractions import Fraction
+from math import gcd
+
+import numpy as np
+from qft import fourier
+from simulator import basis, compute, hadamards, measure, oracle
+
+<<one run of the quantum part>>
+<<order finding from the runs>>
+<<factoring from the order>>
+
+if __name__ == "__main__":
+    p, q = factor(21, np.random.default_rng(14))
+    print(f"21 = {p} * {q}")
+    assert {p, q} == {3, 7}
+@
+    \runpython[showcommand, chdir]{examples/shor.py}
+  \end{example}
+\end{frame}
+
+One run is the four steps above.
+The query is the simulator's permutation of the basis states, computed
+with Python's [[pow]]: a toy stand-in for a reversible circuit for
+modular exponentiation, which is where nearly all the gates of a real
+run are.
+
+<<one run of the quantum part>>=
+def sample(x, N, rng):
+    """One run of the quantum part: return b and Q."""
+    m = N.bit_length()
+    n = (N * N).bit_length()
+    inputs, values = range(n), range(n, n + m)
+    state = hadamards(basis(n + m, 0), *inputs)
+    state = compute(oracle(lambda a: pow(x, a, N), m), state)
+    state = fourier(state, inputs)
+    b, _ = measure(state, rng, *inputs)
+    return b, 2**n
+@
+
+A candidate $r$ is checked by computing $x^r \bmod N$; if it is not 1,
+the run gave a divisor of the order, or nothing, and we run again.
+
+<<order finding from the runs>>=
+def order(x, N, rng):
+    """Return an r > 0 with x**r = 1 modulo N."""
+    while True:
+        b, Q = sample(x, N, rng)
+        guess = Fraction(b, Q).limit_denominator(N - 1)
+        r = guess.denominator
+        print(f"  b = {b:3}, b/{Q} is close to {guess}", end="")
+        if pow(x, r, N) == 1:
+            print(f", so r = {r}")
+            return r
+        print(": try again")
+@
+
+The outer loop is the reduction of the first subsection.
+
+<<factoring from the order>>=
+def factor(N, rng):
+    while True:
+        x = int(rng.integers(2, N))
+        print(f"x = {x}")
+        if (d := gcd(x, N)) > 1:
+            print(f"  lucky: {d} divides both")
+            continue
+        r = order(x, N, rng)
+        if r % 2 == 0 and (y := pow(x, r // 2, N)) != N - 1:
+            return gcd(y - 1, N), gcd(y + 1, N)
+        print("  this x is of no use")
+@
+
+The run shows each case of the analysis.
+For $x = 4$ the order is 3, odd, and $x$ is of no use.
+For $x = 17$ the first measurement gives $2/3$, whose denominator 3 is
+a divisor of the order, found with $c = 4$, not coprime to 6, and the
+check rejects it; the
+second gives the order 6, but $17^3 \equiv -1 \pmod{21}$.
+For $x = 8$ the order is 2, and $\gcd(8 - 1, 21) = 7$.
+This is a toy: 14 simulated qubits without noise, a number whose
+factors are known, and an oracle computed by Python.
+What it leaves out is the cost that matters in practice, the
+reversible arithmetic and the error correction of
+\cref{sec:machines}.
+
+The whole algorithm finds a factor with an expected number of
+\begin{equation*}
+  O\bigl((\log N)^2(\log\log N)^2\log\log\log N\bigr)
+\end{equation*}
+gates: it evaluates $f$ and the Fourier transform $O(\log\log N)$
+times, each evaluation by square-and-multiply costs
+$O((\log N)^2\log\log N\log\log\log N)$ gates, and each transform
+$O((\log N)^2)$.\autocite[Sec.~5.2]{deWolf2026}
+It uses about $3\log N$ qubits, and \textcquote[Sec.~5.3, footnote
+2]{deWolf2026}{\textins*{t}his number can be reduced to slightly more
+than $2\log N$ qubits}.
+
+\subsection{Discrete logarithms: a period in two dimensions}
+\label{sec:dlog}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOShor}.
+
+  \textbf{Variation pattern}: generalisation.
+  \textbf{What varies}: the group, the integers modulo 23 in the first
+  run of \cref{ex:dlog} and the points of an elliptic curve in the
+  second.
+  \textbf{What stays invariant}: the program, which takes the group
+  operation as a parameter.
+  That the same function runs unchanged is the point: the algorithm
+  uses nothing of the group but its operation.
+}%
+Let $g$ generate a group of prime order $q$, and let $u = g^\alpha$.
+The function $f(a, b) = g^a u^b = g^{a + \alpha b}$ on
+$\Z_q \times \Z_q$ is constant exactly on the cosets of the subgroup
+$H = \{(a, b) : a + \alpha b \equiv 0\}$, the multiples of
+$(-\alpha, 1)$.
+So the discrete logarithm is a period, in two dimensions.
+The algorithm is the same as before with a two-dimensional Fourier
+transform.\autocite[Sec.~6.2.2]{deWolf2026}
+After the query and the measurement of $f$, the state is
+$q^{-1/2}\sum_{b}\ket{a_0 - \alpha b,\, b}$.
+The transform $F_q \otimes F_q$ gives $\ket{c, d}$ the amplitude
+\begin{equation*}
+  \frac{1}{q^{3/2}}\sum_{b} \omega^{c(a_0 - \alpha b) + db}
+  = \frac{\omega^{ca_0}}{q^{3/2}}\sum_{b}\omega^{b(d - \alpha c)},
+  \qquad \omega = e^{2\pi i/q},
+\end{equation*}
+which is zero unless $d \equiv \alpha c$.
+So the measurement gives a random pair $(c, \alpha c)$, and when
+$c \ne 0$, $\alpha = d/c$ in $\Z_q$.
+This short derivation is ours; de Wolf reaches the same set of
+outcomes, written with the opposite sign convention, as the dual
+subgroup $H^\perp$.\autocite[Sec.~6.2.2]{deWolf2026}
+
+The derivation uses the group only through $f$, and computing $f$ needs
+only the group operation.
+That is why the algorithm works on any group whose operation is
+efficient and whose elements each have one encoding, elliptic curves
+included;\autocite{ProosZalka2003} the encoding must be unique for $f$
+to be distinct on different cosets, which is our own observation.
+Shor says it for other fields with a cyclic multiplicative group:
+\textcquote[Sec.~6]{Shor1997}{All we need is that we know the order of
+the generator, and that we can multiply and take inverses of elements
+in polynomial time.}
+Nor is knowing the order a restriction, since in Shor's words
+\textcquote[Sec.~6]{Shor1997}{\textins*{t}he order of the generator
+could in fact be computed using the quantum order-finding algorithm}.
+\Cref{ex:dlog} runs the same function on two groups.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Logarithms modulo 23 and on a curve]\label{ex:dlog}
+    The program finds $\log_2 13$ in the subgroup of order 11 modulo 23,
+    and the logarithm of a point on the curve
+    $y^2 = x^3 + 2x + 2$ over $\mathbb{F}_{17}$, a group of order 19.
+<<[[dlog.py]]>>=
+import numpy as np
+
+<<one run of the two-dimensional period search>>
+<<the logarithm from the runs>>
+<<the two groups>>
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(4)
+    print("the powers of 2 modulo 23, order 11; u = 13")
+    alpha = dlog(2, 13, 11, times_mod_23, 1, rng)
+    assert pow(2, alpha, 23) == 13
+
+    print("points on a curve, order 19; g = (5, 1), u = (7, 11)")
+    alpha = dlog((5, 1), (7, 11), 19, add_points, None, rng)
+    assert multiple(alpha, (5, 1)) == (7, 11)
+    assert multiple(19, (5, 1)) is None, "the order is 19"
+@
+    \runpython[showcommand, chdir]{examples/dlog.py}
+  \end{example}
+\end{frame}
+
+The toy computes the state after the measurement of $f$ directly, as a
+$q \times q$ table, and applies numpy's two-dimensional transform to it,
+instead of running a circuit; for prime $q$ a circuit would have to
+approximate $F_q$ with a transform over a power of two, as de Wolf
+explains.\autocite[Sec.~6.2.2]{deWolf2026}
+
+<<one run of the two-dimensional period search>>=
+def sample(g, u, q, times, one, rng):
+    """One query to f(a, b) = g**a * u**b: return a pair (c, d)."""
+    row, table = one, []
+    for a in range(q):
+        value, line = row, []
+        for b in range(q):
+            line.append(value)
+            value = times(value, u)
+        table.append(line)
+        row = times(row, g)
+    a, b = rng.integers(q, size=2)
+    seen = table[a][b]
+    state = np.array([[v == seen for v in line] for line in table])
+    state = state / np.sqrt(state.sum())
+    odds = abs(np.fft.fft2(state, norm="ortho")) ** 2
+    pair = rng.choice(q * q, p=odds.ravel() / odds.sum())
+    return divmod(int(pair), q)
+@
+
+A run with $c = 0$ gives nothing, and the program runs again.
+
+<<the logarithm from the runs>>=
+def dlog(g, u, q, times, one, rng):
+    """Return the exponent of u in the group generated by g."""
+    while True:
+        c, d = sample(g, u, q, times, one, rng)
+        print(f"  (c, d) = ({c}, {d})", end="")
+        if c:
+            alpha = d * pow(c, -1, q) % q
+            print(f", so alpha = d/c = {alpha}")
+            return alpha
+        print(": try again")
+@
+
+The two groups differ only in their operation; the curve uses the
+usual chord-and-tangent formulas, with [[None]] for the point at
+infinity.
+
+<<the two groups>>=
+def times_mod_23(x, y):
+    return x * y % 23
+
+
+def add_points(P, Q, p=17, slope=2):
+    """Add points on y^2 = x^3 + 2x + 2 modulo 17; None is zero."""
+    if P is None or Q is None:
+        return P or Q
+    if P[0] == Q[0] and (P[1] + Q[1]) % p == 0:
+        return None
+    if P == Q:
+        k = (3 * P[0] ** 2 + slope) * pow(2 * P[1], -1, p)
+    else:
+        k = (Q[1] - P[1]) * pow(Q[0] - P[0], -1, p)
+    x = (k * k - P[0] - Q[0]) % p
+    return x, (k * (P[0] - x) - P[1]) % p
+
+
+def multiple(k, P):
+    """Add P to itself k times on the curve."""
+    result = None
+    for _ in range(k):
+        result = add_points(result, P)
+    return result
+@
+
+The curve needs fewer qubits than RSA at the same classical strength,
+because its keys are shorter.
+Proos and Zalka put it this way:
+\textcquote[Abstract]{ProosZalka2003}{for this problem a smaller quantum
+computer can solve problems further beyond current computing than for
+integer factorisation.}
+\Cref{sec:machines} gives the current estimates.
+
+\subsection{What falls, and what is proved}
+\label{sec:shor-proved}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOShor}, the aspect of
+  what is proved (\cref{sec:design-shor}).
+  Told, not varied: the wordings are those agreed in the evidence base
+  of the student lecture, with its list of what not to say.
+}%
+Every classical public-key system in common use rests on factoring or
+on a
+discrete logarithm in some group: RSA on factoring; Diffie-Hellman,
+ElGamal, DSA and Schnorr on logarithms modulo a prime; ECDH and ECDSA
+on logarithms on a curve.
+Roetteler and his co-authors state the consequence:
+\textcquote[Sec.~1]{RoettelerEtAl2017}{given the prerequisite that a
+large enough general purpose quantum computer can be built, the
+algorithms in Shor's paper completely break all current crypto systems
+based on the difficulty of factoring or computing discrete
+logarithms.}
+The short zero-knowledge proofs built on pairings lose their soundness
+too, since their assumptions are about logarithms in the groups of the
+pairing:\autocite[Sec.~3.1]{BenSasson2019} a quantum attacker could
+forge proofs.
+That concerns soundness only; what a proof reveals of its secret is a
+separate property, which this chapter does not take up.
+Making the keys larger does not help in practice: scaling the
+parameters until Shor's algorithm becomes infeasible
+\textcquote[Sec.~1]{RoettelerEtAl2017}{will most likely lead to highly
+impractical instantiations.}
+The algorithm needs only a public key: an attacker computes the secret
+key from it, and can then decrypt or sign as the owner.
+
+Three things should be kept apart.
+That Shor's algorithm runs in polynomial time and succeeds with high
+probability is a theorem.\autocite{Shor1997}
+Regev's variant of 2023 needs fewer gates per run, but
+\textcquote[Abstract]{Regev2025}{\textins*{i}t is currently not clear
+if the algorithm can lead to improved physical implementations in
+practice.}
+It came without such a guarantee; Pilatte has since given
+\textcquote[Abstract]{Pilatte2026}{an unconditional proof of
+correctness of this improved quantum algorithm and of subsequent
+variants.}
+The theorem assumes gates that work, or errors that are corrected: with
+random noise in the rotation gates above a level that vanishes as $N$
+grows, and no correction, the algorithm fails for almost all products
+of two large primes.\autocite{Cai2024}
+That is an argument for error correction, not a refutation.
+And that factoring and discrete logarithms are hard for classical
+computers is not proved at all.
+For discrete logarithms there is a proof only in a model where the
+algorithm may use the group as a black box, through its
+operation.\autocite[Sec.~6.1.2]{deWolf2026}
+No polynomial-time classical algorithm is publicly known, neither for
+factoring\autocite[Sec.~3.A]{BagourdEtAl2025} nor on elliptic
+curves;\autocite{BabbushEtAl2026} the word
+\enquote{publicly} is there because in December 2026 two companies that
+develop AI models said that they had found weaknesses in some deployed
+cryptography without saying where.\autocite{AnthropicOpenAI2026}
+US agencies judge that these discoveries
+\textcquote{CISA2026Joint}{do not present an immediate and widespread
+threat to that cryptography}, and the search of the student lecture's
+evidence base found no source that says which cryptography they
+concern.
+One of the two companies is Anthropic, which makes the model that wrote
+this chapter.
+So \enquote{a quantum computer breaks RSA} is a theorem about a machine
+that does not yet exist, and \enquote{a classical computer does not} is
+a belief.
+
+\section{The hidden subgroup problem}
+\label{sec:hsp}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOHSP}.
+
+  Critical aspects (\cref{sec:design-hsp}): Simon, Shor and the
+  discrete logarithm are one problem; in an abelian group the Fourier
+  transform turns a coset into the dual of the subgroup; in the
+  dihedral group each sample holds the answer in a phase that one
+  measurement cannot read.
+
+  \textbf{Variation pattern}: generalisation, then contrast.
+  The three algorithms of \cref{sec:queries,sec:shor} are the cases;
+  \cref{ex:hsp-question} asks the reader to find what they share
+  before the definition is given.
+  The contrast that follows keeps the method, a coset state and a
+  Fourier transform, and changes the group from abelian to dihedral.
+}%
+Simon's algorithm, period finding and the discrete logarithm look like
+three tricks.
+They are one algorithm, and seeing it as one shows both why it works and
+where it stops working.
+
+\begin{frame}
+  \begin{exercise}[One problem behind three algorithms]%
+    \label{ex:hsp-question}
+    In Simon's problem, in period finding and in the discrete
+    logarithm, the function is constant on certain sets of inputs and
+    takes different values on different sets.
+    For each of the three, what are the inputs, as a group, and what
+    are the sets?
+  \end{exercise}
+\end{frame}
+
+In Simon's problem the inputs are $\{0, 1\}^n$ under $\oplus$, and
+$f$ is constant exactly on the pairs $\{x, x \oplus s\}$: the cosets of
+the subgroup $\{0, s\}$.
+In period finding the inputs are integers under addition, and $f$ is
+constant on the classes $a + r\Z$, the cosets of the multiples of $r$.
+In the discrete logarithm the inputs are $\Z_q \times \Z_q$ and $f$ is
+constant on the cosets of the line generated by $(-\alpha, 1)$.
+In each case the secret is a subgroup, and $f$ hides it by being
+constant on its cosets.
+De Wolf gives the general problem: \textcquote[Sec.~6.1.2]{deWolf2026}{a
+known group $G$ and a function $f\colon G \to S$ where $S$ is some
+finite set. Suppose $f$ has the property that there exists a subgroup
+$H \le G$ such that $f$ is constant within each coset, and distinct on
+different cosets}, and the goal is to find $H$, in practice a set of
+generators of it.
+The function must be efficiently computable, in time polynomial in
+$\log|G|$.\autocite[Sec.~6.1.2]{deWolf2026}
+That is the \ac{HSP}.
+
+\subsection{Abelian groups: the standard algorithm}
+
+All three algorithms are the same five steps, which de Wolf calls the
+\enquote{standard algorithm} and credits to
+Kitaev.\autocite[Sec.~6.2.2]{deWolf2026}
+Prepare the uniform superposition over $G$; compute $f$ into a second
+register; measure the second register, which leaves the first in the
+\emph{coset state}
+\begin{equation*}
+  \ket{a + H} = \frac{1}{\sqrt{|H|}} \sum_{h \in H} \ket{a + h}
+\end{equation*}
+for a random, unknown $a$; apply the Fourier transform of $G$; and
+measure.
+For a finite abelian group the Fourier transform is defined by the
+group's \emph{characters}, the homomorphisms $\chi$ from $G$ to the
+complex numbers of absolute value one.
+In $\Z_N$ they are $\chi_b(x) = e^{2\pi i bx/N}$, in
+$\{0, 1\}^n$ under $\oplus$ they are $\chi_b(x) = (-1)^{b \cdot x}$,
+and in a product of such groups they are products of
+these.\autocite[Sec.~6.2.1]{deWolf2026}
+The transform sends $\ket{a}$ to $|G|^{-1/2}\sum_b \chi_b(a)\ket{b}$,
+so the amplitude of $\ket{b}$ after step five is
+\begin{equation*}
+  \frac{1}{\sqrt{|G||H|}}\, \chi_b(a) \sum_{h \in H} \chi_b(h).
+\end{equation*}
+The factor $\chi_b(a)$ has absolute value one: the random coset does
+not change the probabilities.
+The sum is $|H|$ if $\chi_b$ is $1$ on all of $H$ and $0$ otherwise,
+by the orthogonality of the characters of
+$H$.\autocite[Sec.~6.2.2]{deWolf2026}
+So the measurement gives a uniformly random $b$ from
+\begin{equation*}
+  H^\perp = \{\, b : \chi_b(h) = 1 \text{ for all } h \in H \,\},
+\end{equation*}
+and each such $b$ is one constraint on $H$; a few of them determine
+it.\autocite[Sec.~6.2.2]{deWolf2026}
+
+The three earlier programs are this argument with three groups.
+In \cref{ex:simon}, $H = \{0, s\}$ and $H^\perp$ is the set of $y$ with
+$y \cdot s = 0$, the samples printed.
+In \cref{ex:peaks}, $H$ is the multiples of $r$ and $H^\perp$ the
+multiples of $Q/r$, smeared to their nearest integers because $r$ does
+not divide $Q$.
+In \cref{ex:dlog}, $H^\perp$ is the line of pairs $(c, \alpha c)$.
+The general algorithm is not a general fact about quantum computers
+but a fact about abelian groups: a coset is a shifted subgroup, and
+the Fourier transform turns a shift into a phase, which the measurement
+ignores.
+De Wolf's notes give the representation theory in more detail;
+here it is only named.\autocite[Sec.~6.2.1]{deWolf2026}
+
+\subsection{The dihedral group}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOHSP}, the dihedral
+  aspect (\cref{sec:design-hsp}).
+
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: the group, abelian in the subsection before,
+  dihedral here.
+  \textbf{What stays invariant}: the coset state and a Fourier
+  transform over $\Z_N$ followed by a measurement.
+  \Cref{ex:dihedral} shows that the samples hold the answer;
+  \cref{ex:combine} shows what one step of the best known algorithm
+  does with two of them.
+}%
+The step that fails outside abelian groups is the last one, reading
+$H$ from the samples.
+Few non-abelian groups are known to matter: in Childs's words,
+\textcquote[Sec.~10.1]{ChildsNotes2025}{\textins*{s}o far, only the
+symmetric and dihedral hidden subgroup problems are known to have
+significant applications}, graph isomorphism for the
+first\autocite[Sec.~6.3.1]{deWolf2026} and lattices for the second.
+The dihedral group $D_N$ is the group of symmetries of a regular
+$N$-gon: $N$ rotations and $N$ reflections.
+Write its elements as pairs $(x, a)$ with $x \in \Z_N$ and
+$a \in \{0, 1\}$; the product is
+$(x, a)(z, b) = (x + (-1)^a z,\, a + b)$, so a reflection
+$(\cdot, 1)$ reverses the rotation that follows it, and the group is
+not abelian.\autocite[Sec.~13.1]{ChildsNotes2025}
+The hard case is a hidden subgroup $\{(0, 0), (y, 1)\}$ generated by
+one reflection, with $y$ secret; Ettinger and Høyer reduce the other
+cases to it.\autocite[Sec.~13.1]{ChildsNotes2025}
+The coset of $(z, 0)$ is $\{(z, 0), (y + z, 1)\}$, so steps one to four
+give
+\begin{equation*}
+  \tfrac{1}{\sqrt{2}}\bigl(\ket{z, 0} + \ket{y + z, 1}\bigr)
+\end{equation*}
+for a random $z$.
+Childs, following Kuperberg, applies the Fourier transform of $\Z_N$ to
+the first register only and measures it.
+The outcome $k$ is uniformly random and known, and what is left is one
+qubit,\autocite[Sec.~13.2]{ChildsNotes2025}
+\begin{equation*}
+  \ket{\psi_k} = \tfrac{1}{\sqrt{2}}\bigl(\ket{0} + \omega^{yk}\ket{1}\bigr),
+  \qquad \omega = e^{2\pi i/N}.
+\end{equation*}
+The secret is now in a relative phase, as in \cref{ex:phase}, but it is
+multiplied by a random $k$, and one measurement of one qubit gives at
+most one bit about it.
+
+\begin{frame}
+  \begin{exercise}[What one sample is worth]\label{ex:dihedral-question}
+    Measuring $\ket{\psi_k}$ in the basis $\ket{+}, \ket{-}$ gives
+    $\ket{+}$ with probability $\cos^2(\pi yk/N)$.
+    How would you find $y$ from many such samples, and what would it
+    cost for $N = 2^n$?
+  \end{exercise}
+\end{frame}
+
+The probability is from \textcite[Sec.~13.6]{ChildsNotes2025}.
+The obvious method is maximum likelihood: for each of the $N$
+candidates for $y$, compute how likely the observed outcomes are, and
+take the best.
+\Cref{ex:dihedral} does this for $N = 2^{10}$ with $6n = 60$ samples;
+it measures every second qubit after the phase gate
+$\operatorname{diag}(1, -i)$, which turns the cosine into a sine and
+tells $y$ from $-y$.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Few samples, many candidates]\label{ex:dihedral}
+    The program prepares 60 samples $\ket{\psi_k}$ for a hidden
+    reflection $y$ in $D_{1024}$, measures each, and scores every
+    candidate by how likely it makes the outcomes.
+<<[[dihedral.py]]>>=
+import numpy as np
+from simulator import hadamards, measure
+
+turn = np.diag([1, -1j])
+
+
+def sample(k, y, N):
+    """The qubit left after the Fourier transform gave k."""
+    return np.array([1, np.exp(2j * np.pi * k * y / N)]) / np.sqrt(2)
+
+
+if __name__ == "__main__":
+    n, y = 10, 618
+    N = 2**n
+    rng = np.random.default_rng(2)
+    candidates = np.arange(N)
+    score = np.zeros(N)
+    for i in range(6 * n):
+        k = int(rng.integers(N))
+        qubit = sample(k, y, N)
+        angle = 2 * np.pi * k * candidates / N
+        if i % 2:
+            qubit, angle = turn @ qubit, angle - np.pi / 2
+        bit, _ = measure(hadamards(qubit, 0), rng, 0)
+        chance = (1 + (-1) ** bit * np.cos(angle)) / 2
+        score += np.log(chance + 1e-12)
+    best = score.argmax()
+    print(f"{6 * n} samples, {N} candidates, the best: y = {best}")
+    assert best == y
+@
+    \runpython[showcommand, chdir]{examples/dihedral.py}
+  \end{example}
+\end{frame}
+
+Sixty samples were enough here: the information is in the samples.
+That is the general picture, and it is what Ettinger and Høyer proved:
+their algorithm \textcquote[Abstract]{EttingerHoyer2000}{determines the
+hidden subgroup in a linear number of calls to the input function}.
+What it does not give is an efficient way to compute $y$ from the
+outcomes.
+The program tries all $N$ candidates, which is exponential in $n$, and
+Childs writes of such outcomes that \textcquote[Sec.~13.6]{ChildsNotes2025}{no
+efficient (or even subexponential time) classical (or even quantum)
+algorithm for doing so is known.}
+That is about the outcomes once measured; Kuperberg's algorithm, below,
+avoids the problem by combining the states before measuring them, and
+is subexponential.
+For general non-abelian groups the same split holds: polynomially many
+queries suffice, but the measurement that extracts $H$ from them is not
+known to be efficient.\autocite[Sec.~6.3.3]{deWolf2026}
+So the quantum computer fails at the step that \cref{ex:one-query}
+already showed to be the hard one: not getting the information into
+the state, but getting it out.
+
+\subsection{Kuperberg's sieve}
+\label{sec:kuperberg}
+
+The best known quantum algorithm for the dihedral \ac{HSP} is
+Kuperberg's, which \textcquote[Ch.~13]{ChildsNotes2025}{runs in
+subexponential (though superpolynomial) time---specifically, it runs in
+time $2^{O(\sqrt{\log |G|})}$}.
+The search of \cref{app:dihedral} found faster algorithms only for
+variants of the problem, and one claim in a preprint for which it
+found no assessment.
+Kuperberg's idea is to make better samples from worse ones.
+The sample $\ket{\psi_{N/2}}$ is
+$\frac{1}{\sqrt{2}}(\ket{0} + (-1)^y\ket{1})$, and measuring it in the
+basis $\ket{\pm}$ gives the parity of $y$ with certainty; for
+$N = 2^n$ the other bits follow by recursion on a smaller dihedral
+group.\autocite[Sec.~13.3 and 13.4]{ChildsNotes2025}
+Two samples combine with one CNOT gate: applied to
+$\ket{\psi_p}\ket{\psi_q}$, it gives
+$\frac{1}{\sqrt{2}}(\ket{\psi_{p+q}}\ket{0} +
+\omega^{yq}\ket{\psi_{p-q}}\ket{1})$, so measuring the second qubit
+leaves $\ket{\psi_{p+q}}$ or $\ket{\psi_{p-q}}$, each with probability
+one half, and says which.\autocite[Sec.~13.3]{ChildsNotes2025}
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Two samples make one]\label{ex:combine}
+    The program combines $\ket{\psi_{137}}$ and $\ket{\psi_{905}}$ for
+    the same hidden $y$ and checks, eight times over, that the qubit
+    left is the sample with the label the measurement announces.
+<<[[combine.py]]>>=
+import numpy as np
+from dihedral import sample
+from simulator import apply, distribution, measure
+
+CNOT = np.eye(4)[[0, 1, 3, 2]]
+n, y = 10, 618
+N = 2**n
+p, q = 137, 905
+rng = np.random.default_rng(2)
+
+pair = apply(CNOT, np.kron(sample(p, y, N), sample(q, y, N)), 0, 1)
+print("chance of each value:", distribution(pair, 1).round(3))
+for _ in range(8):
+    value, rest = measure(pair, rng, 1)
+    left = rest.reshape(2, 2)[:, value]
+    k = (p - q) % N if value else (p + q) % N
+    assert np.isclose(abs(np.vdot(left, sample(k, y, N))), 1)
+print("the qubit left is the sample with the label p + q or p - q")
+@
+    \runpython[showcommand, chdir]{examples/combine.py}
+  \end{example}
+\end{frame}
+
+The comparison ignores a global phase, as \cref{sec:amplitudes}
+allows, and the labels are known while $y$ stays hidden: the algorithm
+steers the labels without learning anything about $y$.
+Kuperberg's sieve pairs samples whose labels agree on a block of low
+bits and keeps the differences, which have those bits zero; after about
+$\sqrt{n}$ stages of about $\sqrt{n}$ bits each, some label is $N/2$.
+Childs's analysis of a simplified version keeps at least an eighth of
+the samples at each stage and needs $2^\ell$ samples with
+$\ell > m + 3n/m + 1$ for blocks of $m$ bits; $m \approx \sqrt{n}$
+minimises it, so the sieve starts with $\Theta(16^{\sqrt{n}})$, that
+is about $2^{4\sqrt{n}}$, samples.
+In fact nearly a quarter survive a stage, he notes; with a quarter the
+same count gives $\ell > m + 2n/m + 1$, smallest at
+$m \approx \sqrt{2n}$, the width the program below uses (this last
+step is ours).\autocite[Sec.~13.4 and 13.5]{ChildsNotes2025}
+Every sample costs a query, and all of them are held at once, so the
+algorithm also needs superpolynomial space; Regev showed how to bring
+the space down to polynomial at a small cost in
+time.\autocite[Sec.~13.5]{ChildsNotes2025}\autocite{Regev2004dihedral}
+
+The sieve acts only on the labels, which are classical numbers, so its
+bookkeeping can be simulated without the quantum states.
+\Cref{ex:sieve} does that for groups of size $2^{16}$ to $2^{60}$: it
+draws random labels, runs the stages with $\lceil\sqrt{2n}\rceil$ bits
+each, keeps each difference with probability one half as the
+measurement would, and doubles the number of labels until three runs
+in five end with the label $N/2$.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[How many samples the sieve needs]\label{ex:sieve}
+    The program prints, for each group size, the number of starting
+    samples that the simulated sieve needed, rounded to a power of two.
+<<[[sieve.py]]>>=
+from math import ceil, sqrt
+
+import numpy as np
+
+<<one stage of the sieve>>
+
+
+def sieve(n, count, rng):
+    """Can count random labels be combined into 2**(n - 1)?"""
+    labels = rng.integers(2**n, size=count)
+    width = ceil(sqrt(2 * n))
+    for low in range(0, n - 1, width):
+        high = min(low + width, n - 1)
+        labels = stage(labels, low, high, rng) % 2**n
+        assert not np.any(labels % 2**high)
+    return 2 ** (n - 1) in labels
+
+
+rng = np.random.default_rng(6)
+for n in (16, 32, 48, 60):
+    count = 2
+    while sum(sieve(n, count, rng) for _ in range(5)) < 3:
+        count *= 2
+    print(f"N = 2^{n}: about 2^{count.bit_length() - 1} samples")
+@
+    \runpython[showcommand, chdir]{examples/sieve.py}
+  \end{example}
+\end{frame}
+
+A stage sorts the labels by the block of bits it is to clear, pairs
+neighbours that agree on it, and keeps the difference of a pair when
+the simulated measurement says minus, as in Childs's
+description.\autocite[Sec.~13.4]{ChildsNotes2025}
+The assertion in [[sieve]] checks that every label left has its low bits
+zero.
+
+<<one stage of the sieve>>=
+def stage(labels, low, high, rng):
+    """Pair labels that agree on bits low to high; subtract."""
+    part = labels >> low & (1 << high - low) - 1
+    labels, part = labels[np.argsort(part)], np.sort(part)
+    first = np.flatnonzero(part[:-1] == part[1:])
+    runs = np.concatenate(([True], np.diff(first) != 1))
+    begin = np.maximum.accumulate(np.where(runs, first, 0))
+    first = first[(first - begin) % 2 == 0]
+    minus = first[rng.random(len(first)) < 0.5]
+    return labels[minus] - labels[minus + 1]
+@
+
+The numbers grow much more slowly than $N$, and they are consistent
+with the $2^{O(\sqrt{n})}$ of the analysis; they are the counts of
+this simulation of a simplified
+sieve, not of Kuperberg's own algorithm, which is faster and works for
+every $N$.\autocite[Sec.~13.5]{ChildsNotes2025}
+The simulation leaves out everything quantum: the samples, their
+preparation by queries, and the memory that holds them.
+
+\subsection{From the dihedral group to lattices}
+\label{sec:hsp-lattices}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOHSP}; also
+  \cref{QuantumLOLimits}.
+  Told, not varied.
+  The direction of Regev's reduction is the point most easily misread,
+  so the subsection states it twice, once as the theorem and once as
+  what does not follow from it.
+}%
+The dihedral group matters to cryptographers because of a theorem of
+Regev.
+He showed \textcquote[Abstract]{Regev2004lattices}{a solution to the
+Unique Shortest Vector Problem (SVP) under the assumption that there
+exists an algorithm that solves the hidden subgroup problem on the
+dihedral group by coset sampling.}
+In the $f(n)$-unique shortest vector problem the shortest nonzero
+vector of a lattice is promised to be shorter by a factor $f(n)$ than
+every vector not parallel to it, and some lattice cryptosystems of the
+time rested on its hardness.\autocite[Sec.~1]{Regev2004lattices}
+The precise statement is \textcquote[Corollary~1.2]{Regev2004lattices}{If
+there exists a solution to the dihedral HSP that samples cosets (e.g.,
+any solution using the \enquote{standard method}) then there exists a
+quantum algorithm that solves poly(n)-unique-SVP.}
+
+The implication goes one way.
+An efficient algorithm of this kind for the dihedral group would give a
+quantum algorithm for a lattice problem; it is not shown that a quantum
+algorithm for lattices needs one.
+Lattice cryptography assumes that lattice problems are
+hard,\autocite[Sec.~1]{Regev2004lattices} not that the dihedral
+\ac{HSP} is.
+Nor does Kuperberg's algorithm give a lattice attack through this
+theorem.
+Regev's hypothesis asks for a solution of the dihedral coset problem
+that uses a polynomial number of registers, polynomial in $\log
+N$;\autocite[Theorem~1.1 and Definition~2.1]{Regev2004lattices}
+Kuperberg's sieve needs $2^{O(\sqrt{\log N})}$ samples, so it does not
+meet the hypothesis.
+That last step is our own reading of the two definitions.
+The chapter on post-quantum cryptography takes up the lattice side of
+this connection.
+
+The picture \enquote{abelian groups are broken, non-abelian groups are
+safe} is therefore wrong in both directions.
+No efficient quantum algorithm is known for the dihedral \ac{HSP}, but
+nothing proves that none exists.
+And post-quantum security does not rest on the hidden subgroup
+problem: an attack on a lattice scheme need not go through it.
+In November 2026 a quantum algorithm was published for the structured
+lattice problems of ML-KEM and ML-DSA\autocite{Anthropic2026Lattices}
+whose asymptotic gain, in the words of independent cryptographers,
+\textcquote[section on NIST's standards]{CIRG2026Lattices}{comes from
+exploiting the kind of algebraic structure used in these standards}; at
+the sizes in use it \textcquote[section on NIST's
+standards]{CIRG2026Lattices}{requires vastly more computation than the
+best previously known attacks}.
+It comes from Anthropic, which makes the model that wrote this chapter,
+so its importance is taken from the designers, NIST and independent
+cryptographers; \cref{sec:limits} gives their judgements.
+
+\section{Grover's algorithm}
+\label{sec:grover}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOGrover}.
+
+  Critical aspects (\cref{sec:design-grover}): the algorithm is a
+  rotation in a plane, so it has an optimal number of steps and
+  overshoots after it; the square root is a proved lower bound for
+  unstructured search; the search parallelises badly; a count of
+  evaluations is not a cost, and collisions differ from preimages.
+
+  The section opens with the question a cryptographer asks first, how
+  many evaluations, and answers it with the derivation before the
+  program, since the program only confirms what the plane predicts.
+}%
+Shor's algorithm uses the structure of a group.
+Grover's uses none: it searches for an input that a given test
+accepts, and it is the quantum attack on everything that has no
+structure to exploit, such as a key search on a block cipher or a
+preimage search on a hash function.
+
+Let $f\colon \{0, 1\}^n \to \{0, 1\}$ accept $t$ of the $N = 2^n$
+inputs.
+In a key search, $f(k) = 1$ when the key $k$ encrypts known plaintexts
+to the observed ciphertexts, and $t$ is usually one.
+
+\begin{frame}
+  \begin{exercise}[How many evaluations]\label{ex:grover-question}
+    Classically, a search for one key among $N$ takes about $N/2$
+    evaluations of $f$ on average.
+    If a quantum computer evaluated $f$ on all keys at once, how many
+    evaluations would it need?
+    The answer for Grover's algorithm is about $\frac{\pi}{4}\sqrt{N}$.
+    What does the gap between the two numbers say?
+  \end{exercise}
+\end{frame}
+
+If \enquote{all keys at once} were what happens, one evaluation would
+do.
+That about $\sqrt{N}$ are needed, and that no algorithm does better,
+is the strongest argument against the picture: the superposition of all
+keys is prepared in one step, but the right key has to be amplified
+step by step, as the rest of this section shows.
+
+\subsection{Two reflections make a rotation}
+
+The algorithm uses two operations.\autocite[Sec.~7.2]{deWolf2026}
+The first is the phase query of \cref{sec:queries}, which multiplies
+$\ket{x}$ by $(-1)^{f(x)}$.
+The second is $H^{\otimes n} R_0 H^{\otimes n}$, where $R_0$ multiplies
+every basis state but $\ket{0 \cdots 0}$ by $-1$.
+The \emph{Grover iterate} applies the query and then the second
+operation, and the algorithm is: prepare
+$\ket{U} = H^{\otimes n}\ket{0 \cdots 0}$, the uniform superposition;
+apply the iterate $k$ times; measure.
+
+The analysis takes place in a plane.
+Let $\ket{G}$ be the uniform superposition of the $t$ solutions and
+$\ket{B}$ that of the $N - t$ other inputs.
+Then
+\begin{equation*}
+  \ket{U} = \sin\theta\,\ket{G} + \cos\theta\,\ket{B},
+  \qquad \theta = \arcsin\sqrt{t/N},
+\end{equation*}
+and both operations keep the plane of $\ket{G}$ and $\ket{B}$.
+The query flips the sign of $\ket{G}$ and keeps $\ket{B}$: in the plane
+it is the reflection through $\ket{B}$.
+The second operation is $2\ket{U}\bra{U} - I$, the reflection through
+$\ket{U}$.\autocite[Sec.~7.2]{deWolf2026}
+Two reflections through lines at angle $\theta$ make a rotation by
+$2\theta$, so after $k$ iterates the state is
+\begin{equation*}
+  \sin\bigl((2k + 1)\theta\bigr)\ket{G}
+  + \cos\bigl((2k + 1)\theta\bigr)\ket{B},
+\end{equation*}
+and a measurement finds a solution with probability
+$\sin^2((2k + 1)\theta)$.\autocite[Sec.~7.2]{deWolf2026}
+\Cref{fig:grover} shows the first iterate.
+
+\begin{figure}[tbp]
+  \begin{sidecaption}{%
+    The first Grover iterate in the plane of $\ket{B}$, the non-solutions,
+    and $\ket{G}$, the solutions.
+    The query reflects $\ket{U}$ through $\ket{B}$; the second
+    reflection, through $\ket{U}$, lands at angle $3\theta$.
+    Each iterate turns the state by another $2\theta$.
+  }[fig:grover]
+    \begin{tikzpicture}[scale=2.6, >=Stealth]
+      \draw[->] (0, 0) -- (1.15, 0) node[right] {$\ket{B}$};
+      \draw[->] (0, 0) -- (0, 1.1) node[above] {$\ket{G}$};
+      \draw[->, thick] (0, 0) -- (15:1) node[right] {$\ket{U}$};
+      \draw[->, dashed] (0, 0) -- (-15:1) node[right] {query on $\ket{U}$};
+      \draw[->, thick] (0, 0) -- (45:1)
+        node[above right] {iterate on $\ket{U}$};
+      \draw (0.35, 0) arc[start angle=0, end angle=15, radius=0.35];
+      \node at (7.5:0.47) {$\theta$};
+      \draw (0.6, 0) arc[start angle=0, end angle=45, radius=0.6];
+      \node at (30:0.72) {$3\theta$};
+    \end{tikzpicture}
+  \end{sidecaption}
+\end{figure}
+
+\begin{frame}
+  \begin{exercise}[When to stop]\label{ex:grover-stop}
+    For one key among $N = 2^{10}$, how many iterates give the highest
+    chance of success, and what happens to the chance if the algorithm
+    goes on for twice as many?
+  \end{exercise}
+\end{frame}
+
+The chance is one when $(2k + 1)\theta = \pi/2$, at
+$\tilde{k} = \pi/(4\theta) - 1/2$.
+That is rarely an integer; rounding it to the nearest integer $k$
+leaves a failure probability of at most $\sin^2\theta = t/N$, and
+since $\theta \ge \sqrt{t/N}$ the number of queries is at most
+$\frac{\pi}{4}\sqrt{N/t}$.\autocite[Sec.~7.2]{deWolf2026}
+For $t = 1$ and $N = 1024$, $\theta \approx 1/32$ and $\tilde{k}$ is
+about 24.6.
+Going on does harm: the rotation passes $\ket{G}$ and turns back
+towards $\ket{B}$, and after about twice the best number of iterates the
+chance is near zero.
+\Cref{ex:grover} runs the search on a toy cipher with a ten-bit key.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[Grover's search for a ten-bit key]\label{ex:grover}
+    The program runs Grover's iterate on the simulator, prints the
+    chance of finding the key every five iterates, and measures once at
+    the best number.
+<<[[grover.py]]>>=
+import numpy as np
+from simulator import basis, hadamards, measure
+
+<<the toy cipher and its test>>
+<<the Grover iterate>>
+
+theta = np.arcsin(np.sqrt(len(solutions) / 2**n))
+best = round(np.pi / (4 * theta) - 1 / 2)
+state = hadamards(basis(n, 0), *range(n))
+for k in range(2 * best + 1):
+    chance = abs(state[secret]) ** 2
+    assert np.isclose(chance, np.sin((2 * k + 1) * theta) ** 2)
+    if k % 5 == 0 or k == best:
+        print(f"after {k:2} iterations: {chance:.3f}")
+    if k == best:
+        key, _ = measure(state, np.random.default_rng(1), *range(n))
+    state = iterate(state)
+print(f"best: {best} iterations; measured key {key:010b}")
+assert key == secret
+@
+    \runpython[showcommand, chdir]{examples/grover.py}
+  \end{example}
+\end{frame}
+
+The test $f$ encrypts two known plaintexts with the candidate key and
+compares; it does not know the key.
+The toy checks by brute force, classically, that only one key passes,
+so that $t = 1$.
+
+<<the toy cipher and its test>>=
+def toy_cipher(key, block):
+    """A ten-bit toy, not a cipher: four rounds of mixing."""
+    for _ in range(4):
+        block = (block ^ key) * 777 % 1024
+        block = (block * 8 + block // 128) % 1024
+    return block
+
+
+def f(key):
+    """Does this key map both known plaintexts as observed?"""
+    return toy_cipher(key, 1) == C1 and toy_cipher(key, 2) == C2
+
+
+n, secret = 10, 0b1011001110
+C1, C2 = toy_cipher(secret, 1), toy_cipher(secret, 2)
+keys = range(2**n)
+solutions = [k for k in keys if f(k)]
+assert solutions == [secret]
+@
+
+The iterate is the two reflections.
+Here the simulator takes a shortcut: it computes the phase query from a
+table of $f$ on every key, which is what a classical simulation must
+pay; a quantum computer would apply a reversible circuit for the cipher
+to the superposition, as in \cref{sec:reversible}.
+
+<<the Grover iterate>>=
+marked = np.array([f(k) for k in keys])
+
+
+def iterate(state):
+    """One iterate: the query, then the reflection through |U>."""
+    state = np.where(marked, -state, state)
+    state = hadamards(state, *range(n))
+    state = -state
+    state[0] = -state[0]
+    return hadamards(state, *range(n))
+@
+
+The printed chances follow $\sin^2((2k + 1)\theta)$, as the assertion
+checks at every step: nearly one at 25 iterates, nearly zero at 50.
+This is a toy: a ten-bit key, a made-up cipher with no security, and a
+simulator without noise.
+
+When $t$ is not known, the right number of iterates is not known
+either.
+Boyer, Brassard, Høyer and Tapp run the algorithm with growing guesses
+of the number of iterates and still need an expected $O(\sqrt{N/t})$
+queries.\autocite[Sec.~7.2]{deWolf2026}\autocite{BBHT1998}
+
+\subsection{The square root cannot be beaten}
+\label{sec:grover-optimal}
+
+Grover's algorithm is optimal: no quantum algorithm that uses $f$ only
+as a black box finds a solution with fewer than order $\sqrt{N}$
+queries.\autocite{BBBV1997}
+Zalka sharpened this to the constant: he shows
+\textcquote[Abstract]{Zalka1999}{that for any number of oracle lookups
+up to about $\pi/4 \sqrt{N}$, Grover's quantum searching algorithm
+gives the maximal possible probability of finding the desired
+element.}
+
+The idea of one proof, the \emph{polynomial method}, is short enough to
+give.\autocite[Sec.~11.2]{deWolf2026}
+Think of $f$ as $N$ bits $x_0, \ldots, x_{N-1}$.
+Before any query the amplitudes do not depend on $x$; a query changes
+each amplitude into a combination of amplitudes with coefficients $x_i$
+and $1 - x_i$; the gates between queries are linear and do not depend
+on $x$.
+So after $T$ queries every amplitude is a polynomial in $x$ of degree
+at most $T$, and the probability of an answer, a sum of squares of
+amplitudes, has degree at most $2T$.
+An algorithm that decides whether some $x_i$ is one, with error at
+most $1/3$, therefore gives a polynomial of degree $2T$ that stays
+below $1/3$ at $x = 0$ and above $2/3$ at every other $x$.
+Averaging it over all permutations of the inputs gives a polynomial in
+one variable, the number of ones, that jumps between $0$ and $1$ and
+stays nearly constant from $1$ to $N$, and a classical theorem of
+approximation theory says that such a polynomial has degree
+$\Omega(\sqrt{N})$.\autocite[Sec.~11.2]{deWolf2026}
+Hence $T = \Omega(\sqrt{N})$.
+
+The argument says something about the misconception too.
+It counts only queries and allows any computation between them, so the
+bound holds whatever the algorithm does with the superposition.
+A machine that tried all keys at once would decide the question with one
+query.
+One query gives a polynomial of degree two, and for large $N$ the
+theorem rules that out, so no quantum algorithm does it; this step is
+our own reading of the bound.
+
+\subsection{Search parallelises badly}
+
+\begin{frame}
+  \begin{exercise}[Many quantum computers]\label{ex:parallel}
+    An attacker has $S$ quantum computers instead of one.
+    Classically, $S$ machines search $S$ times faster.
+    How much faster can $S$ quantum computers run Grover's search?
+  \end{exercise}
+\end{frame}
+
+The obvious way is to split the keys: each machine searches $N/S$ of
+them in about $\frac{\pi}{4}\sqrt{N/S}$ steps.
+That is $\sqrt{S}$ times faster than one machine, not $S$ times.
+Zalka proved that nothing better is possible:
+\textcquote[Abstract]{Zalka1999}{quantum searching cannot be
+parallelized better than by assigning different parts of the search
+space to independent quantum computers.}
+Put differently, $S$ machines that run for time $T$ search a space of
+size $O(ST^2)$, not $O(S^2T^2)$.\autocite[Sec.~1]{Zalka1999}
+The consequence for cost: halving the time of a quantum search takes
+four times the machines, while a classical search costs the same total
+work however it is split.
+In the words of an NCSC estimate,
+\textcquote[Sec.~2.3]{NCSCGrover2024}{the total amount of work
+increases as more parallelisation is applied}.
+Jaques, Naehrig, Roetteler and Virdia call this
+\textcquote[Sec.~2.3]{JaquesEtAl2020}{an inefficient parallelization}
+compared to many classical algorithms.
+
+\subsection{What it means for AES and for hash preimages}
+\label{sec:grover-aes}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOGrover}, the aspect of
+  cost (\cref{sec:design-grover}).
+  Told, not varied: the figures and wordings are those agreed in the
+  evidence base of the student lecture, with its list of what not to
+  say.
+}%
+A search for an $n$-bit key takes about $2^{n/2}$ evaluations of the
+cipher, one after another.\autocite{Grover1996}
+The halved exponent counts evaluations, not cost.
+Each evaluation is a reversible circuit for the whole cipher, run under
+error correction, and the evaluations cannot be spread out cheaply.
+An estimate by staff of the UK's NCSC, a conference paper and not
+official guidance, limits a run to about two years, a depth of $2^{48}$
+steps of 200 ns.
+It puts the cost of attacking
+AES-128 at about $2^{121}$ qubit cycles and concludes that
+\textcquote[Table~8 and Sec.~5.5]{NCSCGrover2024}{for near-term assumptions on
+maximum circuit depth and physical error rates, the error corrected
+costs of Grover appear close to the classical security levels.}
+Cycles and classical trials are different units, so \enquote{close}
+is a comparison of orders of magnitude, and it holds only for limited
+run times: the same table gives about $2^{113}$ cycles at a depth of
+$2^{56}$ and $2^{105}$ at $2^{64}$, runs that at 200 ns a step would
+take about 460 and 117\,000 years.\autocite[Tables~1 and
+8]{NCSCGrover2024}
+With a depth limit of $2^{40}$, Jaques and his co-authors estimate
+about $2^{117}$ gates for AES-128, against about $2^{83}$ without a
+limit;\autocite[Sec.~5]{JaquesEtAl2020} a tool error made these
+figures somewhat low.\autocite{JangEtAl2025}
+NIST counts a classical key search on AES-128 as $2^{143}$
+gates.\autocite[Sec.~4.B.4]{NISTCall2022}
+NIST's answer is that \textcquote{NISTPQCFAQ}{current applications can
+continue to use AES with key sizes 128, 192, or 256 bits.}
+A 256-bit key is a margin for data that must stay secret for a long
+time.
+It is therefore wrong to say that AES-128 has 64-bit security against
+a quantum computer, or that 256-bit keys are needed.
+
+Two qualifications.
+Doubling the key is not a general guarantee: for some constructions
+Bonnetain, Schrottenloher and Sibleyras show that
+\textcquote[Abstract]{BonnetainSchrottenloherSibleyras2022}{the
+structure of some symmetric constructions can be exploited to overcome
+this limit}, with ordinary queries; the construction they attack is
+not AES.
+For AES itself, a study of quantum attacks on its structure concludes
+that \textcquote[Abstract]{BonnetainNayaSchrottenloher2019}{AES seems a
+resistant primitive in the post-quantum world as well as in the
+classical one}.
+
+A preimage of an $n$-bit hash is a search too: about $2^{n/2}$
+evaluations, $2^{128}$ for SHA-256.
+Counted with error correction, Amy and his co-authors find the attacks
+on SHA-256 and SHA3-256 \textcquote[Abstract]{AmyEtAl2017}{may be as
+much as 275 billion times more expensive than one would expect from
+the simple query analysis.}
+
+\subsection{Collisions}
+\label{sec:grover-collisions}
+
+A collision is a different problem from a preimage, and so is its
+quantum algorithm.
+Brassard, Høyer and Tapp find a collision of a two-to-one function on
+$N$ inputs with about $N^{1/3}$ queries: they evaluate the function on
+$N^{1/3}$ random inputs, store the results, and use Grover's search
+for an input that collides with one of them.\autocite{BHT1998}
+For a random function, Zhandry proved that order $N^{1/3}$ queries
+are also necessary.\autocite{Zhandry2015}
+For an $n$-bit hash that is $2^{n/3}$ queries against the classical
+$2^{n/2}$, but the algorithm needs a memory of $2^{n/3}$ entries that
+the search can read in superposition.
+Counted in hardware and time, Bernstein finds that it
+\textcquote[Abstract]{Bernstein2009}{has fundamentally worse
+price-performance ratio than the classical van Oorschot--Wiener
+hash-collision circuits, even under optimistic assumptions regarding the
+speed of quantum computers.}
+So the figure $2^{n/3}$ is a query count, and not the cost of a quantum
+collision attack.
+
+\subsection{Proofs with hash functions and MACs}
+
+Security proofs in the random oracle model let the adversary query the
+hash function, and a quantum adversary can evaluate a public hash
+function on a superposition, since it can run the hash circuit itself.
+Boneh and his co-authors therefore argue
+\textcquote[Abstract]{BonehEtAl2011}{that to prove post-quantum
+security one needs to prove security in the
+quantum-accessible random oracle model where the adversary can query
+the random oracle with quantum states}, and they give a scheme that is
+secure with classical access to the oracle and insecure with quantum
+access.\autocite{BonehEtAl2011}
+A keyed function is different: the adversary can query it only as the
+key holder allows, which is the model question of
+\cref{sec:superposition-attacks}.
+HMAC is proved secure as a pseudorandom function even against
+superposition queries, for a fixed input length and assuming that its
+compression function is itself a quantum-secure pseudorandom function;
+that proof was read here in its abstract only.\autocite{SongYun2017}
+CBC-MAC is broken in the same model.\autocite{KaplanEtAl2016}
+
+\section{What quantum computers are not believed to do}
+\label{sec:limits}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOLimits}.
+
+  Critical aspects (\cref{sec:design-limits}): Grover's bound says why
+  search gives no polynomial algorithm for NP; structure can be made
+  precise; post-quantum security is a belief, like classical hardness.
+
+  The section generalises over the chapter: the algorithms of the
+  earlier sections are sorted by the structure they use
+  (\cref{fig:structure}), so that the reader meets the distinction
+  between promise problems and total functions on cases already known.
+  Each statement is labelled proved, proved in the query model, or
+  believed, since mixing these is the error the objective targets.
+}%
+The earlier sections showed what quantum computers do well.
+This one asks what they are not believed to do, what of that is
+proved, and in what sense post-quantum cryptography rests on a belief.
+
+\begin{frame}
+  \begin{exercise}[Search and NP]\label{ex:np-question}
+    Grover's algorithm finds a satisfying assignment of a formula in
+    $n$ variables with about $2^{n/2}$ evaluations of the formula.
+    Does that put the NP-complete problems within reach of a quantum
+    computer?
+    What would it take to do better?
+  \end{exercise}
+\end{frame}
+
+It does not: the square root of $2^n$ is still exponential.
+Grover's search halves the exponent; it does not remove it.
+Doing better would need an algorithm that uses the structure of the
+formula, not only its values, and
+\textcquote[Sec.~13.2]{deWolf2026}{neither in the classical nor in the
+quantum case do we know clever methods that solve the general
+satisfiability problem much faster than brute-force search.}
+
+\subsection{What is proved and what is believed}
+
+The evidence that NP-complete problems are not efficiently solvable on
+a quantum computer is the lower bound of
+\cref{sec:grover-optimal}.
+Bennett, Bernstein, Brassard and Vazirani proved
+\textcquote[Abstract]{BBBV1997}{that relative to an oracle chosen
+uniformly at random, with probability 1, the class NP cannot be solved
+on a quantum Turing machine in time $o(2^{n/2})$}, and Grover's
+algorithm shows that this is tight.
+A result relative to an oracle is a statement about algorithms that
+treat the formula as a black box, not about all algorithms.
+Its authors say so:
+\textcquote[Sec.~1]{BBBV1997}{\textins*{w}hat these results do
+establish is that there is no black-box approach to solving
+NP--complete problems by using some uniquely quantum-mechanical
+features of QTMs.}
+De Wolf states the status plainly:
+\textcquote[Sec.~13.2]{deWolf2026}{\textins*{i}t's generally believed
+that NP-complete problems are probably not in BQP. The main evidence
+for this is the lower bound for Grover search}, and \enquote{this is of
+course not a proof, since there might be some more clever,
+non-brute-force methods that exploit the structure of the problem}.
+\Cref{app:np} gives a search for later claims in either direction.
+
+Here BQP is the class of decision problems that a quantum computer
+solves in polynomial time with bounded error, as BPP is for a
+classical computer with coins.
+What is proved about it is a chain of inclusions:
+\begin{equation*}
+  \mathrm{P} \subseteq \mathrm{BPP} \subseteq \mathrm{BQP}
+  \subseteq \mathrm{PSPACE}.
+\end{equation*}
+A quantum computer can flip coins with Hadamard gates, which gives the
+first quantum inclusion; the last holds because the amplitude of a
+final basis state is a sum over all paths through the circuit, and the
+sum can be computed term by term in polynomial
+space.\autocite[Secs.~13.2 and 13.3]{deWolf2026}
+That is the classical simulation of \cref{sec:simulation-cost} done
+without storing the state, trading exponential memory for exponential
+time.
+\textcquote[Sec.~13.2]{deWolf2026}{\textins*{i}t is generally believed
+that P = BPP, while the other inclusions are believed to be strict}.
+None of this is proved, and de Wolf explains why a proof is not to be
+expected soon: a proof that BQP is larger than BPP,
+\textcquote[Sec.~13.2]{deWolf2026}{for instance, a proof that factoring
+cannot be solved efficiently by classical randomized computers\textelp{}
+would imply that P $\neq$ PSPACE}.
+So, outside the query model, it is not proved that a quantum computer
+solves any decision problem efficiently that a classical computer
+cannot, and the classical hardness of factoring is unproved for the
+same reason.
+\Cref{tab:proved} sorts the chapter's statements by their status.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    The chapter's statements sorted by what supports them.
+    Proved in the query model means for algorithms that use a function
+    only as a black box; such a result says nothing about an algorithm
+    that reads the function's description.
+  }[tab:proved]
+    \begin{tabular}{@{}p{0.56\linewidth}l@{}}
+      \toprule
+      Statement & Status \\
+      \midrule
+      $\mathrm{BPP} \subseteq \mathrm{BQP} \subseteq \mathrm{PSPACE}$
+        & proved \\
+      Factoring and discrete logarithms are in BQP & proved \\
+      Search needs order $\sqrt{N}$ queries & proved, query model \\
+      Simon's problem: $O(n)$ quantum, exponential classical queries
+        & proved, query model \\
+      Total functions allow at most a polynomial speed-up
+        & proved, query model \\
+      Factoring is not in BPP & believed \\
+      NP-complete problems are not in BQP & believed \\
+      No efficient quantum algorithm for general lattice problems
+        & believed \\
+      No quantum algorithm practical against ML-KEM's structured
+        lattices at the sizes in use & believed \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+\subsection{How much structure a speed-up needs}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOLimits}, the aspect of
+  structure.
+  \textbf{Variation pattern}: generalisation.
+  \textbf{What stays invariant}: the size of the speed-up depends on
+  the promise.
+  \textbf{What varies}: the problem, from search through collisions and
+  the hidden subgroup problems to Simon and Shor, all from earlier
+  sections.
+}%
+The word \enquote{structure} has been used loosely so far.
+The query model makes it precise.
+A \emph{total} function is defined on every input; a \emph{partial}
+function, or promise problem, only on inputs that satisfy a promise,
+such as Simon's promise that $f(x) = f(y)$ exactly when
+$x \oplus y \in \{0, s\}$.
+Beals, Buhrman, Cleve, Mosca and de Wolf proved that
+\textcquote[Abstract]{Beals2001}{the exponential quantum speed-up
+obtained for partial functions (i.e. problems involving a promise on the
+input) by Deutsch and Jozsa and by Simon cannot be obtained for any
+total function}: if a quantum algorithm computes a total Boolean
+function with $T$ queries, a classical deterministic algorithm computes
+it with $O(T^6)$.
+Aaronson reports that the exponent has since been improved to four,
+which is tight.\autocite[Sec.~7]{AaronsonStructure2022}
+In his words, this explains why Simon's and Shor's speed-ups need
+structured oracles:
+\textcquote[Sec.~7]{AaronsonStructure2022}{\textins*{y}ou need to be
+promised that your function is periodic, or that it does satisfy the
+Simon property.}
+
+\Cref{fig:structure} sorts the chapter's algorithms by this measure,
+following a hierarchy that Aaronson draws.
+Search and parity have no structure, and quantum computers give
+polynomial speed-ups only.
+Collisions have a little, the function being two-to-one, and still the
+speed-up is polynomial: the $N^{1/3}$ of \cref{sec:grover-collisions}
+against the classical $N^{1/2}$.
+For the non-abelian groups that matter here, the symmetric and the
+dihedral group, few queries suffice, but no efficient way to extract
+the answer from them is known (\cref{sec:hsp}); for some other
+non-abelian groups, normal subgroups among them, efficient algorithms
+exist.\autocite[Sec.~6.3.2]{deWolf2026}
+Abelian group structure, at the top, gives the exponential speed-ups of
+Simon and Shor.\autocite[Sec.~7]{AaronsonStructure2022}
+
+\begin{figure}[tbp]
+  \begin{sidecaption}{%
+    \raggedright
+    The chapter's problems sorted by the structure they promise, after
+    the hierarchy drawn by Aaronson \parencite[Sec.~7]{AaronsonStructure2022}.
+    Only the top level gives exponential speed-ups; at the second level
+    the queries are few, but for its important cases no efficient
+    circuits are known.
+  }[fig:structure]
+    \begin{tikzpicture}[
+        level/.style={draw, rounded corners, align=left,
+          text width=0.62\linewidth, inner sep=4pt, anchor=north}]
+      \node[level] (abelian) at (0, 0) {\textbf{Abelian group}: Simon,
+        Shor, discrete logarithms; exponential speed-up};
+      \node[level] (nonabelian) at ([yshift=-3pt]abelian.south)
+        {\textbf{Non-abelian group}: dihedral \ac{HSP}, graph
+        isomorphism; few queries, efficient circuits not known for
+        these};
+      \node[level] (minimal) at ([yshift=-3pt]nonabelian.south)
+        {\textbf{Two-to-one}: collisions; polynomial speed-up only};
+      \node[level] (none) at ([yshift=-3pt]minimal.south)
+        {\textbf{No structure}: search, parity; polynomial speed-up
+        only};
+    \end{tikzpicture}
+  \end{sidecaption}
+\end{figure}
+
+Two qualifications keep the picture honest.
+Aaronson and Ambainis conjectured that, relative to a random oracle,
+quantum algorithms for decision problems gain at most polynomially; the
+conjecture was still open in 2022.\autocite[Sec.~7]{AaronsonStructure2022}
+And Yamakawa and Zhandry found exponential speed-ups relative to random
+oracles for search problems, which the conjecture does not cover:
+\textcquote[Sec.~7]{AaronsonStructure2022}{\textins*{f}or those, it
+turns out that you can get exponential quantum speedups on random
+oracles.}
+That result is cited here from Aaronson's survey, not from the paper.
+In the query model, then, a promise is necessary for an exponential
+speed-up on a decision problem; the hierarchy is a guide, not a
+theorem.
+
+\begin{frame}
+  \begin{exercise}[Where lattices sit]\label{ex:lattice-structure}
+    Where in \only<article>{\cref{fig:structure}}%
+    \only<presentation>{the hierarchy of abelian group, non-abelian
+      group, two-to-one and no structure} would you put the lattice
+    problems of ML-KEM, given what
+    \only<article>{\cref{sec:hsp-lattices}}%
+    \only<presentation>{the section on lattices} says about Regev's
+    reduction?
+  \end{exercise}
+\end{frame}
+
+They do not sit on one level.
+Regev's reduction shows that an efficient algorithm for a dihedral
+\ac{HSP} with a particular kind of input would solve certain lattice
+problems, so progress on the second level could reach lattices; but a
+hard dihedral \ac{HSP} would say nothing about them
+(\cref{sec:hsp-lattices}).
+The structured lattices of ML-KEM and ML-DSA also have the algebra of a
+polynomial ring, and that algebra is what the newest quantum algorithm
+uses, as the rest of the section says.
+
+\subsection{Post-quantum security is a belief}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOLimits}, the aspect that
+  post-quantum security is a belief.
+  The assessment of the November 2026 algorithm is quoted from its
+  readers, as the disclosure requires; the wording follows the binding
+  claims of the student lecture's evidence base.
+}%
+Post-quantum cryptography rests on problems for which no quantum
+algorithm is known that is practical at the sizes in use.
+That is a belief of the same kind as the belief that factoring is hard
+classically: decades of attempts that failed, not a proof.
+The containments show why no proof is to be expected: a proof that a
+problem in BQP is classically hard would separate P from PSPACE, and a
+proof that a lattice problem in NP is not in BQP would show that it is
+not in P either, and so that P $\neq$ NP.
+The last step is our own reading of the containments.
+
+What the chapter can explain is why known quantum algorithms work on
+some problems and not on others.
+Shor's algorithm and the abelian \ac{HSP} work because the hidden
+structure is a subgroup of an abelian group, and the Fourier transform
+over that group turns the structure into interference that a
+measurement can read (\cref{sec:hsp}).
+For lattices, the route through the dihedral group gives at best
+Kuperberg's subexponential algorithm, which does not meet the
+hypothesis of Regev's reduction (\cref{sec:kuperberg}).
+Claims of efficient quantum algorithms for lattice problems have come
+and gone: of a claim from 2024, Fernandez writes that
+\textcquote[Sec.~1.2]{Fernandez2026}{the author reported a bug in Step 9
+of the algorithm}, and of one from 2026 that
+\textcquote[Sec.~1.3]{Fernandez2026}{\textins*{t}he claim did not
+survive scrutiny.}
+A preprint that claims a quantum attack on ML-KEM stands
+unconfirmed.\autocite{Luo2026}
+
+There is partial progress that does use the algebra.
+In November 2026 a quantum algorithm for Module-LWE was published that
+is quasi-polynomial in the degree of the ring; its authors call the
+algorithms \textcquote[Abstract]{Anthropic2026Lattices}{galactic: the
+bounds on their running times are asymptotic, and the algorithms are not
+practical for the parameter sets of ML-KEM and ML-DSA.}
+The designers of the schemes judge that
+\textcquote{CRYSTALS2026Statement}{\textins*{a}t present, this attack
+is far less efficient than the best-known classical attacks against
+ML-KEM and ML-DSA}, and that \textcquote{CRYSTALS2026Statement}{its
+ultimate impact remains unclear}.
+A group of independent cryptographers writes that it
+\textcquote{CIRG2026Lattices}{requires vastly more computation than the
+best previously known attacks}, but that
+\textcquote{CIRG2026Lattices}{\textins*{t}his asymptotic improvement
+comes from exploiting the kind of algebraic structure used in these
+standards}, and that \textcquote{CIRG2026Lattices}{\textins*{i}t is
+reasonable to expect that the attack will be improved in the near
+future}; they advise to \textcquote{CIRG2026Lattices}{choose the
+highest security level each application can support}.
+NIST \textcquote{NISTStatement2026}{remains confident in the security
+of our post-quantum cryptography standards}, without giving reasons.
+Earlier in 2026 the lattice signature HAWK was withdrawn after
+\textcquote{HawkWithdrawal2026}{a new attack that approximately halves
+the block size required in lattice reduction to recover an (equivalent)
+private key}.
+
+The attacks on HAWK (2026) and on structured lattices (November 2026)
+come from Anthropic, which makes the model that wrote this chapter.
+Their importance is therefore cited from the designers, NIST and
+independent cryptographers, not judged here.
+
+So two statements are both wrong.
+That lattice problems are proved hard against quantum computers: no
+such proof exists, for lattices or for any problem used in
+cryptography.
+And that no quantum speed-up for lattice problems is known.
+For general lattices, quantum sieving lowers the exponent of the best
+attacks on the shortest vector problem in dimension $d$ somewhat, from
+about $0.292d$ to $0.2563d$, heuristically and with quantum
+random-access memory.\autocite{ChaillouxLoyer2021,BCSS2023}
+For the structured lattices of the standards, the November 2026
+algorithm is asymptotic and far from practical at the sizes in use.
+
+\section{From theory to machines}
+\label{sec:machines}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOMachines}.
+
+  Critical aspects (\cref{sec:design-machines}): physical qubits are not
+  logical qubits; a resource estimate is a set of assumptions, and a
+  figure without them says little; quantum key distribution and
+  annealing are other things.
+
+  The estimates are told, dated, and taken with their wording and
+  qualifications from the evidence base of the student lecture; what
+  the section offers to learn is the list of questions to ask of a
+  headline, which the try-first question opens.
+}%
+Everything so far assumed a perfect quantum computer.
+Real qubits err, and the gap between the algorithms and the machines
+is the subject of this section.
+
+\begin{frame}
+  \begin{exercise}[A headline]\label{ex:headline}
+    A headline says that a company has built a quantum computer with a
+    thousand qubits.
+    What would you ask before deciding whether it brings the breaking
+    of RSA-2048 closer?
+  \end{exercise}
+\end{frame}
+
+The questions that matter are the ones the rest of the section
+answers.
+Are the qubits physical or logical, and at what error rate?
+How many physical qubits does a logical one take, and how many logical
+ones does the attack need?
+What does the estimate of the attack assume about the machine, and how
+long would the run take?
+And who made the estimate, and was it refereed?
+
+\subsection{Noise and the threshold}
+
+The amplitudes of a quantum computer drift and its gates are
+imperfect, and an attack on RSA-2048 needs a very long computation, so
+without a way to correct errors it would fail.
+The way exists in principle.
+In de Wolf's summary, the theory of quantum error correction and
+fault-tolerant computation shows
+\textcquote[Sec.~21.1]{deWolf2026}{that if the error-rate per operation
+can be brought down to something reasonably small (say 1\%), and the
+errors between different qubits are not very correlated, then we can
+actually do near-perfect quantum computing for as long as we want.}
+Aharonov and Ben-Or proved such a threshold theorem: quantum
+computation \textcquote[Abstract]{AharonovBenOr2008}{can be made robust
+against errors and inaccuracies, when the error rate, $\eta$, is smaller
+than a constant threshold, $\eta_c$. The cost is polylogarithmic in
+space and time.}
+
+The idea is easiest to see in the classical code that de Wolf starts
+from.\autocite[Sec.~21.2]{deWolf2026}
+Repeat a bit three times and decode by majority: if each copy flips
+with probability $p$, the vote is wrong with probability
+$3p^2(1 - p) + p^3$, which is smaller than $p$ when $p$ is small.
+Applying the code to its own copies, again and again, encodes one
+logical bit in $3^k$ physical bits after $k$ levels.
+\Cref{ex:threshold} follows the error rate through three levels.
+
+\begin{frame}[fragile,shrink]
+  \begin{example}[A threshold for a repetition code]\label{ex:threshold}
+    The program applies the majority vote three times over and prints
+    the error rate of the logical bit after each level, for four
+    physical error rates.
+<<[[threshold.py]]>>=
+def next_level(p):
+    """Error rate of a vote of three bits that err with rate p."""
+    return 3 * p**2 * (1 - p) + p**3
+
+
+for p in (0.01, 0.1, 0.4, 0.6):
+    rates = [p]
+    for k in range(3):
+        rates.append(next_level(rates[-1]))
+    print(f"p = {p:4}: " + "  ".join(f"{r:.1e}" for r in rates))
+    falling = all(a > b for a, b in zip(rates, rates[1:]))
+    assert falling == (p < 0.5)
+print("bits per logical bit:", [3**k for k in range(4)])
+@
+    \runpython[showcommand, chdir]{examples/threshold.py}
+  \end{example}
+\end{frame}
+
+Below a threshold, here one half (de Wolf's bound $3p^2$ gives one
+third; the half is the exact formula's, checked by the program), each
+level roughly squares the error rate while the number of bits only
+triples, so the logical error
+rate falls very fast: from $10^{-2}$ to about $2 \cdot 10^{-13}$ in
+three levels.
+Above it, encoding makes things worse.
+The assertion checks this for the four rates.
+This is a toy: classical bits, only flips, and a decoder that never
+errs.
+Quantum codes are harder for three reasons that de Wolf
+lists:\autocite[Sec.~21.3]{deWolf2026} a qubit cannot be copied, by
+the no-cloning theorem; quantum errors are continuous, not only flips;
+and a measurement that checks the state can disturb it.
+Quantum codes get round the last of these by writing an error syndrome
+into extra qubits and measuring only that, which
+\textcquote[Sec.~21.4]{deWolf2026}{tells us which error occurred
+where} and not what the encoded state is.
+And the correction itself has many places where an error can occur: for
+a code of $C$ qubits whose correction takes $D$ steps the threshold is
+about $1/(CD)^2$, far below one half.\autocite[Sec.~21.6]{deWolf2026}
+
+\subsection{Physical and logical qubits}
+
+The distinction between the two kinds of qubit is the first thing to
+look for in a figure.
+A logical qubit is one that the algorithm uses; it is stored in many
+physical qubits, and the overhead depends on the code and on how far
+the physical error rate is below the threshold.
+The first demonstrations are recent: in 2024 a surface code of
+\textcquote[Abstract]{AcharyaEtAl2025}{a 101-qubit distance-7 code} kept
+one logical qubit better as the code grew, but it stored the qubit and
+computed nothing with it.
+Today's most advanced processors are, in the words of one estimate,
+\textcquote[Sec.~1]{CainEtAl2026}{limited to at most a few hundred
+physical qubits}, though a chip with 1\,121 has been
+built.\autocite[Sec.~1]{MundadaEtAl2026}
+On machines available through the cloud, a group that tried Shor's
+algorithm \textcquote[Sec.~7]{BagourdEtAl2025}{were only able to factor
+very small integers such as 15 and 21}.
+
+\subsection{Resource estimates}
+\label{sec:estimates}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOMachines}, the aspect of
+  assumptions.
+  The figures are those of the student lecture's evidence base as of 23
+  December 2026; \cref{tab:estimates} gives each with what it assumes,
+  so that the reader compares assumptions, not only numbers.
+}%
+An estimate of the machine that would break a key is a calculation, not
+an experiment: an algorithm compiled to a code and a model of the
+hardware.
+\Cref{tab:estimates} lists the estimates for RSA-2048 and for a 256-bit
+elliptic curve that the student lecture's evidence base gathered, as of
+23 December 2026.
+No quantum computer of today is near breaking a real key, but the
+machine needed keeps shrinking on paper.
+
+\begin{table}[tbp]
+  \begin{sidecaption}{%
+    Estimates of the machine that would break RSA-2048 or a 256-bit
+    elliptic curve, as of 23 December 2026, all in physical qubits.
+    The rows differ in their assumptions and are not a trend; only the
+    first two use the same assumptions about the machine.
+    The estimates of \citeauthor{GidneyEkera2021},
+    \citeauthor{MundadaEtAl2026} and \citeauthor{BabbushEtAl2026} are
+    refereed, the others are preprints; the prose cites each in full.
+  }[tab:estimates]
+    \begin{tabular}{@{}l>{\raggedright}p{0.2\linewidth}
+                    >{\raggedright\arraybackslash}p{0.3\linewidth}@{}}
+      \toprule
+      Target & Qubits, time & Source and assumption \\
+      \midrule
+      RSA-2048 & 20 million, 8 hours
+        & 2019, superconducting (\citeauthor{GidneyEkera2021}) \\
+      RSA-2048 & under a million, under a week
+        & 2025, the same assumptions (\citeauthor{Gidney2025}) \\
+      RSA-2048 & 381\,000, 9.2 days
+        & 2026, lower error rates (\citeauthor{MundadaEtAl2026}) \\
+      RSA-2048 & under 100\,000, about a month
+        & 2026, long-range links (\citeauthor{WebsterEtAl2026}) \\
+      RSA-2048 & 102\,000, 97 days; 11\,000, about a century
+        & 2026, atoms (\citeauthor{CainEtAl2026}) \\
+      secp256k1 & under half a million, about 9 minutes
+        & 2026, fast machine prepared in advance
+          (\citeauthor{BabbushEtAl2026}) \\
+      \bottomrule
+    \end{tabular}
+  \end{sidecaption}
+\end{table}
+
+For RSA-2048 the estimate fell from 20 million physical qubits in
+2019\autocite{GidneyEkera2021} to under one million in 2025, on the
+same assumptions about the machine:
+\textcquote[Abstract]{Gidney2025}{a 2048 bit RSA integer
+could be factored in less than a week by a quantum computer with less
+than a million noisy qubits.}
+The estimates of 2026 run from 381\,000 qubits and 9.2
+days\autocite{MundadaEtAl2026} through fewer than 100\,000 qubits and
+about a month\autocite{WebsterEtAl2026} to 102\,000 atoms and 97 days,
+or about 11\,000 atoms and about a century.\autocite{CainEtAl2026}
+They rest on stronger assumptions than those of 2025, and fewer qubits
+cost time: in the last of them the variant with 11\,000 atoms takes
+about 43\,000 days.\autocite[Fig.~3]{CainEtAl2026}
+A 256-bit elliptic curve is an easier target than RSA-2048: under half
+a million physical qubits, and on a fast superconducting machine that is
+prepared before the public key is known, about nine minutes; on slow
+machines, such as those with atoms, between 14 hours and 12
+days.\autocite{BabbushEtAl2026}
+A preprint of December 2026 gets down to 21 seconds with several
+prepared machines together.\autocite{KhattarEtAl2026}
+
+Three qualifications go with every figure.
+The estimates assume error rates of about 0.1 per cent, lower in some;
+with the rates measured on superconducting machines, about 0.4 per
+cent, one preprint finds the median number of physical qubits about
+4.6 times the usual estimate.\autocite{NasirAhmad2026}
+The fall from 2019 to 2025 came from better algorithms and error
+correction, and the lowest figures of 2026 also assume links between
+distant qubits that have not been shown at scale; in neither case did
+new machines bring it down.\autocite{Baradziej2026}
+And a smaller number is not a date:
+\textcquote[Abstract]{Baradziej2026}{A reduction in required
+qubits compresses a resource threshold, not a calendar.}
+Most authors of the estimates work for companies in the field.
+
+\subsection{Two other things called quantum}
+
+\emph{Adiabatic optimisation}, the idea behind quantum annealers, is a
+different kind of computation.
+Its \textcquote[Sec.~31.1]{ChildsNotes2025}{basic idea is to encode the
+solutions of the minimization problem in the ground state of a
+Hamiltonian and to adiabatically evolve into this ground
+state, starting from a known ground state}; for unstructured search it
+gives the same $O(\sqrt{N})$ as Grover's
+algorithm.\autocite[Ch.~31]{ChildsNotes2025}
+An annealer does not run Shor's algorithm.
+The claim that an annealer has factored an RSA-2048 number concerns
+numbers of a special form, as its abstract says; the larger general
+claims use the annealer for one step of a classical method, and
+\cref{app:anneal} gives the search.
+
+\emph{Quantum key distribution} is not post-quantum cryptography.
+It agrees on a key by sending quantum states over a dedicated quantum
+channel, and its protocols
+\textcquote[Sec.~1]{RennerWolf2023}{come with a mathematical proof that
+they are information-theoretically secure}; post-quantum cryptography
+is classical algorithms on ordinary computers and networks, as secure
+as the hardness of their problems.
+The NSA does not recommend quantum key distribution, and Renner and Wolf
+report that the UK's NCSC and France's ANSSI have expressed similar
+views; among the NSA's points are that it
+\textcquote[Sec.~1]{RennerWolf2023}{requires special purpose
+equipment}, that it does not authenticate the sender, and that the
+security of a real system is that of its hardware and engineering.
+Renner and Wolf \textcquote[Abstract]{RennerWolf2023}{argue that some of
+the points raised are unjustified, whereas others are problematic now
+but can be expected to be resolved in the foreseeable future.}
+The search for this debate is in \cref{app:qkd}.
+
+\section{Questions that students may ask}
+\label{sec:questions}
+
+\leavevmode\ltnote{%
+  The questions are those a class of engineers asks after a lecture on
+  the topic, with short answers that point back to the argument; the
+  awkward ones, and those whose answer is that nothing is known, are
+  included on purpose, since a confident wrong answer to them is the
+  most common failure in this topic.
+}%
+Each answer is short and points to the section that gives the argument.
+
+\paragraph{Does a quantum computer try all keys at once?}
+No.
+A superposition gives every key an amplitude, and a measurement returns
+one key at random: Aaronson calls the slogan
+\textcquote{Aaronson2021}{the fundamental misstep of quantum computing
+popularization}.
+An algorithm must arrange the amplitudes so that wrong answers cancel
+and the right one adds up, and for a plain search that takes about
+$\sqrt{N}$ steps, which is proved optimal (\cref{sec:grover-optimal}).
+If all keys were tried at once, one step would do.
+
+\paragraph{How much information do $n$ qubits hold?}
+A state of $n$ qubits has $2^n$ amplitudes, but a measurement gives out
+$n$ bits, and no measurement can give more than $n$ bits of information
+about what was encoded:
+\textcquote[Sec.~15.2]{deWolf2026}{an m-qubit state, despite somehow
+\enquote{containing} $2^m$ complex amplitudes, is no better than m
+classical bits for the purpose of storing or transmitting information.}
+This is Holevo's theorem.
+Students get this wrong often: in one small study the average score on
+the question was 54 and 61 per cent after ordinary teaching, and 97 and
+89 per cent after a tutorial on it.\autocite[Tables~2 and
+3]{HuLiSingh2024}
+\Cref{sec:qubits} has the counting.
+
+\paragraph{Is AES-128 broken by Grover's algorithm?}
+No.
+Grover's search makes about $2^{64}$ evaluations of AES-128, but one
+after another, each a large reversible circuit under error correction,
+and spreading the search over many machines helps only by the square
+root of their number.
+Counted with a limit on the run time, the cost comes close to that of a
+classical search, and NIST says that AES may still be used with 128,
+192 or 256 bits (\cref{sec:grover-aes}).
+A 256-bit key is a margin for long-lived secrets, not a necessity.
+
+\paragraph{Do hash functions need to be twice as long?}
+No.
+A preimage search on SHA-256 takes about $2^{128}$ evaluations with
+Grover's algorithm, and more when error correction is counted.
+The quantum collision algorithm makes about $2^{n/3}$ queries but needs
+a memory of the same size, and counted in hardware it is no better than
+the classical attack (\cref{sec:grover-collisions}).
+The UK's NCSC writes that
+\textcquote{NCSCUKNextSteps}{\textins*{t}he security of hash functions
+such as SHA-256 is also not significantly affected}.
+
+\paragraph{When will RSA-2048 be broken?}
+Nobody knows, and the chapter gives no year.
+The estimates of the machine needed fell from 20 million physical
+qubits in 2019 to under 100\,000 in some estimates of 2026, through
+better algorithms and codes and stronger assumptions, not through new
+machines (\cref{sec:estimates}).
+The largest processors of today have at most a few hundred physical
+qubits.
+A smaller estimate is not a date.
+
+\paragraph{Has a quantum computer factored a large number?}
+Not with Shor's algorithm.
+On machines available through the cloud, a group that tried it could
+factor only very small numbers, such as 15 and 21
+(\cref{sec:machines}).
+The RSA-2048 claim for an annealer concerns special integers, the other
+large claims are classical methods with an annealer inside, and none of
+them is Shor's algorithm.
+
+\paragraph{Why does Shor's algorithm break RSA but not lattices?}
+Factoring and discrete logarithms are hidden subgroup problems in
+abelian groups, and the quantum Fourier transform over an abelian group
+turns the hidden subgroup into interference that a measurement can read
+(\cref{sec:hsp}).
+Regev's reduction leads from lattices to the dihedral group, which is
+not abelian, and there the best known algorithm, Kuperberg's, is
+subexponential and does not meet what the reduction needs
+(\cref{sec:kuperberg,sec:hsp-lattices}).
+That explains why Shor's method does not transfer along this route; it
+does not prove that no other method will (\cref{sec:limits}).
+
+\paragraph{Is post-quantum cryptography proved secure against quantum
+computers?}
+No.
+It rests on problems for which no quantum algorithm is known that is
+practical at the sizes in use, a belief of the same kind as the belief
+that factoring is classically hard.
+For general lattices quantum sieving gains a little in the exponent;
+for the structured lattices of ML-KEM and ML-DSA the algorithm of
+November 2026, from Anthropic as the next answer says, is asymptotic
+and far from practical (\cref{sec:limits}).
+No proof is expected soon: even a proof that factoring is classically
+hard would separate P from PSPACE.\autocite[Sec.~13.2]{deWolf2026}
+\enquote{Quantum-safe} names an intention, not a theorem.
+
+\paragraph{Did the result of November 2026 break ML-KEM?}
+No, and it does not mean nothing either.
+Its authors call the algorithms galactic and not practical for the
+parameters of ML-KEM and ML-DSA; the designers find it far less
+efficient than the best classical attacks; independent cryptographers
+expect it to be improved and advise the highest security level each
+application can support (\cref{sec:limits}).
+The result comes from the company that makes the model that wrote this
+chapter, so its importance is taken from those readers.
+
+\paragraph{Could a quantum computer solve NP-complete problems?}
+It is believed not, and not proved.
+The evidence is the search lower bound: relative to a random oracle, NP
+cannot be solved by a quantum computer in time
+$o(2^{n/2})$,\autocite{BBBV1997} which says that a black-box approach
+fails, not that every approach does (\cref{sec:limits}).
+
+\paragraph{Why can a classical computer not just simulate a quantum
+one?}
+It can, but the state of $n$ qubits has $2^n$ amplitudes, so the
+simulators of this chapter double their memory with each qubit
+(\cref{sec:simulation-cost}).
+The simulation can be done in polynomial space by summing over the
+paths through the circuit, but that takes exponential time; this is
+why BQP is contained in PSPACE (\cref{sec:limits}).
+Whether every efficient quantum computation has an efficient classical
+simulation is open; it is believed not.
+
+\paragraph{Do superposition attacks matter for my MAC or my mode?}
+Only if the attacker can query the keyed function in superposition.
+In that model Simon's algorithm breaks CBC-MAC, GCM and the
+Even--Mansour cipher with a polynomial number of queries
+(\cref{sec:superposition-attacks}).
+A server that receives ordinary bits does not give that access, and the
+attacks with ordinary queries known for such constructions are far
+from polynomial time.\autocite[Sec.~1]{BonnetainEtAl2019}
+Whether the model is realistic is debated; its proponents name
+obfuscated implementations as one case.
+
+\paragraph{Why does Grover's search not parallelise?}
+Because the speed-up is the square root.
+$S$ machines that split the keys each search $N/S$ keys in about
+$\sqrt{N/S}$ steps, so together they are only $\sqrt{S}$ times faster
+than one, and Zalka proved that no quantum algorithm does better
+(\cref{sec:grover}).
+A classical search, by contrast, is $S$ times faster on $S$ machines.
+
+\paragraph{What is the difference between a physical and a logical
+qubit?}
+A physical qubit is a device that errs; a logical qubit is one that the
+algorithm uses, stored in many physical ones by an error-correcting
+code.
+Below a threshold error rate, adding physical qubits makes the logical
+one better, and above it worse (\cref{sec:machines}).
+Headlines count physical qubits; attacks are counted in logical ones and
+then converted, under assumptions about the error rate.
+
+\paragraph{Is quantum key distribution the answer to quantum
+computers?}
+It is a different answer, with different costs.
+Its security proofs rest on physics rather than on hardness
+assumptions, but it needs dedicated equipment and an authenticated
+channel, and the NSA does not recommend it at present; researchers in
+the field reply that some objections are unjustified and others will be
+resolved (\cref{sec:machines}).
+Post-quantum cryptography runs on the computers and networks that exist.
+
+\paragraph{Why must the period-finding register hold more than $N^2$
+values?}
+So that the measured fraction $b/Q$ is close enough to $c/r$ to be
+recovered by continued fractions.
+Two different fractions with denominators at most $N$ are at least
+$1/N^2$ apart, which is more than $1/Q$, so the measured $b/Q$, within
+$1/(2Q)$ of $c/r$, is near only one of them (\cref{sec:shor}).
+A smaller register would leave several candidate fractions.
+
+\paragraph{What is not known?}
+Much of what matters.
+It is not known whether factoring is classically hard, whether BQP is
+larger than BPP, whether NP-complete problems are outside BQP, or
+whether general lattice problems, or the structured ones of ML-KEM and
+ML-DSA, have efficient quantum algorithms (\cref{sec:limits}).
+It is not known whether the dihedral hidden subgroup problem has a
+polynomial-time algorithm (\cref{sec:hsp}).
+And it is not known when, or whether, a machine that can break RSA-2048
+will be built (\cref{sec:estimates}).
+
+\section*{Further reading}
+\addcontentsline{toc}{section}{Further reading}
+
+\begin{description}
+  \item[de Wolf, \emph{Quantum Computing: Lecture Notes}] The textbook
+    this chapter follows for the circuit model, Simon, Shor, the hidden
+    subgroup problem, Grover, the lower bounds, complexity and error
+    correction; short chapters with exercises, freely
+    available.\autocite{deWolf2026}
+  \item[Childs, \emph{Lecture Notes on Quantum Algorithms}] For the
+    hidden subgroup problem beyond the abelian case: the dihedral group,
+    Kuperberg's sieve and Regev's reduction, and adiabatic optimisation;
+    written for readers who have had an introductory
+    course.\autocite{ChildsNotes2025}
+  \item[Aaronson, \emph{How Much Structure Is Needed for Huge Quantum
+    Speedups?}] A short survey of which problems admit exponential
+    speed-ups, with the hierarchy of structure and the open conjectures;
+    readable in an evening.\autocite{AaronsonStructure2022}
+  \item[Shor's paper of 1997] The original analysis of order finding
+    and discrete logarithms, with the classical reduction and the
+    bounds on the peaks.\autocite{Shor1997}
+  \item[Regev's paper on lattices and the dihedral group] Where the
+    reduction from lattice problems to the dihedral hidden subgroup
+    problem is proved, with the hypotheses that the chapter on
+    post-quantum cryptography takes up.\autocite{Regev2004lattices}
+  \item[The student lecture's evidence base] The resource estimates,
+    the advice on AES and hash functions, and the status of the
+    post-quantum standards, with their searches, dated December 2026,
+    in the appendices of the lecture in this course's week on quantum
+    computers.
+\end{description}
