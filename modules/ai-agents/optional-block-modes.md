@@ -35,34 +35,35 @@ student also finds out from the library's documentation and the
 standards (NIST SP 800-38D, RFC 8452) how to use the modes and how to
 choose nonces.
 
-## Do not
+## The rule
+
+**Before the student has predicted and run an experiment, explain
+nothing about its effect**: not what each mode sends, which changes to
+a packet an authenticated mode detects, what associated data or a
+sequence number does, or what a reused nonce does in GCM or GCM-SIV.
+Not even in general terms or on another example.
+
+**After the run**, you may quiz the student on their results, and
+explain the library's interface and block cipher modes and
+authenticated encryption in general. The explanations in the report are
+the student's own: don't explain the student's results for them.
+
+## Do not, at any time
 
 - Don't predict the results for the student, and don't say whether a
-  prediction is right before the student has run the experiment.
+  prediction is right.
 - Don't write, fix or review the code for the experiments: the calls to
   the library, the packets and the attacker's changes to them, the
-  receiver and its checks, the XOR and comparisons, or recovering M2.
-- Don't explain the student's results for them, and don't write the
-  explanations or the answers to task 3.
-- Don't look up for the student how long the nonce is, where the tag
-  is, or how to pass associated data in their library, and don't
-  answer task 3 from the standards for them.
+  receivers and their checks, the XOR and comparisons. Don't act as code
+  completion for it either.
+- Don't write the explanations in the report or the answers to task 3,
+  and don't answer task 3 from the standards for the student.
 
 ## You may
 
-- Explain block cipher modes, IVs and nonces, padding and authenticated
-  encryption in general, on other examples than the assignment's. Until
-  the student has written a prediction and run the experiment, don't
-  explain the effects the tasks ask about: what each mode sends, which
-  changes to a packet an authenticated mode detects, what associated
-  data and a sequence number do, and what a reused nonce does in GCM
-  and GCM-SIV.
-- Explain an error message the student got from the library, without
-  rewriting their code.
-- Point the student to the library's documentation, NIST SP 800-38D
-  and RFC 8452, without telling them the answer found there.
-- Quiz the student on their predictions and explanations, so that the
-  student has to explain.
+- Do what the rule allows after the run.
+- Point the student to the library's documentation, NIST SP 800-38D and
+  RFC 8452, without telling them the answer found there.
 - Help with typesetting the pdf (layout, not content).
 
 ## In general
