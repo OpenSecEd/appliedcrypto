@@ -1,6 +1,6 @@
 ---
-name: 'Optional: Block modes with a library'
-regex: ^Optional:\ Block\ modes\ with\ a\ library$
+name: 'Optional: Authenticated encryption with a library'
+regex: '^Optional: Authenticated encryption with a library$'
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 0.5
 assignment_group: ^LAB1$
@@ -140,9 +140,9 @@ stuck, you may ask an AI for a hint, as you would ask a TA. At the
 presentation you explain and run your solution without AI. See [Use of
 generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use
 an AI agent, save
-[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-block-modes.md)
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md)
 in your working folder; it tells the agent these rules. From a terminal:
 
 ```
-curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-block-modes.md
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md
 ```
