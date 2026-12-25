@@ -20,18 +20,21 @@ The second needs a model of computation, and most of the chapter builds
 it.
 
 \paragraph{What breaks.}
-A large quantum computer with error correction would factor integers
-and compute discrete logarithms in polynomial time.
-That is Shor's algorithm.\autocite{Shor1997,Cai2024}
+A large quantum computer with error
+correction\autocite{Cai2024} would factor integers and compute discrete
+logarithms in polynomial time.
+That is Shor's algorithm.\autocite{Shor1997}
 It works for elliptic curves too.\autocite{ProosZalka2003,RoettelerEtAl2017}
 So RSA, finite-field and elliptic-curve Diffie-Hellman, ElGamal,
-DSA, Schnorr and ECDSA all fall to the same machine, and so do the
-short zero-knowledge proofs built on pairings.\autocite{BenSasson2019}
+DSA, Schnorr and ECDSA all fall to the same machine, and the short
+zero-knowledge proofs built on pairings lose their soundness: they can
+be forged.\autocite{BenSasson2019}
 Larger keys are not a realistic way out.\autocite{RoettelerEtAl2017}
 
 \paragraph{What does not break.}
-For a block cipher the best known quantum attack is a generic search,
-Grover's algorithm.
+For \ac{AES} the best known quantum attack is a generic search,
+Grover's algorithm; some other block-cipher constructions fall faster
+(\cref{sec:superposition-attacks}).
 It finds a key among $2^n$ in about $2^{n/2}$ evaluations of the
 cipher,\autocite{Grover1996} no algorithm that treats the cipher as a
 black box does better,\autocite{BBBV1997,Zalka1999} and the search
@@ -40,18 +43,28 @@ parallelises badly.\autocite{Zalka1999}
 doubled.\autocite{NISTPQCFAQ}
 For hash functions the square root applies to preimages; for collisions
 the quantum algorithm with fewer queries is not cheaper than classical
-search once its hardware is counted.\autocite{BHT1998,Bernstein2009}
+parallel collision search once its hardware is
+counted.\autocite{BHT1998,Bernstein2009}
 
 \paragraph{What is believed.}
 Quantum computers are not believed to solve NP-complete problems
 efficiently, but that is not proved.\autocite[Sec.~13.2]{deWolf2026}
 Post-quantum cryptography rests on problems, most of them about
-lattices, for which no efficient quantum algorithm is known.
+lattices, for which no quantum algorithm is known that is practical at
+the sizes in use.
 That is a belief of the same kind as the classical belief that
 factoring is hard.
-In November 2026 a quantum algorithm for structured lattices was
-published; it is far slower than known attacks at the sizes in
-use.\autocite{Anthropic2026Lattices,CIRG2026Lattices}
+Two kinds of lattice are kept apart.
+For general lattices, quantum sieving lowers the exponent of the best
+attacks a little, heuristically and with quantum memory.
+For the structured (module) lattices of ML-KEM and ML-DSA, a quantum
+algorithm was published in November 2026.
+At the sizes in use it is far slower than known attacks, but its
+asymptotic gain comes from the structure that the standards use, and
+independent cryptographers expect it to be
+improved.\autocite{Anthropic2026Lattices,CIRG2026Lattices}
+It comes from Anthropic, which makes the model that wrote this chapter,
+so its weight is taken from others (\cref{sec:limits}).
 
 \Cref{tab:map} puts these rows together, with the section that opens
 each of them.
@@ -75,8 +88,8 @@ each of them.
       \midrule
       Factoring, discrete logarithms, also on curves
         & Shor, polynomial time (\cref{sec:shor})
-        & RSA, Diffie-Hellman, ElGamal, Schnorr, ECDSA and pairing-based
-          proofs break \\
+        & RSA, Diffie-Hellman, ElGamal, Schnorr, ECDSA break;
+          pairing-based proofs become forgeable \\
       Searching $2^n$ keys
         & Grover, about $2^{n/2}$ evaluations (\cref{sec:grover})
         & \ac{AES} stays usable; parallel search gains only the
@@ -86,7 +99,8 @@ each of them.
         & the same square root \\
       Collision of an $n$-bit hash
         & about $2^{n/3}$ queries, with as much memory
-        & no gain over classical search when hardware is counted \\
+        & no gain over classical parallel collision search when
+          hardware is counted \\
       Hidden periods in keyed devices
         & Simon, $O(n)$ queries (\cref{sec:queries})
         & breaks some modes only if the device answers queries in
@@ -95,9 +109,14 @@ each of them.
         & no more than Grover's square root known
           (\cref{sec:limits})
         & believed hard, not proved \\
-      Lattice problems
-        & no efficient algorithm known (\cref{sec:hsp,sec:limits})
-        & the basis of post-quantum cryptography, as a belief \\
+      General lattice problems
+        & quantum sieving, a slightly lower exponent
+          (\cref{sec:limits})
+        & schemes on unstructured lattices; their hardness a belief \\
+      Structured (module) lattices
+        & an algorithm of November 2026, far from practical at the sizes
+          in use (\cref{sec:hsp,sec:limits})
+        & ML-KEM and ML-DSA kept by NIST; improvements expected \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
@@ -113,7 +132,8 @@ wrong answers and add up on right ones.
 Where a problem has a structure that lets us arrange this, as a hidden
 period has, the gain can be exponential.
 Where it has none, as an unstructured key space has, the gain is a
-square root, and that is proved.
+square root, and for algorithms that use the function only as a black
+box that is proved.
 
 \paragraph{The route.}
 \Cref{sec:amplitudes} replaces probabilities by amplitudes on a single
@@ -181,9 +201,12 @@ The second step gives
 $M(1/2, 1/2)^\top = (1/4 + c/2,\; 3/4 - c/2)^\top$,
 and for that to be $(1, 0)^\top$ we need $c = 3/2$, which is not a
 probability.
-A random step cannot make a fair coin certain again: a distribution
-that is spread out stays spread out, whatever stochastic matrix comes
-next.
+So no single random step both makes the coin fair and undoes it: once
+$M$'s first column is the fair coin, $M$ maps $(1/2, 1/2)$ to an
+average of that column and another distribution, whose first entry is
+at most $3/4$.
+A stochastic matrix can make a bit certain, by resetting it, but only
+by forgetting what the bit held; it cannot undo the coin flip.
 (The algebra is our own; it is the two-line case of the fact that a
 column-stochastic matrix maps the uniform vector to an average of its
 columns.)
@@ -284,8 +307,11 @@ So a measurement in the middle of \cref{ex:coin-flip} would have
 turned the Hadamard machine into the coin: after it, the bit is
 $\ket{0}$ or $\ket{1}$, each with probability one half, and the second
 step makes a fair coin of either.
-Every algorithm in this chapter therefore measures at the end, once the
-interference has done its work.
+Every algorithm in this chapter therefore measures the qubits whose
+amplitudes must interfere only at the end.
+Simon's and Shor's algorithms also measure another register in the
+middle; that only selects which superposition is left, and is not even
+necessary (\cref{sec:queries}).
 
 \subsection{Phase}
 
@@ -408,7 +434,7 @@ later example runs on it.
 The simulator keeps the $2^n$ amplitudes in a numpy vector.
 Qubit 0 is the leftmost bit of the index, so in $\ket{01}$ qubit 0 is
 0 and qubit 1 is 1.
-A toy of this kind is the standard way to check small quantum
+A toy of this kind is enough to check small quantum
 algorithms; it is not a quantum computer, and \cref{sec:simulation-cost}
 says what its cost does and does not show.
 
@@ -541,15 +567,16 @@ The measurements in \cref{ex:bell} show what it means: each qubit alone
 is a fair coin, but the two always agree.
 For probabilities this is nothing strange, two bits that are equal and
 random; the point is that the amplitudes of an entangled state are not
-products, so later gates on one qubit interfere with paths that run
-through the other.
+products, so the qubits cannot be described or acted on one at a time:
+a gate on one qubit cannot make two paths interfere when they differ in
+the other, as \cref{sec:reversible} shows.
 The comparison with probabilities is de Wolf's: product states are the
 analogue of independent random variables.\autocite[Sec.~1.3]{deWolf2026}
 
 \subsection{Circuits and a universal set of gates}
 
 A quantum algorithm is a \emph{circuit}: a sequence of gates, each on
-one or two qubits, followed by a measurement.
+a few qubits, followed by a measurement.
 Its cost is the number of gates.
 A small fixed set of gates suffices for everything, up to any precision
 we ask for.
@@ -559,8 +586,9 @@ and the phase-gate $T = R_{\pi/4}$ is universal in the sense of
 approximation, meaning that any other unitary can be arbitrarily well
 approximated using circuits of only these gates.}
 The cost of the approximation is small: by the Solovay-Kitaev theorem,
-error $\varepsilon$ costs $\operatorname{polylog}(1/\varepsilon)$ gates
-from the set.\autocite[Sec.~2.2]{deWolf2026}
+approximating one gate on one or two qubits to error $\varepsilon$
+costs $\operatorname{polylog}(1/\varepsilon)$ gates from the
+set.\autocite[Sec.~2.2]{deWolf2026}
 And if only real amplitudes are wanted, Hadamard and the Toffoli gate,
 which flips its third bit when the first two are 1, are
 enough.\autocite[Sec.~2.2]{deWolf2026}
@@ -599,7 +627,8 @@ reversible computation: any classical computation can be implemented
 by a circuit of Toffoli gates.}
 The price is extra qubits, which hold the intermediate values of the
 classical circuit; for a circuit of $s$ gates that is at most $s$ of
-them, by our own count of one Toffoli gate per classical gate.
+them plus two wires fixed to 1 for the NOT gates, by our own count of
+one Toffoli gate per classical gate.
 
 Those extra qubits are a problem.
 The simulator applies a classical function to the basis states as a
@@ -1007,7 +1036,8 @@ The amplitude of $\ket{y}$ is zero when $s \cdot y = 1$: the two paths
 from $x_0$ and $x_0 \oplus s$ cancel.
 So a measurement gives a uniformly random $y$ with $s \cdot y = 0$, one
 linear equation for $s$ over $\mathbb{F}_2$.
-About $n$ such equations determine $s$; if the $y$ seen so far span a
+Once $n - 1$ of them are independent, only $0^n$ and $s$ solve
+them;\autocite[Sec.~3.2]{deWolf2026} if the $y$ seen so far span a
 space of $2^k$ vectors with $k < n - 1$, the next one is new with
 probability at least one half, so $O(n)$ runs suffice in expectation,
 followed by Gaussian elimination.\autocite[Sec.~3.2]{deWolf2026}
@@ -1173,7 +1203,8 @@ security model.}
 The model is the catch.
 In what is called the Q2 model the adversary may query the keyed
 oracle in superposition; in the Q1 model it has a quantum computer for
-its own computation but queries the key only classically, as an
+its own computation but queries the keyed device only classically, as
+an
 attacker who talks to a server over a network does.
 In Q1 the attacks above \textcquote[Sec.~1]{BonnetainEtAl2019}{do not
 give any improvement when the adversary only has classical access.}
@@ -1358,13 +1389,17 @@ If $r$ does not divide $Q$, which is the usual case since $Q$ is a power
 of two, the terms of the sum turn slowly round the unit circle when
 $b$ is near a multiple of $Q/r$ and add up, and they spread evenly and
 cancel when it is not.
-De Wolf states the result: \textcquote[Sec.~5.3]{deWolf2026}{with
+De Wolf states the result, writing $q$ for $Q$:
+\textcquote[Sec.~5.3]{deWolf2026}{with
 probability at least $4/\pi^2$ \textelp{} the measurement yields a $b$
 such that $|b/q - c/r| \le 1/2q$, for a random
 $c \in \{0, \ldots, r - 1\}$.}
-Shor's own bound is per value: each such $b$ has probability at least
-$4/(\pi^2 r^2)$ asymptotically, and so at least $1/(3r^2)$ for large
-enough $N$.\autocite[Sec.~5]{Shor1997}
+Shor's own bound is per outcome of both registers: each pair of such
+a $b$ and a value $x^k \bmod N$ has probability at least
+$4/(\pi^2 r^2)$ asymptotically, and at least $1/(3r^2)$ for large
+enough $N$.
+Since $x^k$ takes $r$ values, each such $b$ has probability at least
+about $1/(3r)$.\autocite[Sec.~5]{Shor1997}
 \Cref{ex:peaks} computes the exact distribution for $r = 6$ and
 $Q = 512$, the sizes that factoring 21 needs.
 
@@ -1438,7 +1473,7 @@ swaps repair.
     the outer qubits.
     The top qubit ends with the phase that depends on all three bits.
     In general $\ell$ qubits take $\ell$ Hadamard gates and
-    $\ell(\ell - 1)/2$ controlled rotations.
+    $\ell(\ell{-}1)/2$ controlled rotations.
   }[fig:qft]
     \begin{tikzpicture}[x=10mm, y=8mm,
         gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
@@ -1469,9 +1504,9 @@ against the definition.
 
 \begin{frame}[fragile,shrink]
   \begin{example}[The circuit is the transform]\label{ex:qft}
-    The program applies the circuit to a basis state on three, six and
-    nine qubits, compares the result with the formula for $F_Q$, and
-    prints the number of gates.
+    The program applies the circuit to every basis state on three, six
+    and nine qubits, compares each result with the formula for $F_Q$,
+    and prints the number of gates.
 <<[[qft.py]]>>=
 import numpy as np
 from simulator import H, apply, basis
@@ -1484,10 +1519,10 @@ from simulator import H, apply, basis
 if __name__ == "__main__":
     for n in (3, 6, 9):
         Q = 2**n
-        x = Q - 3
-        expected = np.exp(2j * np.pi * x * np.arange(Q) / Q)
-        result = fourier(basis(n, x), range(n))
-        assert np.allclose(result, expected / np.sqrt(Q))
+        for x in range(Q):
+            expected = np.exp(2j * np.pi * x * np.arange(Q) / Q)
+            result = fourier(basis(n, x), range(n))
+            assert np.allclose(result, expected / np.sqrt(Q))
         gates = len(list(fourier_gates(range(n))))
         assert gates == n + n * (n - 1) // 2 + n // 2
         print(f"{n} qubits: {gates:2} gates, {Q} amplitudes")
@@ -1689,8 +1724,9 @@ def factor(N, rng):
 
 The run shows each case of the analysis.
 For $x = 4$ the order is 3, odd, and $x$ is of no use.
-For $x = 17$ the first measurement gives $2/3$, a divisor of the order
-found with $c = 4$, not coprime to 6, and the check rejects it; the
+For $x = 17$ the first measurement gives $2/3$, whose denominator 3 is
+a divisor of the order, found with $c = 4$, not coprime to 6, and the
+check rejects it; the
 second gives the order 6, but $17^3 \equiv -1 \pmod{21}$.
 For $x = 8$ the order is 2, and $\gcd(8 - 1, 21) = 7$.
 This is a toy: 14 simulated qubits without noise, a number whose
@@ -1751,10 +1787,14 @@ subgroup $H^\perp$.\autocite[Sec.~6.2.2]{deWolf2026}
 
 The derivation uses the group only through $f$, and computing $f$ needs
 only the group operation.
-That is why the algorithm works on any group: in Shor's words,
-\textcquote[Sec.~6]{Shor1997}{\textins*{a}ll we need is that we know the
-order of the generator, and that we can multiply and take inverses of
-elements in polynomial time.}
+That is why the algorithm works on any group whose operation is
+efficient and whose elements each have one encoding, elliptic curves
+included;\autocite{ProosZalka2003} the encoding must be unique for $f$
+to be distinct on different cosets, which is our own observation.
+Shor says it for other fields with a cyclic multiplicative group:
+\textcquote[Sec.~6]{Shor1997}{All we need is that we know the order of
+the generator, and that we can multiply and take inverses of elements
+in polynomial time.}
 Nor is knowing the order a restriction, since in Shor's words
 \textcquote[Sec.~6]{Shor1997}{\textins*{t}he order of the generator
 could in fact be computed using the quantum order-finding algorithm}.
@@ -1876,7 +1916,8 @@ integer factorisation.}
   Told, not varied: the wordings are those agreed in the evidence base
   of the student lecture, with its list of what not to say.
 }%
-Every public-key system in common use rests on factoring or on a
+Every classical public-key system in common use rests on factoring or
+on a
 discrete logarithm in some group: RSA on factoring; Diffie-Hellman,
 ElGamal, DSA and Schnorr on logarithms modulo a prime; ECDH and ECDSA
 on logarithms on a curve.
@@ -1886,9 +1927,12 @@ large enough general purpose quantum computer can be built, the
 algorithms in Shor's paper completely break all current crypto systems
 based on the difficulty of factoring or computing discrete
 logarithms.}
-The short zero-knowledge proofs built on pairings fall too, since their
-assumptions are about logarithms in the groups of the
-pairing.\autocite[Sec.~3.1]{BenSasson2019}
+The short zero-knowledge proofs built on pairings lose their soundness
+too, since their assumptions are about logarithms in the groups of the
+pairing:\autocite[Sec.~3.1]{BenSasson2019} a quantum attacker could
+forge proofs.
+That concerns soundness only; what a proof reveals of its secret is a
+separate property, which this chapter does not take up.
 Making the keys larger does not help in practice: scaling the
 parameters until Shor's algorithm becomes infeasible
 \textcquote[Sec.~1]{RoettelerEtAl2017}{will most likely lead to highly
@@ -1909,8 +1953,8 @@ correctness of this improved quantum algorithm and of subsequent
 variants.}
 The theorem assumes gates that work, or errors that are corrected: with
 random noise in the rotation gates above a level that vanishes as $N$
-grows, and no correction, the algorithm fails for large
-numbers.\autocite{Cai2024}
+grows, and no correction, the algorithm fails for almost all products
+of two large primes.\autocite{Cai2024}
 That is an argument for error correction, not a refutation.
 And that factoring and discrete logarithms are hard for classical
 computers is not proved at all.
@@ -1922,7 +1966,14 @@ factoring\autocite[Sec.~3.A]{BagourdEtAl2025} nor on elliptic
 curves;\autocite{BabbushEtAl2026} the word
 \enquote{publicly} is there because in December 2026 two companies that
 develop AI models said that they had found weaknesses in some deployed
-cryptography without saying where.\autocite{AnthropicOpenAI2026,CISA2026Joint}
+cryptography without saying where.\autocite{AnthropicOpenAI2026}
+US agencies judge that these discoveries
+\textcquote{CISA2026Joint}{do not present an immediate and widespread
+threat to that cryptography}, and the search of the student lecture's
+evidence base found no source that says which cryptography they
+concern.
+One of the two companies is Anthropic, which makes the model that wrote
+this chapter.
 So \enquote{a quantum computer breaks RSA} is a theorem about a machine
 that does not yet exist, and \enquote{a classical computer does not} is
 a belief.
@@ -2150,6 +2201,9 @@ The program tries all $N$ candidates, which is exponential in $n$, and
 Childs writes of such outcomes that \textcquote[Sec.~13.6]{ChildsNotes2025}{no
 efficient (or even subexponential time) classical (or even quantum)
 algorithm for doing so is known.}
+That is about the outcomes once measured; Kuperberg's algorithm, below,
+avoids the problem by combining the states before measuring them, and
+is subexponential.
 For general non-abelian groups the same split holds: polynomially many
 queries suffice, but the measurement that extracts $H$ from them is not
 known to be efficient.\autocite[Sec.~6.3.3]{deWolf2026}
@@ -2215,10 +2269,15 @@ steers the labels without learning anything about $y$.
 Kuperberg's sieve pairs samples whose labels agree on a block of low
 bits and keeps the differences, which have those bits zero; after about
 $\sqrt{n}$ stages of about $\sqrt{n}$ bits each, some label is $N/2$.
-Childs's simplified version starts with $\Theta(16^{\sqrt{n}})$ samples
-and his analysis gives about $2^{4\sqrt{n}}$, from the choice of
-$\sqrt{n}$ bits per stage that minimises the number of samples
-needed.\autocite[Sec.~13.4 and 13.5]{ChildsNotes2025}
+Childs's analysis of a simplified version keeps at least an eighth of
+the samples at each stage and needs $2^\ell$ samples with
+$\ell > m + 3n/m + 1$ for blocks of $m$ bits; $m \approx \sqrt{n}$
+minimises it, so the sieve starts with $\Theta(16^{\sqrt{n}})$, that
+is about $2^{4\sqrt{n}}$, samples.
+In fact nearly a quarter survive a stage, he notes; with a quarter the
+same count gives $\ell > m + 2n/m + 1$, smallest at
+$m \approx \sqrt{2n}$, the width the program below uses (this last
+step is ours).\autocite[Sec.~13.4 and 13.5]{ChildsNotes2025}
 Every sample costs a query, and all of them are held at once, so the
 algorithm also needs superpolynomial space; Regev showed how to bring
 the space down to polynomial at a small cost in
@@ -2286,8 +2345,9 @@ def stage(labels, low, high, rng):
     return labels[minus] - labels[minus + 1]
 @
 
-The numbers grow much more slowly than $N$, and faster than any fixed
-power of $n$; they are the counts of this simulation of a simplified
+The numbers grow much more slowly than $N$, and they are consistent
+with the $2^{O(\sqrt{n})}$ of the analysis; they are the counts of
+this simulation of a simplified
 sieve, not of Kuperberg's own algorithm, which is faster and works for
 every $N$.\autocite[Sec.~13.5]{ChildsNotes2025}
 The simulation leaves out everything quantum: the samples, their
@@ -2345,13 +2405,15 @@ And post-quantum security does not rest on the hidden subgroup
 problem: an attack on a lattice scheme need not go through it.
 In November 2026 a quantum algorithm was published for the structured
 lattice problems of ML-KEM and ML-DSA\autocite{Anthropic2026Lattices}
-whose gain, in the words of independent cryptographers,
+whose asymptotic gain, in the words of independent cryptographers,
 \textcquote[section on NIST's standards]{CIRG2026Lattices}{comes from
 exploiting the kind of algebraic structure used in these standards}; at
 the sizes in use it \textcquote[section on NIST's
 standards]{CIRG2026Lattices}{requires vastly more computation than the
 best previously known attacks}.
-\Cref{sec:limits} comes back to it, and to who published it.
+It comes from Anthropic, which makes the model that wrote this chapter,
+so its importance is taken from the designers, NIST and independent
+cryptographers; \cref{sec:limits} gives their judgements.
 
 \section{Grover's algorithm}
 \label{sec:grover}
@@ -2569,9 +2631,11 @@ queries.\autocite[Sec.~7.2]{deWolf2026}\autocite{BBHT1998}
 Grover's algorithm is optimal: no quantum algorithm that uses $f$ only
 as a black box finds a solution with fewer than order $\sqrt{N}$
 queries.\autocite{BBBV1997}
-Zalka sharpened this to the constant:
-\textcquote[Sec.~1]{Zalka1999}{for any number of oracle lookups
-Grover's algorithm is exactly (and not only asymptotically) optimal.}
+Zalka sharpened this to the constant: he shows
+\textcquote[Abstract]{Zalka1999}{that for any number of oracle lookups
+up to about $\pi/4 \sqrt{N}$, Grover's quantum searching algorithm
+gives the maximal possible probability of finding the desired
+element.}
 
 The idea of one proof, the \emph{polynomial method}, is short enough to
 give.\autocite[Sec.~11.2]{deWolf2026}
@@ -2697,8 +2761,8 @@ the simple query analysis.}
 
 A collision is a different problem from a preimage, and so is its
 quantum algorithm.
-Brassard, Høyer and Tapp find a collision of a function with $N$ outputs
-with about $N^{1/3}$ queries: they evaluate the function on
+Brassard, Høyer and Tapp find a collision of a two-to-one function on
+$N$ inputs with about $N^{1/3}$ queries: they evaluate the function on
 $N^{1/3}$ random inputs, store the results, and use Grover's search
 for an input that collides with one of them.\autocite{BHT1998}
 For a random function, Zhandry proved that order $N^{1/3}$ queries
@@ -2815,8 +2879,10 @@ space.\autocite[Secs.~13.2 and 13.3]{deWolf2026}
 That is the classical simulation of \cref{sec:simulation-cost} done
 without storing the state, trading exponential memory for exponential
 time.
-The strict inclusions are believed, not proved, and de Wolf explains why
-a proof is not to be expected soon: a proof that BQP is larger than BPP,
+\textcquote[Sec.~13.2]{deWolf2026}{\textins*{i}t is generally believed
+that P = BPP, while the other inclusions are believed to be strict}.
+None of this is proved, and de Wolf explains why a proof is not to be
+expected soon: a proof that BQP is larger than BPP,
 \textcquote[Sec.~13.2]{deWolf2026}{for instance, a proof that factoring
 cannot be solved efficiently by classical randomized computers\textelp{}
 would imply that P $\neq$ PSPACE}.
@@ -2847,8 +2913,10 @@ same reason.
         & proved, query model \\
       Factoring is not in BPP & believed \\
       NP-complete problems are not in BQP & believed \\
-      No efficient quantum algorithm for the lattice problems of
-        ML-KEM & believed \\
+      No efficient quantum algorithm for general lattice problems
+        & believed \\
+      No quantum algorithm practical against ML-KEM's structured
+        lattices at the sizes in use & believed \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
@@ -2894,18 +2962,22 @@ polynomial speed-ups only.
 Collisions have a little, the function being two-to-one, and still the
 speed-up is polynomial: the $N^{1/3}$ of \cref{sec:grover-collisions}
 against the classical $N^{1/2}$.
-The non-abelian hidden subgroup problems need few queries, but no
-efficient way to extract the answer from them is known
-(\cref{sec:hsp}).
+For the non-abelian groups that matter here, the symmetric and the
+dihedral group, few queries suffice, but no efficient way to extract
+the answer from them is known (\cref{sec:hsp}); for some other
+non-abelian groups, normal subgroups among them, efficient algorithms
+exist.\autocite[Sec.~6.3.2]{deWolf2026}
 Abelian group structure, at the top, gives the exponential speed-ups of
 Simon and Shor.\autocite[Sec.~7]{AaronsonStructure2022}
 
 \begin{figure}[tbp]
   \begin{sidecaption}{%
+    \raggedright
     The chapter's problems sorted by the structure they promise, after
     the hierarchy drawn by Aaronson \parencite[Sec.~7]{AaronsonStructure2022}.
     Only the top level gives exponential speed-ups; at the second level
-    the queries are few but the circuits to use them are not known.
+    the queries are few, but for its important cases no efficient
+    circuits are known.
   }[fig:structure]
     \begin{tikzpicture}[
         level/.style={draw, rounded corners, align=left,
@@ -2914,7 +2986,8 @@ Simon and Shor.\autocite[Sec.~7]{AaronsonStructure2022}
         Shor, discrete logarithms; exponential speed-up};
       \node[level] (nonabelian) at ([yshift=-3pt]abelian.south)
         {\textbf{Non-abelian group}: dihedral \ac{HSP}, graph
-        isomorphism; few queries, efficient circuits unknown};
+        isomorphism; few queries, efficient circuits not known for
+        these};
       \node[level] (minimal) at ([yshift=-3pt]nonabelian.south)
         {\textbf{Two-to-one}: collisions; polynomial speed-up only};
       \node[level] (none) at ([yshift=-3pt]minimal.south)
@@ -2953,8 +3026,9 @@ theorem.
 They do not sit on one level.
 Regev's reduction shows that an efficient algorithm for a dihedral
 \ac{HSP} with a particular kind of input would solve certain lattice
-problems, so lattices inherit the second level's difficulty in one
-direction only (\cref{sec:hsp-lattices}).
+problems, so progress on the second level could reach lattices; but a
+hard dihedral \ac{HSP} would say nothing about them
+(\cref{sec:hsp-lattices}).
 The structured lattices of ML-KEM and ML-DSA also have the algebra of a
 polynomial ring, and that algebra is what the newest quantum algorithm
 uses, as the rest of the section says.
@@ -2968,8 +3042,8 @@ uses, as the rest of the section says.
   readers, as the disclosure requires; the wording follows the binding
   claims of the student lecture's evidence base.
 }%
-Post-quantum cryptography rests on problems for which no efficient
-quantum algorithm is known.
+Post-quantum cryptography rests on problems for which no quantum
+algorithm is known that is practical at the sizes in use.
 That is a belief of the same kind as the belief that factoring is hard
 classically: decades of attempts that failed, not a proof.
 The containments show why no proof is to be expected: a proof that a
@@ -3032,9 +3106,13 @@ So two statements are both wrong.
 That lattice problems are proved hard against quantum computers: no
 such proof exists, for lattices or for any problem used in
 cryptography.
-And that no quantum speed-up for lattice problems is known: one is
-known, for structured lattices, asymptotic and far from practical at the
-sizes in use.
+And that no quantum speed-up for lattice problems is known.
+For general lattices, quantum sieving lowers the exponent of the best
+attacks on the shortest vector problem in dimension $d$ somewhat, from
+about $0.292d$ to $0.2563d$, heuristically and with quantum
+random-access memory.\autocite{ChaillouxLoyer2021,BCSS2023}
+For the structured lattices of the standards, the November 2026
+algorithm is asymptotic and far from practical at the sizes in use.
 
 \section{From theory to machines}
 \label{sec:machines}
@@ -3195,7 +3273,8 @@ machine needed keeps shrinking on paper.
     \citeauthor{MundadaEtAl2026} and \citeauthor{BabbushEtAl2026} are
     refereed, the others are preprints; the prose cites each in full.
   }[tab:estimates]
-    \begin{tabular}{@{}lp{0.2\linewidth}p{0.3\linewidth}@{}}
+    \begin{tabular}{@{}l>{\raggedright}p{0.2\linewidth}
+                    >{\raggedright\arraybackslash}p{0.3\linewidth}@{}}
       \toprule
       Target & Qubits, time & Source and assumption \\
       \midrule
@@ -3240,9 +3319,9 @@ prepared machines together.\autocite{KhattarEtAl2026}
 
 Three qualifications go with every figure.
 The estimates assume error rates of about 0.1 per cent, lower in some;
-with the rates measured on superconducting machines, about 0.4, one
-preprint finds a median about 4.6 times
-higher.\autocite{NasirAhmad2026}
+with the rates measured on superconducting machines, about 0.4 per
+cent, one preprint finds the median number of physical qubits about
+4.6 times the usual estimate.\autocite{NasirAhmad2026}
 The fall from 2019 to 2025 came from better algorithms and error
 correction, and the lowest figures of 2026 also assume links between
 distant qubits that have not been shown at scale; in neither case did
@@ -3263,9 +3342,9 @@ state, starting from a known ground state}; for unstructured search it
 gives the same $O(\sqrt{N})$ as Grover's
 algorithm.\autocite[Ch.~31]{ChildsNotes2025}
 An annealer does not run Shor's algorithm.
-Claims that annealers have factored large numbers, among them an
-RSA-2048 number, concern numbers of a special form, as the student
-lecture's evidence base found from the abstract of that paper;
+The claim that an annealer has factored an RSA-2048 number concerns
+numbers of a special form, as its abstract says; the larger general
+claims use the annealer for one step of a classical method, and
 \cref{app:anneal} gives the search.
 
 \emph{Quantum key distribution} is not post-quantum cryptography.
@@ -3358,28 +3437,34 @@ A smaller estimate is not a date.
 \paragraph{Has a quantum computer factored a large number?}
 Not with Shor's algorithm.
 On machines available through the cloud, a group that tried it could
-factor only 15 and 21 (\cref{sec:machines}).
-Larger numbers claimed by annealers were of a special form, and the
-method is not Shor's.
+factor only very small numbers, such as 15 and 21
+(\cref{sec:machines}).
+The RSA-2048 claim for an annealer concerns special integers, the other
+large claims are classical methods with an annealer inside, and none of
+them is Shor's algorithm.
 
 \paragraph{Why does Shor's algorithm break RSA but not lattices?}
 Factoring and discrete logarithms are hidden subgroup problems in
 abelian groups, and the quantum Fourier transform over an abelian group
 turns the hidden subgroup into interference that a measurement can read
 (\cref{sec:hsp}).
-The route from lattices goes through the dihedral group, which is not
-abelian, and there the best known algorithm, Kuperberg's, is
-subexponential and does not meet what Regev's reduction needs
+Regev's reduction leads from lattices to the dihedral group, which is
+not abelian, and there the best known algorithm, Kuperberg's, is
+subexponential and does not meet what the reduction needs
 (\cref{sec:kuperberg,sec:hsp-lattices}).
-That explains why Shor's method does not transfer; it does not prove
-that no other method will.
+That explains why Shor's method does not transfer along this route; it
+does not prove that no other method will (\cref{sec:limits}).
 
 \paragraph{Is post-quantum cryptography proved secure against quantum
 computers?}
 No.
-It rests on problems for which no efficient quantum algorithm is known,
-a belief of the same kind as the belief that factoring is classically
-hard (\cref{sec:limits}).
+It rests on problems for which no quantum algorithm is known that is
+practical at the sizes in use, a belief of the same kind as the belief
+that factoring is classically hard.
+For general lattices quantum sieving gains a little in the exponent;
+for the structured lattices of ML-KEM and ML-DSA the algorithm of
+November 2026, from Anthropic as the next answer says, is asymptotic
+and far from practical (\cref{sec:limits}).
 No proof is expected soon: even a proof that factoring is classically
 hard would separate P from PSPACE.\autocite[Sec.~13.2]{deWolf2026}
 \enquote{Quantum-safe} names an intention, not a theorem.
@@ -3451,7 +3536,7 @@ the field reply that some objections are unjustified and others will be
 resolved (\cref{sec:machines}).
 Post-quantum cryptography runs on the computers and networks that exist.
 
-\paragraph{Why must the period-finding register hold $Q \ge N^2$
+\paragraph{Why must the period-finding register hold more than $N^2$
 values?}
 So that the measured fraction $b/Q$ is close enough to $c/r$ to be
 recovered by continued fractions.
@@ -3464,8 +3549,8 @@ A smaller register would leave several candidate fractions.
 Much of what matters.
 It is not known whether factoring is classically hard, whether BQP is
 larger than BPP, whether NP-complete problems are outside BQP, or
-whether lattice problems have efficient quantum algorithms
-(\cref{sec:limits}).
+whether general lattice problems, or the structured ones of ML-KEM and
+ML-DSA, have efficient quantum algorithms (\cref{sec:limits}).
 It is not known whether the dihedral hidden subgroup problem has a
 polynomial-time algorithm (\cref{sec:hsp}).
 And it is not known when, or whether, a machine that can break RSA-2048

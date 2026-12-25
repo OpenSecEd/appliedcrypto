@@ -127,8 +127,9 @@
 @misc{deWolf2026,
   author     = {de Wolf, Ronald},
   title      = {Quantum Computing: Lecture Notes},
-  year       = {2019},
-  note       = {Version 6, 27 August 2026},
+  date       = {2026-08-27},
+  origdate   = {2019},
+  note       = {Version 6},
   eprint     = {1907.09415},
   eprinttype = {arxiv},
   eprintclass = {quant-ph},
@@ -450,6 +451,9 @@
 %   independent quantum computers."
 % QUOTE (Sec. 1): "for any number of oracle lookups Grover's algorithm is exactly
 %   (and not only asymptotically) optimal."
+% QUOTE (Abstract, passage 2, added here 2026-12-25): "that for any number of
+%   oracle lookups up to about π/4 √ N, Grover's quantum searching algorithm gives
+%   the maximal possible probability of finding the desired element"
 % VERIFIED: full-text; arXiv version read, not the journal's.
 % COUNTER: scholar search '(Grover OR "quantum search" OR "quantum searching") AND
 %   (parallel OR ... OR MAXDEPTH) AND (key OR cipher OR ...)' (session
@@ -2160,7 +2164,12 @@
 %   maintain and will also be less efficient."
 % QUOTE (section on algorithms, hash-based signatures): "They are not suitable for general purpose
 %   use as the signatures are large and the algorithms are much slower than ML-DSA"
-% VERIFIED: full-text; version 2.0 of 14 August 2024.
+% QUOTE (web page, on hash functions): "The security of hash functions such as
+%   SHA-256 is also not significantly affected, and secure hash functions can also
+%   continue to be used."
+% VERIFIED: full-text; version 2.0 of 14 August 2024. The quote on hash functions
+%   was copied on 2026-12-25 from the second block of this key in
+%   ../lecture-quantum/ltnotes.bib.
 % COUNTER: scholar search '(<the words for the attack>) AND (feasibility OR cost
 %   OR storage OR economics OR evidence OR unlikely OR overstated)' (session
 %   tilkry-pq-hndl) -- a cost model finds storage trivial for a state
@@ -3042,4 +3051,116 @@
                use. Here we show that such a sceptical approach to evaluation
                of quantum security is not well justified. We hope that our
                arguments will be helpful to clarify the issue.}
+}
+
+% === provenance: ChaillouxLoyer2021 ===
+% FOUND-VIA (here): copied from the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib, branch background-lattices),
+%   2026-12-25; the search is documented in that chapter's appendices. The quoted
+%   passages were read again here in the same full texts, 2026-12-25.
+% CLAIM: A quantum sieve with heuristic time 2^{0.2570d+o(d)}, improving
+%   Laarhoven's 2^{0.2653d+o(d)}, in the QRAM model.
+% FOUND-VIA: known item; arXiv:2105.05608v1 downloaded by the chapter's
+%   first writer on 24 December 2026 (src/ChaillouxLoyer.pdf); published
+%   version from Crossref (10.1007/978-3-030-92068-5_3).
+% PICKED: the primary source of the quantum exponent.
+% QUOTE (abstract): "The best quantum algorithm for the SVP is due to
+%   Laarhoven [Laa16] and runs in (heuristic) time 20.2653d+o(d) . In this
+%   article, we present an improvement over Laarhoven's result and present
+%   an algorithm that has a (heuristic) running time of 20.2570d+o(d)"
+% QUOTE (p. 3): "Our results are in the QRAM model"
+% VERIFIED: full-text (arXiv version), read 2026-12-25.
+% COUNTER: scholar search '("lattice sieving" OR "lattice sieve" OR "sieving for
+%   shortest vectors" OR "heuristic sieving") AND (quantum OR complexity OR
+%   cost)' and '("learning with errors" OR "LWE" OR "shortest vector
+%   problem" OR "lattice problems") AND ("quantum algorithm" OR "quantum
+%   algorithms" OR "quantum speedup")' (session tilkry-bg-l-attacks, S1 and
+%   C1, 2026-12-25) -- BCSS2023 lowers the quantum exponent to
+%   0.2563; the text gives both.
+% DATE: 2026-12-25
+@inproceedings{ChaillouxLoyer2021,
+  author    = {Chailloux, Andr{\'e} and Loyer, Johanna},
+  title     = {Lattice Sieving via Quantum Random Walks},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2021},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {63--91},
+  publisher = {Springer},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-92068-5_3}
+}
+
+% === provenance: BCSS2023 ===
+% FOUND-VIA (here): copied from the chapter on post-quantum cryptography
+%   (modules/week-5/background-lattices/ltnotes.bib, branch background-lattices),
+%   2026-12-25; the search is documented in that chapter's appendices. The quoted
+%   passages were read again here in the same full texts, 2026-12-25.
+% CLAIM: A quantum sieve for SVP in heuristic time 2^{0.2563d+o(d)},
+%   improving 2^{0.2570d+o(d)}, in the qRAM model.
+% FOUND-VIA: scholar search '("lattice sieving" OR "lattice sieve" OR
+%   "sieving for shortest vectors" OR "heuristic sieving") AND (quantum OR
+%   complexity OR cost)' --in title-abstract -l 0 (session
+%   tilkry-bg-l-attacks, group S1); read as arXiv:2205.14023v1 (scholar pdf
+%   fetch --text); metadata from Crossref
+%   works/10.1007/978-3-031-30589-4_8, read 2026-12-25.
+% PICKED: the only work in the screened tier that lowers the quantum
+%   exponent used in the chapter.
+% QUOTE (abstract): "we improve the quantum sieving algorithms for the
+%   shortest vector problem (SVP), with a complexity of 20.2563d+o(d)
+%   instead of the previous 20.2570d+o(d)"
+% QUOTE (p. 5): "quantum random-access model (qRAM)"
+% VERIFIED: full-text (arXiv version), abstract and pp. 1-5 read
+%   2026-12-25.
+% COUNTER: scholar search '("lattice sieving" OR "lattice sieve" OR "sieving for
+%   shortest vectors" OR "heuristic sieving") AND (quantum OR complexity OR
+%   cost)' and '("learning with errors" OR "LWE" OR "shortest vector
+%   problem" OR "lattice problems") AND ("quantum algorithm" OR "quantum
+%   algorithms" OR "quantum speedup")' (session tilkry-bg-l-attacks, S1 and
+%   C1, 2026-12-25) -- no lower quantum exponent in the screened tier;
+%   ChoEtAl2024QRAM shows that such speed-ups need QRAM.
+% DATE: 2026-12-25
+@inproceedings{BCSS2023,
+  author    = {Bonnetain, Xavier and Chailloux, Andr{\'e} and
+               Schrottenloher, Andr{\'e} and Shen, Yixin},
+  title     = {Finding Many Collisions via Reusable Quantum Walks:
+               Application to Lattice Sieving},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2023},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {221--251},
+  publisher = {Springer},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-30589-4_8}
+}
+
+% === provenance: HongPeiWang2025 ===
+% CLAIM: A second 2025 paper with the same hybrid of annealing and Babai's
+%   closest-vector method claims a 90-bit RSA integer (app:anneal).
+% FOUND-VIA: scholar search '(annealing OR annealer OR "D-Wave" OR
+%   adiabatic) AND quantum AND (factoring OR factorization OR
+%   factorisation OR RSA)' -n tilkry-bg-q-anneal-v2 -l 0, 2026-12-24;
+%   returned by Scopus only; kept as qualifies-claim by the agent screen.
+% PICKED: the largest general factorisation claimed in the session, named
+%   in round 2 by a reviewer of the appendix.
+% QUOTE (Abstract): "Finally, we use quantum computing to factorize RSA
+%   integers above 80-bit for the first time on the D- Wave Advantage, and
+%   the maximum factorization of 90-bit RSA integer"
+% VERIFIED: abstract only (Scopus record in the session export,
+%   2026-12-25). The printed product 6398047085669 x 98368744743281 =
+%   629367860625666765619139989, a 90-bit number, was checked with Python.
+%   Crossref and OpenAlex do not know the DOI; volume and pages are not in
+%   the record, so the metadata are Scopus's.
+% COUNTER: session tilkry-bg-q-anneal-v2 -- no independent assessment of
+%   the claim among the kept records.
+% DATE: 2026-12-25
+@article{HongPeiWang2025,
+  author  = {Hong, Chun Lei and Pei, Zhi and Wang, Chao},
+  title   = {Research on 90-bit {RSA} Integer Factorization Based on
+             {D-Wave} Advantage Quantum Annealing Algorithm},
+  journal = {Jisuanji Xuebao (Chinese Journal of Computers)},
+  year    = {2025},
+  doi     = {10.11897/SP.J.1016.2025.01733},
+  abstract = {... Finally, we use quantum computing to factorize RSA
+              integers above 80-bit for the first time on the D- Wave
+              Advantage, and the maximum factorization of 90-bit RSA
+              integer: 629367860625666765619139989=6398047085669X98368744743281.
+              ...},
 }
