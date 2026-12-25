@@ -72,7 +72,11 @@ assignment page is in Python.
   paste it.
 - The assignment is individual work. Students may discuss, but they
   should do the work on their own: every student has their own
-  challenge. Never use another student's challenge, code or flags.
+  challenge. Never use another student's code, results or flags.
+  Students may share the computing, though: a student may give their
+  program and challenge to other students who run it on their machines
+  and give back what it found, for instance for the high score; the
+  code, the measurements and the report stay each student's own.
 
 ## When the student is stuck
 

@@ -17,9 +17,14 @@ How long does it take to find an ElGamal private key by trial and
 error? In this assignment you measure it on short keys, and then you
 estimate it for the key lengths that are recommended today.
 
-**Your challenge.** You get your challenge as a file `challenge.json`,
-attached to a comment on this assignment. It holds a ladder of ElGamal
-public keys and ciphertexts, one per *rung*. The rungs differ in the
+**Your challenge.** You get your challenge in a comment on this
+assignment, and usually also by e-mail with the file `challenge.json`
+attached. In the comment it is either attached as that file or, if
+there is no file, written in the comment itself: then copy everything
+from the first `{` to the end of the comment and save it as
+`challenge.json`. It is the same challenge either way. It holds a
+ladder of ElGamal public keys and ciphertexts, one per *rung*. The
+rungs differ in the
 key length, which for ElGamal is the length of the prime `p`, as in
 "3072-bit ElGamal": 16, 20, 24, ..., 56, 64, 80, 96, 128, 192, 256,
 384, 512, 768, 1024 and 1536 bits. Everything else is the same on
@@ -155,7 +160,12 @@ choose an alias that is not your name. Without an alias you are not
 listed.
 
 **Individual work:** You may discuss, but you should do the work on
-your own. Do not share code, challenges or flags.
+your own. Do not copy each other's code, results or flags. You may
+share the computing, though: to climb further, for instance for the
+high score, you may give your program and your challenge to other
+students who run it for you on their machines, and give you back what
+it found. The code, the measurements and the report stay your own, and
+a flag counts only for the student whose challenge it came from.
 
 **Deadline:** the deadline is recommended, not enforced. You can also
 present or submit later, at the latest in Lab Week in June.
