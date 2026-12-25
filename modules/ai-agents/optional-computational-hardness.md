@@ -25,9 +25,10 @@ has these rules for generative AI, and they apply to you:
 ## The purpose of this assignment
 
 The student gets a ladder of ElGamal challenges with short private keys
-in a large group. The student writes a program that finds the private
+in large groups. The student writes a program that finds the private
 keys by trial and error and decrypts the challenges, measures how the
-time grows with the key length, and estimates the time for the key
+time grows with the key length and how it changes with the size of the
+group, and estimates the time for the key
 lengths that a recommendation gives. Then the student runs a given
 baby-step giant-step program on the same challenges, redoes the
 estimates, and explains the difference and what it means for the
