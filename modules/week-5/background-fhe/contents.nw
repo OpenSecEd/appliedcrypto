@@ -2768,3 +2768,206 @@ These are complements more than rivals, as Chex-Mix shows.
     \end{tabular}
   \end{sidecaption}
 \end{table}
+
+\section{Questions that students may ask}
+\label{sec:questions}
+
+\leavevmode\ltnote{%
+  The questions are those that the chapter makes likely in class, the
+  awkward ones included.
+  Each answer is short and points to the section that explains it, so
+  the teacher can answer from the board and give the reading afterwards.
+  Several answers say what is not known; that is deliberate, since the
+  state of the field in December 2026 has open questions that a
+  confident answer would hide.
+}%
+The answers are written to be said in class, each with the section that
+gives the details.
+
+\paragraph{So is fully homomorphic encryption based on lattices?}
+The schemes in use are: BGV, BFV, CKKS, FHEW and TFHE, the schemes
+expected in the ISO/IEC standard, all rest on \ac{LWE} in its plain, ring or
+module form\autocite[2]{Bossuat2024}.
+Gentry's first scheme of 2009 used ideal lattices too, but also needed a
+sparse subset sum problem and circular
+security\autocite[16 and 104]{Gentry2009Thesis}, and a scheme over the
+integers followed in 2010\autocite[5]{Halevi2017}.
+In December 2026 three unrefereed preprints claimed \ac{FHE} without
+lattices, at impractical sizes, and nobody else had yet assessed
+them\autocite{GupteEtAl2026,JainLu2026,XiangEtAl2026}.
+So the answer is yes for everything that runs, and not necessarily for
+what is possible (\cref{sec:map}).
+
+\paragraph{Is FHE quantum-safe, then?}
+Not a claim to make.
+Its security is that of ring- or module-\ac{LWE}, so its quantum question
+is the quantum question for those problems, which the chapter on
+post-quantum cryptography treats.
+Since November 2026 there is a quantum algorithm that solves
+module-\ac{LWE}, and some versions of ring-\ac{LWE}, much faster than was
+thought possible when the polynomials grow; for the sizes of ML-KEM and
+ML-DSA it is far slower than the known
+attacks\autocite{Anthropic2026Lattices,CIRG2026Lattices}.
+Its unrefereed preprint places the regime of BGV in the range of its main
+theorem as the dimension grows\autocite[76--77]{Anthropic2026Lattices},
+and we found no assessment of what that means for the parameters of
+\ac{FHE}.
+Anthropic, which wrote the preprint, also makes the model that helped to
+write this chapter, so the answer gives no assessment of its own.
+A vendor's \textcquote{SwiftHE2024}{quantum resistant} is the vendor's
+word (\cref{sec:params}).
+
+\paragraph{Did Gentry's original scheme survive?}
+Not all of its relatives did.
+A simplified variant of Gentry's scheme by Smart and Vercauteren relies
+on short generators of principal ideals\autocite[2]{CDPR2016}, and for
+that problem Cramer, Ducas, Peikert and Regev confirmed in 2016 a
+quantum algorithm in polynomial time; with a classical component in place
+of the quantum one, the attack takes subexponential
+time\autocite[1]{CDPR2016}.
+The schemes in use rest on ring-\ac{LWE} instead, and of its foundation the
+same authors wrote that their algorithms \textcquote[4]{CDPR2016}{do not
+appear to affect this foundation}; the result of November 2026 is another
+matter (the previous question).
+Gentry's blueprint, bootstrapping, is what survived
+(\cref{sec:bootstrapping}).
+
+\paragraph{If levelled schemes need no circular security, why bootstrap at
+all?}
+Because a levelled scheme must know its depth in advance, and its
+parameters grow with that depth (\cref{tab:params}).
+In practice most systems do avoid bootstrapping: Xue and others observe
+that \textcquote[682]{XueEtAl2026}{most implementations operate in
+leveled mode}, and the deployed systems in Kun's list are all somewhat
+homomorphic\autocite{KunFHEProduction}.
+Bootstrapping is for computations too deep for that, or of unknown depth,
+and TFHE makes it cheap enough to do after every gate (\cref{sec:tfhe}).
+
+\paragraph{Is circular security proven, or broken?}
+Neither.
+\textcquote[66]{Peikert2016Decade}{It is unknown whether it is provably
+secure (under a standard assumption) to reveal such an encryption, but
+nor are any attacks known}.
+Schemes that are secure under \ac{LWE} but lose their key in a key cycle
+exist, but they were built for the purpose and are not schemes in
+use\autocite{KoppulaWaters2016,AlamatiPeikert2016}.
+\Cref{sec:circular} gives the whole state.
+
+\paragraph{Why does a multiplication cost so much more noise than an
+addition?}
+Because the noise terms multiply.
+Adding two ciphertexts adds their noise, but the product of two phases
+contains the product of the noises and the noise times the other message,
+so the noise grows by a factor and not by a term.
+Key switching and modulus switching keep the growth down to a fixed number
+of bits per level (\cref{sec:noise}).
+
+\paragraph{No FHE scheme is IND-CCA2 secure. Is FHE insecure?}
+It is malleable by design, so it cannot be: an attacker who may ask to
+decrypt anything but the challenge simply computes on the challenge and
+asks for the result.
+\ac{IND-CPA} has therefore \textcquote[8]{Bossuat2024}{historically been
+the standard security} notion for \ac{FHE}, and a system must make sure that
+nobody can use the key holder as a decryption oracle (\cref{sec:cca}).
+For CKKS even that is not enough, which is the next question.
+
+\paragraph{Why does CKKS leak the key, and BGV not?}
+A CKKS decryption returns the message with its noise, and the noise is a
+linear function of the key; enough published decryptions give the key by
+linear algebra, as Li and Micciancio showed in
+2021\autocite{LiMicciancio2021}.
+BGV and BFV remove the noise when they decrypt, but their implementations
+fail to decrypt with a small probability, and in 2024 two groups showed
+that failures leak the key too\autocite{CheonEtAl2024,ChecriEtAl2024}.
+The defence is not to publish decryptions, or to add flooding noise sized
+for the number of them (\cref{sec:ckks}).
+
+\paragraph{How much slower than computing in the clear is it?}
+It depends on the task, so the honest answer is a dated measurement.
+In 2026, on one thread of an AMD Threadripper processor, a bootstrapped gate of
+TFHE took around 10 to 20 milliseconds, and the shortest paths in a graph
+of 128 nodes took more than an hour with TFHE\autocite[682 and
+688]{XueEtAl2026}.
+Levelled computation with slots is much cheaper per number, which is why
+deployed systems use it (\cref{sec:practice}).
+
+\paragraph{Does anyone use it?}
+Yes, but in its somewhat homomorphic form.
+Apple's caller identification in iOS~18 and its visual search for photos
+use BFV, and Microsoft's password checker in Edge used BFV as well; Kun's
+list of production systems, last edited in December 2026, marks all of
+them as somewhat homomorphic, without
+bootstrapping\autocite{SwiftHE2024,AppleHE2024,KunFHEProduction}.
+
+\paragraph{Which scheme should I use?}
+It depends on the data and the circuit.
+Many integers at once and low depth: BGV or BFV; real numbers: CKKS;
+bit operations, non-linear functions and deep circuits: TFHE, as Marcolla and
+others sum it up\autocite[18]{Marcolla2022}.
+\Cref{tab:families} has the comparison, and \cref{sec:practice} the
+dated costs.
+
+\paragraph{How do I know the server computed the right thing?}
+You do not.
+\ac{FHE} gives confidentiality and no integrity: a cheating server returns
+a ciphertext of the same form, which decrypts to a wrong but plausible
+result (\cref{ex:cheat}).
+Checking the computation is verifiable computation, a separate
+problem\autocite[41]{Halevi2017}.
+
+\paragraph{Why not use trusted hardware or secure multiparty computation
+instead?}
+They trust different parties.
+Trusted hardware trusts the processor that enforces the
+enclave\autocite[870]{BonehShoup2023}, multiparty computation trusts that
+not too many parties collude\autocite[998]{BonehShoup2023}, and \ac{FHE}
+trusts only the key holder with the data, but nobody with the result.
+Systems combine them (\cref{tab:compare}).
+
+\paragraph{Why is the ring so much larger than in ML-KEM?}
+ML-KEM fixes the degree at $n = 256$\autocite{Anthropic2026Lattices},
+and it computes nothing on its ciphertexts.
+In \ac{FHE} the modulus must hold the whole depth of the circuit, and a
+larger modulus needs a larger dimension for the same security, so the
+degree is $2^{13}$ to $2^{17}$ (\cref{tab:params}).
+
+\paragraph{Can data from several owners be combined?}
+Not under basic \ac{FHE}, where all inputs must be under one
+key\autocite[3]{Halevi2017}.
+Multikey schemes compute on data under several keys, and decrypting the
+result then needs all the owners to cooperate; the constructions that
+Halevi describes in 2017 bound the number of parties or need a common
+reference string\autocite[41]{Halevi2017} (\cref{sec:limits}).
+
+\paragraph{What do we not know?}
+Four things that matter for a lecture.
+Whether circular security can be proved, or broken, for the schemes in use
+(\cref{sec:circular}).
+Whether the December 2026 preprints on \ac{FHE} without lattices are right
+(\cref{sec:map}).
+What the quantum algorithm of November 2026 means for the parameters of
+\ac{FHE} (\cref{sec:params}).
+And, more prosaically, where the ISO/IEC standard stood in December 2026,
+which we could not check (\cref{sec:practice}).
+
+
+\section{Further reading}
+\label{sec:reading}
+
+Halevi's tutorial chapter of 2017 gives the definitions, the theorems
+with their hypotheses, and the history, and is the place to check a
+definition\autocite{Halevi2017}.
+Peikert's survey of 2016 covers the second and third generations, from key
+switching to GSW and bootstrapping, in six pages of its section on
+\ac{FHE}\autocite[63--68]{Peikert2016Decade}.
+The survey by Marcolla and others of 2022 covers all four generations
+with CKKS, and compares them by task\autocite{Marcolla2022}.
+For parameters and security notions as the standardisation community
+sees them in 2024, read the guidelines of Bossuat and
+others\autocite{Bossuat2024}.
+The first chapter of Gentry's thesis explains the construction informally:
+bootstrapping, the choice of ideal lattices and
+squashing\autocite[1--26]{Gentry2009Thesis}.
+And for the leak of \cref{sec:ckks}, the paper by Li and Micciancio is
+the primary source; we read only its abstract, since the publisher did
+not answer\autocite{LiMicciancio2021}.
