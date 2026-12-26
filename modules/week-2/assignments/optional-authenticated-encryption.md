@@ -14,11 +14,39 @@ modules:
 - module: '^Week 2 \('
   position: 14
 ---
-Use a crypto library for authenticated encryption with AES-GCM: find out
-what it protects you against and what it doesn't, what a reused nonce
-costs, and how AES-GCM-SIV ([RFC
-8452](https://www.rfc-editor.org/rfc/rfc8452)) differs. Then choose
+*Summary:*
+In this lab you use a crypto library for authenticated encryption with
+AES-GCM. You find out what it protects you against and what it doesn't,
+what a reused nonce costs, and how AES-GCM-SIV differs. Then you choose
 nonces for a real system with the NIST standard.
+
+*Intended learning outcomes:*
+After this lab, you should be able
+
+- to use a library's authenticated encryption correctly, with the help
+  of its documentation;
+- to explain which changes to the traffic AES-GCM detects and which it
+  doesn't, and what the application can do about the rest;
+- to explain what a reused nonce costs in AES-GCM and in AES-GCM-SIV;
+- to choose a mode and a way to construct nonces for a given system, and
+  to justify the choice from the standards.
+
+*Prerequisites:*
+Cryptopals sets 1--3: AES in ECB mode (set 1, challenge 7), CBC mode and
+padding (set 2, challenges 9 and 10), and CTR mode and what a reused
+nonce does to it (set 3, challenges 18--20). Do those sets too, if you
+haven't.
+
+*Reading:*
+Before you start, the documentation of your library's authenticated
+encryption, for instance that of
+[pyca/cryptography](https://cryptography.io/en/latest/hazmat/primitives/aead/).
+For task 3, and not before you have done tasks 1 and 2:
+
+- [NIST SP 800-38D](https://doi.org/10.6028/NIST.SP.800-38D), sections 8
+  and 9.1, and appendix A;
+- [RFC 8452](https://www.rfc-editor.org/rfc/rfc8452) (AES-GCM-SIV),
+  section 9.
 
 **Predict first.** Before each run, write down what you expect to see.
 Then run it, and explain every difference between your prediction and
@@ -27,18 +55,11 @@ the result. A wrong prediction is fine; the explanation is what counts.
 **Individual work.** You may discuss the lab with others, but do the
 work on your own.
 
-**Before you start.** This lab builds on Cryptopals sets 1--3: AES in ECB
-mode (set 1, challenge 7), CBC mode and padding (set 2, challenges 9 and
-10), and CTR mode and what a reused nonce does to it (set 3, challenges
-18--20). Do those sets too, if you haven't: each gives 0.5 points of its
-own.
-
 ## Library calls you may use
 
 Use a maintained library for AES-GCM and AES-GCM-SIV. Do not implement
 a mode yourself. Any programming language is fine; the examples here are
-in Python, with [pyca/cryptography](https://cryptography.io/), version 42
-or later:
+in Python, with pyca/cryptography, version 42 or later:
 
 - `AESGCM(key)` and `AESGCMSIV(key)`, with `encrypt` and `decrypt`;
 - `os.urandom` for keys and nonces.
@@ -125,15 +146,18 @@ prediction and result that one line can't. Then your answers to task 3.
 Add your code, in the pdf or as a zip file. During the presentation you
 should be able to run your code, since the TA may ask you to.
 
-**To pass (0.5 points):** all tasks done, with the predictions written
+**To pass:** all tasks done, with the predictions written
 before the runs, and you can run your code and explain each result
 correctly when you present it to a TA, in a lab session or in a
 presentation slot booked in the Canvas calendar.
 
-You get points for both this lab and the Cryptopals sets. Where a task
-touches a challenge, it builds on it: task 2 uses the effect of a reused
-nonce from set 3 only as the baseline for GCM-SIV, and in task 3(c) you
-read about the attack that set 8 has you implement (challenge 63).
+Where a task touches a Cryptopals challenge, it builds on it: task 2 uses
+the effect of a reused nonce from set 3 only as the baseline for GCM-SIV,
+and in task 3(c) you read about the attack that set 8 has you implement
+(challenge 63).
+
+**Points:** this lab gives 0.5 points, and each Cryptopals set gives 0.5
+points of its own. You get points for both.
 
 **Deadline:** the deadline is recommended, not enforced. You can also
 present or submit later, at the latest in Lab Week in June.
