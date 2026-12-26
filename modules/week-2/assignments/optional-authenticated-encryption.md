@@ -14,22 +14,22 @@ modules:
 - module: '^Week 2 \('
   position: 14
 ---
-*Summary:*
+*Overview:*
 In this lab you use a crypto library for authenticated encryption with
 AES-GCM. You find out what it protects you against and what it doesn't,
 what a reused nonce costs, and how AES-GCM-SIV differs. Then you choose
 nonces for a real system with the NIST standard.
 
-*Intended learning outcomes:*
-After this lab, you should be able
+*Learning objectives:*
+After this lab, you should be able to:
 
-- to use a library's authenticated encryption correctly, with the help
-  of its documentation;
-- to explain which changes to the traffic AES-GCM detects and which it
-  doesn't, and what the application can do about the rest;
-- to explain what a reused nonce costs in AES-GCM and in AES-GCM-SIV;
-- to choose a mode and a way to construct nonces for a given system, and
-  to justify the choice from the standards.
+- use a library's authenticated encryption correctly, with the help of its
+  documentation;
+- explain which changes to the traffic AES-GCM detects and which it doesn't,
+  and what the application can do about the rest;
+- explain what a reused nonce costs in AES-GCM and in AES-GCM-SIV;
+- choose a mode and a way to construct nonces for a given system, and
+  justify the choice from the standards.
 
 *Prerequisites:*
 Cryptopals sets 1--3: AES in ECB mode (set 1, challenge 7), CBC mode and
