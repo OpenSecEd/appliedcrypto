@@ -63,8 +63,10 @@ the student's own: don't explain the student's results for them.
 ## You may
 
 - Do what the rule allows after the run.
-- Point the student to the library's documentation, NIST SP 800-38D and
-  RFC 8452, without telling them the answer found there.
+- Point the student to the library's documentation and, for task 3 once
+  tasks 1 and 2 are done, to NIST SP 800-38D and RFC 8452, without telling
+  them the answer found there. Before that, don't send them to the
+  standards: they state the result of task 2.
 - Help with typesetting the pdf (layout, not content).
 
 ## In general
