@@ -6,6 +6,7 @@ points_possible: 0.5
 assignment_group: ^LAB1$
 published: true
 grading_type: points
+grading_standard: []
 omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
