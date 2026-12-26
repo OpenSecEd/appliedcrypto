@@ -81,12 +81,20 @@ they are.
      is one more than the one before.
 
    As the attacker, do each of the following against each receiver:
-   (a) flip a bit of the ciphertext of packet 1; (b) change its header to
-   `to:bob;seq:9`; (c) put the header of packet 2 on packet 1; (d) cut
-   off the last byte of packet 1; (e) change its nonce; (f) send packet 1
-   twice; (g) send packet 2 before packet 1; (h) drop packet 2; (i) drop
-   packet 3. Record what each receiver accepts and reads. Which of
-   (a)--(i) does each receiver detect, and why?
+
+   (a) flip a bit of the ciphertext of packet 1;
+   (b) change the header of packet 1 to `to:bob;seq:9`;
+   (c) put the header of packet 2 on packet 1;
+   (d) cut off the last byte of packet 1;
+   (e) change the nonce of packet 1;
+   (f) send packet 1 twice;
+   (g) send packet 2 before packet 1;
+   (h) drop packet 2;
+   (i) drop packet 3.
+
+   Record what each receiver accepts and reads. Which of (a)--(i) does
+   each receiver detect, and why?
+
 2. **Nonce reuse: GCM against GCM-SIV.** In each of the two modes,
    encrypt M1 and M2 with the same nonce. Compare the XOR of the two
    ciphertexts with M1 XOR M2. What can you learn about M2 from the
@@ -96,14 +104,17 @@ they are.
    one message per second. Use [NIST SP
    800-38D](https://doi.org/10.6028/NIST.SP.800-38D), sections 8 and 9.1,
    and appendix A, and [RFC 8452](https://www.rfc-editor.org/rfc/rfc8452),
-   section 9. (a) With random 96-bit nonces, after how long do you reach
-   the limit in section 8.3, and what must you do then? (b) With the
-   deterministic construction, what goes in the fixed field and the
-   invocation field, and what must a sensor keep when it loses power?
+   section 9. Answer each question in a few sentences.
+
+   (a) With random 96-bit nonces, after how long do you reach the limit
+       in section 8.3, and what must you do then?
+   (b) With the deterministic construction, what goes in the fixed field
+       and the invocation field, and what must a sensor keep when it
+       loses power?
    (c) What more than what you saw in task 2 does a reused nonce cost in
-   GCM? (d) A colleague says: "Let's use AES-GCM-SIV with a fixed nonce,
-   then we need no counter." What do you answer? Answer each in a few
-   sentences.
+       GCM?
+   (d) A colleague says: "Let's use AES-GCM-SIV with a fixed nonce, then
+       we need no counter." What do you answer?
 
 ## What to upload
 
