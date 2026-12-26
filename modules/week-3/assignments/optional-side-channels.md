@@ -6,11 +6,46 @@ points_possible: 2
 assignment_group: ^LAB1$
 published: true
 grading_type: points
-grading_standard: ^Numbers\ for\ letters$
+grading_standard: []
 omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
 automatic_peer_reviews: false
+rubric:
+- description: Implementation
+  long_description: Quality of implementation
+  ratings:
+  - description: Good
+    long_description: Good implementation of at least one chosen
+      countermeasure.
+    points: 1
+  - description: Reasonable
+    long_description: Reasonable implementation of at least one chosen
+      countermeasure.
+    points: 0.5
+  - description: Not sufficient
+    long_description: None of the implemented countermeasures have a good
+      enough implementation.
+    points: 0
+- description: Reasoning
+  long_description: Quality of reasoning
+  ratings:
+  - description: 'Correct, nuanced, explicit'
+    long_description: Correct, nuanced reasoning for motivating correctness of
+      the chosen countermeasure(s) and making explicit any assumptions on the
+      runtime, compiler, hardware, etc. that made your countermeasure secure.
+    points: 1
+  - description: 'Mostly correct, basic reasoning, explicit'
+    long_description: Mostly correct, basic reasoning for motivating
+      correctness of the chosen countermeasure(s) and making explicit any
+      assumptions on the runtime, compiler, hardware, etc. that made your
+      countermeasure secure.
+    points: 0.5
+  - description: Not sufficient
+    long_description: None of the implemented countermeasures have a good
+      enough implementation.
+    points: 0
+use_rubric_for_grading: true
 modules:
 - module: '^Week 3 \('
   position: 6

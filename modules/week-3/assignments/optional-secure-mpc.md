@@ -6,11 +6,47 @@ points_possible: 2
 assignment_group: ^LAB1$
 published: true
 grading_type: points
-grading_standard: ^Numbers\ for\ letters$
+grading_standard: []
 omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
 automatic_peer_reviews: false
+rubric:
+- description: Part 1
+  long_description: Single gate
+  ratings:
+  - description: Good
+    long_description: "Correct and secure implementation of the gate\nCorrect
+      report"
+    points: 0.5
+  - description: Not sufficient
+    long_description: Wrong implementation of the gate
+    points: 0
+- description: Part 2
+  long_description: Implementation
+  ratings:
+  - description: Good
+    long_description: Correct, efficient, and secure implementation of the
+      circuit w.r.t. the variant chosen
+    points: 1
+  - description: Reasonable
+    long_description: Correct implementation of the circuit
+    points: 0.5
+  - description: Not sufficient
+    long_description: Wrong implementation of the circuit
+    points: 0
+- description: Part 2 Report
+  ratings:
+  - description: 'Correct, nuanced, explicit'
+    long_description: "Correct, nuanced reasoning for motivating which
+      information is declassified and performance benefits of version
+      B\nUsage of realistic examples"
+    points: 0.5
+  - description: Not sufficient
+    long_description: "Implementation choices and declassification are not \
+      \ motivated."
+    points: 0
+use_rubric_for_grading: true
 modules:
 - module: '^Week 3 \('
   position: 11
