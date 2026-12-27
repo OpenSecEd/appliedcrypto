@@ -665,3 +665,66 @@ DOI = {10.3390/educsci14080882}
   url         = {https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile},
   urldate     = {2026-12-23},
 }
+
+% === provenance: Giacon2018 ===
+% CLAIM: Key encapsulation mechanisms can be combined so that the result is secure as long
+%   as one of them is.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: scholar search '("hybrid key exchange" OR "hybrid KEM" OR "KEM combiner" OR
+%   "KEM combiners" OR "hybrid signature" OR "hybrid signatures" OR "composite signatures")
+%   AND ("post-quantum" OR "quantum-safe")' -p openalex -p scopus -p arxiv -p iacr -p s2
+%   -p wos (session tilkry-pq-confidence)
+% PICKED: the refereed work that introduced the notion.
+% QUOTE (abstract): "yield a new KEM that is (CCA) secure as long as at least one of the
+%   ingredient KEMs is"
+% QUOTE (Sec. 1, on K = H(k1, ..., kn, c1, ..., cn), H a random oracle): 
+%   "On the one hand these constructions are secure, as we prove"
+% VERIFIED: full-text; abstract and introduction read, proofs not checked.
+% COUNTER: see SP800227
+% DATE: 2026-12-23
+@inproceedings{Giacon2018,
+  author    = {Giacon, Federico and Heuer, Felix and Poettering, Bertram},
+  title     = {{KEM} Combiners},
+  booktitle = {Public-Key Cryptography -- {PKC} 2018},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {10769},
+  pages     = {190--218},
+  year      = {2018},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-76578-5_7},
+}
+
+% === provenance: SP800227 ===
+% CLAIM: KDF(K1, K2) alone doesn't preserve security against chosen ciphertexts;
+%   with the ciphertexts as input too, it does.
+% FOUND-VIA: known item, NIST's recommendation for key encapsulation, which
+%   FIPS203 points to; read at nvlpubs.nist.gov
+% PICKED: the standards body's own guidance on how to combine two secrets.
+% QUOTE (section 4.6.3): "that only uses the two shared secret keys K1 (of Π1 ) and
+%   K2 (of Π2 ) does not preserve IND-CCA security, regardless of the properties of
+%   the KDF."
+% QUOTE (section 4.6.3, on composite schemes): "Implementers and users should be aware of the potential
+%   challenges in implementing and deploying composite schemes."
+% VERIFIED: full-text (section 4.6). The positive half is proved in Giacon2018.
+% COUNTER: scholar search '("KEM combiner" OR "KEM combiners" OR "hybrid KEM" OR
+%   "hybrid KEMs" OR "hybrid key encapsulation" OR "hybrid key exchange") AND
+%   (insecure OR attack OR attacks OR "chosen ciphertext" OR "chosen-ciphertext" OR
+%   "IND-CCA" OR binding OR "re-encapsulation")' -l 0 --in title-abstract -p openalex
+%   -p scopus -p wos -p s2 -p arxiv -p iacr -p ieee (session tilkry-kem-combiners,
+%   142 works, screened by title) -- none refutes; qualified: ML-KEM's own ciphertext
+%   can be left out, since ML-KEM has an extra property ("The Best of Both KEMs",
+%   doi:10.1007/978-3-032-32560-0_2, and X-Wing, doi:10.62056/a3qj89n4e, read as an
+%   abstract). Therefore "in general" in the text.
+% DATE: 2026-12-27
+@techreport{SP800227,
+  author       = {Alagic, Gorjan and Barker, Elaine and Chen, Lily and Moody,
+                  Dustin and Robinson, Angela and Silberg, Hamilton and Waller,
+                  Noah},
+  title        = {Recommendations for Key-Encapsulation Mechanisms},
+  type         = {Special Publication},
+  number       = {800-227},
+  institution  = {National Institute of Standards and Technology},
+  year         = {2025},
+  doi          = {10.6028/NIST.SP.800-227},
+}
