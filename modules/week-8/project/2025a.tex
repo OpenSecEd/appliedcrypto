@@ -1173,11 +1173,14 @@ algorithm~\autocite{Shor1997}.
 
 Several approaches exist:
 \begin{description}
-  \item[Hybrid encryption] Use both a classical algorithm (RSA/ECDH) and a
+  \item[Hybrid key encapsulation] Use both a classical algorithm (RSA/ECDH) and a
     post-quantum algorithm (such as ML-KEM, formerly
     Kyber~\autocite{FIPS203}) for key encapsulation.
-    The session key is derived from both, so an attacker must break both 
-    algorithms.
+    The key that protects the session key is derived from both, so an attacker
+    must break both algorithms.
+    (This is another meaning of \enquote{hybrid} than in
+    \cref{AsymmetricEncryption}, where we combined asymmetric and symmetric
+    encryption.)
   \item[Symmetric keys] Grover's algorithm needs only about \(2^{128}\)
     evaluations of AES to find a 256-bit key~\autocite{Grover1996}, but only 
     if they are done one after another~\autocite{NISTPQCFAQ}.
@@ -1195,16 +1198,60 @@ Several approaches exist:
 \end{description}
 
 For a system being deployed today with a 30-year evidence retention 
-requirement, hybrid encryption is prudent.
-The envelope encryption (\cref{AsymmetricEncryption}) can be modified to 
-encrypt the session key under both \(\PKR\) (classical) and a post-quantum 
-public key.
+requirement, hybrid key encapsulation is prudent.
+We can modify the envelope encryption (\cref{AsymmetricEncryption}).
+
+\ltnote{%
+  Variation pattern: contrast.
+  What varies: how the two algorithms are used, together in one key derivation
+  or one at a time.
+  What stays invariant: the two algorithms, the video and its session key.
+  Students should discern that using two algorithms isn't enough: how they are
+  combined decides whether an attacker must break both or only one.
+}
+
+\begin{exercise}
+  The reviewers now have two public keys: \(\PKR\) for the classical algorithm
+  and another one for ML-KEM\@.
+  Why shouldn't the camera simply encrypt the session key \(\Kn\) twice, once
+  under each public key?
+\end{exercise}
+
+Because breaking either algorithm would then reveal \(\Kn\).
+An attacker who has recorded both ciphertexts needs to break only \emph{one} of
+the algorithms, so a quantum computer that breaks the classical one is enough.
+That is worse than using ML-KEM alone.
+
+Instead, the camera makes one secret per algorithm and encrypts \(\Kn\) under a
+key that depends on both.
+For each session:
+\begin{enumerate}
+  \item It chooses a new random \(k_1\) and encrypts it under the classical key:
+    \(e_1 = \AsymEnc[\PKR, k_1]\).
+  \item It runs ML-KEM with the reviewers' other public key, which gives a new
+    secret \(k_2\) and a ciphertext \(e_2\).
+  \item It derives a key from both secrets,
+    \[
+      k' = \KDF[k_1, k_2, e_1, e_2],
+    \]
+    and sends \(e_1\), \(e_2\) and \(\Enc[k', \Kn]\) in place of \(\Cn\).
+\end{enumerate}
+The reviewers recover \(k_1\) and \(k_2\) with their two private keys, derive
+the same \(k'\) and decrypt \(\Kn\).
+An attacker who lacks one of the secrets can't derive \(k'\), so now both
+algorithms must be broken~\autocite{Giacon2018}.
+The ciphertexts are part of the input since the two secrets alone aren't, in
+general, enough against an attacker who can have chosen ciphertexts
+decrypted~\autocite[Section~4.6.3]{SP800227}.
+
+We can still encrypt the same \(\Kn\) to several recipients, with one envelope
+each, as long as every envelope requires both algorithms to be broken.
 
 \subsection{Consequences of the design}
 
 \begin{description}
-  \item[Future-proofing] Hybrid encryption protects against harvest-now, 
-    decrypt-later attacks.
+  \item[Future-proofing] Hybrid key encapsulation protects against
+    harvest-now, decrypt-later attacks.
   \item[Increased complexity] Supporting multiple algorithms requires more 
     code, more key management, and careful implementation.
   \item[Performance impact] Post-quantum algorithms generally have larger keys 
