@@ -1,6 +1,6 @@
 ---
 name: INL1Oral
-regex: ^408750$
+regex: ^INL1Oral$
 due_at: '2027-03-12T16:00:00Z'
 points_possible: 1.0
 assignment_group: ^INL1$

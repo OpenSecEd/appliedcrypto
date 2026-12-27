@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 5: Pseudorandom Bits and Sequences'
-regex: ^408744$
+regex: ^HAC\ Ch\ 5:\ Pseudorandom\ Bits\ and\ Sequences$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

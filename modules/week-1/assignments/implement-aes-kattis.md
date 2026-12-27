@@ -1,6 +1,6 @@
 ---
 name: 'Mandatory: Implement AES (Kattis Problem)'
-regex: ^408767$
+regex: ^Mandatory:\ Implement\ AES\ \(Kattis\ Problem\)$
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 1.0
 assignment_group: ^LAB1$

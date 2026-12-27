@@ -1,6 +1,6 @@
 ---
 name: 'Stealing Keys from PCs using a Radio: Cheap Electromagnetic Attacks on Windowed Exponentiation'
-regex: ^408773$
+regex: ^Stealing\ Keys\ from\ PCs\ using\ a\ Radio:\ Cheap\ Electromagnetic\ Attacks\ on\ Windowed\ Exponentiation$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

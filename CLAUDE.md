@@ -85,6 +85,42 @@ modules/
 - `didactic/` - Pedagogical LaTeX package (variation theory support)
 - `bibsp/` - Bibliography styling
 - `beamer-didactic/` - Beamer presentation theme
+- `ta/` - **Private**: literate lab sources with solutions and the TA guide
+  (see Lab Sources below); not fetched by default
+
+## Lab Sources
+
+New labs are written as literate sources in the private repository
+`OpenSecEd/appliedcrypto-ta`, the submodule `ta/`. It holds solutions, so
+nothing from it may be copied here by hand, quoted in a commit message or
+described in a pull request. For each such lab, this repository has
+
+- a link, `modules/week-N/lab-<lab>`, to the lab's directory in `ta/`;
+- the lab's name in `LABS` in that week's `Makefile`;
+- generated, committed copies: `assignments/optional-<lab>.md`,
+  `modules/ai-agents/optional-<lab>.md` and the lab's data, if any. Each has a
+  line saying that it is generated (JSON files and word lists can't have one).
+  **Never edit a copy**: edit the source.
+
+The submodule has `update = none` in `.gitmodules`, so that the usual
+`git submodule update` works for those without access. With access, turn it
+on once per clone, and it then follows the others:
+
+```bash
+git submodule init ta
+git config submodule.ta.update checkout
+git submodule update ta
+```
+
+To change a lab:
+
+```bash
+# 1. Edit modules/week-N/lab-<lab>/<lab>.nw, commit it in ta/ and push that
+#    first; otherwise nobody else can fetch the commit used here.
+# 2. Generate the copies, and check that they match the sources:
+cd modules/week-N && make labs && make check-labs
+# 3. Commit the copies together with ta/ here.
+```
 
 ## Canvas LMS Integration
 
@@ -103,6 +139,14 @@ MODULE_RE ?= Week 1          # Regex pattern for module matching
 - `.html` - Canvas page content (pushed to Pages)
 - `assignments/*.md` - Assignment descriptions (pushed to Assignments)
 - `INL1Quiz-*.json` - Quiz definitions with questions (pushed to Quizzes)
+
+**Match by name, never by Canvas id.** The `regex:` in a page's or
+assignment's front matter is `^` plus the escaped title (Python
+`re.escape`) plus `$`, e.g. `^Optional:\ Cryptopals\ set\ 1$`. Canvas ids
+change when the material is copied to the next course round, so a file
+that matches on an id stops working there. To rename an item, push once
+with the old title in `regex:` and the new one in `name:`/`title:`, then
+change `regex:`.
 
 **Typical Workflow**:
 ```bash

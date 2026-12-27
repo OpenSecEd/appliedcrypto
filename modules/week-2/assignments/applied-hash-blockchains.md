@@ -1,6 +1,6 @@
 ---
 name: 'Applied hash functions: Blockchains'
-regex: ^408734$
+regex: ^Applied\ hash\ functions:\ Blockchains$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

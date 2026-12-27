@@ -1,6 +1,6 @@
 ---
 name: INL1Written Peer Review
-regex: ^408759$
+regex: ^INL1Written\ Peer\ Review$
 due_at: '2027-02-26T18:00:00Z'
 points_possible: 100.0
 assignment_group: ^INL1$

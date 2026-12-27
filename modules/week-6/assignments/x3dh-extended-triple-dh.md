@@ -1,6 +1,6 @@
 ---
 name: 'X3DH: Extended Triple Diffie-Hellman'
-regex: ^408778$
+regex: ^X3DH:\ Extended\ Triple\ Diffie\-Hellman$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

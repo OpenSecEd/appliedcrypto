@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 6: Stream Ciphers'
-regex: ^408745$
+regex: ^HAC\ Ch\ 6:\ Stream\ Ciphers$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

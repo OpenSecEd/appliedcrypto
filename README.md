@@ -30,6 +30,9 @@ $ git submodule update --recursive --init
 ```
 Then you can go into the directory of the desired document and run `make`.
 
+The submodule `ta` is private, since it holds solutions. The command above skips 
+it, and nothing here needs it: the instructions generated from it are committed. 
+
 
 ## Contributing
 

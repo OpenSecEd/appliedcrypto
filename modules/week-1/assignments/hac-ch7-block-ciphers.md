@@ -1,6 +1,6 @@
 ---
 name: 'HAC Ch 7: Block Ciphers'
-regex: ^408746$
+regex: ^HAC\ Ch\ 7:\ Block\ Ciphers$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

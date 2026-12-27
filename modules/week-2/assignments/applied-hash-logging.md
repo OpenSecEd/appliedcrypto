@@ -1,6 +1,6 @@
 ---
 name: 'Applied hash functions: Logging'
-regex: ^408735$
+regex: ^Applied\ hash\ functions:\ Logging$
 points_possible: 100.0
 assignment_group: ^Reading$
 published: true

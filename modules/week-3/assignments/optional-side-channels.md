@@ -1,6 +1,6 @@
 ---
 name: 'Optional: Side channels (C, B, A)'
-regex: ^408770$
+regex: ^Optional:\ Side\ channels\ \(C,\ B,\ A\)$
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 2
 assignment_group: ^LAB1$

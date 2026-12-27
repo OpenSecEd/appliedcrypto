@@ -1,6 +1,6 @@
 ---
 name: MANDATORY Preparation for impact considerations seminar
-regex: ^408761$
+regex: ^MANDATORY\ Preparation\ for\ impact\ considerations\ seminar$
 due_at: '2027-02-02T18:00:00Z'
 points_possible: 1.0
 assignment_group: ^Mandatory\ prep$

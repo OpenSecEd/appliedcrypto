@@ -1,6 +1,6 @@
 ---
 name: INL1Written Final
-regex: ^408758$
+regex: ^INL1Written\ Final$
 due_at: '2027-03-05T18:00:00Z'
 points_possible: 25.0
 assignment_group: ^INL1$
