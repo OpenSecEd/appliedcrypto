@@ -100,3 +100,375 @@
   year         = {1988},
   url          = {https://web.mit.edu/kerberos/dialogue.html},
 }
+
+% === provenance: RFC5869 ===
+% CLAIM: The value g^{xy} of a Diffie-Hellman exchange isn't a uniformly random
+%   string of bits; HKDF turns it into a key.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc5869.txt
+% PICKED: the specification of HKDF, co-written by its designer, which says it
+%   about g^{xy} itself.
+% QUOTE (section 3.3): "using the Diffie-Hellman value g^{xy} itself (which is NOT
+%   a uniformly random or pseudorandom string) as the key PRK for HMAC."
+% QUOTE (section 2.1): "the input keying material is not necessarily
+%   distributed uniformly, and the attacker may have some partial
+%   knowledge about it (for example, a Diffie-Hellman value computed by a
+%   key exchange protocol)"
+% VERIFIED: full-text (sections 1 to 3). The example with p = 23 was computed: over
+%   all 0 < x, y < 11 each of the ten values comes 10 times in 100, and 20 of the
+%   100 begin with the bit 1.
+% COUNTER: scholar search '("Diffie-Hellman") AND (truncation OR truncated OR
+%   "most significant bits" OR "least significant bits" OR "without key
+%   derivation" OR "statistically close" OR "indistinguishable from random" OR
+%   "hard-core")' -l 0 --in title-abstract -p openalex -p scopus -p wos -p s2 -p
+%   arxiv -p iacr -p ieee (session tilkry-dh-kdf; support query '("Diffie-Hellman")
+%   AND ("key derivation" OR "randomness extraction" OR "randomness extractor" OR
+%   "entropy smoothing" OR "deriving keys")') -- none refutes; it is qualified by
+%   work showing that the least significant bits can do in suitable groups, see
+%   Chevalier2009. Only titles screened, and the found abstract read.
+% DATE: 2026-12-27
+@techreport{RFC5869,
+  author       = {Krawczyk, Hugo and Eronen, Pasi},
+  title        = {{HMAC}-based Extract-and-Expand Key Derivation Function ({HKDF})},
+  type         = {RFC},
+  number       = {5869},
+  institution  = {Internet Engineering Task Force},
+  year         = {2010},
+  url          = {https://www.rfc-editor.org/rfc/rfc5869},
+}
+
+% === provenance: Chevalier2009 ===
+% CLAIM: In suitable groups the least significant bits of a Diffie-Hellman value
+%   look random, so cutting out bits doesn't always fail.
+% FOUND-VIA: scholar search, both queries of RFC5869 (session tilkry-dh-kdf)
+% PICKED: the refereed work that says it of a subgroup of Z_p^*, as in the lecture.
+% QUOTE (abstract): "the least significant bits of a random element in G"
+% QUOTE (abstract, end of the same sentence): "are indistinguishable from a uniform bit-string."
+% VERIFIED: abstract, read in the full version at HAL (inria-00419148); the
+%   conditions on the size of G are in the paper and not stated here.
+% COUNTER: see RFC5869
+% DATE: 2026-12-27
+@inproceedings{Chevalier2009,
+  author       = {Chevalier, C{\'e}line and Fouque, Pierre-Alain and Pointcheval,
+                  David and Zimmer, S{\'e}bastien},
+  title        = {Optimal Randomness Extraction from a {Diffie-Hellman} Element},
+  booktitle    = {Advances in Cryptology -- {EUROCRYPT} 2009},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {5479},
+  pages        = {572--589},
+  publisher    = {Springer},
+  year         = {2009},
+  doi          = {10.1007/978-3-642-01001-9_33},
+}
+
+% === provenance: RFC9846 ===
+% CLAIM: TLS 1.3 writes g^{xy} as a binary number, padded with zeros to the size
+%   of the prime, before keys are derived from it.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc9846.txt
+% PICKED: a standard that states the conversion for exactly this kind of group;
+%   it replaced RFC 8446 in July 2026, which has the same text.
+% QUOTE (section 7.4.1): "The negotiated key (Z) is converted to a
+%   byte string by encoding in big-endian form and left-padded with zeros
+%   up to the size of the prime."
+% VERIFIED: full-text (section 7.4).
+% COUNTER: none found, searched: rfc-editor.org's record of RFC 8446 and 9846 for
+%   later versions -- 9846 is current; its note says that earlier versions of TLS
+%   removed the leading zeros.
+% DATE: 2026-12-27
+@techreport{RFC9846,
+  author       = {Rescorla, Eric},
+  title        = {The Transport Layer Security ({TLS}) Protocol Version 1.3},
+  type         = {RFC},
+  number       = {9846},
+  institution  = {Internet Engineering Task Force},
+  year         = {2026},
+  url          = {https://www.rfc-editor.org/rfc/rfc9846},
+}
+
+% === provenance: SP800227 ===
+% CLAIM: KDF(K1, K2) alone doesn't preserve security against chosen ciphertexts;
+%   with the ciphertexts as input too, it does.
+% FOUND-VIA: known item, NIST's recommendation for key encapsulation, which
+%   FIPS203 points to; read at nvlpubs.nist.gov
+% PICKED: the standards body's own guidance on how to combine two secrets.
+% QUOTE (section 4.6.3): "that only uses the two shared secret keys K1 (of Π1 ) and
+%   K2 (of Π2 ) does not preserve IND-CCA security, regardless of the properties of
+%   the KDF."
+% QUOTE (section 4.6.3, on composite schemes): "Implementers and users should be aware of the potential
+%   challenges in implementing and deploying composite schemes."
+% VERIFIED: full-text (section 4.6). The positive half is proved in Giacon2018.
+% COUNTER: scholar search '("KEM combiner" OR "KEM combiners" OR "hybrid KEM" OR
+%   "hybrid KEMs" OR "hybrid key encapsulation" OR "hybrid key exchange") AND
+%   (insecure OR attack OR attacks OR "chosen ciphertext" OR "chosen-ciphertext" OR
+%   "IND-CCA" OR binding OR "re-encapsulation")' -l 0 --in title-abstract -p openalex
+%   -p scopus -p wos -p s2 -p arxiv -p iacr -p ieee (session tilkry-kem-combiners,
+%   142 works, screened by title) -- none refutes; qualified: ML-KEM's own ciphertext
+%   can be left out, since ML-KEM has an extra property ("The Best of Both KEMs",
+%   doi:10.1007/978-3-032-32560-0_2, and X-Wing, doi:10.62056/a3qj89n4e, read as an
+%   abstract). Therefore "can fail" on the slide.
+% DATE: 2026-12-27
+@techreport{SP800227,
+  author       = {Alagic, Gorjan and Barker, Elaine and Chen, Lily and Moody,
+                  Dustin and Robinson, Angela and Silberg, Hamilton and Waller,
+                  Noah},
+  title        = {Recommendations for Key-Encapsulation Mechanisms},
+  type         = {Special Publication},
+  number       = {800-227},
+  institution  = {National Institute of Standards and Technology},
+  year         = {2025},
+  doi          = {10.6028/NIST.SP.800-227},
+}
+
+% === provenance: Shor1997 ===
+% CLAIM: A quantum computer factors integers and computes discrete logarithms in
+%   polynomial time, with a small probability of error; no classical
+%   polynomial-time algorithm is known, but none is proved impossible.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: known item, the original paper; also returned by scholar search
+%   '(Shor OR "quantum algorithm" OR "quantum algorithms") AND ("polynomial time"
+%   OR "polynomial-time") AND (factoring OR factorization OR "discrete logarithm"
+%   OR "discrete logarithms" OR "elliptic curve" OR "elliptic curves")' (session
+%   tilkry-pq-shor-thm); read as arXiv quant-ph/9508027
+% PICKED: the primary source, in the full version of 1997.
+% QUOTE (Abstract): "These algorithms take a number of steps polynomial in the input
+%   size, e.g., the number of digits of the integer to be factored."
+% QUOTE (Sec. 1): "Two number theory problems which have been studied extensively but
+%   for which no polynomial-time algorithms have yet been discovered are finding
+%   discrete logarithms and factoring integers"
+% QUOTE (Sec. 1, next sentences): "We show that these problems can be solved in
+%   polynomial time on a quantum computer with a small probability of error."
+% QUOTE (Sec. 6): "All we need is that we know the order of the generator, and that we
+%   can multiply and take inverses of elements in polynomial time."
+% VERIFIED: full-text; arXiv version of the SIAM paper read.
+% COUNTER: scholar search '("Shor algorithm" OR "Shor's algorithm" OR "Shor's
+%   factoring" OR "quantum factoring") AND (criticism OR incorrect OR flaw OR
+%   unproven OR heuristic OR "rigorous proof" OR "fails" OR limitations)' (session
+%   tilkry-pq-shor-thm) -- no refutation; Cai2024 qualifies it for gates with
+%   uncorrected noise; a preprint against it (arXiv 2510.06271) states itself that
+%   it has an error.
+% DATE: 2026-12-23
+@article{Shor1997,
+  author  = {Shor, Peter W.},
+  title   = {Polynomial-Time Algorithms for Prime Factorization and Discrete
+             Logarithms on a Quantum Computer},
+  journal = {SIAM Journal on Computing},
+  volume  = {26},
+  number  = {5},
+  pages   = {1484--1509},
+  year    = {1997},
+  doi     = {10.1137/S0097539795293172},
+  eprint  = {quant-ph/9508027},
+  eprinttype = {arxiv},
+}
+
+% === provenance: NISTIR8547 ===
+% CLAIM: "Harvest now, decrypt later" means that adversaries collect
+%   encrypted data now to decrypt it when quantum computers are available;
+%   signatures are not vulnerable to it.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: known item, NIST's transition report; the final version found by
+%   WebSearch "NIST IR 8547 final \"Transition to Post-Quantum Cryptography Standards\" published 2026"
+%   and read at nvlpubs.nist.gov, 2026-12-23
+% PICKED: the standards body's own final report (October 2026), which
+%   replaces the initial public draft of November 2024.
+% QUOTE (Sec. 1): "the “harvest now, decrypt later” threat in which adversaries
+%   collect encrypted data now with the goal of decrypting it once quantum
+%   technology matures"
+% QUOTE (Sec. 3): "While signatures are not vulnerable to HNDL attacks,
+%   transitioning to post-quantum signatures is also urgent due to the longer
+%   duration and greater complexity of the transition process"
+% QUOTE (Sec. 3.1.2): "Unlike with encryption, where there is a threat of
+%   HNDL, an authentication system remains secure as long as the cryptographic
+%   algorithms and keys used to perform the authentication are secure when the
+%   authentication is performed."
+% QUOTE (Sec. 3.2, on hybrids): "often utilized as a hedge against a cryptographic or implementation
+%   flaw in one of the underlying component algorithms"
+% QUOTE (Sec. 3.2, against hybrids): "hybrid solutions add complexity to implementations and
+%   architectures, which can increase security risks and costs during the transition to PQC"
+% QUOTE (Sec. 3.2, on their duration): "typically expected to be temporary measures that lead to a second
+%   transition to cryptographic tools that use only PQC algorithms"
+% QUOTE (Sec. 4, on the dates): "NIST will deprecate quantum-vulnerable public-key cryptography
+%   after 2030 and disallow its use under NIST standards and guidelines after 2035."
+% QUOTE (Sec. 3.1.4): "Email, PDF files, and document signing employ digital signatures to verify
+%   the authenticity and integrity of electronic communications and documents."
+% QUOTE (Sec. 4.1.1, Table 3): "ML-DSA-44 128 bits 2"
+% QUOTE (Sec. 4.1.2, Table 5): "ML-KEM-768 192 bits 3"
+% QUOTE (Sec. 4.1.2): "NIST recommends using ML-KEM-768 as the default parameter set"
+% VERIFIED: full-text; defines the threat and states the difference to signatures.
+%   The authors are those of the title page and of csrc.nist.gov; the DOI
+%   10.6028/NIST.IR.8547 is left out of the entry, since Crossref's record names
+%   Regenscheid only.
+% COUNTER: scholar search '(signature OR signatures OR authentication) AND
+%   ("harvest now" OR "store now" OR "decrypt later") AND quantum'
+%   -p openalex -p scopus -p arxiv -p s2 -p wos (session tilkry-pq-hndl) --
+%   qualifying work: signatures under long-lived trust anchors can be forged
+%   later (Karagiannis2026HNFL); the claim says so.
+% DATE: 2026-12-23
+@techreport{NISTIR8547,
+  author      = {Moody, Dustin and Perlner, Ray and Regenscheid, Andrew and
+                 Robinson, Angela and Cooper, David},
+  title       = {Transition to Post-Quantum Cryptography Standards},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Internal Report},
+  number      = {NIST IR 8547},
+  year        = {2026},
+  month       = oct,
+  url         = {https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf},
+}
+
+% === provenance: FIPS203 ===
+% CLAIM: ML-KEM is a key-encapsulation mechanism whose security rests on the
+%   Module Learning with Errors problem; ML-KEM-768 has a 1184-byte
+%   encapsulation key and a 1088-byte ciphertext.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: known item, retrieved by DOI 10.6028/NIST.FIPS.203 at nvlpubs.nist.gov
+% PICKED: the standard itself, the primary source for definition and sizes.
+% QUOTE (Sec. 3.2): "The security of ML-KEM is based on the presumed hardness of
+%   the so-called Module Learning with Errors (MLWE) problem"
+% QUOTE (Sec. 3.2, the LWE problem): "the input is a set of random “noisy” linear
+%   equations in some secret variables"
+% QUOTE (Sec. 8, Table 3): "ML-KEM-768 1184 2400 1088 32"
+% QUOTE (Sec. 8): "NIST recommends using ML-KEM-768 as the default parameter set"
+% QUOTE (abstract): "At present, ML-KEM is believed to be secure, even against
+%   adversaries who possess a quantum computer."
+% VERIFIED: full-text; the standard states assumption and sizes. NIST's list of
+%   potential corrections (two entries, the last of November 2025) changes neither.
+% COUNTER: scholar search '("FIPS 203" OR "FIPS 204" OR "FIPS 205") AND (erratum OR
+%   errata OR correction OR ambiguity OR flaw OR inconsistency)' -p openalex -p
+%   scopus -p arxiv -p iacr -p s2 -p wos (session tilkry-pq-standards) -- no work
+%   that corrects algorithm or sizes; one that qualifies the assumption, see
+%   Anthropic2026Lattices.
+% DATE: 2026-12-23
+@techreport{FIPS203,
+  author      = {{National Institute of Standards and Technology (US)}},
+  title       = {Module-Lattice-Based Key-Encapsulation Mechanism Standard},
+  institution = {National Institute of Standards and Technology},
+  type        = {Federal Information Processing Standard},
+  number      = {FIPS 203},
+  year        = {2024},
+  month       = aug,
+  doi         = {10.6028/NIST.FIPS.203},
+  url         = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf},
+}
+
+% === provenance: CastryckDecru2023 ===
+% CLAIM: SIKE, a candidate in NIST's fourth round, was broken in 2022 by an ordinary
+%   computer in minutes to hours.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: scholar search '(SIKE OR SIDH OR Rainbow OR HAWK) AND ("key recovery" OR
+%   "key-recovery" OR broken OR breaks) AND ("post-quantum" OR isogeny OR isogenies OR
+%   signature)' -p openalex -p scopus -p arxiv -p iacr -p s2 -p wos (session
+%   tilkry-pq-confidence)
+% PICKED: the primary source of the break, refereed (EUROCRYPT 2023).
+% QUOTE (abstract): "breaks SIKEp434, which aims at security level 1, in about ten minutes
+%   on a single core"
+% QUOTE (Sec. 1): "SIKEp610 (level 3) and SIKEp751 (level 5), which on average took about
+%   20 m, 55 m and 3 h 15 m, respectively"
+% QUOTE (Sec. 1, on the age): "proposed in 2011 by Jao and De Feo"
+% VERIFIED: full-text; abstract and introduction read. NISTIR8545 confirms the break.
+% COUNTER: scholar search '("module-LWE" OR "ring-LWE" OR "module lattice" OR "module
+%   lattices" OR "ideal lattices" OR "structured lattices") AND ("quantum algorithm" OR
+%   "quantum algorithms" OR "quantum attack" OR cryptanalysis OR "concrete security")'
+%   and '(hybrid OR hybrids OR composite) AND ("post-quantum" OR "quantum-safe") AND
+%   (drawback OR drawbacks OR disadvantage OR disadvantages OR unnecessary OR criticism
+%   OR downgrade)' (session tilkry-pq-confidence) -- variants that hide the torsion
+%   points are proposed as repairs; none restores SIKE.
+% DATE: 2026-12-23
+@inproceedings{CastryckDecru2023,
+  author    = {Castryck, Wouter and Decru, Thomas},
+  title     = {An Efficient Key Recovery Attack on {SIDH}},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2023},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {14008},
+  pages     = {423--447},
+  year      = {2023},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-031-30589-4_15},
+}
+
+% === provenance: Giacon2018 ===
+% CLAIM: Key encapsulation mechanisms can be combined so that the result is secure as long
+%   as one of them is.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: scholar search '("hybrid key exchange" OR "hybrid KEM" OR "KEM combiner" OR
+%   "KEM combiners" OR "hybrid signature" OR "hybrid signatures" OR "composite signatures")
+%   AND ("post-quantum" OR "quantum-safe")' -p openalex -p scopus -p arxiv -p iacr -p s2
+%   -p wos (session tilkry-pq-confidence)
+% PICKED: the refereed work that introduced the notion.
+% QUOTE (abstract): "yield a new KEM that is (CCA) secure as long as at least one of the
+%   ingredient KEMs is"
+% QUOTE (Sec. 1, on K = H(k1, ..., kn, c1, ..., cn), H a random oracle): 
+%   "On the one hand these constructions are secure, as we prove"
+% VERIFIED: full-text; abstract and introduction read, proofs not checked.
+% COUNTER: see CastryckDecru2023
+% DATE: 2026-12-23
+@inproceedings{Giacon2018,
+  author    = {Giacon, Federico and Heuer, Felix and Poettering, Bertram},
+  title     = {{KEM} Combiners},
+  booktitle = {Public-Key Cryptography -- {PKC} 2018},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {10769},
+  pages     = {190--218},
+  year      = {2018},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-76578-5_7},
+}
+
+% === provenance: RFC10024 ===
+% CLAIM: X25519MLKEM768 is a standard key agreement for TLS 1.3 since August 2026; it
+%   joins ML-KEM-768 with X25519 and uses both secrets.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: WebSearch "argument against hybrid post-quantum cryptography pure ML-KEM TLS
+%   IETF debate NSA GCHQ NCSC position hybrid complexity Bernstein 2026" named the number;
+%   read at rfc-editor.org, 2026-12-23
+% PICKED: the standard itself.
+% QUOTE (Sec. 4): "The size of the client share is 1216 bytes (1184 bytes for the ML-KEM part and
+%   32 bytes for X25519)."
+% QUOTE (Sec. 4, on the secret): "the shared secret is the concatenation of the ML-
+%   KEM shared secret and the X25519 shared secret"
+% QUOTE (Sec. 6): "one cannot assume a similar hybridization is secure in other protocols"
+% VERIFIED: full-text.
+% COUNTER: scholar search '("post-quantum" OR "quantum-safe") AND (TLS OR HTTPS OR SSH OR
+%   websites OR internet) AND ("not deployed" OR barriers OR readiness OR "lack of support"
+%   OR unprepared OR obstacles)' -p openalex -p scopus -p arxiv -p iacr -p s2 -p wos
+%   (session tilkry-pq-deployment) -- gaps are found in deployment (Wickramasinghe2026,
+%   Loizou2026), none in the construction.
+% DATE: 2026-12-23
+@report{RFC10024,
+  author      = {Kwiatkowski, Krzysztof and Kampanakis, Panos and Westerbaan, Bas and Stebila,
+                 Douglas},
+  title       = {Post-Quantum Traditional ({PQ/T}) Hybrid Key Agreement Mechanisms for
+                 {TLS} 1.3},
+  type        = {RFC},
+  number      = {10024},
+  institution = {Internet Engineering Task Force},
+  date        = {2026-08},
+  url         = {https://www.rfc-editor.org/rfc/rfc10024.txt},
+}
+
+% === provenance: OpenSSHPQ ===
+% CLAIM: OpenSSH uses a hybrid post-quantum key agreement by default since April 2022 and
+%   warns when it is missing.
+% FOUND-VIA (here): copied from modules/week-5/lecture-quantum/ltnotes.bib,
+%   where the claim was backed.
+% FOUND-VIA: known item, the project's page openssh.org/pq.html, read 2026-12-23
+% PICKED: the project's own documentation.
+% QUOTE (first paragraph): "OpenSSH has offered post-quantum key agreement ( KexAlgorithms )
+%   by default since release 9.0 (April 2022)"
+% QUOTE (first section): "made the new default scheme in OpenSSH 10.0 (April 2025)"
+% QUOTE (on the warning in 10.1): "WARNING: connection is not using a post-quantum key
+%   exchange algorithm."
+% VERIFIED: full-text of the web page.
+% COUNTER: see RFC10024
+% DATE: 2026-12-23
+@online{OpenSSHPQ,
+  author  = {{OpenSSH}},
+  title   = {{OpenSSH}: Post-Quantum Cryptography},
+  url     = {https://www.openssh.org/pq.html},
+  urldate = {2026-12-23},
+}

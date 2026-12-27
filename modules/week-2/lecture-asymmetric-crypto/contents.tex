@@ -32,7 +32,7 @@
 %
 %\mode<all>{\includepdf[pages=49-59]{./dog-pubkey-tilkry24.pdf}}
 
-\section{Public-key cryptography}
+\section[Key exchange]{Public-key cryptography}
 
 \subsection{Key-exchange schemes}
 
@@ -239,17 +239,98 @@
   \end{onlyenv}
 \end{frame}
 
-\section{Encryption and decryption}
+\section[Encryption]{Encryption and decryption}
+
+\begin{frame}
+  \ltnote{%
+    Try first: the question doesn't say what the problem is.
+    The critical aspect is that \(g^{xy}\) is an element of a group, while a
+    cipher wants a string of bits of a given length that looks random.
+  }
+  \begin{idea}
+    Fine, we can use \(g^{xy}\) as a key in a cipher: \(\Enc[_{g^{xy}}][m]\), 
+    where \(\Enc\) is a symmetric cipher.
+  \end{idea}
+
+  \pause{}
+
+  \begin{exercise}
+    Let \(\Enc\) be AES with a 128-bit key.
+    What exactly do Alice and Bob give it as the key?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \ltnote{%
+    Variation pattern: contrast.
+    What varies: where the five bits come from (random, or \(g^{xy}\)).
+    What stays invariant: the number of bits, and the question of how often 
+    the first one is 1.
+
+    We don't say that cutting out bits never works: for suitable groups the 
+    \emph{least} significant bits do look random (Chevalier et al., 
+    \emph{Optimal Randomness Extraction from a Diffie-Hellman Element}, 2009).
+    The point is that it depends on the group and on which bits we take, and 
+    that a KDF spares us the question.
+  }
+  \begin{example}[\(g^{xy}\) as bits in a small group]
+    \begin{itemize}
+      \item Let \(p = 23\) and \(g = 2\), which has order \(q = 11\).
+      \item With \(0 < x, y < q\), \(g^{xy}\) is one of ten numbers, equally 
+        likely:
+
+        \smallskip
+        {\footnotesize
+        \begin{tabular}{@{}*{5}{r@{ = }l@{\hspace{0.9em}}}@{}}
+          2 & \texttt{00010} & 3 & \texttt{00011} & 4 & \texttt{00100} &
+          6 & \texttt{00110} & 8 & \texttt{01000} \\
+          9 & \texttt{01001} & 12 & \texttt{01100} & 13 & \texttt{01101} &
+          16 & \texttt{10000} & 18 & \texttt{10010}
+        \end{tabular}}
+        \smallskip
+
+      \item How often is the first bit 1? How often in five random bits?
+
+        \pause{}
+
+      \item Two times in ten here, but half the time in random bits.
+      \item So Eve guesses 0, and is right eight times in ten.
+      \item In a large group she can't compute \(g^{xy}\), but its bits can 
+        still be skewed.
+    \end{itemize}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{definition}[From \(g^{xy}\) to a key]
+    \begin{enumerate}
+      \item Write \(g^{xy}\) as a string of bits, in the same way for both 
+        Alice and Bob: as a binary number, with zeros in front so that it is 
+        always as long as \(p\)~\footfullcite[Section~7.4.1]{RFC9846}.
+      \item Run the string through a \emph{key-derivation function}: \(K 
+          = \KDF[g^{xy}]\).
+        It gives as many bits as we need, and they look random to Eve, e.g.\ 
+        HKDF~\footfullcite{RFC5869}.
+      \item Now they can use \(\Enc[_K][m]\).
+    \end{enumerate}
+  \end{definition}
+\end{frame}
+
+\begin{frame}
+  \begin{remark}[Hard to compute isn't the same as random bits]
+    \begin{itemize}
+      \item \acs{DHP} and \acs{DDH} say what Eve can't do with \(g^{xy}\), 
+        \emph{as an element of \(G\)}.
+      \item They say nothing about its bits.
+        As a string of bits, \(g^{xy}\) isn't uniformly 
+        random~\footfullcite[Section~3.3]{RFC5869}.
+    \end{itemize}
+  \end{remark}
+\end{frame}
 
 \begin{frame}
   \begin{idea}
-    \begin{itemize}
-      \item Fine, we can use \(g^{xy}\) as a key in a cipher.
-        \begin{itemize}
-          \item \(\Enc[g^{xy}][m]\), where \(\Enc\) is a symmetric cipher.
-        \end{itemize}
-      \item But shouldn't we be able to include a message directly?
-    \end{itemize}
+    But shouldn't we be able to include a message directly?
   \end{idea}
 \end{frame}
 
@@ -438,7 +519,174 @@
 \end{frame}
 
 
-\section{Digital signatures}
+\section[Hybrids]{Quantum computers and hybrid key exchange}
+
+\begin{frame}[fragile]
+  \ltnote{%
+    Try first, with a message that the students can meet in their own 
+    terminal.
+    The critical aspect is time: the attack on secrecy starts today, although 
+    the computer it needs comes later.
+  }
+  \begin{example}[A warning from OpenSSH~\footfullcite{OpenSSHPQ}]
+    Some servers make \texttt{ssh} print this:
+
+    \medskip
+    {\scriptsize
+\begin{verbatim}
+** WARNING: connection is not using a post-quantum key
+** exchange algorithm. This session may be vulnerable to
+** "store now, decrypt later" attacks. [...]
+\end{verbatim}
+    }
+  \end{example}
+
+  \begin{exercise}
+    What does Eve store now, and how can she decrypt it later?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{solution}
+    \begin{itemize}
+      \item Eve stores \(g^x\), \(g^y\) and \(\Enc[_K][m]\), where \(K 
+          = \KDF[g^{xy}]\).
+
+        \pause{}
+
+      \item A large enough quantum computer finds discrete logarithms in 
+        polynomial time, with \emph{Shor's algorithm}~\footfullcite{Shor1997}.
+      \item She gets \(x\) from \(g^x\), then \((g^y)^x\), then \(K\), and 
+        then \(m\).
+    \end{itemize}
+  \end{solution}
+\end{frame}
+
+\begin{frame}
+  \begin{remark}
+    \begin{itemize}
+      \item This is also called \emph{harvest now, decrypt 
+        later}~\footfullcite{NISTIR8547}.
+      \item It doesn't help to change algorithm later: she has the recording.
+      \item RSA has the same problem: Shor's algorithm also factors integers.
+    \end{itemize}
+  \end{remark}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Post-quantum key exchange: ML-KEM}
+    \begin{itemize}
+      \item Alice sends a public key, Bob answers with a ciphertext, and both 
+        get the same secret.
+      \item It rests on another problem than \acs{DLP}, and is believed to be 
+        secure even against quantum computers~\footfullcite{FIPS203}.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[SIKE]
+    \begin{itemize}
+      \item Another candidate for a post-quantum standard.
+      \item Broken in 2022, at its lowest security level in about ten minutes 
+        on a single core~\footfullcite{CastryckDecru2023}.
+      \item No quantum computer was needed.
+    \end{itemize}
+  \end{example}
+
+  \pause{}
+
+  \begin{exercise}
+    Diffie-Hellman or ML-KEM: which one should Alice and Bob use today?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \footnotesize
+  \ltnote{%
+    Variation pattern: contrast.
+    What varies: how the two secrets are used, together in one key 
+    derivation or one at a time.
+    What stays invariant: the two key exchanges, the message and what Eve can 
+    break.
+    The critical aspect is that using two algorithms isn't enough, it matters 
+    how they are combined.
+    B is a natural first idea, and it is worse than either algorithm alone.
+  }
+  \begin{exercise}
+    Either one may be broken some day, so use both!
+    Alice and Bob get \(K_1\) from Diffie-Hellman and \(K_2\) from ML-KEM.
+
+    \begin{description}
+      \item[A] They compute \(K = \KDF[K_1, K_2]\).
+        Alice sends \(\Enc[_K][m]\).
+      \item[B] Alice chooses a random \(K\).
+        She sends \(\Enc[_{K_1}][K]\), \(\Enc[_{K_2}][K]\) and 
+        \(\Enc[_K][m]\).
+    \end{description}
+
+    Eve only listens, and can break one of the two key exchanges.
+    What does she learn in A and in B?
+  \end{exercise}
+
+  \pause{}
+
+  \begin{solution}
+    \begin{description}
+      \item[A] Nothing about \(m\): she lacks one of the two inputs to 
+        \(\KDF\).
+        She must break \emph{both}.
+      \item[B] Everything: \(K_1\) \emph{or} \(K_2\) opens \(K\).
+        She must break only \emph{one}, and may choose which.
+    \end{description}
+  \end{solution}
+\end{frame}
+
+\begin{frame}
+  \footnotesize
+  \begin{definition}[Hybrid key exchange]
+    \begin{itemize}
+      \item Run a classical and a post-quantum key exchange side by side, and 
+        derive the key from \emph{both} secrets.
+      \item Properly combined, it is secure as long as one of the two 
+        is~\footfullcite{Giacon2018}.
+    \end{itemize}
+  \end{definition}
+
+  \pause{}
+
+  \begin{example}[TLS 1.3]
+    X25519MLKEM768 runs Diffie-Hellman on an elliptic curve and ML-KEM side by 
+    side~\footfullcite{RFC10024}.
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{remark}[Properly combined]
+    \begin{itemize}
+      \item \(\KDF[K_1, K_2]\) alone can fail against chosen ciphertexts, 
+        \acs{IND-CCA2}.
+      \item Also give \(\KDF\) what was sent in the two 
+        exchanges~\footfullcite[Section~4.6.3]{SP800227}.
+      \item So use a standard, don't combine them yourself.
+    \end{itemize}
+  \end{remark}
+\end{frame}
+
+\begin{frame}
+  \begin{remark}[Two meanings of \enquote{hybrid}]
+    \begin{description}
+      \item[Hybrid encryption] Asymmetric crypto for a key, symmetric crypto 
+        for the message.
+        This is what we did with \(K = \KDF[g^{xy}]\) and \(\Enc[_K][m]\).
+      \item[Hybrid key exchange] A classical and a post-quantum key exchange, 
+        and one key derived from both secrets.
+    \end{description}
+  \end{remark}
+\end{frame}
+
+
+\section[Signatures]{Digital signatures}
 
 \begin{frame}
   \begin{idea}
@@ -555,7 +803,7 @@
   \end{remark}
 \end{frame}
 
-\section{Homomorphic properties}
+\section[Homomorphic]{Homomorphic properties}
 
 \begin{frame}
   \begin{definition}[Homomorphism]
