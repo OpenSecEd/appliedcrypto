@@ -1,242 +1,217 @@
 ---
 name: 'Optional: Password hashing'
-regex: ^Optional:\ Password\ hashing$
+regex: '^Optional: Password hashing$'
 due_at: '2027-03-01T18:00:00Z'
-points_possible: 1.5
+points_possible: 1
 assignment_group: ^LAB1$
-published: true
+published: false
 grading_type: points
 omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
 automatic_peer_reviews: false
 rubric:
-- description: 'Measuring hash cost'
+- description: 'Attack: measure, recover and explain'
   long_description: >-
-    The student measures the wall-clock cost of a single hash for PBKDF2,
-    bcrypt, scrypt and Argon2id across a range of each function's cost
-    parameters, and presents the result as a table or plot of cost versus
-    parameter. (If argon2-cffi is unavailable the other three suffice, if the
-    student says so.) The numbers are reproducible and the method is described.
+    From the measured per-guess cost, the student predicts which of the
+    shared set's hashes and files are reachable, recovers at least three of
+    the six hashes and decrypts at least one of the three files (their own
+    program for the cheap entries), and explains each result and each
+    out-of-reach estimate. Predictions are written before the runs.
   points: 0.5
   ratings:
   - description: Pass
     long_description: >-
-      Cost measured for the functions across a parameter range and presented
-      as a table or plot; method reproducible.
+      At least three hashes recovered and one file decrypted, with
+      predictions made first and each result and out-of-reach estimate
+      explained correctly at the presentation.
     points: 0.5
   - description: Fail
-    long_description: Measurements missing, not reproducible, or for a single parameter only.
+    long_description: >-
+      Fewer than three hashes or no file; or no prediction/estimate; or the
+      results cannot be explained.
     points: 0
-- description: 'Choosing parameters'
+- description: 'Defend: choose and justify parameters'
   long_description: >-
-    Given a per-login time budget (for example 100 ms), the student chooses
-    concrete parameters for at least one function from their own measurements,
-    and explains for each parameter how changing it changes the cost an attacker
-    pays per verification. The argument is framed as maximising the attacker's
-    cost per guess under the defender's budget.
+    From their own measurements, the student chooses cost parameters for one
+    password hashing scheme that keep a single check within a stated
+    per-login budget, and explains for each parameter how raising it changes
+    the attacker's cost per guess, including which parameter custom hardware
+    can least amortise.
   points: 0.5
   ratings:
   - description: Pass
     long_description: >-
-      Parameters chosen from the measurements for the stated budget, with a
-      correct per-parameter account of the effect on attacker cost per guess.
+      Parameters chosen from the student's own measurements for the budget,
+      with a correct per-parameter account of the effect on attacker cost
+      per guess and why memory resists custom hardware.
     points: 0.5
   - description: Fail
-    long_description: No budget-based choice, or the effect of the parameters on attacker cost is wrong or missing.
-    points: 0
-- description: 'The reading and analysis'
-  long_description: >-
-    A short written analysis that relates the measured per-hash cost to a real
-    adversary with better hardware (GPUs, ASICs), qualitatively and about cost
-    scaling, with reference to the reading. The student does not need to run any
-    such attack; the analysis is about how cost scales, not about procedure.
-  points: 0.5
-  ratings:
-  - description: Pass
     long_description: >-
-      Correct qualitative argument about how attacker cost scales with better
-      hardware, grounded in the reading and in the student's own measurements.
-    points: 0.5
-  - description: Fail
-    long_description: No written analysis, or claims not grounded in the reading or the measurements.
+      No budget-based choice, or the per-parameter effect on attacker cost is
+      wrong or missing.
     points: 0
-# TODO(teacher): rubric parts for the two recovery tasks and the decryption task
-# TODO(teacher): raise points_possible when those parts are added (now 1.5 = the three parts above, 0.5 each)
 modules:
 - module: '^Week 2 \('
-  position: 14
+  position: 16
 ---
-This lab is about how passwords are *stored*, and about the one knob a defender
-controls there: how expensive it is to check a single password guess.
+*Overview:*
+In this lab you are the attacker, then the defender. You measure what one
+password guess costs, use that to decide which of a shared set of password
+hashes and encrypted files you can break, recover and decrypt as many as
+you can, and then choose how a server should store passwords so that an
+attacker's cost per guess is as high as a login budget allows.
 
-**Background.** A server that checks passwords should never store them in the
-clear. The standard, per [NIST SP 800-63B §5.1.1.2][nist], is to store a
-*salted hash*: the verifier "SHALL store memorized secrets in a form that is
-resistant to offline attacks" and they "SHALL be salted and hashed using a
-suitable one-way key derivation function". The salt is a random value stored
-next to the hash. Its job, as [RFC 8018 §4.1][rfc8018] puts it, is that "it is
-difficult for an opponent to precompute all the keys, or even the most likely
-keys, corresponding to a dictionary of passwords" — so an attacker cannot reuse
-one precomputed table across accounts, and two users with the same password get
-different hashes.
+*Learning objectives:*
+After this lab, you should be able to:
 
-**Why not just one SHA-256?** A single fast hash is an excellent primitive in
-most places, but a poor choice for password *storage*, and the reason is exactly
-its speed. If checking one guess costs the attacker almost nothing, then a
-stolen hash file can be attacked at the full rate of the attacker's hardware.
-The defender's goal is the opposite: NIST describes the purpose of a password
-hash as "to make each password guessing trial by an attacker who has obtained a
-password hash file expensive and therefore the cost of a guessing attack high or
-prohibitive" [[NIST SP 800-63B §5.1.1.2][nist]]. In other words, the one thing
-you tune is the cost the attacker pays *per guess*, and you want it as high as
-your own server can still afford on each legitimate login.
+- measure what one password guess costs under a fast salted hash and under a
+  slow, memory-hard function, and use it to estimate the work that a set of
+  guesses takes;
+- decide which of a set of salted hashes and password-encrypted files are
+  within reach of a guessing attack, recover and decrypt those that are, and
+  say why the rest are not;
+- choose the cost parameters of a password hashing scheme for a per-login
+  time budget, and explain how each parameter changes an attacker's cost per
+  guess.
 
-The functions below exist to make that cost tunable. (A survey of the landscape
-is [Hatzivasilis 2017][hatz].)
+*Prerequisites:*
+The hash and applied-hash lectures: what a salt does, and why a password
+hash is deliberately slow. Any programming language is fine.
 
-## The tunable password-hashing functions
+*Reading:*
+To start, the documentation of the hash and key-derivation functions in
+your language (for example Python's
+[hashlib](https://docs.python.org/3/library/hashlib.html), the
+[argon2-cffi](https://argon2-cffi.readthedocs.io/) package, and your
+library's AES-GCM), and
+[Boneh--Shoup](https://toc.cryptobook.us/) sections 18.3 and 18.4 (offline
+guessing, salting, slow hashing). The standards for the schemes and their
+parameters you need only for the defender's part; they are linked there.
 
-- **PBKDF2** ([RFC 8018 §4.2][rfc8018]) simply iterates an underlying PRF (an
-  HMAC) many times. Its one cost parameter is the **iteration count** *c*.
-  Iterating "served the purpose of increasing the cost of producing keys from a
-  password, thereby also increasing the difficulty of attack"; mathematically an
-  iteration count of *c* adds about `log2(c)` bits against brute force. NIST
-  recommends the iteration count "be as large as verification server performance
-  will allow, typically at least 10,000 iterations". PBKDF2 is *not* memory-hard.
-- **bcrypt** ([Provos & Mazières 1999][bcrypt]) is built on an expensive key
-  schedule and has a single **cost (work) factor**. The paper's point is that
-  "the computational cost of any secure password scheme must increase as hardware
-  improves", so it presents "two algorithms with adaptable cost": the work factor
-  is meant to be raised over the years as machines get faster.
-- **scrypt** ([RFC 7914][rfc7914]) is **memory-hard**: "it is based on
-  memory-hard functions, which offer added protection against attacks using
-  custom hardware". It has three parameters: a CPU/memory **cost parameter N**, a
-  **block size r**, and a **parallelisation parameter p**.
-- **Argon2** ([RFC 9106][rfc9106]) won the Password Hashing Competition (PHC):
-  "In July 2015 we announced Argon2 as a winner" [[PHC][phc]]. It is a
-  memory-hard function with three cost parameters: a **memory size m**, a number
-  of **passes / time cost t** ("used to tune the running time independently of
-  the memory size"), and a **degree of parallelism p**. It has three variants;
-  **Argon2id** is the primary recommended one ("Argon2id MUST be supported by any
-  implementation of this document") and is the one to use for password storage.
+**Predict first.** Before you measure, write down what you expect one guess
+to cost for a fast hash and for a slow one. Before you attack, write down
+which entries you expect to reach and which you do not, and why. Then
+measure, then attack, and explain every difference between what you
+expected and what you found. A wrong prediction is fine; the explanation is
+what counts.
 
-Memory-hardness is the reason scrypt and Argon2 exist: a function whose cost is
-dominated by memory is harder to speed up with the massively parallel, cheap
-arithmetic of a GPU or a custom ASIC, because memory does not get cheap in the
-same way (see the analysis part below). This is a cost argument, not a
-guarantee: the specifications themselves document time–space trade-off attacks
-that recover some of the attacker's advantage (for Argon2, [RFC 9106 §7.2][rfc9106]).
+**Your own program first.** Write your own small program to recover the
+cheapest entries. After those, you may use an existing password-cracking
+tool. Any programming language.
 
-## Part 1 — Measure the cost of a hash (0.5 p)
+**Individual work.** You may discuss the lab with others, but do the work
+on your own.
 
-Measure the **wall-clock time of a single hash** for each of PBKDF2, bcrypt,
-scrypt and Argon2id, as you vary each function's cost parameter over a range.
-Any language is fine; the libraries are standard. In Python, for example:
+## The set
 
-- PBKDF2: `hashlib.pbkdf2_hmac('sha256', pw, salt, iterations)` — vary
-  `iterations`;
-- bcrypt: the `bcrypt` package — vary the `rounds` (work factor);
-- scrypt: `hashlib.scrypt(pw, salt=salt, n=N, r=r, p=p, ...)` — vary `N` (and
-  note the effect of `r`);
-- Argon2id: the `argon2-cffi` package (`argon2.low_level.hash_secret_raw` with
-  `type=argon2.low_level.Type.ID`) — vary `time_cost` and `memory_cost`.
+The set is
+[on GitHub](https://github.com/OpenSecEd/appliedcrypto/tree/master/modules/week-2/password-set).
+To get it from a terminal:
 
-Time each setting several times and report a representative value (for example
-the median). **Produce a table or a plot of cost versus parameter** for each
-function. If you cannot install `argon2-cffi`, measure the other three and say
-so. (Hardware matters: run everything on the same machine and state which.)
+```
+curl -f --create-dirs -o "password-set/#1" "https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/week-2/password-set/{hashes.json,eff_large_wordlist.txt,files/F1.json,files/F2.json,files/F3.json}"
+```
 
-What to look for while you do it: which parameter buys you cost linearly? Which
-one also costs *memory*, and how does that show up in the time? You will use
-these numbers in Part 2.
+It has these files, with all bytes written in hex:
 
-## Part 2 — Choose parameters for a budget (0.5 p)
+- `hashes.json`, a list of salted password hashes. Each entry has an `id`, a
+  `scheme` and a `salt_hex`. For `sha256_salt`, `digest_hex` is SHA-256 over
+  the salt followed by the password. For `argon2id`, `hash_hex` is the raw
+  output with the parameters `m_cost_kib`, `t_cost`, `p_cost` and `key_len`.
+- `files/`, encrypted files. The key is derived from the password with
+  `argon2id`, with the parameters and the `salt_hex` in the file. The
+  contents are encrypted with AES-256-GCM, with `nonce_hex` and without
+  associated data. `ciphertext_hex` ends with the 16-byte tag, so a wrong
+  password gives an authentication error.
+- `eff_large_wordlist.txt`, the published word list the passwords were
+  drawn from: a number, a tab and a word on each line.
 
-A defender has a **per-login time budget** — say the course server can spend
-**100 ms** verifying one password without the login feeling slow. Using *your*
-measurements from Part 1:
+Every password is UTF-8 with no trailing newline. They were made like this:
+some are a single word chosen at random from the word list; some are two
+such words joined with nothing between them; some are 16 characters chosen
+at random from A--Z, a--z and 0--9. Nothing else is given.
 
-1. For at least one of the functions, pick concrete parameters whose single-hash
-   cost lands near the budget.
-2. For **each** parameter of that function, explain what happens to the cost an
-   **attacker** pays *per verification* when you increase it — and therefore how
-   many guesses per second they get for a fixed amount of hardware.
-3. State the design goal in one sentence: you are choosing parameters to
-   **maximise the attacker's cost per guess** subject to staying within the
-   defender's budget.
+## Tasks
 
-This is the whole game of defensive parameter selection. Note the asymmetry you
-can create with a memory-hard function: raising the memory parameter costs the
-attacker memory *and* time per guess, which is exactly the resource a GPU/ASIC
-attacker would rather not spend.
+**Getting started: measure one guess.** Hash a short test password under a
+fast hash (for example SHA-256 with a salt) and under a tunable,
+memory-hard password hashing scheme (for example Argon2id) across a small
+range of the scheme's cost parameter. Record the wall-clock time of one
+hash in each case. Predict the ratio between a fast guess and a slow one
+before you measure it.
 
-## Part 3 — The reading and the analysis (0.5 p)
+1. **Attack the set.** Using the per-guess costs you measured, first
+   predict which of the hashes and files you can reach and which you
+   cannot, and why. Then recover as many passwords and decrypt as many
+   files as you can, writing your own program for the cheapest entries and
+   using a tool after that if you wish. For every entry you do not reach,
+   give the estimate --- the number of guesses times the cost per guess ---
+   that tells you it is out of reach. Report, per entry: your prediction,
+   what you recovered (the password, or the token inside a decrypted file)
+   or that you did not, and a one-line reason. Do not attack anything
+   outside this set.
 
-Write a short analysis (a few paragraphs) that relates your measured per-hash
-cost to a **real adversary with better hardware** — GPUs and ASICs. This is
-**qualitative and about cost scaling**; you do not run any attack. Ground it in
-the reading. Address at least:
+2. **Choose parameters as the defender.** A login server may spend a fixed
+   time --- say 100 ms --- checking one password without the login feeling
+   slow. From *your own* measurements, choose the cost parameters of one
+   password hashing scheme so that a single check lands near that budget.
+   Then, for each parameter of that scheme, explain what happens to the cost
+   an attacker pays *per guess* when you raise it, and say which parameter an
+   attacker with a GPU or ASIC farm would least like you to raise, and why.
+   Use [NIST SP 800-63B-4](https://doi.org/10.6028/NIST.SP.800-63B-4)
+   (§3.1.1.2), [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106) (Argon2),
+   [RFC 7914](https://www.rfc-editor.org/rfc/rfc7914) (scrypt) and
+   [RFC 8018](https://www.rfc-editor.org/rfc/rfc8018) (PBKDF2) for how the
+   schemes and their parameters are defined.
 
-- Why a fast single hash collapses under such an attacker, while a tuned
-  password hash does not scale down nearly as cheaply. [RFC 7914 §1][rfc7914]
-  frames it well: even when the iteration count is raised so verification time
-  stays constant, "the cost of finding a password by using a brute-force attack
-  implemented in hardware drops each year", because circuits get smaller and
-  more parallel; scrypt and Argon2 aim to blunt exactly that.
-- What memory-hardness buys against custom hardware, and what it does *not* — cite
-  the trade-off attacks the specs acknowledge ([RFC 9106 §7.2][rfc9106]).
-- How your chosen parameters from Part 2 would (or would not) hold up if the
-  attacker had, say, a GPU farm instead of one CPU core.
+## What to upload
 
-<!-- TODO(teacher): Task — recover the two given password hashes -->
+A pdf with: your getting-started predictions and measurements; a table for
+the attack with one row per entry (your prediction, what you recovered --- a
+password, or the token inside a file you decrypted --- or the out-of-reach
+estimate, and a one-line reason); and your defender's choice with the
+per-parameter account. Add your code, in the pdf or as a zip. During the
+presentation you should be able to run your recovery program and your
+measurement, since the TA may ask you to.
 
-<!-- TODO(teacher): Task — decrypt the file whose key is a password -->
+**To pass.** For the attack: recover at least three of the six
+hashes and decrypt at least one of the three files, with your predictions
+written before the runs, and explain each result and each out-of-reach
+estimate when you present. For the defence: choose cost parameters for
+the stated budget and give a correct, per-parameter account of the effect on
+an attacker's cost per guess. You present both to a TA, in a lab session or
+a presentation slot booked in the Canvas calendar, and you can run your
+recovery program and your measurement there.
 
-> **Note.** Two password-recovery tasks and one file-decryption task, and the
-> points for them, are added to this lab by the teacher. The parts above
-> (Parts 1–3) are the parameter/measurement/reading half of the lab.
+**Scope.** The hashes and files were made for this lab. Use these methods
+only on them. Do not use them on anyone else's
+passwords, accounts or systems: that is outside this course, and you are not
+authorised to.
 
-## To pass
+**Points:** this lab gives 1 point, in two halves of 0.5 (the attack and
+the defence). Each Cryptopals set gives 0.5 points of its own.
 
-Upload your code, your tables/plots and your written analysis, and present them
-to a TA. Parts 1–3 give 0.5 points each.
+**Deadline:** the deadline is recommended, not enforced. You can also
+present or submit later, at the latest in Lab Week in June.
 
-**Deadline:** the deadline is recommended, not enforced. You can also present or
-submit later, at the latest in Lab Week in June.
-
-## Reading
-
-- [NIST SP 800-63B, Digital Identity Guidelines §5.1.1.2 (Memorized Secret
-  Verifiers)][nist]
-- [RFC 8018 — PKCS #5: Password-Based Cryptography (PBKDF2), §§4.1–4.2][rfc8018]
-- [Provos & Mazières, *A Future-Adaptable Password Scheme* (bcrypt), USENIX
-  1999][bcrypt]
-- [RFC 7914 — The scrypt Password-Based Key Derivation Function][rfc7914]
-- [RFC 9106 — Argon2 Memory-Hard Function for Password Hashing][rfc9106]
-- [The Password Hashing Competition][phc]
-- [Hatzivasilis, *Password-Hashing Status*, Cryptography 2017 (survey)][hatz]
-
-[nist]: https://pages.nist.gov/800-63-3/sp800-63b.html
-[rfc8018]: https://www.rfc-editor.org/rfc/rfc8018.txt
-[bcrypt]: https://www.usenix.org/legacy/events/usenix99/provos/provos.pdf
-[rfc7914]: https://www.rfc-editor.org/rfc/rfc7914.txt
-[rfc9106]: https://www.rfc-editor.org/rfc/rfc9106.txt
-[phc]: https://www.password-hashing.net/
-[hatz]: https://doi.org/10.3390/cryptography1020010
-
-**Use of AI:** The purpose of Parts 1–3 is that *you* measure the cost of these
-functions, reason about parameter choice, and write the analysis yourself. That
-measurement code, the parameter reasoning and the written analysis must be your
-own, not written by AI, and **turn off AI code completion** (such as Copilot)
-for your own solution code. You may ask an AI to explain a concept from the
-reading, or for help with general plotting or timing boilerplate that is not the
-point of the lab, as you would ask a TA. If you are stuck, ask for a hint, not
-the solution. See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
-If you use an AI agent, save
+**Use of AI:** The purpose is that *you* measure the costs, plan and carry
+out the attack, and choose and justify the defender's parameters yourself.
+Your predictions, your recovery and measurement code, your parameter choice
+and your explanations must be your own, not written by AI or by someone
+else, and AI code completion (such as Copilot) must be turned off for that
+code. Before you have predicted and run a measurement or an attack, don't
+ask an AI anything about its result --- not the cost of a guess, which
+entries are reachable, or anything about the set. After a run, you may let an
+AI quiz you on your results, and ask it about the hash and key-derivation
+functions and the file format in general, but not to explain your results:
+the explanations in your report are your own. If you are stuck, you may ask
+an AI for a hint, as you would ask a TA. At the presentation you explain and
+run your solution without AI. See [Use of generative
+AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an AI agent,
+save
 [AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-password-hashing.md)
-for this assignment in your working folder; it tells the agent these rules. From
-a terminal:
+in your working folder; it tells the agent these rules. From a terminal:
 
 ```
 curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-password-hashing.md
