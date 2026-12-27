@@ -23,6 +23,38 @@ pull-quizzes:
 
 push-slides: ${SLIDES}
 
+# Labs whose source is in the private submodule ta/. Each lab in LABS has a
+# link lab-<lab> to its directory there, and is published as the generated and
+# committed copies assignments/optional-<lab>.md and
+# ../ai-agents/optional-<lab>.md, plus its data, if any. Without the submodule
+# the committed copies are used as they are.
+LAB_PAGES := $(LABS:%=assignments/optional-%.md)
+ASSIGNMENTS += $(LAB_PAGES)
+LAB_MAKE = $(MAKE) --no-print-directory -C lab-$(1) $(2) \
+	PUBLIC=$(abspath ../..) INCLUDE_MAKEFILES=$(abspath ../../makefiles)
+
+.PHONY: labs check-labs $(LABS:%=publish-lab-%) $(LABS:%=check-lab-%)
+labs: $(LABS:%=publish-lab-%)
+check-labs: $(LABS:%=check-lab-%)
+
+$(LABS:%=publish-lab-%): publish-lab-%: | lab-%/Makefile
+	$(call LAB_MAKE,$*,publish)
+
+$(LABS:%=check-lab-%): check-lab-%: | lab-%/Makefile
+	$(call LAB_MAKE,$*,check-public)
+
+$(LABS:%=lab-%/Makefile):
+	@echo "$@ is missing: this needs the private submodule ta/," >&2
+	@echo "see \"Lab Sources\" in CLAUDE.md." >&2
+	@false
+
+# With the submodule, a changed source gives a new page before it is pushed.
+define lab_page
+assignments/optional-$(1).md: $(wildcard lab-$(1)/$(1).nw)
+	$$(if $$<,$$(call LAB_MAKE,$(1),publish))
+endef
+$(foreach l,$(LABS),$(eval $(call lab_page,$(l))))
+
 PUSH_STAMPDIR_PAGES := .pushed-pages.d
 PUSH_STAMPDIR_ASSIGNMENTS := .pushed-assignments.d
 PUSH_STAMPDIR_QUIZZES := .pushed-quizzes.d
