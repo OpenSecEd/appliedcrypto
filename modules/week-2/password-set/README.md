@@ -4,7 +4,7 @@ This directory is the material for the lab *Optional: Password hashing* in
 DD2520 Applied Cryptography. It holds
 
 - `unsalted.json` and `salted.json` — two tables of 1000 password hashes;
-- `hashes.json` — a list of six salted password hashes;
+- `hashes.json` — a list of seven salted password hashes;
 - `files/` — files encrypted under password-derived keys (AES-256-GCM);
 - `eff_large_wordlist.txt` — the word list the passwords were drawn from.
 

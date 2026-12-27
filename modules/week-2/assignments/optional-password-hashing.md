@@ -15,25 +15,26 @@ rubric:
   long_description: >-
     From the measured per-guess cost, the student predicts which of the
     shared set's hashes and files are reachable, recovers the passwords in
-    both tables and at least three of the six in hashes.json, explains why
+    both tables and at least three of the seven in hashes.json, explains why
     the two tables take different amounts of work, decrypts at least one of
     the three files (their own program for the cheap entries), and explains
     each result and each out-of-reach estimate. Predictions are written
-    before the runs.
+    before the runs. Computer time in task 2 may be divided with others, but
+    the student has done every task and answers for every result.
   points: 0.5
   ratings:
   - description: Pass
     long_description: >-
       Both tables recovered, with the difference in work explained; at least
-      three of the six hashes recovered and one file decrypted; with
+      three of the seven hashes recovered and one file decrypted; with
       predictions made first and each result and out-of-reach estimate
       explained correctly at the presentation.
     points: 0.5
   - description: Fail
     long_description: >-
       A table not recovered or the difference not explained; or fewer than
-      three of the six hashes or no file; or no prediction/estimate; or the
-      results cannot be explained.
+      three of the seven hashes or no file; or no prediction/estimate; or the
+      student cannot explain a result or show how to compute it.
     points: 0
 - description: 'Defend: choose and justify parameters'
   long_description: >-
@@ -103,12 +104,26 @@ measure, then attack, and explain every difference between what you
 expected and what you found. A wrong prediction is fine; the explanation is
 what counts.
 
-**Your own program first.** Write your own small program to recover the
-cheapest entries. After those, you may use an existing password-cracking
-tool. Any programming language.
+**Your own program first.** Make your own small program to recover the
+cheapest entries, from an algorithm that you can explain. AI may write the
+code for it, but not suggest the algorithm (see *Use of AI* below). After
+those, you may use an existing password-cracking tool. Any programming
+language.
 
-**Individual work.** You may discuss the lab with others, but do the work
-on your own.
+**Divide only the computing.** You may discuss the lab with others, also
+algorithms for the guessing: which guesses to make, in which order, and
+whether one algorithm is faster than another. The search in task 2 takes
+computer time, and you may divide that time too: agree on an algorithm, let
+each of you search a part of the guesses, and share the passwords you find.
+Share only passwords, not programs or the tokens in the files: check every
+password you get yourself, and decrypt the files yourself.
+
+Nothing else may be divided. Each of you does all the tasks: your own
+predictions, made before you share any results, your own programs or tool
+commands, which can search for every password you report, your own
+measurements, choice of parameters and report. You are accountable for
+everything you hand in, and "someone else did that" is never an answer. Say
+in the report with whom you divided the computing.
 
 ## The set
 
@@ -126,10 +141,11 @@ It has these files, with all bytes written in hex:
   each. Each entry has an `id`, a `scheme` and a `digest_hex`. For `sha256`,
   `digest_hex` is SHA-256 over the password alone. The entries in
   `salted.json` also have a `salt_hex`, and use `sha256_salt` as below.
-- `hashes.json`, a list of six salted password hashes. Each entry has an `id`, a
-  `scheme` and a `salt_hex`. For `sha256_salt`, `digest_hex` is SHA-256 over
-  the salt followed by the password. For `argon2id`, `hash_hex` is the raw
-  output with the parameters `m_cost_kib`, `t_cost`, `p_cost` and `key_len`.
+- `hashes.json`, a list of seven salted password hashes. Each entry has an
+  `id`, a `scheme` and a `salt_hex`. For `sha256_salt`, `digest_hex` is
+  SHA-256 over the salt followed by the password. For `argon2id`, `hash_hex`
+  is the raw output with the parameters `m_cost_kib`, `t_cost`, `p_cost` and
+  `key_len`.
 - `files/`, encrypted files. The key is derived from the password with
   `argon2id`, with the parameters and the `salt_hex` in the file. The
   contents are encrypted with AES-256-GCM, with `nonce_hex` and without
@@ -140,12 +156,14 @@ It has these files, with all bytes written in hex:
 
 Every password is UTF-8 with no trailing newline. They were made like this:
 some are a single word chosen at random from the word list; some are two
-such words joined with nothing between them; some are 8 random characters
-that follow an older kind of password policy: at least one upper-case letter
+such words joined with nothing between them; some have 8 characters and
+follow an older kind of password policy: at least one upper-case letter
 (A--Z), one lower-case letter (a--z), one digit and one special character,
-which is any of the other 32 printable ASCII characters except space. In the
-two tables, every password is a single word. Nothing else is given about the
-other hashes and files.
+which is any of the other 32 printable ASCII characters except space. Of
+those that follow the policy, some are random characters, and some are made
+from a word in the list, in the way people often do when a policy demands
+it. In the two tables, every password is a single word. Nothing else is
+given about the other hashes and files.
 
 ## Tasks
 
@@ -159,7 +177,7 @@ before you measure it.
 1. **Attack two tables.** Look at `unsalted.json` and `salted.json` before
    you compute anything: what can you already say about the passwords in
    each? Then predict, for each table, how many hash computations and how
-   much time it takes to recover every password. Write your own program for
+   much time it takes to recover every password. Make your own program for
    each table, with as few hash computations as you can, and recover the
    passwords. Report the number of hash computations and the time for each
    table, and explain the difference. How would the numbers change if each
@@ -169,7 +187,7 @@ before you measure it.
 2. **Attack the rest of the set.** Using the per-guess costs you measured,
    first predict which of the hashes in `hashes.json` and the files in
    `files/` you can reach and which you cannot, and why. Then recover as
-   many passwords and decrypt as many files as you can, writing your own
+   many passwords and decrypt as many files as you can, making your own
    program for the cheapest entries and using a tool after that if you wish.
    For every entry you do not reach, estimate how long it would take, for
    each kind of password it can still have: the number of guesses times the
@@ -199,18 +217,21 @@ your explanation; a table for the rest of the attack with one row per entry
 (your prediction, what you recovered --- a password, or the token inside a
 file you decrypted --- or your estimate and for whom it is out of reach, and
 a one-line reason); and your defender's choice with the per-parameter
-account. Add your code, in the pdf or as a zip. During the presentation you
-should be able to run your recovery program and your measurement, since the
-TA may ask you to.
+account. Describe your algorithms in your own words, and add your code, in
+the pdf or as a zip. During the presentation you should be able to run your
+recovery program and your measurement, since the TA may ask you to.
 
 **To pass.** For the attack: recover the passwords in both tables, at least
-three of the six in `hashes.json`, and decrypt at least one of the three
+three of the seven in `hashes.json`, and decrypt at least one of the three
 files, with your predictions written before the runs, and explain each
-result and each out-of-reach estimate when you present. For the defence:
-choose cost parameters for the stated budget and give a correct, per-
-parameter account of the effect on an attacker's cost per guess. You present
-both to a TA, in a lab session or a presentation slot booked in the Canvas
-calendar, and you can run your recovery program and your measurement there.
+result and each out-of-reach estimate when you present. Passwords from task
+2 count also when you divided the computing with others, if you can show
+with your own program or tool command how to find them, and explain it. For
+the defence: choose cost parameters for the stated budget and give a
+correct, per-parameter account of the effect on an attacker's cost per
+guess. You present both to a TA, in a lab session or a presentation slot
+booked in the Canvas calendar, and you can run your recovery program and
+your measurement there.
 
 **Scope.** The hashes and files were made for this lab. Use these methods
 only on them. Do not use them on anyone else's
@@ -224,20 +245,27 @@ the defence). Each Cryptopals set gives 0.5 points of its own.
 present or submit later, at the latest in Lab Week in June.
 
 **Use of AI:** The purpose is that *you* measure the costs, plan and carry
-out the attack, and choose and justify the defender's parameters yourself.
-Your predictions, your recovery and measurement code, your parameter choice
-and your explanations must be your own, not written by AI or by someone
-else, and AI code completion (such as Copilot) must be turned off for that
-code. Before you have predicted and run a measurement or an attack, don't
-ask an AI anything about its result --- not the cost of a guess, how the two
-tables compare, which entries are reachable, or anything about the set.
-After a run, you may let an AI quiz you on your results, and ask it about
-the hash and key-derivation functions and the file format in general, but
-not to explain your results: the explanations in your report are your own.
-If you are stuck, you may ask an AI for a hint, as you would ask a TA. At
-the presentation you explain and run your solution without AI. See [Use of
-generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use an
-AI agent, save
+out the attack, and choose and justify the defender's parameters. So the
+algorithms must come from you and those you discuss them with, not from AI:
+which guesses to make, in which order, and how to save work. When you have
+described an algorithm in your own words, you may use AI to implement it,
+and the same goes for your measurement and the decryption of the files.
+Don't ask AI to suggest an algorithm or to make yours faster. Turn off AI
+code completion (such as Copilot) until you have described the algorithm,
+since it may suggest one. Mark the code that AI wrote; you must be able to
+explain all of it. Your predictions, your parameter choice and your
+explanations must be your own, not written by AI or by someone else.
+
+Before you have predicted and run a measurement or an attack, don't ask an
+AI anything about its result --- not the cost of a guess, how the two tables
+compare, which entries are reachable, or anything about the set. After a
+run, you may let an AI quiz you on your results, and ask it about the hash
+and key-derivation functions and the file format in general, but not to
+explain your results: the explanations in your report are your own. If you
+are stuck, you may ask an AI for a hint, as you would ask a TA, but not for
+an algorithm. At the presentation you explain and run your solution without
+AI. See [Use of generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+If you use an AI agent, save
 [AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-password-hashing.md)
 in your working folder; it tells the agent these rules. From a terminal:
 
