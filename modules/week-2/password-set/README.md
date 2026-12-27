@@ -1,3 +1,5 @@
+<!-- GENERATED from ta/labs/password-hashing/password-set/README.md: do not edit this copy, changes are overwritten. Edit the source and run 'make labs' in the week's directory. -->
+
 # The shared set for *Optional: Password hashing*
 
 This directory is the material for the lab *Optional: Password hashing* in
@@ -7,6 +9,9 @@ DD2520 Applied Cryptography. It holds
 - `hashes.json` — a list of seven salted password hashes;
 - `files/` — files encrypted under password-derived keys (AES-256-GCM);
 - `eff_large_wordlist.txt` — the word list the passwords were drawn from.
+
+In the public course repository, all files in this directory are generated
+copies: don't edit them there.
 
 The format of each entry, and how to work with the set, are described on the
 assignment page. Every byte string is hex; every password is UTF-8 with no

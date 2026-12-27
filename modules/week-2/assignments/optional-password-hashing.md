@@ -1,4 +1,5 @@
 ---
+# GENERATED from ta/labs/password-hashing/password-hashing.nw: do not edit this copy, changes are overwritten. Edit the source and run 'make labs' in the week's directory.
 name: 'Optional: Password hashing'
 regex: '^Optional: Password hashing$'
 due_at: '2027-03-01T18:00:00Z'

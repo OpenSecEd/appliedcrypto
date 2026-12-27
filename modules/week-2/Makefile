@@ -14,6 +14,8 @@ SLIDES += ${COURSE_DIR}/pubkey-slides.pdf
 QUIZZES += INL1Quiz-hash.json
 QUIZZES += INL1Quiz-asymmetric.json
 
+LABS += password-hashing
+
 ASSIGNMENTS += assignments/hac-ch9-hash-functions.md
 ASSIGNMENTS += assignments/hac-ch8-public-key-encryption.md
 ASSIGNMENTS += assignments/hac-ch11-digital-signatures.md
@@ -22,7 +24,6 @@ ASSIGNMENTS += assignments/applied-hash-logging.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-4.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-5.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
-ASSIGNMENTS += assignments/optional-password-hashing.md
 
 include ../module.mk
 
