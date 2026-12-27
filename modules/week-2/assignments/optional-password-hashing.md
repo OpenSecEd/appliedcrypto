@@ -18,7 +18,8 @@ rubric:
     both tables and at least three of the six in hashes.json, explains why
     the two tables take different amounts of work, decrypts at least one of
     the three files (their own program for the cheap entries), and explains
-    each result and each out-of-reach estimate. Predictions are written before the runs.
+    each result and each out-of-reach estimate. Predictions are written
+    before the runs.
   points: 0.5
   ratings:
   - description: Pass
@@ -139,9 +140,12 @@ It has these files, with all bytes written in hex:
 
 Every password is UTF-8 with no trailing newline. They were made like this:
 some are a single word chosen at random from the word list; some are two
-such words joined with nothing between them; some are 16 characters chosen
-at random from A--Z, a--z and 0--9. In the two tables, every password is a
-single word. Nothing else is given about the other hashes and files.
+such words joined with nothing between them; some are 8 random characters
+that follow an older kind of password policy: at least one upper-case letter
+(A--Z), one lower-case letter (a--z), one digit and one special character,
+which is any of the other 32 printable ASCII characters except space. In the
+two tables, every password is a single word. Nothing else is given about the
+other hashes and files.
 
 ## Tasks
 
@@ -164,15 +168,15 @@ before you measure it.
 
 2. **Attack the rest of the set.** Using the per-guess costs you measured,
    first predict which of the hashes in `hashes.json` and the files in
-   `files/` you can reach and which you
-   cannot, and why. Then recover as many passwords and decrypt as many
-   files as you can, writing your own program for the cheapest entries and
-   using a tool after that if you wish. For every entry you do not reach,
-   give the estimate --- the number of guesses times the cost per guess ---
-   that tells you it is out of reach. Report, per entry: your prediction,
-   what you recovered (the password, or the token inside a decrypted file)
-   or that you did not, and a one-line reason. Do not attack anything
-   outside this set.
+   `files/` you can reach and which you cannot, and why. Then recover as
+   many passwords and decrypt as many files as you can, writing your own
+   program for the cheapest entries and using a tool after that if you wish.
+   For every entry you do not reach, estimate how long it would take, for
+   each kind of password it can still have: the number of guesses times the
+   cost per guess. Is it out of reach for everyone, or only for your
+   computer? Report, per entry: your prediction, what you recovered (the
+   password, or the token inside a decrypted file) or that you did not, and
+   a one-line reason. Do not attack anything outside this set.
 
 3. **Choose parameters as the defender.** A login server may spend a fixed
    time --- say 100 ms --- checking one password without the login feeling
@@ -193,10 +197,11 @@ A pdf with: your getting-started predictions and measurements; for the two
 tables, your predictions, the number of hash computations, the times and
 your explanation; a table for the rest of the attack with one row per entry
 (your prediction, what you recovered --- a password, or the token inside a
-file you decrypted --- or the out-of-reach estimate, and a one-line reason);
-and your defender's choice with the per-parameter account. Add your code, in
-the pdf or as a zip. During the presentation you should be able to run your
-recovery program and your measurement, since the TA may ask you to.
+file you decrypted --- or your estimate and for whom it is out of reach, and
+a one-line reason); and your defender's choice with the per-parameter
+account. Add your code, in the pdf or as a zip. During the presentation you
+should be able to run your recovery program and your measurement, since the
+TA may ask you to.
 
 **To pass.** For the attack: recover the passwords in both tables, at least
 three of the six in `hashes.json`, and decrypt at least one of the three
