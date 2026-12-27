@@ -1,4 +1,5 @@
 ---
+# GENERATED from ta/labs/authenticated-encryption/authenticated-encryption.nw: do not edit this copy, changes are overwritten. Edit the source and run 'make labs' in the week's directory.
 name: 'Optional: Authenticated encryption with a library'
 regex: '^Optional: Authenticated encryption with a library$'
 due_at: '2027-03-01T18:00:00Z'

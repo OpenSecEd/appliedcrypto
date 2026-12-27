@@ -22,7 +22,7 @@ ASSIGNMENTS += assignments/applied-hash-logging.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-4.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-5.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
-ASSIGNMENTS += assignments/optional-authenticated-encryption.md
+LABS += authenticated-encryption
 ASSIGNMENTS += assignments/optional-computational-hardness.md
 
 include ../module.mk
