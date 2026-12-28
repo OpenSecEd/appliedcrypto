@@ -65,7 +65,7 @@ assignment page is in Python.
   read a recommendation such as NIST SP 800-57 Part 1, without giving
   the answer.
 - Quiz the student on their table, their estimates and their reasoning.
-- Help with typesetting the pdf (layout, not content).
+- Help with typesetting the PDF (layout, not content).
 
 ## In general
 

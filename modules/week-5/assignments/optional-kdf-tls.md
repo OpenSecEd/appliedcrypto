@@ -176,7 +176,7 @@ server.
 ## To pass
 
 **Each part (0.5 points):** your code does all the tasks of the part,
-and your report (pdf) answers the questions of the part with few
+and your report (PDF) answers the questions of the part with few
 mistakes. Upload the code as a zip, and the report. Then present to a
 TA: run your code for the part and explain the results. You may submit
 and present one part at a time.

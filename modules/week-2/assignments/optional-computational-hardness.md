@@ -116,16 +116,16 @@ in the lecture on quantum computing.
 
 ## What to upload
 
-A pdf with
+A PDF with
 
 - your table: the rungs, the tries, the time with trial and error, the
   tries per second and the time with baby-step giant-step;
 - the flags that you found, as text, each on a line of its own (not
   only in a screenshot, and not in a comment: we look for them in the
-  pdf);
+  PDF);
 - your estimates with your reasoning: your measured rate, the number of
   tries, and your source for the recommended length;
-- your code, in the pdf or as separate files.
+- your code, in the PDF or as separate files.
 
 ## Present
 
@@ -148,7 +148,7 @@ also existing discrete-logarithm tools or libraries. A program built on
 such a library is fine; a classmate's solver is not, since the code that
 you hand in and present must be your own work. A flag counts only in the
 submission of the student whose ciphertext it came from. To be on the
-list, write in your pdf a line of its own that starts with the words
+list, write in your PDF a line of its own that starts with the words
 `High-score alias:` followed by the alias that you want shown. If your
 alias were Rungrunner, the line would be
 
