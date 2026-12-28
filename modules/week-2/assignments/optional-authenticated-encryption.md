@@ -115,8 +115,9 @@ they are.
      receiver only calls the library's decrypt;
    - R2: the sender sends the header in clear but doesn't pass it as
      associated data, and the receiver only calls decrypt;
-   - R3: as R1, but the receiver also checks that each sequence number
-     is one more than the one before.
+   - R3: as R1, but the receiver also checks the sequence number: it
+     must be 1 in the first packet that the receiver accepts, and then
+     one more than in the last packet it accepted.
 
    As the attacker, do each of the following against each receiver:
 
@@ -133,11 +134,46 @@ they are.
    Record what each receiver accepts and reads. Which of (a)--(i) does
    each receiver detect, and why?
 
+   **Attack the payments.** Do this when your table is finished. Write a
+   fourth receiver:
+
+   - R4: as R2, but the receiver also checks the sequence numbers as R3
+     does.
+
+   Now let each receiver be a bank that carries out the payments it
+   accepts, and add up what Bob gets. The three packets give him 600 SEK.
+   Bob controls the network between the sender and the bank. Write his
+   attack as a function that gets the three packets, but not the key, and
+   returns the packets that reach the bank. It may change, copy, reorder
+   and drop packets. Each attack meets a new receiver, which runs once.
+   For each of R1--R4, first write down whether you
+   think that Bob can get more than 600 SEK. Then show an attack that
+   does it, or explain why there is none.
+
 2. **Nonce reuse: GCM against GCM-SIV.** In each of the two modes,
    encrypt M1 and M2 with the same nonce. Compare the XOR of the two
    ciphertexts with M1 XOR M2. What can you learn about M2 from the
    ciphertexts and M1? Then encrypt M1 twice with the same nonce, and
    twice with different nonces. Are the ciphertexts equal?
+
+   **Two captured pairs.** Do this when you have done the rest of this
+   task. In each pair below, two messages were encrypted with the same
+   key and nonce, without associated data. One pair was encrypted with
+   GCM and the other with GCM-SIV. The first message in each pair is
+   `PAY BOB 100 SEK`, and the second is secret. `c1` and `c2` are what
+   pyca/cryptography returned for them, in hexadecimal. Find out as much
+   as you can about each second message. Which pair was encrypted with
+   GCM, and how do you know?
+
+   ```
+   A nonce = de6214cd8835d5310d1b2254
+   A c1 = 50202b888d9b564b38790efcc9e248ea0112fe70694ea98ee4a4352e5d00cd
+   A c2 = b1e469e320edc0f801696ba558597d548d5f605ff17697d2a10712925ee0f0
+   B nonce = 8196ca83a1bdf393dd3ab98a
+   B c1 = c5db700d8158863a899cc4a2d00d553f1fe49edf2e680a375f8ea9050f4328
+   B c2 = c5db700d8a53853a8c9bc1a2d00d55c6c479da312f5450c2332a9338181605
+   ```
+
 3. **Choose nonces.** 1000 sensors share one AES-GCM key, and each sends
    one message per second. Use [NIST SP
    800-38D](https://doi.org/10.6028/NIST.SP.800-38D), sections 8 and 9.1,
@@ -159,7 +195,9 @@ they are.
 A PDF with one table for getting started and one for each of tasks 1
 and 2: a row per case, with your prediction, the result of your run and
 a one-line explanation. Below each table, explain any difference between
-prediction and result that one line can't. Then your answers to task 3.
+prediction and result that one line can't. For the payments: what you
+expected, your attacks, what Bob got from each receiver, and why. For the
+captured pairs: what you found out, and how. Then your answers to task 3.
 Add your code, in the PDF or as a zip file. During the presentation you
 should be able to run your code, since the TA may ask you to.
 
@@ -169,7 +207,7 @@ correctly when you present it to a TA, in a lab session or in a
 presentation slot booked in the Canvas calendar.
 
 Where a task touches a Cryptopals challenge, it builds on it: task 2 uses
-the effect of a reused nonce from set 3 only as the baseline for GCM-SIV,
+the effect of a reused nonce from set 3 as the baseline for GCM-SIV,
 and in task 3(c) you read about the attack that set 8 has you implement
 (challenge 63).
 
@@ -185,7 +223,8 @@ standards how to use the modes. Your predictions, your code for the
 experiments and your explanations must be your own, not written by AI
 or by someone else, and AI code completion (such as Copilot) must be
 turned off for that code. Before you have predicted and run an
-experiment, don't ask an AI anything about its effect. After the run,
+experiment, don't ask an AI anything about its effect. The attack on
+the payments and the captured pairs are experiments too. After the run,
 you may let an AI quiz you on your results, and ask it about the
 library's interface and about the modes in general, but not to explain
 your results: the explanations in your report are your own. If you are
