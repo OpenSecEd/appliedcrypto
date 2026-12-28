@@ -35,8 +35,8 @@ After this lab, you should be able to:
 *Prerequisites:*
 Cryptopals sets 1--3: AES in ECB mode (set 1, challenge 7), CBC mode and
 padding (set 2, challenges 9 and 10), and CTR mode and what a reused
-nonce does to it (set 3, challenges 18--20). Do those sets too, if you
-haven't.
+nonce does to it (set 3, challenges 18--20). Do those sets first, if
+you haven't.
 
 *Reading:*
 Before you start, the documentation of your library's authenticated
@@ -49,9 +49,25 @@ For task 3, and not before you have done tasks 1 and 2:
 - [RFC 8452](https://www.rfc-editor.org/rfc/rfc8452) (AES-GCM-SIV),
   section 9.
 
+## Introduction
+
+This is how you work in the whole lab.
+
+**Set up your AI agent first.** The rules for what an AI may help you
+with are under *Use of AI* below.
+If you use an AI agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md)
+in your working folder; it tells the agent these rules. From a terminal:
+
+```
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md
+```
+
 **Predict first.** Before each run, write down what you expect to see.
 Then run it, and explain every difference between your prediction and
 the result. A wrong prediction is fine; the explanation is what counts.
+The predictions are mostly for yourself, but hand them in: they are also
+interesting for the teachers.
 
 **Individual work.** You may discuss the lab with others, but do the
 work on your own.
@@ -140,11 +156,11 @@ they are.
 
 ## What to upload
 
-A pdf with one table for getting started and one for each of tasks 1
+A PDF with one table for getting started and one for each of tasks 1
 and 2: a row per case, with your prediction, the result of your run and
 a one-line explanation. Below each table, explain any difference between
 prediction and result that one line can't. Then your answers to task 3.
-Add your code, in the pdf or as a zip file. During the presentation you
+Add your code, in the PDF or as a zip file. During the presentation you
 should be able to run your code, since the TA may ask you to.
 
 **To pass:** all tasks done, with the predictions written
@@ -175,8 +191,8 @@ library's interface and about the modes in general, but not to explain
 your results: the explanations in your report are your own. If you are
 stuck, you may ask an AI for a hint, as you would ask a TA. At the
 presentation you explain and run your solution without AI. See [Use of
-generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai). If you use
-an AI agent, save
+generative AI]($WIKI_REFERENCE$/pages/use-of-generative-ai).
+If you use an AI agent, save
 [AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-authenticated-encryption.md)
 in your working folder; it tells the agent these rules. From a terminal:
 
