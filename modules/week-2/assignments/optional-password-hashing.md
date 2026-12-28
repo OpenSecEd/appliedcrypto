@@ -98,12 +98,27 @@ library's AES-GCM), and
 guessing, salting, slow hashing). The standards for the schemes and their
 parameters you need only for the defender's part; they are linked there.
 
+## Introduction
+
+This is how you work in the whole lab.
+
+**Set up your AI agent first.** The rules for what an AI may help you
+with are under *Use of AI* below.
+If you use an AI agent, save
+[AGENTS.md](https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-password-hashing.md)
+in your working folder; it tells the agent these rules. From a terminal:
+
+```
+curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-password-hashing.md
+```
+
 **Predict first.** Before you measure, write down what you expect one guess
 to cost for a fast hash and for a slow one. Before you attack, write down
 which entries you expect to reach and which you do not, and why. Then
 measure, then attack, and explain every difference between what you
 expected and what you found. A wrong prediction is fine; the explanation is
-what counts.
+what counts. The predictions are mostly for yourself, but hand them in: they
+are also interesting for the teachers.
 
 **Your own program first.** Make your own small program to recover the
 cheapest entries, from an algorithm that you can explain. AI may write the
@@ -212,14 +227,14 @@ before you measure it.
 
 ## What to upload
 
-A pdf with: your getting-started predictions and measurements; for the two
+A PDF with: your getting-started predictions and measurements; for the two
 tables, your predictions, the number of hash computations, the times and
 your explanation; a table for the rest of the attack with one row per entry
 (your prediction, what you recovered --- a password, or the token inside a
 file you decrypted --- or your estimate and for whom it is out of reach, and
 a one-line reason); and your defender's choice with the per-parameter
 account. Describe your algorithms in your own words, and add your code, in
-the pdf or as a zip. During the presentation you should be able to run your
+the PDF or as a zip. During the presentation you should be able to run your
 recovery program and your measurement, since the TA may ask you to.
 
 **To pass.** For the attack: recover the passwords in both tables, at least

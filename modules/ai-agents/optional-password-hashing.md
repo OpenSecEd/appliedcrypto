@@ -78,7 +78,7 @@ the student's results for them.
 - Point the student to the documentation of their hash and key-derivation
   library, and, for the defender's part only, to NIST SP 800-63B-4, RFC 9106,
   RFC 7914 and RFC 8018, without telling them the answer found there.
-- Help with typesetting the pdf (layout, not content).
+- Help with typesetting the PDF (layout, not content).
 
 ## In general
 
