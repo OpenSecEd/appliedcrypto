@@ -70,6 +70,9 @@ points. The optional assignments are
 | Optional: Cryptopals set 1, set 2, ..., set 8 | 0.5 for each set |
 | Optional: Side channels (C, B, A) | C = 1, B = 1.5, A = 2 |
 | Optional: Secure multi-party computation (C, B, A) | C = 1, B = 1.5, A = 2 |
+| Optional: Authenticated encryption with a library | 0.5 |
+| Optional: Computational hardness | 0.5 |
+| Optional: Key derivation and TLS (three parts) | 0.5 per part, 1.5 in total |
 
 : Optional assignments and their points.
 

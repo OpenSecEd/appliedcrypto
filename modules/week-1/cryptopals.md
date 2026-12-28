@@ -20,7 +20,7 @@ This page has the rules that hold for every set.
 ## Tasks
 
 - Solve the challenges of the set.
-- Upload a pdf or zip with code and explanations, as well as any
+- Upload a PDF or zip with code and explanations, as well as any
   non-general sources you used.
 - Present: show and explain your solutions to a teaching assistant, in a
   lab session or in a presentation slot booked in the Canvas calendar.
@@ -64,7 +64,7 @@ to implement base64, so there you are free to use a library for it.
 ## What do we upload?
 
 You can upload the code in a separate zip file, it does not have to be
-in the pdf. If you want to put it in the pdf, that is also fine. During
+in the PDF. If you want to put it in the PDF, that is also fine. During
 the presentation you should be able to run the code, since the TA can
 ask you to.
 

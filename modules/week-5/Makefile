@@ -11,6 +11,7 @@ ASSIGNMENTS += assignments/hac-ch10-identification-authentication.md
 ASSIGNMENTS += assignments/hac-ch12-key-establishment.md
 ASSIGNMENTS += assignments/hac-ch13-key-management.md
 ASSIGNMENTS += assignments/hac-ch15-patents-standards.md
+ASSIGNMENTS += assignments/optional-kdf-tls.md
 
 include ../module.mk
 
