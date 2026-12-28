@@ -37,9 +37,6 @@ the following from this round of the course in the research:
   and oral presentations, with the feedback you were given, and your grade
   in the course.
 
-Some quiz questions exist in two versions that test the same thing. Chance
-decides which one you get, whether you participate or not.
-
 Work that you handed in jointly with others is used only if all of you have
 said yes. A peer review is used only if both the reviewer and the author of
 the reviewed text have said yes.
@@ -127,4 +124,4 @@ protection officer (dataskyddsombud@kth.se). You also have the right to
 lodge a complaint with the Swedish Authority for Privacy Protection,
 Integritetsskyddsmyndigheten (imy.se).
 
-*Version 2026-12-24.*
+*Version 2026-12-28.*
