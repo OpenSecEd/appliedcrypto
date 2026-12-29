@@ -1,0 +1,205 @@
+% What a machine has checked of the lecture's proofs.  Woven into an
+% appendix of both editions of the notes.  "make check-proofs" runs the
+% programs.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+For small numbers a program can also go through all the cases.
+That checks those cases, and not the argument.
+But a mistake in what we claim can show up there.
+
+Each program stops with an error if a case is wrong.
+The output is from Python 3.14, and they need nothing but its standard library.
+Save a program in a file, and run it with [[python3]].
+
+
+\section{Factoring with a period (\cref{thm:factor,thm:half,thm:fraction})}
+\label{sec:check-factor}
+
+For each \(N\) that is the product of two different odd primes, and each
+\(a\), we compute the period by multiplying:
+
+<<[[factor.py]]>>=
+from fractions import Fraction
+from math import gcd
+
+
+def is_prime(p):
+    return all(p % d for d in range(2, p))
+
+
+primes = [p for p in range(3, 200) if is_prime(p)]
+products = [p * q for p in primes for q in primes if p < q]
+products = [n for n in products if n < 600]
+
+
+def period(a, n):
+    r, value = 1, a % n
+    while value != 1:
+        r, value = r + 1, value * a % n
+    return r
+
+
+tried = 0
+for n in products:
+    bases = [a for a in range(1, n) if gcd(a, n) == 1]
+    good = 0
+    for a in bases:
+        r = period(a, n)
+        if r % 2 == 0 and (c := pow(a, r // 2, n)) != n - 1:
+            assert 1 < gcd(c - 1, n) < n
+            good += 1
+    assert 2 * good >= len(bases)
+    tried += len(bases)
+print(len(products), "numbers N,", tried, "pairs of N and a")
+@
+
+For the theorem that only one fraction fits, we take each \(N\) up to 12, some
+sizes \(M\) above \(N^2\), and every place \(b\):
+
+<<[[factor.py]]>>=
+
+places = 0
+for n in range(2, 13):
+    pairs = [(c, r) for r in range(1, n + 1) for c in range(r)]
+    fractions = {Fraction(c, r) for c, r in pairs}
+    for m in range(n * n + 1, n * n + 21):
+        for b in range(m):
+            place = Fraction(b, m)
+            far = [abs(f - place) for f in fractions]
+            near = [f for f in far if f <= Fraction(1, 2 * m)]
+            assert len(near) <= 1
+            places += 1
+print(places, "places b, and never two fractions")
+@
+
+\begin{example}[All bases]\label{ex:factor-check}
+  The program goes through all the numbers:
+  \runpython[showcommand, chdir, timeout=300]{examples/factor.py}
+\end{example}
+
+\paragraph{What was checked.}
+For every product \(N < 600\) of two different odd primes and every \(a\)
+without a common factor: when the two conditions in \cref{thm:factor} hold, the
+result is a factor, and they hold for at least half of all \(a\).
+For the sizes above, no place has two fractions.
+
+\paragraph{What was not checked.}
+Larger numbers.
+How often a reading is close enough, which we took from a book.
+
+
+\section{Where the arrows add (\cref{thm:arrows,thm:dlog})}
+\label{sec:check-arrows}
+
+We add the arrows in every memory with up to 40 positions, and for every place
+where the list can start.
+Then we do the same with two directions, for each key \(x\) and each value
+that Mallory can read:
+
+<<[[arrows.py]]>>=
+from cmath import exp, pi
+from itertools import product
+from math import isclose
+
+
+def turned(t):
+    return exp(2j * pi * t)
+
+
+memories = 0
+for M in range(1, 41):
+    for r in (r for r in range(1, M + 1) if M % r == 0):
+        k = M // r
+        for start in range(r):
+            left = range(start, M, r)
+            for b in range(M):
+                total = sum(turned(a * b / M) for a in left)
+                chance = abs(total) ** 2 / (k * M)
+                right = 1 / r if b % k == 0 else 0
+                assert isclose(chance, right, abs_tol=1e-9)
+            memories += 1
+print(memories, "memories with one direction")
+
+memories = 0
+for q in 2, 3, 5, 7, 11:
+    for x in range(q):
+        for w in range(q):
+            left = [((w - x * b) % q, b) for b in range(q)]
+            for c, d in product(range(q), repeat=2):
+                turns = [(c * a + d * b) / q for a, b in left]
+                chance = abs(sum(map(turned, turns))) ** 2 / q**3
+                right = 1 / q if d == c * x % q else 0
+                assert isclose(chance, right, abs_tol=1e-9)
+            memories += 1
+print(memories, "memories with two directions")
+@
+
+\begin{example}[All memories]\label{ex:arrows-check}
+  The program compares each chance with the theorem:
+  \runpython[showcommand, chdir, timeout=300]{examples/arrows.py}
+\end{example}
+
+\paragraph{What was checked.}
+All chances in \cref{thm:arrows} for up to 40 positions, and all in
+\cref{thm:dlog} for the primes \(q\) up to 11, with nine decimals.
+
+\paragraph{What was not checked.}
+That a quantum computer can do the Fourier transform with few steps, and that
+the readings follow the chances.
+The first is proved in the book, and the second is how the machine is defined.
+
+
+\section{When decryption is right (\cref{thm:noise})}
+\label{sec:check-noise}
+
+With one unknown and \(B = 1\), the condition says that
+\(3 < \frac{1}{2}\lfloor q/2 \rfloor\).
+We try every table, every secret, all errors and both bits:
+
+<<[[noise.py]]>>=
+from itertools import product
+
+SMALL = -1, 0, 1
+
+
+def wrong(q):
+    """Count how often Alice gets the wrong bit, with n = B = 1."""
+    half, count = q // 2, 0
+    for a in range(q):
+        for s, e, r, e1, e2 in product(SMALL, repeat=5):
+            b = (a * s + e) % q
+            for m in 0, 1:
+                u, v = a * r + e1, b * r + e2 + m * half
+                x = (v - s * u) % q
+                to_zero = min(x, q - x)
+                to_half = min(abs(x - half), q - abs(x - half))
+                count += (0 if to_zero < to_half else 1) != m
+    return count
+
+
+for q in range(10, 20):
+    condition, count = 3 < (q // 2) / 2, wrong(q)
+    print(f"q = {q}: condition {condition}, wrong {count} times")
+    assert condition == (count == 0)
+@
+
+\begin{example}[Every ciphertext]\label{ex:noise-check}
+  Here \(q\) varies:
+  \runpython[showcommand, chdir, timeout=300]{examples/noise.py}
+\end{example}
+
+\paragraph{What was checked.}
+With one unknown, errors of size at most 1, and \(q\) from 10 to 19, Alice is
+always right when the condition holds.
+Just below it she is sometimes wrong, so in this case the condition can't be
+made weaker.
+
+\paragraph{What was not checked.}
+More unknowns, and larger errors.
+
+\paragraph{What no program here has checked}
+is \cref{thm:search,thm:cpa,thm:fo,thm:hybrid}.
+They speak about every algorithm, and those can't be listed.

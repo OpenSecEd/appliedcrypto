@@ -1,0 +1,55 @@
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Falls: CO2, CO4.  How: CO1, CO2.  Instead: CO2, CO3.  Order: CO4.
+% Nothing here may answer an exercise: the students read it first.
+
+\emph{Overview}
+What happens to a system if an adversary gets a large quantum computer?
+We take a digital postbox apart and ask that about each of its parts.
+To answer, we calculate what such a computer does, on examples that are
+small enough to follow by hand.
+Then we construct an encryption scheme that rests on another mathematical
+problem, and find out when it works and what it assumes.
+At the end we compare a web connection, a chat, stored files, a shared folder
+and a chain, and decide what has to be replaced first in each of them.
+
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{QuantumLOFalls}\label{QuantumLOFalls}%
+  analyse a given system: reduce the security of each part to the
+  mathematical problem below it, and say what a large quantum computer does
+  to that problem;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOHow}\label{QuantumLOHow}%
+  calculate the result of a small quantum computation, use it in an argument
+  about factoring and discrete logarithms, and argue for what a search can
+  gain at most;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOInstead}\label{QuantumLOInstead}%
+  construct encryption from learning with errors, derive a condition for
+  correct decryption, evaluate parameters against it, and say what the
+  security rests on;
+\end{restatable}
+\begin{restatable}{lo}{QuantumLOOrder}\label{QuantumLOOrder}%
+  decide in what order to replace the cryptography of different kinds of
+  systems, stored data among them, and argue for the order.
+\end{restatable}
+
+\emph{Prerequisites}
+You know Diffie-Hellman, RSA, signatures, certificates, and how to calculate
+with powers modulo a prime, from the lecture \emph{Asymmetric cryptography}.
+From the lecture \emph{Ciphers} you know Grover's algorithm, and that a
+stored file can be seen as a message to oneself.
+You can multiply a matrix and a vector, you know that the complex number
+\(e^{2\pi i t}\) has length 1, and you read short programs in Python.
+You need no physics.
+
+\emph{Reading}
+For full proofs, read chapters 1, 2, 5 and 7 of the lecture notes by
+\textcite{deWolf2026}, which are written for computer scientists.
+Section 16.5 in the book by \textcite{BonehShoup2023} is a short overview.
+\Textcite{Aaronson2021} explains in a few pages, without mathematics, why
+the subject is so often explained wrongly.

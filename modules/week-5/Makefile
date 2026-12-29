@@ -14,6 +14,15 @@ ASSIGNMENTS += assignments/hac-ch15-patents-standards.md
 
 include ../module.mk
 
+# The lecture on quantum computers has no date yet.  When it has one, add
+# lecture-quantum.md to PAGES, and quantum-slides.pdf and quantum-notes.pdf
+# in ${COURSE_DIR} to SLIDES.  Until then "make push" leaves them alone.
+${COURSE_DIR}/quantum-slides.pdf: lecture-quantum/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/quantum-notes.pdf: lecture-quantum/notes-student.pdf
+	${LINK}
+
 # Note: Canvas treats module/page selectors as regexes.
 .PHONY: pull-pages
 pull-pages:

@@ -1,0 +1,745 @@
+% The programs that carry out the attacks in the lecture.  Woven into an
+% appendix of both editions of the notes; the exercises that they belong
+% to stand in contents.nw.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+Each section has a program that attacks something in the lecture.
+The first one is Shor's algorithm.
+The others break a version of a method which somebody could well have
+written, and which works when Alice and Bob try it.
+Don't copy the broken versions.
+Each of these programs then changes one thing, and tries the same attack again.
+
+The numbers are so small that the programs run in a second.
+That an attack fails once shows nothing about other attacks.
+For that we have the proofs.
+
+
+\section{Shor's algorithm for 21 (\cref{ex:readings})}
+\label{sec:attack-shor}
+
+For \(N = 21\) the smallest power of 2 above \(21^2 = 441\) is 512:
+
+<<[[shor.py]]>>=
+from cmath import exp, pi
+from fractions import Fraction
+from math import gcd
+from random import choice, choices, seed
+
+N, A, M = 21, 2, 512
+seed(6)
+@
+
+A quantum computer would do the next part.
+We must compute the amplitudes one by one: read the value, find the positions
+that are left, and add their arrows at each place.
+
+<<[[shor.py]]>>=
+
+
+def chance(b, left):
+    """Add the arrows at place b; not divided, choices does that."""
+    return abs(sum(exp(2j * pi * a * b / M) for a in left)) ** 2
+
+
+def quantum_part():
+    """Read the value, take the Fourier step and read a place."""
+    value = pow(A, choice(range(M)), N)
+    left = [a for a in range(M) if pow(A, a, N) == value]
+    return choices(range(M), [chance(b, left) for b in range(M)])[0]
+@
+
+The rest Mallory does on an ordinary computer.
+She looks for the fraction close to \(b/M\), and takes the smallest number that
+all the numbers below the line divide:
+
+<<[[shor.py]]>>=
+
+
+r = 1
+while pow(A, r, N) != 1:
+    b = quantum_part()
+    c_r = Fraction(b, M).limit_denominator(N - 1)
+    r = r * c_r.denominator // gcd(r, c_r.denominator)
+    print(f"read {b:3}, near {c_r}, so r may be {r}")
+factor = gcd(pow(A, r // 2, N) - 1, N)
+assert 1 < factor < N and N % factor == 0
+print("factor:", factor)
+@
+
+\Cref{ex:shor} shows the run.
+If a reading isn't close enough to the right fraction, the number [[r]]
+becomes wrong.
+A careful program would then start again.
+
+
+\section{The encryption with four unknowns}
+\label{sec:attack-toy}
+
+The next three sections attack the encryption in \cref{ex:onebit-run}.
+Here it is as functions, so that all of them can use it.
+The argument [[small]] is a function that gives Bob's small numbers, and
+[[error]] one that gives his errors:
+
+<<[[toy.py]]>>=
+Q, N, HALF = 97, 4, 48
+
+
+def times(row, column):
+    return sum(x * y for x, y in zip(row, column))
+
+
+def make_keys(rng):
+    """Return the private key, and the public key A and b."""
+    s = [rng.choice([-1, 0, 1]) for _ in range(N)]
+    A = [[rng.randrange(Q) for _ in range(N)] for _ in range(N)]
+    b = [(times(row, s) + rng.choice([-1, 0, 1])) % Q for row in A]
+    return s, (A, b)
+
+
+def encrypt(public, bit, small, error):
+    A, b = public
+    r = [small() for _ in range(N)]
+    u = [(times(column, r) + error()) % Q for column in zip(*A)]
+    return u, (times(b, r) + error() + bit * HALF) % Q
+
+
+def decrypt(s, u, v):
+    x = (v - times(s, u)) % Q
+    return int(abs(x - HALF) < min(x, Q - x))
+@
+
+
+\section{Bob leaves out his errors (\cref{ex:noerrors})}
+\label{sec:attack-noerrors}
+
+Without errors, \(u = A^T r\) is a system of equations with the unknowns
+\(r\).
+Eve solves it with the method from school, modulo 97.
+To divide, she multiplies by the inverse:
+
+<<[[noerrors.py]]>>=
+from random import Random
+
+from toy import HALF, N, Q, encrypt, make_keys, times
+
+
+def solve(table, values):
+    """Find x with table * x = values, if table has an inverse."""
+    rows = [[*row, value] for row, value in zip(table, values)]
+    for i in range(N):
+        pivot = next(j for j in range(i, N) if rows[j][i])
+        rows[i], rows[pivot] = rows[pivot], rows[i]
+        inverse = pow(rows[i][i], -1, Q)
+        rows[i] = [x * inverse % Q for x in rows[i]]
+        for j in range(N):
+            if j != i:
+                f, pair = rows[j][i], zip(rows[j], rows[i])
+                rows[j] = [(x - f * y) % Q for x, y in pair]
+    return [row[N] for row in rows]
+@
+
+Then she removes \(b \cdot r\) from \(v\), as Bob added it, and looks whether
+the rest is closer to 0 or to 48.
+She does it for a thousand bits, first without Bob's errors and then with
+them:
+
+<<[[noerrors.py]]>>=
+
+
+def eve(public, u, v):
+    A, b = public
+    r = solve(list(zip(*A)), u)
+    x = (v - times(b, r)) % Q
+    return int(abs(x - HALF) < min(x, Q - x))
+
+
+rng = Random(1)
+_, public = make_keys(rng)
+
+
+def small():
+    return rng.choice([-1, 0, 1])
+
+
+found = {}
+for name, error in ("without", lambda: 0), ("with", small):
+    right = 0
+    for _ in range(1000):
+        bit = rng.randrange(2)
+        u, v = encrypt(public, bit, small, error)
+        right += eve(public, u, v) == bit
+    found[name] = right
+    label = f"{name} errors"
+    print(f"{label:14}: Eve is right {right} times of 1000")
+
+assert found["without"] == 1000
+assert found["with"] < 600
+@
+
+\Cref{ex:noerrors-run} shows the run.
+With errors, and with this key, Eve is hardly better than somebody who tosses
+a coin.
+
+Why does it stop her?
+Let \(t\) be the solution of \(A t = b\).
+If we follow her calculation, she gets the bit with the noise
+\(e'' - t \cdot e'\).
+The numbers in \(t\) are usually large, and then the noise is too.
+But the errors in Alice's key are needed as well.
+If they all happen to be 0, then \(t\) is the private key \(s\), which is
+small, and Eve reads every bit.
+With four equations that is one key in 81.
+In any case she can try all the 81 lists \(r\).
+The toy shows where the errors work, and not that it is secure.
+
+
+\section{One \(r\) for many bits (\cref{ex:changes})}
+\label{sec:attack-reuse}
+
+Bob encrypts a thousand bits.
+The broken version chooses \(r\) once and uses it for all of them, but takes
+new errors for each bit:
+
+<<[[reuse.py]]>>=
+from itertools import cycle
+from random import Random
+
+from toy import HALF, N, Q, decrypt, encrypt, make_keys, times
+
+rng = Random(1)
+_, public = make_keys(rng)
+
+
+def small():
+    return rng.choice([-1, 0, 1])
+
+
+def one_r():
+    """Give the same N numbers again and again."""
+    return cycle([small() for _ in range(N)]).__next__
+
+
+def nearest(x):
+    """Return 0 if x is closer to 0, and 1 if it is closer to 48."""
+    return decrypt([0] * N, [0] * N, x)
+@
+
+Eve doesn't use \(u\) or the public key.
+She assumes that the first bit is 0, subtracts the first \(v\) from each of the
+others, and looks whether the rest is closer to 0 or to 48.
+If the first bit was 1, all her bits are the wrong way round, so she has only
+two messages to choose between:
+
+<<[[reuse.py]]>>=
+
+
+def eve(vs):
+    bits = [nearest((v - vs[0]) % Q) for v in vs]
+    return bits, [1 - bit for bit in bits]
+
+
+def report(name, message, vs):
+    right = []
+    for guess in eve(vs):
+        right.append(sum(x == y for x, y in zip(guess, message)))
+    print(f"{name:15}: {max(right)} bits of 1000 are right")
+    return max(right)
+
+
+found = {}
+for name, numbers in ("one r", one_r()), ("new r each time", small):
+    message = [rng.randrange(2) for _ in range(1000)]
+    sent = [encrypt(public, bit, numbers, small) for bit in message]
+    found[name] = report(name, message, [v for _, v in sent])
+@
+
+The second repair keeps one \(r\), but Alice has published one \(b\) for each
+bit.
+All of them use the same table \(A\), and each has a new \(s\) and new errors:
+
+<<[[reuse.py]]>>=
+
+A, _ = public
+r = [small() for _ in range(N)]
+vs = []
+for bit in message:
+    s = [small() for _ in range(N)]
+    b = [times(row, s) + small() for row in A]
+    vs.append((times(b, r) + small() + bit * HALF) % Q)
+many_b = report("one r, many b", message, vs)
+assert found["one r"] == 1000
+assert found["new r each time"] < 600 and many_b < 600
+@
+
+\Cref{ex:reuse-run} shows the run.
+With either repair, and with this key, Eve is hardly better than somebody who
+tosses a coin.
+% The first two lines with Random(0) to Random(59): with a new r, below 600 for
+% 54 keys, 635 to 713 for four, 1000 for two (seeds 16 and 45, both with s = 0)
+% (29 December 2026).  The four, with the distances from 0 of the numbers in b:
+% seed 7: 47 10 4 4; 32: 18 11 10 0; 39: 20 12 12 8; 43: 34 32 29 1.
+% Averaged over all r and the first v, the chance to be right is 0.63 to 0.68
+% for these four, and at most 0.57 for the 54.  No other key but the two with
+% s = 0 has all numbers within 20.
+But the toy has weak keys.
+We tried 60 keys with a new \(r\) for each bit: with 54 of them she had fewer
+than 600 bits right, and with two of them all.
+With those two, Alice's \(s\) happened to be 0.
+Then \(b = e\) is small, and everybody can read \(v\) without any key.
+That happens to one key in 81 here.
+With the other four she had between 635 and 713.
+There the numbers in \(b\) happened to be such that \(b \cdot r\) gathers
+around a few values.
+In two of these keys, all numbers in \(b\) are at most 20 from 0 modulo 97.
+In the other two, some of them are close to a half or to a third of 97.
+% FIPS 203, eta_1 = 2 for ML-KEM-768: a coefficient is 0 with 6/16 = 3/8;
+% 768 * log2(8/3) = 1086.7.
+In ML-KEM-768, \(s\) has 768 numbers, and each of them is 0 with the chance
+\(3/8\).\autocite[Section 4.2.2]{FIPS203}
+That all of them are 0 has a chance below \(2^{-1000}\).
+
+
+\section{Alice answers everything (\cref{ex:active})}
+\label{sec:attack-active}
+
+Mallory sends two ciphertexts for each entry of the private key.
+She needs to know only which bit Alice got:
+
+<<[[active.py]]>>=
+from random import Random
+
+from toy import N, decrypt, encrypt, make_keys
+
+s, public = make_keys(Random(3))
+
+
+def attack(alice):
+    found = []
+    for i in range(N):
+        u = [20 if j == i else 0 for j in range(N)]
+        plus, minus = alice(u, 15), alice(u, 97 - 15)
+        if plus is None or minus is None:
+            return "nothing"
+        found.append(minus - plus)
+    return found
+
+
+if __name__ == "__main__":
+    found = attack(lambda u, v: decrypt(s, u, v))
+    assert found == s
+    print("Alice's private key:", s)
+    print("Mallory has found:  ", found)
+@
+
+\Cref{ex:active-run} shows the run.
+
+The repair is \cref{def:fo}.
+Another program has an Alice who does that, with the same key and the same
+attack.
+A message is now 16 bits, one ciphertext for each.
+The two hash functions are SHA-256 with a 1 or a 2 in front:
+
+<<[[checked.py]]>>=
+from hashlib import sha256
+from random import Random
+
+from active import attack, public, s
+from toy import decrypt, encrypt
+
+
+def encrypt_all(message):
+    """Encrypt with small numbers that come from the message."""
+    rng = Random(sha256(b"1" + bytes(message)).digest())
+
+    def small():
+        return rng.choice([-1, 0, 1])
+
+    return [encrypt(public, bit, small, small) for bit in message]
+
+
+def key(message):
+    return sha256(b"2" + bytes(message)).digest()
+
+
+def careful_alice(sent):
+    message = [decrypt(s, u, v) for u, v in sent]
+    return key(message) if encrypt_all(message) == sent else None
+
+
+message = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0]
+sent = encrypt_all(message)
+assert careful_alice(sent) == key(message)
+found = attack(lambda u, v: careful_alice([(u, v)] * 16))
+assert found == "nothing"
+print("Alice's private key:", s)
+print("Mallory has found:  ", found)
+@
+
+Mallory can also begin with what Bob sent, and change only one number a little.
+About half of these changes don't change what Alice decrypts, and the first
+Alice wouldn't have noticed them.
+We try every other value for each of the 16 numbers \(v\):
+
+<<[[checked.py]]>>=
+
+same = refused = 0
+for i, (u, v) in enumerate(sent):
+    assert decrypt(s, u, v) == message[i]
+    for other in set(range(97)) - {v}:
+        changed = [*sent[:i], (u, other), *sent[i + 1 :]]
+        same += decrypt(s, u, other) == message[i]
+        refused += careful_alice(changed) is None
+assert refused == 16 * 96
+assert 0.4 < same / refused < 0.6
+print(f"Changed ciphertexts: {16 * 96}, refused: {refused}")
+print(f"The first Alice reads the right message in {same}")
+@
+
+\Cref{ex:checked-run} shows the run.
+This Alice still gets the key that Bob made, but Mallory's ciphertexts weren't
+made in the way that Bob's was.
+The check is right only if nobody can guess the message, for Eve can also do
+what Bob does and compare.
+Therefore ML-KEM sends 256 random bits, and never a message that somebody
+wrote.
+
+
+\section{Two secrets, three ways to join them (\cref{ex:combine})}
+\label{sec:attack-hybrid}
+
+This Alice uses a broken Diffie-Hellman: she doesn't check \(c_1\), and takes
+\(k_1 = g^{xy}\) as it is.
+The prime is \(p = 65537\), so small that Mallory can find \(x\) by trying all.
+That stands for the day when she has a quantum computer.
+Instead of ML-KEM we take something even better, which nobody can break: a
+table with a random ciphertext and a random secret.
+Everybody can make such a pair for Alice, as with a public key.
+Alice's \(x\) isn't 0 or 1, for then everybody would see it in \(g^x\):
+
+<<[[hybrid.py]]>>=
+from hashlib import sha256
+from secrets import randbelow
+
+
+def kdf(*values):
+    return int(sha256(repr(values).encode()).hexdigest(), 16)
+
+
+class Alice:
+    """Take part in both exchanges, and check nothing."""
+
+    def __init__(self, join, p=65537, g=3, q=65536):
+        """Use the powers of g modulo p; there are q of them."""
+        self.join, self.p, self.g, self.q = join, p, g, q
+        self.x = randbelow(q - 2) + 2
+        self.public = pow(g, self.x, p)
+        self.table = {}
+
+    def ml_kem(self):
+        """Return c2 and k2, as everybody can."""
+        c2, k2 = randbelow(2**128), randbelow(2**128)
+        self.table[c2] = k2
+        return c2, k2
+
+    def accepts(self, c1):
+        return True
+
+    def k1(self, c1, power):
+        return power
+
+    def key(self, c1, c2):
+        if not self.accepts(c1):
+            return None
+        k1 = self.k1(c1, pow(c1, self.x, self.p))
+        return self.join(k1, self.table[c2], c1, c2)
+
+
+def bob(alice):
+    """Return what Bob sends, and his key."""
+    y = randbelow(alice.q - 1) + 1
+    c1 = pow(alice.g, y, alice.p)
+    k1 = alice.k1(c1, pow(alice.public, y, alice.p))
+    c2, k2 = alice.ml_kem()
+    return c1, c2, alice.join(k1, k2, c1, c2)
+@
+
+In the first attack, Mallory adds \(p\) to \(c_1\).
+That is another value to send, but the same number modulo \(p\), so Alice
+computes the same \(k_1\).
+In the second she sends a \(c_1\) of her own.
+She knows the \(k_1\) that belongs to it, takes it away with XOR, and has
+\(k_2\).
+For the \(k_1\) of Bob's pair she uses the \(x\) that she has found by trying.
+Of what Alice has, the attacks use only what is public:
+
+<<[[hybrid.py]]>>=
+
+
+def same_number(ask, alice, c1, c2):
+    return ask(c1 + alice.p, c2)
+
+
+def own_value(ask, alice, c1, c2):
+    p, g = alice.p, alice.g
+    x = next(x for x in range(p) if pow(g, x, p) == alice.public)
+    own = c1 * c1 % p
+    k2 = ask(own, c2) ^ alice.k1(own, pow(own, x, p))
+    return k2 ^ alice.k1(c1, pow(c1, x, p))
+@
+
+Alice answers everything but the pair that Mallory wants to break:
+
+<<[[hybrid.py]]>>=
+
+
+def finds_key(attack, alice):
+    """Say whether the attack finds the key of Bob's pair."""
+    c1, c2, key = bob(alice)
+    assert alice.key(c1, c2) == key
+
+    def ask(*pair):
+        assert pair != (c1, c2), "not allowed"
+        return alice.key(*pair)
+
+    return attack(ask, alice, c1, c2) == key
+
+
+ways = {
+    "XOR": lambda k1, k2, c1, c2: k1 ^ k2,
+    "KDF(k1, k2)": lambda k1, k2, c1, c2: kdf(k1, k2),
+    "KDF(k1, k2, c1, c2)": kdf,
+}
+
+
+def show(kind):
+    """Print and return what the attacks find, for each way."""
+    found = {}
+    print("Mallory sends:       c1 + p  own c1")
+    for name, join in ways.items():
+        first = finds_key(same_number, kind(join))
+        second = finds_key(own_value, kind(join))
+        found[name] = [first, second]
+        print(f"{name:20} {first!s:7} {second}")
+    return found
+
+
+if __name__ == "__main__":
+    found = show(Alice)
+    assert found["XOR"] == [True, True]
+    assert found["KDF(k1, k2)"] == [True, False]
+    assert found["KDF(k1, k2, c1, c2)"] == [False, False]
+@
+
+\Cref{ex:hybrid-run} shows the run.
+Would it be enough that Alice refuses numbers from \(p\) and up, or that she
+hashes \(c_1\) into \(k_1\)?
+Each of them stops the first attack, as we shall see at the end of the next
+section, and \cref{def:hybrid} asks for both.
+But then the promise depends on a detail of the method that has fallen, and in
+real methods the detail may be there on purpose.
+The standard for X25519 says that programs
+\textcquote[Section 5]{RFC7748}{MUST accept non-canonical values and process
+them as if they had been reduced modulo the field prime}, which is this very
+case.
+With \(c_1\) and \(c_2\) in the derivation, no such detail matters.
+
+
+\section{The other half has to be sound too (\cref{ex:subgroup})}
+\label{sec:attack-subgroup}
+
+Now the keys are combined in the right way, and \(k_1 = H(c_1, g^{xy})\).
+What varies is the group, and whether Alice checks \(c_1\).
+If we choose nothing, she does all that \cref{def:hybrid} asks for:
+
+<<[[subgroup.py]]>>=
+from hybrid import Alice, bob, kdf
+
+
+class Careful(Alice):
+    """Put c1 into k1, and refuse a c1 that isn't a power of g."""
+
+    def __init__(self, join=kdf, p=65543, g=4, q=32771, check=True):
+        super().__init__(join, p, g, q)
+        self.check = check
+
+    def accepts(self, c1):
+        inside = 1 < c1 < self.p and pow(c1, self.q, self.p) == 1
+        return inside or not self.check
+
+    def k1(self, c1, power):
+        return kdf(c1, power)
+@
+
+Mallory has no quantum computer.
+She sends a \(c_1\) with few different powers.
+First she takes \(c_1 = p - 1\), that is \(-1\), which has two: \(-1\) and
+1.
+So \(c_1^x\) is \(1\) or \(-1\), and shows whether \(x\) is even.
+She has made \(c_2\) herself and knows \(k_2\), so she can compute the key for
+both cases and see which of them Alice has.
+Then she takes a \(c_1\) with four powers, eight, and so on.
+Such a number is easy to find.
+To get one with eight powers, Mallory needs \(c_1^4 = -1\), for then
+\(c_1^8 = 1\) and no power before that is 1:
+
+<<[[subgroup.py]]>>=
+
+
+def with_powers(count, p):
+    """Return a number with count different powers modulo p."""
+    for number in range(2, p):
+        c1 = pow(number, (p - 1) // count, p)
+        if pow(c1, count // 2, p) == p - 1:
+            return c1
+@
+
+Each time there are two cases left, and Alice's answer fits only one of them.
+So Mallory learns one more binary digit of \(x\):
+
+<<[[subgroup.py]]>>=
+
+
+def attack(alice):
+    """Return x modulo 2**digits, and digits."""
+    p, known, digits = alice.p, 0, 0
+    while (p - 1) % 2 ** (digits + 1) == 0:
+        c1 = with_powers(2 ** (digits + 1), p)
+        c2, k2 = alice.ml_kem()
+        answer = alice.key(c1, c2)
+        if answer is None:
+            break
+        fits = []
+        for x in known, known + 2**digits:
+            k1 = alice.k1(c1, pow(c1, x, p))
+            if alice.join(k1, k2, c1, c2) == answer:
+                fits.append(x)
+        assert len(fits) == 1
+        known, digits = fits[0], digits + 1
+    return known, digits
+@
+
+The program runs this against three versions of Alice.
+Each time it looks up Alice's \(x\), to see that Mallory's digits are the right
+ones:
+
+<<[[subgroup.py]]>>=
+
+
+if __name__ == "__main__":
+    many_parts = Careful(kdf, 65537, 3, 65536, check=False)
+    for text, alice, expected in (
+        ("p = 65537, no check", many_parts, 16),
+        ("p = 65543, no check", Careful(check=False), 1),
+        ("p = 65543, check   ", Careful(), 0),
+    ):
+        c1, c2, key = bob(alice)
+        assert alice.key(c1, c2) == key
+        x, digits = attack(alice)
+        assert digits == expected
+        assert x == alice.x % 2**digits
+        # ML-KEM falls: now Mallory can read k2 from Bob's c2.
+        k1 = alice.k1(c1, pow(c1, x, alice.p))
+        found = alice.join(k1, alice.table[c2], c1, c2) == key
+        assert found == (digits == 16)
+        print(f"{text}: digits {digits:2}, Bob's key: {found}")
+@
+
+\Cref{ex:subgroup-run} shows the run.
+With \(p = 65537\), \(p - 1 = 2^{16}\), and sixteen questions give all of
+\(x\).
+On the day when ML-KEM falls, Mallory has both secrets, though nobody has
+solved a discrete logarithm.
+
+% 65543 = 2 * 32771 + 1; both tested by trial division, and 4**32771 = 1.
+The repair has two parts.
+The group has prime order: \(65543 = 2 \cdot 32771 + 1\), where both numbers
+are prime, and \(g = 4\) has 32771 different powers.
+Then \(-1\) is the only question left with few answers, and it gives one digit,
+as the second line shows.
+And Alice refuses a \(c_1\) that isn't one of these powers.
+Then Mallory gets no answer at all.
+
+Notice that \(k_1 = H(c_1, c_1^x)\) in all three lines.
+The hash function is needed for the proof, but it doesn't replace the check.
+
+What do the two attacks in \cref{sec:attack-hybrid} do to this Alice?
+
+<<[[repaired.py]]>>=
+from hybrid import finds_key, same_number, show, ways
+from subgroup import Careful
+
+found = show(Careful)
+assert found["XOR"] == [False, True]
+assert found["KDF(k1, k2)"] == [False, False]
+assert found["KDF(k1, k2, c1, c2)"] == [False, False]
+
+no_check = Careful(ways["KDF(k1, k2)"], check=False)
+assert not finds_key(same_number, no_check)
+no_hash = Careful(ways["KDF(k1, k2)"])
+no_hash.k1 = lambda c1, power: power
+assert not finds_key(same_number, no_hash)
+@
+
+\Cref{ex:repaired-run} shows the run.
+She refuses \(c_1 + p\), whichever way the keys are combined.
+If she didn't, \(k_1\) would be another one, since \(c_1\) is a part of it.
+The last lines of the program leave out first the check and then \(c_1\) in
+\(k_1\), and each time the other one is enough.
+A \(c_1\) of Mallory's own is allowed if it is a power of \(g\).
+So XOR still gives \(k_2\) away.
+
+
+\section{The same key again (\cref{ex:onetime})}
+\label{sec:attack-onetime}
+
+First a key and a signature for messages of eight bits:
+
+<<[[onetime.py]]>>=
+from hashlib import sha256
+from secrets import token_bytes
+
+BITS = 8
+private = [[token_bytes(32), token_bytes(32)] for _ in range(BITS)]
+public = [[sha256(x).digest() for x in pair] for pair in private]
+
+
+def bits(message):
+    return [message >> i & 1 for i in range(BITS)]
+
+
+def sign(message):
+    return [pair[bit] for pair, bit in zip(private, bits(message))]
+
+
+def verify(message, signature):
+    return all(
+        sha256(x).digest() == pair[bit]
+        for x, pair, bit in zip(signature, public, bits(message))
+    )
+@
+
+Then Mallory looks at the signatures, and collects the values.
+She can sign each message for which she has seen all the values:
+
+<<[[onetime.py]]>>=
+
+
+seen = [set() for _ in range(BITS)]
+for message, expected in (0b10110010, 1), (0b01101100, 64):
+    assert verify(message, sign(message))
+    for values, bit in zip(seen, bits(message)):
+        values.add(bit)
+    can_sign = [
+        m
+        for m in range(2**BITS)
+        if all(bit in values for bit, values in zip(bits(m), seen))
+    ]
+    assert len(can_sign) == expected
+    print("Mallory can now sign", len(can_sign), "of", 2**BITS)
+@
+
+\Cref{ex:onetime-run} shows the run.
+Here the first signature is the correct use, and the second is the mistake.
