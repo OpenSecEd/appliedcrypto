@@ -1,0 +1,4378 @@
+\mode*
+
+\section{Two strangers}
+\label{sec:open}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{AsymLOChoose,AsymLOTrust}.
+
+  \Cref{ex:strangers} is the pre-test of the whole lecture, asked as an open
+  poll before anything is told.
+  Listen for three things: whether anybody lets the two persons use
+  different keys, whether anybody asks how you know that it is Bob, and
+  whether anybody agrees on a key without sending it.
+  Each is taken up in a section of its own, so don't comment on them yet.
+}%
+In the lecture \emph{Ciphers}, Alice and Bob always had the same key.
+We never said how they got it.
+
+\begin{frame}
+  \begin{exercise}[Two strangers]\label{ex:strangers}
+    You have never met Bob, and the two of you have no secret in common.
+    You want to send Bob something that only Bob can read, over a network
+    where others listen.
+    What could the two of you do?
+    What could go wrong?
+  \end{exercise}
+\end{frame}
+
+Perhaps you suggested that the two of you meet first, or that one of you
+sends the key in a letter.
+That works if nobody listens there.
+But you can't meet everybody that your phone talks to in a day.
+In this lecture you will see what can be done over the network itself,
+with everybody listening, and what can't.
+Keep your answer: we come back to it in \cref{sec:bank}.
+
+
+\section{Keys for strangers}
+\label{sec:agree}
+
+We begin with somebody who only listens.
+
+\subsection{With and without a shared key}
+\label{sec:shared}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOChoose}.
+
+  \textbf{Critical aspect}: encrypting and decrypting need different keys,
+  so strangers can start without a shared secret, and those who share one
+  don't need it.
+  In a game about cryptography, students chose asymmetric encryption 37.5\,\%
+  of the time where symmetric was expected; their course was for others
+  than computer scientists \parencite[Section 6.3.3]{Huang2026Dissertation}.
+  What 19 adults in the US said about encryption fitted a model with one
+  shared key \parencite{WuZappala2018Tree}.
+
+  Our students have met key pairs before.
+  In the room, show only \cref{def:pke,tab:newspaper}, and go on.
+  \Cref{ex:newspaper}, which asks first, is for those who read.
+}%
+A newspaper gives us two cases at once.
+
+\begin{exercise}[The newspaper]\label{ex:newspaper}
+  An editor and a reporter have a secret key that nobody else knows.
+  They want to send drafts to each other.
+  Nobody else should be able to read a draft, or change it without
+  being noticed.
+
+  A source has never been in contact with the newspaper, and wants to
+  send it a document that nobody else can read.
+  \begin{enumerate}
+    \item What do the editor and the reporter need, besides their key?
+    \item What does the source need?
+  \end{enumerate}
+\end{exercise}
+
+The editor and the reporter need nothing more.
+With one shared key they can use authenticated encryption, which you met in
+the lecture \emph{Ciphers}: it is made
+\textcquote[Chapter 9, introduction]{BonehShoup2023}{to ensure both message
+secrecy and integrity}.
+Whoever lacks the key can neither read a draft nor change it unnoticed.
+
+The source has no key in common with anybody at the newspaper.
+They could choose one, but then they would have to send it, and whoever
+listens would have it too.
+
+What the source needs is a lock that anybody can close and only the
+newspaper can open.
+Think of a padlock.
+The newspaper hands out open padlocks to everybody who wants one, and keeps
+the key that opens them.
+The source puts the document in a box, snaps the padlock shut and sends the
+box.
+
+\begin{frame}
+  \begin{definition}[Public-key encryption]\label{def:pke}
+    The receiver makes two keys that belong together, a \emph{key pair}.
+    \begin{itemize}
+      \item The \emph{public key} encrypts.
+        Anybody may have it.
+      \item The \emph{private key} decrypts.
+        The receiver keeps it to themselves.
+    \end{itemize}
+    It must be too hard to compute the private key from the public
+    key.\autocite[Chapter 11, introduction]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+The two sides use different keys, so this is also called
+\emph{asymmetric} encryption.
+When both sides use the same key, it is called
+\emph{symmetric}.\autocite[Chapter 11, introduction]{BonehShoup2023}
+The private key is sometimes called the secret key; we keep \emph{secret}
+for keys that two or more share.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.25\linewidth}R{0.29\linewidth}R{0.33\linewidth}@{}}
+      \toprule
+      & The editor and the reporter & The source and the newspaper \\
+      \midrule
+      Share a secret     & yes & no \\
+      \addlinespace[2pt]
+      Encrypt with       & the shared key & the newspaper's public key \\
+      \addlinespace[2pt]
+      Decrypt with       & the shared key & the newspaper's private key \\
+      \addlinespace[2pt]
+      Who can encrypt?   & the two of them & anybody \\
+      \addlinespace[2pt]
+      Who can decrypt?   & the two of them & the newspaper \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same newspaper, with a shared key and without.}
+    \label{tab:newspaper}
+  \end{table}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:newspaper}.
+
+  \textbf{What varies}: whether the two share a secret.
+  \textbf{What stays invariant}: the newspaper, the network, and that
+  nobody else may read.
+
+  Stay at the last two rows.
+  They are what separates the columns, and the fourth row is used again in
+  \cref{sec:few}.
+  \textbf{Generalization}: \cref{ex:lock}, in the notes.
+}%
+Look at the last two rows of \cref{tab:newspaper}.
+In the left column, whoever can encrypt can also decrypt.
+In the right column they can't: a second source, who has the same public
+key, can't read what the first one sent.
+Not even the first source can open the box again.
+
+The fourth row has a price.
+Anybody can encrypt with the public key, so the newspaper doesn't learn
+from the encryption who wrote the document.
+For the editor and the reporter the shared key shows that it was one of
+them.
+So those who already share a secret key have nothing to gain from public
+keys here, neither for hiding a draft nor for noticing a change.
+
+\begin{exercise}[A lock on a door]\label{ex:lock}
+  The lock on Alice's door opens when it hears from her phone.
+  The lock and the phone got a secret key in common when she installed the
+  lock.
+  On Tuesday a plumber will come, whose phone the lock has never met.
+  Which of the two phones needs something other than a shared key, and why?
+\end{exercise}
+
+Alice's phone doesn't.
+It has a key in common with the lock, and that key can protect everything
+that the two send to each other.
+The plumber's phone is a stranger to the lock.
+The plumber can send their public key to Alice, and her phone can pass it on
+to the lock over the protected connection.
+When the plumber stands at the door, the lock chooses a new key, encrypts it
+with the plumber's public key and sends it.
+Only the plumber's phone can decrypt it, and then the two share a key.
+The plumber's public key doesn't have to be secret, but Alice has to know
+that it is the plumber's.
+We return to that problem in \cref{sec:whose}.
+
+Suppose now that the one who listens has a large quantum computer.
+For the editor and the reporter little changes.
+The common ciphers with a shared key are affected far less than public keys,
+and the US standards body NIST says that current applications
+\textcquote{NISTPQCFAQ}{can continue to use AES with key sizes 128, 192, or
+256 bits}.
+For the public keys in this lecture it changes a lot, as you will see.
+
+
+\subsection{Diffie-Hellman step by step}
+\label{sec:dh}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{AsymLOTrust,AsymLORests}.
+
+  \textbf{Critical aspect}: the shared key is never sent, and nothing secret
+  has to be shared before.
+  We found no study of what learners think about
+  Diffie-Hellman (\cref{app:checking}), so the aspect is our own guess from
+  the subject.
+
+  In the room, begin with \cref{fig:dh}, and give the time to
+  \cref{ex:problems}.
+  The small numbers are for those who read.
+  They can try \cref{ex:chat} first; the best wrong answer is the argument
+  that Eve can do whatever Bob can.
+}%
+There is another way to start, and it doesn't look possible.
+We call somebody who only listens Eve.
+
+\begin{exercise}[In front of Eve]\label{ex:chat}
+  Alice and Bob write to each other in a chat.
+  Eve reads everything they send, from the very first message.
+  Alice and Bob have no secret in common.
+
+  Can they end up with a key that Eve doesn't have?
+  Say what you believe, and why.
+\end{exercise}
+
+It is tempting to say no.
+Eve has seen every message that Bob has got.
+So whatever Bob can compute, she should be able to compute too.
+
+The argument forgets one thing: Bob can have something that he never sent.
+Whitfield Diffie and Martin Hellman used that in
+1976.\autocite[47]{HAC}
+
+\begin{exercise}[Diffie-Hellman with small numbers]\label{ex:dh}
+  Everybody knows two numbers, here \(p = 23\) and \(g = 2\).
+  We calculate modulo \(p\): only the remainder after division by \(p\)
+  is kept.
+  \begin{enumerate}
+    \item Alice chooses a number \(x\) at random and keeps it.
+      She sends \(g^x\).
+    \item Bob chooses a number \(y\) at random and keeps it.
+      He sends \(g^y\).
+    \item Alice takes what she got and raises it to \(x\).
+    \item Bob takes what he got and raises it to \(y\).
+  \end{enumerate}
+  Try it with \(x = 6\) and \(y = 8\).
+  What do Alice and Bob get, and what has Eve got?
+\end{exercise}
+
+Do it by hand, or with [[pow(2, 6, 23)]] in Python.
+Here is the same thing as a program:
+
+<<[[dh.py]]>>=
+p, g = 23, 2
+
+x = 6  # Alice keeps this
+y = 8  # Bob keeps this
+
+from_alice = pow(g, x, p)
+from_bob = pow(g, y, p)
+print("On the network:", from_alice, "and", from_bob)
+
+print("Alice computes", pow(from_bob, x, p))
+print("Bob computes  ", pow(from_alice, y, p))
+@
+
+\begin{example}[The same numbers]\label{ex:dh-run}
+  The first line is all that Eve sees:
+  \runpython[showcommand, chdir]{examples/dh.py}
+\end{example}
+
+They get the same number, since
+\[
+  (g^y)^x = g^{xy} = (g^x)^y .
+\]
+\Cref{fig:dh} shows who has what.
+
+\begin{frame}
+  \begin{figure}[htbp]
+    \centering
+    \dhpicture
+    \caption{A Diffie-Hellman exchange.
+      All numbers are computed modulo \(p\).
+      The value that Alice and Bob get isn't sent.}
+    \label{fig:dh}
+  \end{figure}
+\end{frame}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    & Alice has & Bob has & Eve has \\
+    \midrule
+    Before they start      & \(p, g\) & \(p, g\) & \(p, g\) \\
+    They choose a number   & \(x\) & \(y\) & \\
+    They send              & \(g^y\) & \(g^x\) & \(g^x\), \(g^y\) \\
+    They compute           & \(g^{xy}\) & \(g^{xy}\) & ? \\
+    \bottomrule
+  \end{tabular}
+  \caption{What each step adds to what the three have.}
+  \label{tab:dh-knows}
+\end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:dh-knows}.
+
+  \textbf{What varies}: who (Alice, Bob, Eve).
+  \textbf{What stays invariant}: the exchange, and what is sent.
+
+  Let the students fill in the table before it is shown, one row at a time.
+  In \cref{ex:eve-dh} the size of the numbers varies, and the exchange stays
+  the same.
+}%
+Go through \cref{tab:dh-knows} row by row.
+Before they start, nobody has a secret.
+Alice never learns \(y\), and Bob never learns \(x\).
+The value \(g^{xy}\) is in nobody's message.
+That is the answer to \cref{ex:chat}: Bob can compute more than Eve,
+although she has seen everything that he has got, since he has \(y\) too.
+
+What about the question mark?
+
+\begin{exercise}[Eve's turn]\label{ex:eve-dh}
+  Eve knows that \(p = 23\) and \(g = 2\), and has seen 18 and 3.
+  How can she find the value that Alice and Bob got?
+  What would make it harder for her?
+\end{exercise}
+
+She can try \(x = 1, 2, 3, \dots\) until \(2^x\) is 18.
+That takes six attempts here, and then she raises 3 to that number, as
+Alice did.
+The powers of 2 modulo 23 give only eleven different numbers, so she never
+needs many attempts.
+We write \(q\) for how many numbers there are, here \(q = 11\).
+With larger numbers she needs longer:
+
+<<[[tries.py]]>>=
+YEAR = 365 * 24 * 3600  # seconds
+SPEED = 10**12  # attempts per second
+
+for bits in 40, 80, 256:
+    years = 2**bits / SPEED / YEAR
+    print(f"q of {bits:3} bits: {years:.1e} years to try them all")
+@
+
+\begin{example}[Trying them all]\label{ex:tries}
+  Suppose that Eve can make a million million attempts each second:
+  \runpython[showcommand, chdir]{examples/tries.py}
+\end{example}
+
+At that speed, \(3.5 \cdot 10^{-8}\) years is about a second.
+With 256 bits nobody tries them all.
+There are better ways to find \(x\), though, and the numbers must be large
+enough for them too: \(p\)
+\textcquote[Section 10.4.2]{BonehShoup2023}{should be at least 2048-bits,
+and \(q\) should be at least 256-bits}.
+
+So far Eve looks for \(x\), and trying is one way to do it.
+But what exactly must be too hard for her?
+
+\begin{frame}
+  \begin{exercise}[What must be hard?]\label{ex:problems}
+    Eve knows \(g\), \(g^x\) and \(g^y\).
+    Here are three things that she might be able to do:
+    \begin{enumerate}
+      \item find \(x\);
+      \item find \(g^{xy}\);
+      \item say if a number that somebody shows her is \(g^{xy}\), or just a
+        random power of \(g\).
+    \end{enumerate}
+    If she can do one of them, which of the others can she do, and how?
+    Which of them must be too hard for her, if Alice and Bob want to use
+    \(g^{xy}\) as a key?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:problems}.
+
+  \textbf{What varies}: what Eve has to achieve.
+  \textbf{What stays invariant}: what she is given.
+
+  This is the first reduction of the lecture, and a small one: a program
+  for one problem is used as a part of a program for another.
+  Let the students find both steps.
+  \Cref{sec:proof} does the same with a whole scheme.
+}%
+Whoever can do the first can do the second: find \(x\), and compute
+\((g^y)^x\).
+Whoever can do the second can do the third: compute \(g^{xy}\), and compare.
+So the first is at least as hard as the second, and the second at least as
+hard as the third.
+
+Alice and Bob need the third to be too hard.
+A key should look random to Eve.
+If she could tell \(g^{xy}\) from a random number, she would know something
+about the key, even if she couldn't compute it.
+
+These three have names.
+We write \(G\) for the set of all powers of \(g\) modulo \(p\), and \(q\) for
+how many they are.
+A number that is \emph{random in} \(G\) is \(g^z\), where every \(z\) from 0
+to \(q - 1\) is equally likely.
+
+\begin{frame}
+  \begin{definition}[Three problems]\label{def:problems}
+    \(g\) has \(q\) different powers modulo \(p\), and \(x\), \(y\) and
+    \(z\) are random numbers from 0 to \(q - 1\).
+    \begin{description}
+      \item[Discrete logarithm] Given \(g^x\), find \(x\).
+      \item[Computational Diffie-Hellman] Given \(g^x\) and \(g^y\), find
+        \(g^{xy}\).
+      \item[Decisional Diffie-Hellman] Given \(g^x\), \(g^y\) and \(w\),
+        where \(w\) is either \(g^{xy}\) or \(g^z\), say which.
+    \end{description}
+    The \emph{advantage} of a program \(D\) in the last one
+    is\autocite[Section 10.5]{BonehShoup2023}
+    \[
+      \bigl| \Pr[D \text{ says 1, given } g^{xy}]
+        - \Pr[D \text{ says 1, given } g^z] \bigr| .
+    \]
+    \only<presentation>{\emph{Hard}: every \emph{efficient} program (one that
+    we could afford to run) has a \emph{negligible} advantage (so small that it
+    doesn't matter).}
+  \end{definition}
+\end{frame}
+
+The three are often written DL, CDH and DDH.
+A program that only guesses has the advantage 0 in the last one, since it
+says 1 equally often in both cases.
+A program that computes \(g^{xy}\) and compares has almost the advantage 1:
+exactly \(1 - 1/q\), since a random \(g^z\) happens to be \(g^{xy}\) once in
+\(q\) times.
+
+A problem is \emph{hard} if every \emph{efficient} program has a
+\emph{negligible} advantage, or chance of finding the answer.
+Efficient means that its running time is at most a polynomial in the length
+of the numbers.
+Negligible means so small that it doesn't matter in practice; exactly: below
+\(1/n^c\) for every \(c\), once the length \(n\) of the key is large
+enough.\autocite[Section 2.3.1]{BonehShoup2023}
+For a key that is already chosen, nothing grows, and one asks instead how
+much somebody can afford to compute, and how small a chance we can live with.
+That one of the three is hard is an \emph{assumption}.
+We believe it, and what follows in this lecture starts from it.
+
+The answer to \cref{ex:problems} says how the assumptions are related.
+If DDH is hard, so is CDH, and if CDH is hard, so is DL.
+The first is the strongest assumption: it can turn out to be false although
+the other two are true.
+In \cref{sec:cpa} you will see a choice of \(g\) where that seems to be the
+case.
+
+It isn't enough that \(p\) and \(q\) are large.
+They must be chosen with care, since for some \(p\) there are faster ways
+to find \(x\).\autocite[Note 11.67]{HAC}
+The best method that the textbook knew in 2023 was used in 2019 to find a
+discrete logarithm modulo a prime of 795 bits, and it is the reason for the
+2048 bits.\autocite[Chapter 15, introduction]{BonehShoup2023}
+So with well-chosen numbers of the sizes that we named, Eve can't find the
+key by any method that we know of for an ordinary computer.
+
+Many systems use points on an \emph{elliptic curve} instead of numbers
+modulo \(p\).
+The steps are the same, and what is sent gets shorter: in the common variant
+X25519, Alice and Bob send 32 bytes each.\autocite[Section 6.1]{RFC7748}
+In December 2026 a preprint described a faster method for ordinary computers
+to find \(x\) on elliptic curves.
+Its authors estimate that it beats the older ones only
+\textcquote[Abstract]{AkshimaEtAl2026}{far beyond the group sizes of
+deployed curves}.
+
+Now give Eve another computer.
+Peter Shor has described a method by which a quantum computer computes
+discrete logarithms in a time that grows only slowly with the length of the
+numbers.\autocite{Shor1997}
+It works for elliptic curves too.\autocite{ProosZalka2003}
+It needs a much larger and more reliable quantum computer than any that is
+publicly known in December 2026, as you will see in \cref{sec:time}.
+There we also ask what it means for what Alice and Bob send today.
+
+
+\mode<article>{%
+  \subsection{From a shared number to a key}
+  \label{sec:kdf}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOTrust}.
+  This section and its two programs are in the notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:bits}.
+  \textbf{What varies}: where the five bits come from, random or from
+  \(g^{xy}\).
+  \textbf{What stays invariant}: how many bits there are, and the question
+  of how often the first one is 1.
+
+  Cutting out bits doesn't always fail: for suitable groups the least
+  significant bits look random \parencite{Chevalier2009}.
+  It depends on the group and on which bits you take, and a key-derivation
+  function spares us the question.
+}%
+Alice and Bob have the same number.
+What they want is a key for a cipher.
+
+\begin{exercise}[A key for AES]\label{ex:aes-key}
+  AES takes a key of 128 bits.
+  What exactly do Alice and Bob give it as the key?
+\end{exercise}
+
+Perhaps you suggested the first 128 bits of the number.
+Let's look at what the bits are like.
+With \(p = 23\) and \(g = 2\), the numbers have five bits:
+
+<<[[bits.py]]>>=
+p, g, q = 23, 2, 11
+
+xs = ys = range(1, q)
+values = sorted({pow(g, x * y, p) for x in xs for y in ys})
+print(*[f"{value:05b}" for value in values])
+
+ones = sum(f"{value:05b}"[0] == "1" for value in values)
+print("The first bit is 1 in", ones, "of", len(values))
+@
+
+\begin{example}[The bits of the shared number]\label{ex:bits}
+  With \(x\) and \(y\) from 1 to 10, the ten possible values are equally
+  likely:
+  \runpython[showcommand, chdir]{examples/bits.py}
+  In five random bits, the first one is 1 half of the time.
+\end{example}
+
+So if Alice and Bob use the bits as they are, Eve can guess that the first
+one is 0, and she is right eight times in ten.
+With large numbers she can't compute \(g^{xy}\), but its bits can still be
+skewed.
+The value is
+\textcquote[Section 3.3]{RFC5869}{\textins*{not} a uniformly random or
+pseudorandom string}, and a cipher expects a key that is.
+
+\begin{definition}[Key-derivation function]\label{def:kdf}
+  A \emph{key-derivation function}, \(\KDF\), takes a secret that isn't a
+  random string of bits and gives as many bits as we need, which look random
+  to whoever lacks the secret.
+\end{definition}
+
+It can also get more than one input, as in \(\KDF(a, b)\).
+Then they are first written as one string, in such a way that other inputs
+always give another string.
+
+HKDF is a common one, built from a hash function.\autocite{RFC5869}
+Alice and Bob first write \(g^{xy}\) as a string of bytes in the same way,
+always as long as \(p\).
+Then both compute \(k = \KDF(g^{xy})\), and use \(k\) in a cipher.
+TLS 1.3, the protocol that protects the connection when you visit a web
+page, does this too, and it writes numbers modulo \(p\) with zeros in front
+\textcquote[Section 7.4.1]{rfc9846}{up to the size of the prime}.
+Elliptic curves have a rule of their own.
+
+
+\mode<article>{%
+  \subsection{Calculating with powers}
+  \label{sec:powers}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLORests}.
+  In the notes only.
+  The definitions and proofs that the rest of the lecture uses: inverses to
+  decrypt, a prime \(q\) in \cref{sec:cpa}, exponents modulo \(p - 1\) in
+  \cref{sec:scheme}, and Fermat's theorem for RSA in \cref{sec:padding}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:powers}.
+  \textbf{What varies}: the number whose powers we take.
+  \textbf{What stays invariant}: the prime.
+}%
+The rest of the lecture calculates with powers modulo a prime.
+Here are the rules that it uses, with their proofs.
+If you know what the order of an element is, go on to \cref{sec:elgamal},
+and come back when we refer to this section.
+
+\begin{exercise}[Powers]\label{ex:powers}
+  Calculate the powers of 5, of 2 and of 22 modulo 23, until you get 1.
+  How many different numbers does each of them give?
+  What do the three answers have in common?
+\end{exercise}
+
+<<[[powers.py]]>>=
+p = 23
+for g in 5, 2, 22:
+    powers = [pow(g, i, p) for i in range(1, p)]
+    order = powers.index(1) + 1
+    print(f"{g:2} gives {order:2}:", *powers[:order])
+@
+
+\begin{example}[Three numbers modulo 23]\label{ex:powers-run}
+  The program stops each list at the first 1:
+  \runpython[showcommand, chdir]{examples/powers.py}
+\end{example}
+
+After 1 the powers begin again from the start.
+The number of powers is 22, 11 and 2, and all three divide 22.
+We will see why.
+
+\begin{definition}[Group]\label{def:group}
+  A \emph{group} is a set with an operation, here written as
+  multiplication, that takes two elements of the set and gives an element of
+  the set, such that
+  \begin{itemize}
+    \item \((ab)c = a(bc)\);
+    \item there is an element 1 with \(1a = a1 = a\) for every \(a\);
+    \item every \(a\) has an \emph{inverse} \(a^{-1}\) with
+      \(a a^{-1} = a^{-1} a = 1\).
+  \end{itemize}
+\end{definition}
+
+In all groups in this lecture we also have \(ab = ba\), and the number of
+elements is finite.
+
+The numbers \(1, 2, \dots, p - 1\) with multiplication modulo a prime \(p\)
+are a group.
+A product of two of them isn't 0, since \(p\) is a prime and divides neither
+of them.
+What needs an argument is the inverse.
+Since \(a\) and \(p\) have no factor in common, there are integers \(u\)
+and \(v\) with \(ua + vp = 1\), and Euclid's algorithm finds them.
+Then \(ua = 1\) modulo \(p\), so \(u\) is the inverse of \(a\).
+The inverse of 9 modulo 23 is 18, for example, since
+\(9 \cdot 18 = 162 = 7 \cdot 23 + 1\).
+To divide by \(a\) means to multiply by \(a^{-1}\).
+
+If the modulus \(n\) isn't a prime, the same argument gives an inverse for
+every \(a\) that has no factor in common with \(n\).
+The others have none: if \(ua = 1 + vn\), then a common factor of \(a\) and
+\(n\) divides 1.
+So 4 has no inverse modulo 22.
+
+\begin{definition}[Order and generator]\label{def:order}
+  The \emph{order} of an element \(g\) is the smallest positive \(q\) such
+  that \(g^q = 1\).
+  The powers \(1, g, g^2, \dots, g^{q-1}\) are a group of their own, the
+  \emph{subgroup generated by} \(g\), and \(g\) is its \emph{generator}.
+\end{definition}
+
+There is such a \(q\).
+The group is finite, so two powers must be equal, \(g^i = g^j\) with
+\(i < j\), and then \(g^{j-i} = 1\).
+
+\begin{theorem}[Exponents]\label{thm:exponents}
+  Let \(g\) have order \(q\).
+  Then \(g^i = g^j\) exactly when \(i = j\) modulo \(q\).
+\end{theorem}
+\begin{proof}
+  Write \(i - j = cq + r\) with \(0 \le r < q\).
+  Then \(g^{i-j} = (g^q)^c g^r = g^r\).
+  If \(i = j\) modulo \(q\), then \(r = 0\), and \(g^{i-j} = 1\).
+  If \(g^i = g^j\), then \(g^r = 1\), and since \(r < q\) and \(q\) is the
+  smallest positive number with that property, \(r = 0\).
+\end{proof}
+
+So the \(q\) powers in \cref{def:order} are all different, and exponents are
+calculated modulo \(q\), not modulo \(p\).
+
+\begin{theorem}[Fermat, Lagrange]\label{thm:fermat}
+  In a group with \(N\) elements, where \(ab = ba\), every element \(a\) has
+  \(a^N = 1\), and the order of \(a\) divides \(N\).
+  In particular, \(a^{p-1} = 1\) modulo a prime \(p\), for \(a\) from 1 to
+  \(p - 1\).
+\end{theorem}
+\begin{proof}
+  Multiply every element of the group by \(a\).
+  Two different elements give two different results, since we can multiply by
+  \(a^{-1}\) to get back.
+  So the results are all the elements again, in another order.
+  Let \(P\) be the product of all elements.
+  The product of the results is \(a^N P\), and it is also \(P\).
+  Multiply by \(P^{-1}\), and \(a^N = 1\).
+  By \cref{thm:exponents}, with \(i = N\) and \(j = 0\), the order of \(a\)
+  divides \(N\).
+\end{proof}
+
+That is why 22, 11 and 2 all divide 22.
+We use two consequences.
+
+\begin{description}
+  \item[Prime order] If the subgroup generated by \(g\) has a prime number
+    \(q\) of elements, then each of them except 1 generates it: its order
+    divides \(q\) and isn't 1.
+  \item[Finding \(g\)] Let \(q\) be a prime that divides \(p - 1\).
+    Take any \(a\) and compute \(g = a^{(p-1)/q}\).
+    If \(g\) isn't 1, it has order \(q\), since \(g^q = a^{p-1} = 1\).
+\end{description}
+
+\begin{exercise}[A test for primes]\label{ex:fermat-test}
+  Somebody computes \(2^{n-1}\) modulo an odd number \(n\).
+  What do you know about \(n\) if the result isn't 1?
+  What do you know if it is 1?
+  Try \(n = 341 = 11 \cdot 31\); it helps that
+  \(2^{10} = 1024 = 3 \cdot 341 + 1\).
+\end{exercise}
+
+If the result isn't 1, then \(n\) isn't a prime, by \cref{thm:fermat}.
+We know that without having found a factor.
+If it is 1, we don't know: \(2^{340} = (2^{10})^{34} = 1\) modulo 341, and
+341 isn't a prime.
+The theorem goes in one direction only.
+Our program in \cref{sec:few} uses this test, which is good enough there.
+
+A program has tried the two theorems on small numbers
+(\cref{sec:check-powers}).
+The textbook collects the same facts, and more of them, in its first
+appendix.\autocite[Appendix A]{BonehShoup2023}
+
+
+\subsection{Encrypting with a public key}
+\label{sec:elgamal}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{AsymLOChoose,AsymLORests}.
+
+  This connects the two ideas: public-key encryption is a Diffie-Hellman
+  exchange where the receiver's half is published once.
+  \textbf{What varies}: when the newspaper's half is sent.
+  \textbf{What stays invariant}: the calculation.
+
+  \Cref{ex:one-message} lets the students construct the scheme.
+  In the room, tell it on the way to \cref{def:elgamal}; its slide comes after
+  the summary.
+  Keep \cref{def:elgamal} on the board: the next hour works with it.
+}%
+In a chat both can take part in the exchange.
+The source who writes to the newspaper wants to send something at once,
+without waiting for an answer.
+
+\mode<all>{%
+\newcommand{\exonemessage}{%
+  \begin{exercise}[Only one message]\label{ex:one-message}
+    The newspaper chooses its number \(x\), and prints \(g^x\) in every
+    issue.
+    How can a source use that to send a secret message, without waiting for
+    an answer?
+  \end{exercise}}
+}
+
+\exonemessage
+
+The printed number is the newspaper's half of a Diffie-Hellman exchange.
+The source chooses a \(y\) and computes \((g^x)^y\), which only the two of
+them can compute.
+The source uses that value to hide the message, and sends \(g^y\) along so
+that the newspaper can compute it too.
+
+\begin{frame}
+  \begin{definition}[ElGamal encryption]\label{def:elgamal}
+    The private key is a random \(x\), and the public key is \(h = g^x\).
+    \begin{description}
+      \item[Encrypt \(m\)] Choose a new random \(y\).
+        Send \(g^y\) and \(m \cdot h^y\).
+      \item[Decrypt \((a, c)\)] Compute \(c / a^x\).
+    \end{description}
+    Everything is computed modulo \(p\), and \(m\) is one of the powers of
+    \(g\).\autocite[Exercise 11.5]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+It works, since \(a^x = g^{xy} = h^y\), which is what the message was
+multiplied by.
+Here it is with small numbers:
+
+<<[[elgamal.py]]>>=
+p, g, q = 23, 2, 11
+
+x = 7  # the newspaper's private key
+h = pow(g, x, p)  # its public key
+print("Public key:", h)
+
+m = 12  # the message
+for y in 5, 8:  # the source chooses a new number each time
+    a, c = pow(g, y, p), m * pow(h, y, p) % p
+    print("Sent:", a, c, end="  ")
+    print("Decrypted:", c * pow(a, -x, p) % p)
+@
+
+\begin{example}[The same message twice]\label{ex:elgamal}
+  A source sends the message 12 two times:
+  \runpython[showcommand, chdir]{examples/elgamal.py}
+\end{example}
+
+The same message gives two different ciphertexts, since \(y\) is new each
+time.
+Two rules in \cref{def:elgamal} may look arbitrary: that \(y\) is new each
+time, and that the message is one of the powers of \(g\).
+If the source used the same \(y\) for two messages \(m\) and \(m'\), both
+would be multiplied by the same number, and \(c / c' = m / m'\).
+Whoever knows one of the messages could then compute the other.
+What goes wrong without the second rule is the question in
+\cref{ex:outside}.
+
+A document is much longer than one number.
+And a real message can't always be a power of \(g\).
+So in practice the source uses the shared value only to derive a key,
+\(k = \KDF(g^{xy})\), and encrypts the document with a cipher for shared
+keys.
+That is called \emph{hybrid encryption}: public-key methods for a key, and
+a cipher for the message.
+Then the message can be anything.
+We come back to it in \cref{sec:cca}.
+
+
+\section{What the security rests on}
+\label{sec:rests}
+
+Eve can't find \(x\) from \(g^x\).
+Is ElGamal encryption secure, then?
+To answer we first have to say what \emph{secure} means.
+
+\subsection{A game for encryption}
+\label{sec:cpa}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLORests}.
+
+  \textbf{Critical aspect}: a scheme can fail although nobody finds the key.
+  This one is posited; we have no study of it.
+
+  \textbf{Try first}: \cref{ex:useless} asks for a scheme that meets a bad
+  definition.
+  The usual proposal is to send the message as it is.
+}%
+Here is a proposal that sounds reasonable.
+
+\begin{frame}
+  \begin{exercise}[A definition of secure]\label{ex:useless}
+    Somebody proposes this definition:
+    \begin{quote}
+      Public-key encryption is secure if nobody can compute the private key
+      from the public key.
+    \end{quote}
+    Construct a scheme that is secure according to this definition, and that
+    you wouldn't use for anything.
+    What should the definition say instead?
+  \end{exercise}
+\end{frame}
+
+Take the keys from ElGamal, and \enquote{encrypt} by sending the message as it
+is.
+Nobody can compute the private key, and everybody can read the message.
+It doesn't help to demand that nobody can compute the message either.
+A scheme that shows the first half of every message would pass.
+
+We want Eve to learn nothing at all about the message.
+To make that exact, we let her play a game.
+She may even choose the two messages that she has to tell apart.
+If she can't do that, there is nothing about a message that she can see in
+its ciphertext.
+
+\begin{frame}
+  \begin{definition}[Semantic security]\label{def:cpa}
+    An adversary, Eve, plays this game against a scheme:
+    \begin{enumerate}
+      \item A key pair is made, and Eve gets the public key.
+      \item Eve chooses two messages of the same length, \(m_0\) and
+        \(m_1\).
+      \item A bit \(b\) is chosen, and Eve gets \(m_b\) encrypted with the
+        public key.
+      \item Eve answers 0 or 1.
+    \end{enumerate}
+    Her \emph{advantage} is
+    \[
+      \bigl| \Pr[\text{Eve answers 1, if } b = 1]
+      - \Pr[\text{Eve answers 1, if } b = 0] \bigr|.
+    \]
+    The scheme is \emph{semantically secure} if every efficient adversary has
+    a negligible advantage.\autocite[Section 11.2]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+Eve can always guess, and then she is right half of the time.
+That gives her the advantage 0.
+If she always knows the answer, her advantage is 1.
+
+What if \(b\) is chosen by tossing a coin, and we count how often she is
+right?
+Let \(\alpha_1\) be the probability that she answers 1 if \(b = 1\), and
+\(\alpha_0\) the probability that she answers 1 if \(b = 0\).
+She is right with the probability
+\[
+  \tfrac{1}{2} \alpha_1 + \tfrac{1}{2} (1 - \alpha_0)
+  = \tfrac{1}{2} + \tfrac{1}{2} (\alpha_1 - \alpha_0) .
+\]
+Her advantage is \(\varepsilon = |\alpha_1 - \alpha_0|\), so this is
+\(\frac{1}{2} + \frac{\varepsilon}{2}\) or
+\(\frac{1}{2} - \frac{\varepsilon}{2}\).
+In the second case she is wrong more often than right, and can answer the
+opposite.
+
+The messages have the same length, since a ciphertext usually shows how long
+the message is.
+
+In the lecture \emph{Ciphers} the adversary could have messages of their
+choice encrypted: a chosen plaintext attack.
+This is the same game with one change: Eve gets the public key.
+So nobody has to encrypt for her.
+She can encrypt what she likes, as often as she likes, before and after she
+gets the ciphertext.
+Therefore a scheme that is semantically secure in this sense is also called
+\emph{IND-CPA} secure: its ciphertexts are
+\textcquote[Section 2.3]{SP800227}{indistinguishable under chosen-plaintext
+attack}.
+With a shared key, an encryption can be safe for one message and unsafe for
+two.
+Here it can't: a scheme that is semantically secure stays secure when the
+same key is used for many messages.
+If Eve gets \(Q\) ciphertexts, her advantage is at most \(Q\) times
+what somebody can have with one.\autocite[Theorem 11.1]{BonehShoup2023}
+
+Now we can put the question again.
+Is there an Eve who wins the game against ElGamal?
+
+\begin{frame}
+  \begin{exercise}[Two messages]\label{ex:two-messages}
+    Take ElGamal encryption with \(p > 2\), but choose \(g\) such that its
+    powers are all the numbers from 1 to \(p - 1\).
+    With \(p = 23\) that is \(g = 5\).
+    \begin{enumerate}
+      \item What is \(g^{(p-1)/2}\), and what is \((g^i)^{(p-1)/2}\) for even
+        and for odd \(i\)?
+      \item Eve sees \(h = g^x\), \(a = g^y\) and \(c = m \cdot g^{xy}\).
+        What can she find out about \(x\), \(y\) and \(xy\)?
+      \item Which two messages should she choose in the game?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  The students derive an attack in three steps.
+  In \cref{ex:two-messages} the first step is the tool, the second uses it on
+  what Eve sees, and the third turns it into a winning adversary.
+  Help with the first: square the number.
+
+  Let them say what Eve has \emph{not} found: neither \(x\) nor \(y\).
+  When she knows the message, she knows \(g^{xy}\) too, since she divides
+  \(c\) by the message.
+}%
+The number \(s = g^{(p-1)/2}\) has the square \(g^{p-1} = 1\).
+So \(p\) divides \(s^2 - 1 = (s - 1)(s + 1)\), and since \(p\) is a prime,
+it divides one of the two factors: \(s\) is 1 or \(-1\).
+It isn't 1, since the powers of \(g\) don't return to 1 before the exponent
+is \(p - 1\).
+So \(s = -1\), and \((g^i)^{(p-1)/2} = (-1)^i\).
+We write \(T(u) = u^{(p-1)/2}\).
+Eve can compute it for any number, and learns if the exponent is even or odd,
+without finding the exponent.
+
+\begin{frame}
+  \begin{theorem}[An Eve who always wins]\label{thm:parity}
+    Let \(p > 2\).
+    If the powers of \(g\) are all the numbers from 1 to \(p - 1\), there is
+    an efficient adversary with the advantage 1 against ElGamal encryption.
+  \end{theorem}
+  \begin{proof}
+    Let \(T(u) = u^{(p-1)/2}\).
+    Since \(T(g) = -1\), we have \(T(g^i) = (-1)^i\).
+    \begin{enumerate}
+      \item Eve chooses \(m_0 = 1\) and \(m_1 = g\), so \(T(m_0) = 1\) and
+        \(T(m_1) = -1\).
+      \item From \(T(h)\) and \(T(a)\) she learns if \(x\) and \(y\) are even
+        or odd, and so she knows \(T(g^{xy}) = (-1)^{xy}\).
+      \item She gets \(c = m_b \cdot g^{xy}\), so
+        \(T(m_b) = T(c) \cdot T(g^{xy})\).
+        She answers 0 if it is 1, and 1 if it is \(-1\).
+    \end{enumerate}
+  \end{proof}
+\end{frame}
+
+In the first step the two messages have the same length, since we write every
+number with as many bytes as \(p\).
+In the third step we use that \(T\) of a product is the product of the
+\(T\), and that \(-1\) is its own inverse.
+Eve does three exponentiations, so she is efficient.
+She never finds the private key.
+But she learns something about the message, and that is enough to win.
+
+The proof covers every such \(p\) and \(g\).
+A program can only show single cases, but it is a good way to see if we have
+understood the proof:
+
+<<[[parity.py]]>>=
+import secrets
+
+p, g = 23, 5
+
+
+def T(u):
+    """Return 1 if u is an even power of g, and -1 if it is odd."""
+    return 1 if pow(u, (p - 1) // 2, p) == 1 else -1
+
+
+def eve(h, a, c):
+    """Say which of the messages 1 and g is encrypted."""
+    mask = 1 if T(h) == 1 or T(a) == 1 else -1  # x or y is even
+    return 0 if T(c) * mask == 1 else 1
+
+
+right = 0
+for game in range(1000):
+    x, y = secrets.randbelow(p - 1), secrets.randbelow(p - 1)
+    h, bit = pow(g, x, p), secrets.randbelow(2)
+    m = [1, g][bit]
+    a, c = pow(g, y, p), m * pow(h, y, p) % p
+    right += eve(h, a, c) == bit
+print("Eve is right in", right, "games of 1000")
+@
+
+\begin{example}[A thousand games]\label{ex:parity}
+  In each game the program makes a new key and tosses a coin.
+  The function [[eve]] uses only what Eve sees:
+  \runpython[showcommand, chdir]{examples/parity.py}
+\end{example}
+
+In \cref{sec:check-parity} a program goes through every game for every prime
+\(p\) from 3 to 47.
+
+The product \(xy\) is even if one of \(x\) and \(y\) is, which is what the
+line with [[mask]] uses.
+It says if the number that hides the message is an even power of \(g\).
+
+What if we choose \(g\) such that \(q\), the number of its powers, is a
+large prime?
+With \(p = 23\) and \(g = 2\) we get \(q = 11\), and every power of 2 is an
+even power of 5.
+Then \(T\) is 1 for everything that Eve sees, and it tells her nothing.
+That is why numbers with an even number of powers are avoided, and a \(g\)
+of prime order is used instead.\autocite[Section 16.1.3]{BonehShoup2023}
+
+But that is only half of the repair.
+
+\mode<all>{%
+\newcommand{\exoutside}{%
+  \begin{exercise}[Any number as message]\label{ex:outside}
+    Somebody chooses \(g\) well, so that \(q\) is a large prime, but lets the
+    message be any number from 1 to \(p - 1\):
+    \enquote{Eve can't compute \(g^{xy}\), so it hides any number.}
+    \begin{enumerate}
+      \item What is \((g^{xy})^q\)?
+      \item What can Eve compute from \(c = m \cdot g^{xy}\)?
+      \item Which two messages should she choose in the game?
+    \end{enumerate}
+  \end{exercise}}
+}
+
+\exoutside
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:outside-run}.
+  \textbf{What varies}: whether the message is a power of \(g\).
+  \textbf{What stays invariant}: \(p\), \(g\) and Eve.
+
+  A slide with \cref{ex:outside} stands after the summary.
+}%
+The number \((g^{xy})^q = (g^q)^{xy}\) is 1.
+So \(c^q = m^q\), and what should hide the message has disappeared.
+If \(m\) is a power of \(g\), then \(m^q\) is 1.
+For all other messages it isn't: the equation \(u^q = 1\) has at most \(q\)
+solutions modulo a prime, and the \(q\) powers of \(g\) are solutions.
+So Eve chooses \(m_0 = 1\) and any \(m_1\) that isn't a power of \(g\), and
+always wins.\autocite[Exercise 11.6]{BonehShoup2023}
+
+\begin{example}[Inside and outside]\label{ex:outside-run}
+  With \(p = 43\), the number 4 has seven powers, and 3 isn't one of them:
+  \runpython[showcommand, chdir]{examples/outside.py}
+\end{example}
+
+The program is in \cref{sec:attack-outside}.
+With two powers of 4 the same Eve can only guess.
+That is the reason for the second rule in \cref{def:elgamal}.
+When we come to the proof, look for the step that uses it.
+
+This stops two attacks.
+Eve may have a third.
+
+
+\subsection{What a proof says}
+\label{sec:proof}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLORests}.
+
+  \textbf{Critical aspect}: a proof ties the scheme to a problem that is
+  assumed to be hard, in one direction.
+  We found no study of what learners think about this
+  (\cref{app:checking}).
+
+  \textbf{Try first}: \cref{ex:reduction}.
+  Draw a box for Eve on the board, with what goes in and what comes out.
+  The question is what \(D\) puts in.
+  Give the students time; the first idea is often to let Eve choose
+  everything.
+}%
+We can't go through every possible Eve and show that she fails.
+We don't even know them all.
+What we can do is to take an Eve that nobody knows, and use her.
+
+\begin{frame}
+  \begin{exercise}[Using Eve]\label{ex:reduction}
+    Let \(q\) be a prime.
+    Somebody gives you a program, Eve.
+    You don't know how she works, but she has the advantage \(\varepsilon\)
+    in the game against ElGamal encryption.
+
+    You also get three numbers: \(u = g^x\), \(v = g^y\) and \(w\).
+    You don't know \(x\) and \(y\).
+    Either \(w\) is \(g^{xy}\), or it is random in \(G\), the powers of
+    \(g\).
+
+    How can you use Eve to find out which?
+    What do you give her as public key and as ciphertext?
+  \end{exercise}
+\end{frame}
+
+Eve expects a public key, and \(u\) looks exactly like one.
+She expects a ciphertext for one of her two messages, and it should consist
+of \(g^y\) and the message times \(g^{xy}\).
+We have \(v\), and \(w\) may be \(g^{xy}\).
+So we play the game with her, with our three numbers in it.
+
+\begin{frame}
+  \begin{theorem}[ElGamal, if Eve only listens]\label{thm:elgamal}
+    For every Eve against ElGamal encryption there is a program \(D\) for
+    the decisional Diffie-Hellman problem, about as fast as she is, such
+    that the advantage of Eve is twice the advantage of
+    \(D\).\autocite[Exercise 11.5]{BonehShoup2023}
+  \end{theorem}
+\end{frame}
+
+If somebody finds an Eve with a large advantage, we have a \(D\) with a
+large advantage, and the problem isn't hard.
+The proof builds \(D\), with the answer to \cref{ex:reduction}.
+
+\begin{frame}
+  \begin{proof}
+    \(D\) gets \(u = g^x\), \(v = g^y\) and \(w\).
+    It gives \(u\) to Eve as public key, and gets \(m_0\) and \(m_1\).
+    It tosses a coin \(b\), and gives her \((v, m_b \cdot w)\).
+    If she answers \(b\), it says 1, otherwise 0.
+    \begin{description}
+      \item[If \(w = g^{xy}\)] Eve is in the real game.
+        She is right with the probability
+        \(\frac{1}{2} \pm \frac{\varepsilon}{2}\).
+      \item[If \(w\) is random] Then \(m_b \cdot w\) is random in \(G\),
+        whatever \(m_b\) is.
+        Eve sees nothing that depends on \(b\), and is right with the
+        probability \(\frac{1}{2}\).
+    \end{description}
+    The difference is \(\frac{\varepsilon}{2}\), the advantage of \(D\).
+  \end{proof}
+\end{frame}
+
+Look at each step once more.
+
+\begin{enumerate}
+  \item \(D\) never needs \(x\) or \(y\).
+    It gives Eve only numbers that it has got, or can compute.
+  \item If \(w = g^{xy}\), what Eve gets is distributed exactly as in
+    \cref{def:cpa}: a random public key, and a fresh encryption of \(m_b\).
+    \(D\) says 1 when she is right, so the probability is the one that we
+    computed after that definition.
+  \item If \(w = g^z\) for a random \(z\), write \(m_b = g^t\).
+    Then \(m_b \cdot w = g^{t+z}\).
+    When \(z\) takes each value from 0 to \(q - 1\) once, so does \(t + z\)
+    modulo \(q\).
+    So each element of \(G\) is equally likely, for both messages, and it
+    doesn't depend on \(u\) and \(v\).
+    This step needs that the messages are in \(G\), and \cref{ex:outside}
+    shows what happens if they aren't.
+  \item \(D\) runs Eve once, and does one multiplication besides.
+    So if Eve is efficient, \(D\) is too.
+\end{enumerate}
+
+For small numbers we can count both advantages exactly, and
+\cref{sec:check-reduction} does that.
+
+So the theorem says that whoever breaks the scheme can solve the problem.
+It is easy to turn such a sentence around by mistake.
+Try it with something heavy.
+
+\begin{exercise}[Two crates]\label{ex:crates}
+  A small crate stands inside a large one.
+  So whoever can lift the large crate can lift the small one.
+  \begin{enumerate}
+    \item Kim can't lift the small crate.
+      Can Kim lift the large one?
+    \item Robin can lift the small crate.
+      Can Robin lift the large one?
+  \end{enumerate}
+\end{exercise}
+
+Kim can't.
+About Robin we don't know: the sentence says nothing about somebody who can
+lift the small crate.
+
+A proof in cryptography has the same form.
+Breaking the scheme is the large crate, and solving the problem is the small
+one.
+
+\begin{exercise}[In which direction?]\label{ex:direction}
+  The sentence is proved: whoever breaks the scheme can solve the problem.
+  What does it tell you if
+  \begin{enumerate}
+    \item nobody can solve the problem,
+    \item somebody finds a fast way to solve the problem?
+  \end{enumerate}
+\end{exercise}
+
+If nobody can solve the problem, nobody can break the scheme in the way that
+the proof is about.
+That is why the proof is worth having: instead of trusting every new scheme,
+we can study a few problems for a long time.
+
+Here it is for \cref{thm:elgamal}.
+If the decisional Diffie-Hellman problem is hard, the advantage of every
+efficient \(D\) is negligible.
+Twice something negligible is negligible.
+So no efficient Eve has more than a negligible advantage, not even one that
+nobody has thought of.
+A proof of this kind is called a \emph{reduction}.
+
+But Eve only listens.
+Don't use the scheme as it stands: in \cref{sec:cca} you will see what
+somebody who changes messages can do with it, and which scheme to use
+instead.
+
+If somebody solves the problem, the proof no longer protects the scheme.
+But the proof doesn't say that the scheme is broken.
+For that we would need the sentence in the other direction.
+
+For ElGamal encryption the other direction holds as well, but that needs a
+proof of its own.
+Whoever can solve the decisional Diffie-Hellman problem can test a guess of
+the message: if \(m\) is right, then \(c / m = g^{xy}\).\autocite[Exercise
+11.5]{BonehShoup2023}
+
+\begin{frame}
+  \begin{exercise}[The proof and the attack]\label{ex:contradiction}
+    We never used in the proof that \(q\) is a prime.
+    So the theorem also holds for \(p = 23\) and \(g = 5\), where
+    \only<article>{\cref{thm:parity} gives an Eve who always wins}%
+    \only<presentation>{we have an Eve who always wins}.
+    How can both be right?
+    What do we learn about the problem?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:contradiction}.
+
+  \textbf{What varies}: whether the problem is hard: \(q\) a large prime, or
+  \(q = p - 1\).
+  \textbf{What stays invariant}: the scheme and the proof.
+
+  The best wrong answer is that the proof must have an error.
+  Go through its steps with \(g = 5\): each of them holds.
+}%
+The theorem doesn't say that ElGamal is secure.
+It says that whoever breaks the scheme can solve the problem.
+With \(g = 5\) somebody breaks the scheme, so the problem is easy there, and
+the proof even shows how to solve it: run our Eve.
+A proof is worth as much as its assumption.
+That is why we need a \(q\) that is a large prime: not for the proof, but
+since the problem is believed to be hard there.\autocite[Section
+16.1.3]{BonehShoup2023}
+
+\begin{remark}[What a proof doesn't say]
+  Keep three things in mind when you read that something is proved:
+  \begin{itemize}
+    \item It doesn't say that the problem is hard.
+      That is an \emph{assumption}.
+      Factoring and discrete logarithms have been studied for decades, and
+      the best methods that are known for ordinary computers are far too slow
+      at the sizes in use.\autocites[Section 3.A, for
+      factoring]{BagourdEtAl2025}[Chapter 15, introduction, for discrete
+      logarithms]{BonehShoup2023}
+    \item It doesn't say anything about attacks that it doesn't describe,
+      such as a program that leaks the key, or Mallory replacing the keys.
+    \item It doesn't say that the problem stays hard on every kind of
+      computer.
+  \end{itemize}
+\end{remark}
+
+The last point is the subject of \cref{sec:quantum}.
+
+The theorems about security in this text are of two kinds.
+Some say that an \emph{attack} works: \cref{thm:parity}, and
+\cref{thm:randomized}, which is about every scheme of a certain kind.
+The others say that a scheme is \emph{secure} against a certain adversary:
+\cref{thm:elgamal}, and later \cref{thm:daily,thm:record,thm:same}.
+If you find a case that a proof of the second kind doesn't cover, it doesn't
+help to leave the case out of the theorem.
+The case may be an attack.
+It is the scheme that has to be changed.
+
+
+\mode<article>{%
+  \subsection{When few messages are possible}
+  \label{sec:few}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLORests}.
+
+  \textbf{Critical aspect}: anyone can encrypt guesses with the public key,
+  so encryption needs fresh randomness.
+
+  \textbf{Try first}: \cref{ex:vote} says that the encryption can't be
+  undone, so the students have to look for another way.
+  In the notes only: the room has just seen Eve win the game in another way.
+}%
+An election has two candidates, Elm and Oak.
+Each voter's computer encrypts the vote with the election authority's public
+key and sends it.
+
+\begin{exercise}[A vote]\label{ex:vote}
+  Alice votes for Elm or for Oak.
+  Her computer encrypts the name with the election authority's public
+  key, and sends it.
+  It encrypts in such a way that the same vote always gives the same
+  ciphertext.
+
+  Eve sees the ciphertext.
+  She can't compute the private key, and she can't undo the encryption.
+  How can she find out how Alice voted?
+\end{exercise}
+
+She doesn't need to undo anything.
+The public key is public, so Eve encrypts \enquote{Elm} and \enquote{Oak}
+herself, and compares with what Alice sent.
+In the lecture \emph{Ciphers} she needed a machine that encrypted for her.
+Here everybody has one.
+That is a strategy in our game, and it works against every scheme of this
+kind.
+
+\begin{theorem}[Fresh randomness]\label{thm:randomized}
+  If a message always gives the same ciphertext with the same public key,
+  the scheme isn't semantically secure.\autocite[Section
+  11.3.1]{BonehShoup2023}
+\end{theorem}
+\begin{proof}
+  Eve chooses two different messages of the same length, and encrypts
+  \(m_0\) herself.
+  She answers 0 if the result is the ciphertext that she got, and 1
+  otherwise.
+  The ciphertexts of \(m_0\) and \(m_1\) are different, since they can be
+  decrypted.
+  So she is always right: her advantage is 1.
+\end{proof}
+
+We try it with RSA, named after Ron Rivest, Adi Shamir and Leonard Adleman.
+Its public key is two numbers, \(n\) and \(e\), where \(n\) is the product
+of two large secret primes.
+In its simplest form, called \emph{textbook RSA}, the ciphertext of \(m\) is
+\(m^e\) modulo \(n\).
+\Cref{sec:padding} says more about it.
+The program makes its own keys, and tries two things that could help: a
+longer key, and a random number that is put in front of the vote.
+Its test for primes is the one in \cref{ex:fermat-test}, which is good
+enough here.
+Don't make real keys like this.
+
+<<[[vote.py]]>>=
+import math
+import secrets
+
+SMALL = math.prod(range(3, 2000, 2))
+
+
+def random_prime(bits):
+    while True:
+        n = secrets.randbits(bits) | 3 << (bits - 2) | 1
+        if math.gcd(n, SMALL) == 1 and pow(2, n - 1, n) == 1:
+            return n
+
+
+def encrypt(vote, n, fresh):
+    return pow(int.from_bytes(fresh + vote.encode()), 65537, n)
+
+
+def guess(ciphertext, n, fresh):
+    for vote in "Elm", "Oak":
+        if encrypt(vote, n, fresh) == ciphertext:
+            return vote
+    return "no match"
+
+
+for bits in 512, 2048:
+    n = random_prime(bits // 2) * random_prime(bits // 2)
+
+    sent = encrypt("Oak", n, b"")
+    print(bits, "bits, only the vote:   ", guess(sent, n, b""))
+
+    hers, eves = secrets.token_bytes(16), secrets.token_bytes(16)
+    sent = encrypt("Oak", n, hers)
+    print(bits, "bits, random number too:", guess(sent, n, eves))
+@
+
+\begin{example}[Eve guesses]\label{ex:vote-run}
+  Alice votes for Oak.
+  Eve encrypts both names and compares:
+  \runpython[showcommand, chdir, timeout=60]{examples/vote.py}
+\end{example}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:vote-run}.
+
+  \textbf{What varies}: the length of the key, and then whether there is a
+  fresh random number.
+  \textbf{What stays invariant}: the two votes, the way to encrypt and what
+  Eve does.
+
+  A common belief to bring up: a longer key makes everything safer.
+}%
+The longer key doesn't help, since Eve never attacks the key.
+It helps against somebody who tries to compute the private key, which is
+another attack.
+
+The random number helps.
+Now there are \(2^{128}\) possible ciphertexts for each name.
+Eve doesn't know which random number Alice's computer chose, so her own
+encryptions don't match.
+The computer must choose a new one each time.
+The election authority finds the random number when it decrypts, and throws
+it away.
+
+This matters whenever few messages are possible: a vote, an amount of money,
+a yes or no.
+
+With a large quantum computer Eve wouldn't have to guess.
+She would compute the private key, and against that the random number doesn't
+help.
+
+ElGamal encryption in \cref{def:elgamal} has fresh randomness already: the
+new \(y\).
+The program puts a random number in front of the vote in the simplest
+possible way, to show what it does against guessing.
+It isn't a secure way to use RSA.
+And a real election needs much more than an encrypted vote.
+
+
+\subsection{What Mallory can have decrypted}
+\label{sec:cca}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLORests}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:malleable} and
+  \cref{def:cca}.
+  \textbf{What varies}: what the adversary may ask for.
+  \textbf{What stays invariant}: the scheme, and the goal of the game.
+
+  The students should come away with a definition where one line is new, and
+  see that the same scheme passes the first game and fails the second.
+}%
+Eve only listens.
+Now we let the adversary send something too, and call her Mallory.
+
+\begin{frame}
+  \begin{exercise}[A helpful computer]\label{ex:malleable}
+    Mallory has recorded an ElGamal ciphertext \((a, c)\) that was sent to
+    the newspaper.
+    The newspaper's computer decrypts whatever anybody sends to it, and
+    Mallory gets to see the result.
+    But it remembers \((a, c)\), and refuses to decrypt that one again.
+
+    How can Mallory find the message?
+  \end{exercise}
+\end{frame}
+
+She changes the ciphertext in a way that she understands.
+Since \(c = m \cdot g^{xy}\), the pair \((a, c \cdot g)\) is a ciphertext of
+\(m \cdot g\).
+The computer hasn't seen that pair before.
+It decrypts it, and Mallory divides the result by \(g\).
+
+\begin{frame}
+  \begin{definition}[Chosen ciphertext attack]\label{def:cca}
+    The game for semantic security, with one thing added: at any time
+    Mallory may choose ciphertexts and have them decrypted, but not the one
+    that she was given in the game.
+
+    A scheme is \emph{secure against chosen ciphertext attacks} if every
+    efficient adversary has a negligible advantage in this
+    game.\autocite[Section 12.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+This is also called \emph{IND-CCA2}, or just IND-CCA.\autocite[Section
+2.3]{SP800227}
+In a weaker game, IND-CCA1, Mallory may ask only before she gets the
+ciphertext.\autocite[Section 2.2]{Gentry2009Thesis}
+There the change in \cref{ex:malleable} wouldn't help her.
+
+ElGamal encryption, as we have defined it, isn't secure against chosen
+ciphertext attacks.
+Mallory chooses \(m_0 = 1\) and \(m_1 = g\), gets \((a, c)\), and has
+\((a, c \cdot g)\) decrypted.
+The answer is \(g\) or \(g^2\), so she always knows which message it was, and
+her advantage is 1.\autocite[Exercise 12.1]{BonehShoup2023}
+
+But we have a proof!
+Where does it fail?
+In \cref{thm:elgamal} the program \(D\) plays the game with Eve.
+In the new game it would also have to decrypt what she sends, and it doesn't
+have the private key.
+So the proof says nothing about this game.
+A proof covers the attacks in its definition, and no others.
+
+Is this a realistic adversary?
+Nobody builds a computer that shows everybody what it decrypts.
+But a server often behaves differently for a good and for a bad message, and
+that can be enough.
+\Cref{sec:padding} has an example from RSA.
+
+What would stop her?
+She must not be able to change a ciphertext into another one that decrypts to
+something related.
+You have met the tool for that: authenticated encryption.
+
+\begin{frame}
+  \begin{example}[ElGamal for real messages]\label{ex:hybrid-elgamal}
+    The shared value gives a key for an authenticated
+    cipher:\autocite[Section 12.4]{BonehShoup2023}
+    \begin{description}
+      \item[Encrypt \(m\)] Choose a new random \(y\), and compute \(a = g^y\)
+        and \(k = \KDF(a, h^y)\).
+        Send \(a\), and \(m\) encrypted with \(k\) and an authenticated
+        cipher.
+      \item[Decrypt] Refuse unless \(1 < a < p\) and \(a^q = 1\).
+        Compute \(k = \KDF(a, a^x)\).
+        Refuse if the authenticated cipher does.
+    \end{description}
+    \only<presentation>{\(\KDF\) turns a number into a key that looks random.}
+    Mallory's changes are noticed, and the message can be anything.
+  \end{example}
+\end{frame}
+
+This is a hybrid encryption, as in \cref{sec:elgamal}.
+The number \(a\) is no secret, but it goes into the \(\KDF\) too.
+The scheme is secure without that as well, but the proof is simpler with
+it.\autocite[Remark 12.2]{BonehShoup2023}
+
+It is secure against chosen ciphertext attacks, but the proof needs
+more:\autocite[Theorem 12.4]{BonehShoup2023}
+\begin{itemize}
+  \item a stronger assumption than CDH: that computing \(g^{xy}\) stays hard
+    for somebody who may ask, for any numbers \(v\) and \(w\) of their
+    choice, if \(w = v^x\);
+  \item a cipher that is itself secure against changed ciphertexts;
+  \item a \(\KDF\) that behaves like a function that was chosen completely at
+    random, which is an idealization of a hash function;
+  \item that the receiver checks that \(a\) is one of the powers of \(g\),
+    which is what \(a^q = 1\) shows for a number between 0 and \(p\).
+    That \(a\) isn't 1 costs nothing: an honest \(a\) is 1 only once in
+    \(q\) times.
+\end{itemize}
+
+The last one is easy to forget, since everything works without it.
+
+\mode<all>{%
+\newcommand{\exleftout}{%
+  \begin{exercise}[A line left out]\label{ex:left-out}
+    A programmer leaves out the first line of \emph{Decrypt}:
+    \enquote{The authenticated cipher notices every change anyway.}
+
+    With \(p = 43\) and \(g = 4\) we have \(q = 7\).
+    The number 6 isn't a power of 4, and \(6^3 = 1\).
+    Mallory sends \(a = 6\), with a ciphertext that she has made herself, and
+    sees if the newspaper's computer refuses it.
+    \begin{enumerate}
+      \item Which keys can the computer get?
+      \item What can Mallory learn about the private key \(x\)?
+    \end{enumerate}
+  \end{exercise}}
+}
+
+\exleftout
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:left-out-run}.
+  \textbf{What varies}: whether \(a\) is checked.
+  \textbf{What stays invariant}: the cipher, the keys and what Mallory sends.
+
+  Stop at the first step.
+  To put many such steps together is an exercise in the textbook.
+  A slide with \cref{ex:left-out} stands after the summary.
+}%
+The powers of 6 are only 1, 6 and 36, so \(a^x\) is one of these three.
+Which one it is depends on the remainder when \(x\) is divided by 3.
+Mallory makes a ciphertext with the key for each of the three, and the one
+that isn't refused tells her the remainder.
+
+\begin{example}[Three attempts]\label{ex:left-out-run}
+  The private key is 5, which only the newspaper knows:
+  \runpython[showcommand, chdir]{examples/leftout.py}
+\end{example}
+
+The program is in \cref{sec:attack-left-out}.
+The authenticated cipher did what it should.
+It refuses changes by somebody who doesn't have the key, and here Mallory
+knew what the key would be.
+
+She has learned a small part of \(x\), from a computer that only says yes or
+no.
+For some \(p\) she can go on in this way and find all of
+it.\autocite[Remark 12.1 and Exercise 12.3]{BonehShoup2023}
+The proof isn't wrong: it is about ciphertexts where \(a\) is a power of
+\(g\), and says nothing about others.
+So a condition in a proof is a line in the program.
+And that is one more reason to use a library that has done this work.
+
+And if the adversary has a large quantum computer?
+The proof in \cref{sec:proof} still holds.
+It is the assumption that becomes false.
+
+
+\mode<article>{%
+  \subsection{Padding for RSA}
+  \label{sec:padding}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLORests}.
+  In the notes only.
+  Students will meet the names in the documentation of every library.
+  The message for practice is short: never textbook RSA; OAEP for
+  encryption, PSS for signatures.
+}%
+Textbook RSA works like this.
+The receiver chooses two large random primes, and publishes their product
+\(n\) and a number \(e\), often 65537.
+
+\begin{theorem}[RSA works]\label{thm:rsa}
+  Let \(n = p_1 p_2\) for two different primes, and let
+  \(ed = 1\) modulo \((p_1 - 1)(p_2 - 1)\).
+  Then \(m^{ed} = m\) modulo \(n\) for every \(m\).\autocite[Theorem
+  10.1]{BonehShoup2023}
+\end{theorem}
+\begin{proof}
+  Write \(ed = 1 + c (p_1 - 1)(p_2 - 1)\).
+  We calculate modulo \(p_1\) first.
+  If \(p_1\) divides \(m\), both sides are 0.
+  Otherwise \(m^{p_1 - 1} = 1\) by \cref{thm:fermat}, so
+  \(m^{ed} = m \cdot (m^{p_1 - 1})^{c (p_2 - 1)} = m\).
+  The same holds modulo \(p_2\).
+  So both primes divide \(m^{ed} - m\), and then their product \(n\) does too.
+\end{proof}
+
+With the small primes 47 and 59 we get \(n = 2773\).
+If \(e = 17\), then \(d = 157\), since
+\(17 \cdot 157 = 2669 = 1 + 46 \cdot 58\).
+All pairs of small primes are tried in \cref{sec:check-powers}.
+In general the receiver finds \(d\) as the inverse of \(e\) modulo
+\((p_1 - 1)(p_2 - 1)\).
+The private key is \(d\).
+The primes must be secret too, since whoever has them can compute \(d\).
+So whoever can factor \(n\) can break RSA.
+Is that the only way?
+\textcquote[Section 10.3]{BonehShoup2023}{\textins*{T}here is no known proof
+that the assumption that factoring \(n\) is hard implies that}
+textbook RSA can't be undone.
+Here we have one of the two directions in \cref{ex:direction}, but not the
+one that we would like to have.
+
+Textbook RSA has two problems.
+You have seen the first: it is not randomized.
+The second is that a ciphertext can be changed in a predictable way.
+Since \(2^e \cdot m^e = (2m)^e\), Mallory can double the message without
+knowing it.
+
+Therefore the message is \emph{padded} before it is raised to \(e\): random
+bytes are mixed in, and the result gets a structure that can be checked
+after decryption.
+How it is done matters.
+An early way, PKCS \#1 version 1.5, fills up with random bytes much like our
+program.
+It
+\textcquote[Section 12.8.3]{BonehShoup2023}{is not secure against chosen
+ciphertext attacks}: Mallory can send changed ciphertexts to the receiver,
+and learn the message from how the receiver reacts.
+
+\begin{definition}[OAEP and PSS]\label{def:oaep}
+  The standard for RSA has two methods that new applications should
+  use:\autocite[Sections 7 and 8]{RFC8017}
+  \begin{description}
+    \item[RSAES-OAEP] for encryption,
+    \item[RSASSA-PSS] for signatures.
+  \end{description}
+  Both mix in random bytes with the help of a hash function.
+\end{definition}
+
+RSA can be used for signatures too, with the private key to sign and the
+public key to check.
+We don't show how.
+So when a library offers you RSA, choose OAEP to encrypt and PSS to sign.
+If it offers RSA with \enquote{no padding}, leave it alone.
+TLS 1.3 doesn't encrypt with RSA at all; it uses Diffie-Hellman for the key
+and RSA only for signatures.\autocite[Section 12.8.3]{BonehShoup2023}
+
+That a ciphertext can be changed in a predictable way, as in
+\cref{ex:malleable}, is sometimes useful.
+
+<<[[product.py]]>>=
+p, g, q = 23, 2, 11
+x = 7
+h = pow(g, x, p)
+
+
+def encrypt(m, y):
+    return pow(g, y, p), m * pow(h, y, p) % p
+
+
+a1, c1 = encrypt(3, 5)
+a2, c2 = encrypt(4, 8)
+a, c = a1 * a2 % p, c1 * c2 % p  # needs no key
+
+print("Decrypted:", c * pow(a, -x, p) % p)
+@
+
+\begin{example}[Calculating with ciphertexts]\label{ex:product}
+  We encrypt 3 and 4, and multiply the ciphertexts:
+  \runpython[showcommand, chdir]{examples/product.py}
+\end{example}
+
+The result decrypts to \(3 \cdot 4\), and whoever multiplied never saw the
+numbers.
+Encryption that lets you calculate on ciphertexts like this is called
+\emph{homomorphic}.
+Suppose that each voter encrypts \(g\) for yes and 1 for no.
+The product of all ciphertexts decrypts to \(g\) raised to the number of
+yes votes.
+That number is small, so one can find it by trying, and the votes are counted
+without opening any of them.
+This works if there are fewer votes than \(q\), and if each voter also
+proves that the vote is \(g\) or 1.\autocite[Section
+20.3.1]{BonehShoup2023}
+There are also schemes that allow any calculation, called \emph{fully
+homomorphic encryption}.\autocite{Gentry2009Thesis}
+
+
+\section{Whose key is it?}
+\label{sec:whose}
+
+So far everybody who encrypted had the receiver's real public key.
+How did they get it?
+
+\subsection{Public keys over a network}
+\label{sec:network}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOTrust}.
+
+  \textbf{Critical aspect}: a public key has to be the right person's.
+  Of 18 users who were asked to explain HTTPS, none mentioned that the
+  server is authenticated \parencite{Krombholz2019HTTPS}.
+
+  \textbf{Try first}: \cref{ex:cafe} asks only what can happen.
+  If nobody mentions the key, ask what the source's phone receives before it
+  can encrypt anything.
+
+  In the room, tell the attack with \cref{fig:newspaper}, and give the time to
+  \cref{ex:sign-what}, where the students need it.
+  The slides with \cref{ex:cafe,ex:which-help} stand after the summary.
+}%
+Back to the source, who needs the newspaper's public key.
+
+\mode<all>{%
+\newcommand{\excafe}{%
+  \begin{exercise}[At the café]\label{ex:cafe}
+    The source sits in a café, opens the newspaper's page, and gets its
+    public key from there.
+    The phone encrypts the document with the key and sends it.
+    Mallory runs the café's network, and nothing else protects what is sent
+    over it.
+    What can Mallory do?
+  \end{exercise}}
+}
+
+\excafe
+
+A public key is no secret, so it may seem harmless that Mallory sees it.
+But she can do more than see it.
+She can keep the newspaper's key and send her own to the source.
+
+\begin{frame}
+  \begin{figure}[htbp]
+    \centering
+    \newspaperpicture
+    \caption{Mallory replaces the public key.
+      She reads the document, and encrypts it again with the newspaper's
+      real key.}
+    \label{fig:newspaper}
+  \end{figure}
+\end{frame}
+
+Follow the numbers in \cref{fig:newspaper}.
+The source encrypts correctly, with a key that works, and the newspaper
+receives a document that it can decrypt.
+Neither of them sees an error.
+This is called a \emph{man-in-the-middle attack}.
+
+\mode<all>{%
+\newcommand{\exwhichhelp}{%
+  \begin{exercise}[Which ones help?]\label{ex:which-help}
+    Which of these stop Mallory?
+    \begin{enumerate}
+      \item The newspaper uses a key that is twice as long.
+      \item The newspaper uses a scheme that is proved to be secure against
+        chosen ciphertext attacks.
+      \item The source compares the key with the one printed in yesterday's
+        paper issue.
+      \item The source fetches the key twice.
+    \end{enumerate}
+  \end{exercise}}
+}
+
+\exwhichhelp
+
+Only the third one does.
+Mallory never tries to break the newspaper's key.
+She replaces it, whatever its length, and she can replace it twice.
+The proof doesn't help either.
+In its game the adversary \emph{gets} the public key of the receiver.
+The game begins when everybody has the right key, so the proof says nothing
+about how they get it.
+The printed issue didn't come over Mallory's network.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.27\linewidth}R{0.29\linewidth}R{0.31\linewidth}@{}}
+    \toprule
+    & From the printed issue & Over Mallory's network \\
+    \midrule
+    Encryption and key length & the same & the same \\
+    \addlinespace[2pt]
+    Whose key is it?          & the newspaper's & perhaps Mallory's \\
+    \addlinespace[2pt]
+    Who can read the document? & the newspaper & perhaps Mallory too \\
+    \addlinespace[2pt]
+    Is there an error message? & no & no \\
+    \bottomrule
+  \end{tabular}
+  \caption{The same encryption, with a key from two places.}
+  \label{tab:whose}
+\end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:whose}.
+
+  \textbf{What varies}: where the key comes from.
+  \textbf{What stays invariant}: the encryption, the length of the key and
+  what the source does.
+
+  \textbf{Generalization}: \cref{ex:middle-run}, where the primitive is
+  another one and the problem the same.
+}%
+The last row of \cref{tab:whose} is the unpleasant one.
+Nothing in the encryption tells the source which column they are in.
+
+Do Alice and Bob have the same problem in their chat?
+
+\begin{exercise}[Mallory in the chat]\label{ex:middle}
+  Alice sends \(g^x\) and Bob sends \(g^y\), as in
+  \only<article>{\cref{ex:dh}}\only<presentation>{the example with small
+  numbers}.
+  This time everything passes Mallory, who can change it.
+  What does she send, and to whom?
+\end{exercise}
+
+She chooses a number of her own, \(z\), and sends \(g^z\) to both.
+
+<<[[middle.py]]>>=
+p, g = 23, 2
+x, y = 6, 8  # Alice's and Bob's numbers
+z = 3  # Mallory's number
+
+from_alice, from_bob = pow(g, x, p), pow(g, y, p)
+from_mallory = pow(g, z, p)  # she sends this to both
+
+print("Alice computes  ", pow(from_mallory, x, p))
+print("Mallory computes", pow(from_alice, z, p))
+print("Bob computes    ", pow(from_mallory, y, p))
+print("Mallory computes", pow(from_bob, z, p))
+@
+
+\begin{example}[Two keys instead of one]\label{ex:middle-run}
+  Mallory exchanges keys with each of them:
+  \runpython[showcommand, chdir]{examples/middle.py}
+\end{example}
+
+Alice has a key in common with Mallory, and Bob has another key in common
+with Mallory.
+She decrypts each message with one key, reads it or changes it, and encrypts
+it with the other.
+As the textbook puts it, Alice
+\textcquote[Section 10.7]{BonehShoup2023}{sets up a shared secret, but she
+has no idea with whom the secret is shared}.
+The attack
+\textcquote[Section 10.7]{BonehShoup2023}{works against any key exchange
+protocol that does not include authentication}.
+
+\begin{remark}[Listening and changing]
+  Diffie-Hellman protects against somebody who only listens.
+  Against somebody who can change the messages, Alice also has to know
+  that what she received comes from Bob.
+\end{remark}
+
+What can Alice and Bob do in a chat?
+They can compare their public keys in some way that Mallory doesn't
+control, for example when they meet.
+A public key is long, so they compare a \emph{fingerprint} of it: a hash of
+the key, which is short enough to read aloud.\autocite[Section 4.1]{RFC4251}
+The specification of Signal's key exchange suggests that they compare
+\textcquote[Section 4.1]{SignalPQXDH}{public key fingerprints manually, or by
+scanning a QR code}.
+If they don't,
+\textcquote[Section 4.1]{SignalPQXDH}{the parties receive no cryptographic
+guarantee as to who they are communicating with}.
+
+And with a large quantum computer Mallory doesn't have to change any key.
+She can let the right one through, and compute the private key from it.
+
+You can't meet every web server that your phone talks to.
+We need a way for somebody else to say whose key it is, so that we notice if
+Mallory has changed it.
+For that we first need signatures.
+
+
+\section{Signatures}
+\label{sec:signatures}
+
+\subsection{What a signature shows}
+\label{sec:signature}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOChoose}.
+
+  \textbf{Critical aspect}: the goal decides the primitive; a signature
+  shows who signed and that nothing was changed, and hides nothing.
+  Six of twelve instructors named mixing up the primitives as a
+  misconception, and that signatures hide the message is one that students
+  hold \parencite{Huang2026Dissertation}.
+
+  \textbf{Try first}: \cref{ex:letter} describes two goals and names no
+  primitive.
+  In the room, tell it together with \cref{tab:tag-signature}; its slide
+  stands after the summary.
+}%
+The tax agency sends Alice a letter through her digital postbox.
+
+\mode<all>{%
+\newcommand{\exletter}{%
+  \begin{exercise}[A letter from the tax agency]\label{ex:letter}
+    The letter says how much Alice earned last year.
+    \begin{enumerate}
+      \item The agency wants nobody but Alice to be able to read it.
+      \item Alice wants to show the letter to a landlord.
+        The landlord wants to be sure that it comes from the agency, and that
+        Alice hasn't changed the amount.
+    \end{enumerate}
+    What does each of them need?
+    Does what helps with the first also help with the second?
+  \end{exercise}}
+}
+
+\exletter
+
+For the first, the agency encrypts the letter with Alice's public key.
+That doesn't help the landlord.
+Anybody can encrypt a letter with Alice's public key, so Alice could have
+written it herself.
+
+For the second we need something that only the agency can make and that
+everybody can check: a signature.
+
+\begin{frame}
+  \begin{definition}[Digital signature]\label{def:signature}
+    The signer has a key pair.
+    With the \emph{private key} the signer computes a \emph{signature} on a
+    message.
+    With the \emph{public key} anybody can check that the signature belongs
+    to the message.
+
+    The adversary, Mallory, plays this game:
+    \begin{enumerate}
+      \item A key pair is made, and she gets the public key.
+      \item She may choose messages, as many as she likes, and get signatures
+        on them.
+      \item She answers with a message and a signature.
+        She wins if the signature passes the check, and if she didn't get a
+        signature on that message before.
+    \end{enumerate}
+    The scheme is \emph{secure} if every efficient adversary wins with a
+    negligible probability only.\autocite[Section 13.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+Compare this game with the one in \cref{def:cpa}.
+There the adversary had to learn something.
+Here she has to make something.
+She wins with any new message, even one without meaning, and she may see as
+many real signatures as she likes.
+So a scheme that passes is good enough also when an attacker can influence
+what is signed.
+
+The signature is computed from the message.
+It isn't like a signature on paper, which looks the same on every document:
+if a single digit in the letter is changed, the check fails.
+
+\begin{exercise}[Somebody listens]\label{ex:hide}
+  The agency signs the letter and sends the letter and the signature,
+  without encrypting anything.
+  What can somebody who listens learn?
+\end{exercise}
+
+Everything in the letter.
+The letter is sent as it is, with the signature beside it, and a signature
+isn't made to hide anything.
+If the letter should also be secret, the agency has to encrypt it as well.
+
+Could the agency have used a message authentication code instead, as in the
+lecture \emph{Cryptographic hash functions}?
+Suppose that it shares a key with Alice, and sends a tag with the letter.
+
+\begin{frame}
+  \only<presentation>{The tax agency sends Alice a letter that says how much
+  she earned, and she shows it to a landlord:}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.33\linewidth}R{0.25\linewidth}R{0.28\linewidth}@{}}
+      \toprule
+      & A tag & A signature \\
+      \midrule
+      Shows changes in the letter? & yes & yes \\
+      \addlinespace[2pt]
+      Hides the letter?  & no & no \\
+      \addlinespace[2pt]
+      Who can make it?   & the agency and Alice & the agency \\
+      \addlinespace[2pt]
+      Who can check it?  & the agency and Alice & anybody \\
+      \addlinespace[2pt]
+      Convinces the landlord? & no & yes \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same letter from the agency, with a tag and with a
+      signature.}
+    \label{tab:tag-signature}
+  \end{table}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:tag-signature}.
+
+  \textbf{What varies}: whether the letter has a tag or a signature.
+  \textbf{What stays invariant}: the letter, the agency, Alice and the
+  landlord.
+
+  The first two rows are the same on purpose.
+  Without them the students may believe that the difference is about hiding
+  or about how well changes are noticed.
+  \textbf{Generalization}: \cref{ex:storm}, in the notes.
+}%
+A tag convinces Alice, since she knows that she didn't make it.
+It can't convince the landlord: Alice has the same key as the agency, so
+she could have made the tag herself.
+Even if she gave the landlord the key, that would only show that the agency
+\emph{or} Alice made the tag.
+For the signature there is one possible signer, as long as nobody else has
+the private key.
+
+And if somebody has a large quantum computer?
+From the agency's public key they can compute its private key, and then sign
+any letter in the agency's name.
+The tag is affected far less, as with the ciphers in \cref{sec:shared}, but
+it still can't convince the landlord.
+
+\begin{exercise}[Three messages]\label{ex:storm}
+  Which of encryption with a public key, a signature and a shared key would
+  you use, and why?
+  \begin{enumerate}
+    \item The weather service sends a storm warning to every phone in the
+      country.
+    \item Two ships of the same company report their positions to each other,
+      and had a key installed in the harbour.
+    \item Anybody should be able to report a crime to the police without
+      others reading the report.
+  \end{enumerate}
+\end{exercise}
+
+The storm warning needs a signature.
+Everybody may read it, but nobody else should be able to send one, and with
+a shared key in every phone everybody could.
+The ships already share a key, so authenticated encryption gives them both
+secrecy and protection against changes.
+The report is encrypted with the police's public key, since those who
+report have no key in common with the police.
+
+
+\mode<article>{%
+  \subsection{Who uses which key}
+  \label{sec:which}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOChoose}.
+
+  \textbf{Critical aspect}: each operation uses one particular person's half
+  of a key pair.
+  Four of twelve instructors named confusion about which key is used
+  \parencite{Huang2026Dissertation}.
+
+  Don't explain a signature as encryption run backwards.
+  At best that describes textbook RSA, which nobody should use, and it leads
+  to the idea that a signature hides something.
+}%
+We now have four operations and two pairs of keys.
+
+\begin{exercise}[Whose key?]\label{ex:which}
+  The agency signs a letter to Alice, and also encrypts it so that only
+  Alice can read it.
+  Alice decrypts the letter and checks the signature.
+  Which key is used for each of the four?
+\end{exercise}
+
+For each operation, ask who should be able to do it.
+If it is only one person, it takes that person's private key.
+If it is anybody, it takes a public key.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Operation & Done by & Who may do it? & Key \\
+    \midrule
+    Encrypt & the agency & anybody & Alice's public key \\
+    Decrypt & Alice & only Alice & Alice's private key \\
+    Sign & the agency & only the agency & the agency's private key \\
+    Check & Alice & anybody & the agency's public key \\
+    \bottomrule
+  \end{tabular}
+  \caption{A letter from the agency to Alice.}
+  \label{tab:which}
+\end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:which}, and then
+  \cref{ex:reply}.
+
+  \textbf{What varies}: first the operation, with the same letter; then the
+  direction of the letter, with the same operations.
+  \textbf{What stays invariant}: the two parties, and the question of who
+  should be able to do it.
+
+  Let the students write the second table themselves.
+}%
+Nobody uses somebody else's private key.
+The agency can't sign with Alice's key, and it can't decrypt what it has
+just encrypted for her.
+
+\begin{exercise}[The answer]\label{ex:reply}
+  Alice writes back to the agency.
+  She signs her letter, and encrypts it so that only the agency can read
+  it.
+  Which key is used for each of the four operations now?
+\end{exercise}
+
+The operations are the same, and every key has changed owner.
+Alice encrypts with the agency's public key and signs with her own private
+key.
+The agency decrypts with its own private key and checks the signature with
+Alice's public key.
+So the receiver's pair is used for the secrecy and the sender's pair for the
+signature, in both directions.
+
+
+\mode<article>{%
+  \subsection{How a signature can be made}
+  \label{sec:scheme}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOChoose}.
+  In the notes only.
+  \Cref{ex:forge} shows why the message is hashed.
+}%
+There are many ways to make a signature.
+In TLS 1.3 a server signs with RSASSA-PSS, with ECDSA or with
+EdDSA.\autocite[Section 4.3.3]{rfc9846}
+Here is an older one, named after Taher ElGamal, since we already have its
+parts.
+
+\begin{definition}[ElGamal signature]\label{def:elgamal-signature}
+  The private key is a random \(x\), and the public key is \(h = g^x\)
+  modulo \(p\).
+  Here every number from 1 to \(p - 1\) is a power of \(g\).
+  \(H\) is a hash function that gives a number.
+  \begin{description}
+    \item[Sign \(m\)] Choose a new random \(k\) that has no factor in common
+      with \(p - 1\).
+      Compute \(r = g^k\) modulo \(p\), and
+      \(s = (H(m) - x r) \cdot k^{-1}\) modulo \(p - 1\).
+      The signature is \((r, s)\).
+    \item[Check] Accept if \(0 < r < p\) and
+      \(g^{H(m)} = h^r \cdot r^s\) modulo
+      \(p\).\autocite[Algorithm 11.64]{HAC}
+  \end{description}
+\end{definition}
+
+The check works, since \(h^r \cdot r^s = g^{xr + ks}\).
+From the definition of \(s\), \(xr + ks = H(m)\) modulo \(p - 1\).
+Exponents are calculated modulo \(p - 1\), which is the order of \(g\) here
+(\cref{thm:exponents}), so \(g^{xr + ks} = g^{H(m)}\).
+The signer needs \(x\) to compute \(s\), and whoever checks needs only
+\(h\).
+In \cref{sec:check-powers} a program tries every key with \(p = 23\).
+
+<<[[sign.py]]>>=
+import hashlib
+import secrets
+from math import gcd
+
+p, g = 467, 2
+x = 127  # the private key
+h = pow(g, x, p)  # the public key
+
+
+def H(message):
+    digest = hashlib.sha256(message.encode()).digest()
+    return int.from_bytes(digest) % (p - 1)
+
+
+def sign(message):
+    k = 0
+    while gcd(k, p - 1) != 1:
+        k = secrets.randbelow(p - 1)
+    r = pow(g, k, p)
+    return r, (H(message) - x * r) * pow(k, -1, p - 1) % (p - 1)
+
+
+def check(message, r, s):
+    left = pow(g, H(message), p)
+    right = pow(h, r, p) * pow(r, s, p) % p
+    return 0 < r < p and left == right
+
+
+r, s = sign("Alice earned 312000 kronor")
+print(check("Alice earned 312000 kronor", r, s))
+print(check("Alice earned 912000 kronor", r, s))
+@
+
+\begin{example}[One digit]\label{ex:sign}
+  We sign the first message, and check the signature on it and on another
+  one:
+  \runpython[showcommand, chdir]{examples/sign.py}
+\end{example}
+
+The numbers are far too small to be secure.
+With \(p = 467\) there are only 466 values that \(H\) can give here, so
+about one message in 466 passes the check by chance.
+
+The number \(k\) must be new each time, and secret.
+If the signer uses the same \(k\) for two messages, whoever sees the two
+signatures can in most cases compute the private
+key.\autocite[Note 11.66]{HAC}
+The repair is to calculate \(k\) from the message and one more secret key,
+with a function whose values look random to everybody else, so that a new
+message gets a new \(k\) without any random
+numbers.\autocite[Exercise 13.6]{BonehShoup2023}
+
+The numbers \(p\) and \(g\) must be chosen with care too.
+
+\mode<all>{%
+\newcommand{\excareless}{%
+  \begin{exercise}[Powers of two]\label{ex:careless}
+    Somebody takes a large prime \(p\) where \(p - 1\) is divisible by 4, and
+    \(g = 2\), which is fast to calculate with.
+    The powers of 2 are all the numbers from 1 to \(p - 1\).
+
+    A signature \((r, s)\) on \(m\) is accepted if
+    \(g^{H(m)} = h^r \cdot r^s\).
+    Mallory knows \(h\) but not \(x\), and takes \(r = (p - 1)/2\).
+    \begin{enumerate}
+      \item Which values can \(h^r\) have?
+      \item What is \(2r\) modulo \(p\)?
+        Use it to write 2 as a power of \(r\).
+      \item How does she find an \(s\) that is accepted, for any \(m\)?
+    \end{enumerate}
+  \end{exercise}}
+}
+
+\excareless
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:careless-run}.
+  \textbf{What varies}: \(g\).
+  \textbf{What stays invariant}: \(p\), the way to sign and check, and what
+  Mallory does.
+
+  The first question is \cref{ex:two-messages} again.
+  A slide with \cref{ex:careless} stands after the summary.
+}%
+As in \cref{sec:cpa}, \(h^{(p-1)/2}\) is 1 or \(-1\), and
+\(g^r = -1\).
+So \(h^r = g^{rz}\), where \(z\) is 0 or 1, and Mallory sees which.
+The private key has all but disappeared from the check.
+
+Modulo \(p\) we have \(2r = p - 1 = -1\), so \(2 = -r^{-1}\).
+The exponent \((p - 1)/2\) is even, so
+\(r^{(p-1)/2} = (-1)^{(p-1)/2} \cdot (2^{(p-1)/2})^{-1} = 1 \cdot (-1) = -1\).
+Divide by \(r\), and \(r^{(p-3)/2} = -r^{-1} = 2\).
+So with \(t = (p - 3)/2\) she has \(g = r^t\).
+
+Now she chooses \(s = t \cdot (H(m) - rz)\) modulo \(p - 1\).
+Then \(r^s = g^{H(m) - rz}\), and
+\(h^r \cdot r^s = g^{H(m)}\).\autocite[Note 11.67]{HAC}
+
+\begin{example}[Any message]\label{ex:careless-run}
+  The program makes a new key pair for each of a thousand messages, first
+  with \(g = 2\).
+  Then it takes \(g = 2^4\), whose number of powers is a prime:
+  \runpython[showcommand, chdir]{examples/careless.py}
+\end{example}
+
+The program is in \cref{sec:attack-careless}.
+She never finds the private key, and she can sign everything.
+A \(g\) whose number of powers is a large prime stops
+her.\autocite[Note 11.67]{HAC}
+We have no proof for this scheme, so nothing had warned us.
+
+Why is the message hashed?
+Suppose that a careless programmer leaves out \(H\), and signs the number
+\(m\) itself.
+Then somebody without the private key can do this:
+
+<<[[forge.py]]>>=
+p, g = 467, 2
+h = pow(g, 127, p)  # Mallory knows h, but not 127
+
+e, v = 5, 3  # she chooses these; gcd(v, p - 1) is 1
+r = pow(g, e, p) * pow(h, v, p) % p
+s = -r * pow(v, -1, p - 1) % (p - 1)
+m = e * s % (p - 1)
+
+passes = pow(g, m, p) == pow(h, r, p) * pow(r, s, p) % p
+print("Message", m, "with signature", (r, s), "passes:", passes)
+@
+
+\begin{example}[A signature without the private key]\label{ex:forge}
+  Mallory uses only public numbers:
+  \runpython[showcommand, chdir]{examples/forge.py}
+\end{example}
+
+She can't choose what \(m\) becomes, but she has a signature that the signer
+never made.\autocite[Note 11.66]{HAC}
+That is enough to win the game in \cref{def:signature}, although she never
+finds the private key.
+With the hash she would also need a message whose hash value is \(m\), and
+with a good hash function of full length that is too hard to find.
+The condition on \(r\) matters as well: without it, somebody who has one
+valid signature can make signatures on messages of their
+choice.\autocite[Note 11.66]{HAC}
+All of this is a good reason to use a library that others have examined.
+
+
+\mode<article>{%
+  \subsection{Old signatures}
+  \label{sec:old}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOTrust}.
+
+  \textbf{Critical aspect}: old signatures are checked with the public key
+  alone, and don't show when they were made.
+  Three of 22 computer science students thought that a lost private key
+  makes earlier signatures impossible to check
+  \parencite{Shittu2026CommitSigning}.
+}%
+Signatures are often checked long after they were made.
+
+\begin{exercise}[Diplomas]\label{ex:diplomas}
+  A university signs its diplomas.
+  In spring an employer checks one that was signed five years ago.
+  What does the check tell the employer, if the university's private key
+  \begin{enumerate}
+    \item has been kept safe,
+    \item was lost last winter, when a disk broke,
+    \item was stolen last winter?
+  \end{enumerate}
+\end{exercise}
+
+The check uses the diploma, the signature and the public key.
+The private key isn't needed, so the check gives the same answer in all
+three cases: the signature is valid.
+What differs is what the answer means.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.13\linewidth}R{0.18\linewidth}%
+      R{0.22\linewidth}R{0.31\linewidth}@{}}
+    \toprule
+    The private key & Can the old diploma be checked? & Can the university
+      sign new ones? & Who can have made a valid signature? \\
+    \midrule
+    kept   & yes & yes & only the university \\
+    \addlinespace[2pt]
+    lost   & yes & no, it needs a new key pair & only the university \\
+    \addlinespace[2pt]
+    stolen & yes & yes, but nobody should trust them & the university or
+      the thief \\
+    \bottomrule
+  \end{tabular}
+  \caption{The same old diploma, and three things that can have happened
+    to the private key.}
+  \label{tab:diplomas}
+\end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:diplomas}.
+
+  \textbf{What varies}: what happened to the private key.
+  \textbf{What stays invariant}: the diploma, its signature and the public
+  key.
+
+  A follow-up to ask: can't the employer look at the date on
+  the diploma?
+}%
+Couldn't the employer trust the old diplomas and refuse only the new ones?
+The diploma has a date on it, but the date is a part of the message, and
+whoever signs writes the message.
+A thief who got the key last winter can sign a diploma dated five years ago,
+and its signature is as valid as the real ones.
+A signature shows that the private key was used.
+It doesn't show when.
+
+To know when, you need something besides the signature.
+The university can keep a list of all its diplomas, or somebody else can
+have signed, five years ago, that the diploma existed then.
+The second is called a \emph{timestamp}.
+
+The university can also make its private key less worth stealing.
+
+\begin{exercise}[A new key each day]\label{ex:daily}
+  Every day the university signs with a new key pair.
+  In the evening it deletes the private key of the day.
+  \begin{enumerate}
+    \item How can an employer know that the public key of a certain day
+      belongs to the university?
+    \item A thief comes on day 100, and takes everything that the university
+      has.
+      Why can't the thief sign a diploma for day 99?
+    \item What can the thief still do?
+  \end{enumerate}
+\end{exercise}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:daily-run}.
+  \textbf{What varies}: how long the university keeps a private key.
+  \textbf{What stays invariant}: the links, the check, and the thief.
+
+  \Cref{def:forward} does the same for secrets.
+  Let the students compare when they have read it.
+
+  \Cref{ex:nokind-run} is another contrast.
+  What varies is whether a signed text says what kind it is.
+  The keys, the days and what Mallory does stay invariant.
+}%
+The key of one day can sign the key of the next.
+Then the employer needs only the first public key, as before.
+
+\begin{definition}[A chain of keys]\label{def:daily}
+  The university makes a key pair for day 1, and publishes the public key.
+  Every text that it signs begins with its kind and a day, written so that
+  texts of different kinds are never equal.
+  \begin{description}
+    \item[On day \(i\)] it signs diplomas for day \(i\) with the private key of
+      day \(i\).
+    \item[In the evening] it makes the key pair for day \(i + 1\), and signs
+      the new public key with the private key of day \(i\).
+      The day in this text is \(i + 1\), the day of the new key.
+      It publishes this \emph{link}, and deletes the private key and every
+      other secret of day \(i\).
+    \item[To check] a diploma for day \(i\), start with the first public key.
+      Check the \(i - 1\) links up to day \(i\), one after the other, and then
+      the diploma with the public key of day \(i\).
+      Every text must have the right kind and the right day.
+  \end{description}
+\end{definition}
+
+An \enquote{other secret} is for example the number \(k\) in
+\cref{def:elgamal-signature}.
+Whoever finds it can compute the private key from the signature.
+
+\begin{theorem}[A thief who comes too late]\label{thm:daily}
+  The university signs for at most \(N\) days.
+  A thief may first ask for diplomas, then chooses a day \(t\), and takes
+  everything that the university has on that day.
+  The probability that the thief can make anybody accept a diploma for a day
+  before \(t\) that the university didn't sign is at most \(N\) times the
+  probability of winning the game in \cref{def:signature}, for a program that
+  is about as fast.
+\end{theorem}
+\begin{proof}
+  Suppose that somebody accepts one, for a day \(i\) before \(t\).
+  If all the public keys that they used are the university's, the diploma has
+  a valid signature by the key of day \(i\).
+  Otherwise, take the first link that leads to a wrong key.
+  It has a valid signature by the right key of some day before \(i\).
+
+  That key never signed this text.
+  It has signed diplomas and one link, and texts of different kinds are never
+  equal.
+  The university didn't sign this diploma, and its only link of that day leads
+  to the right key.
+  So there is a day \(j\) before \(t\) whose key has got a forged signature.
+
+  To win the game, we play the university.
+  Before we begin, we guess \(j\), one of the \(N\) days.
+  We use the public key from the game for day \(j\), let the game sign what
+  that key should sign, and make all the other keys ourselves.
+  If the thief comes on day \(j\) or earlier, our guess was wrong, and we give
+  up.
+  If the thief comes later, the university has deleted the private key of day
+  \(j\), so nobody misses it.
+  Nothing that the thief sees before that depends on our guess.
+  So it is right once in \(N\) times, and then we win when the thief does.
+\end{proof}
+
+This theorem says that a scheme is secure, like \cref{thm:elgamal}.
+If the signature scheme is secure, then \(N\) times something negligible is
+negligible, as long as \(N\) isn't enormous: a university that signs for a
+hundred years has \(N = 36\,525\).
+
+The thief can sign diplomas for day 100 and later, and new links.
+So the university still has to notice the theft, and tell everybody from
+which day the keys can't be trusted.
+But all the older diplomas stay good.
+With a single key they would all have become worthless.
+
+\begin{example}[Day 2 and day 100]\label{ex:daily-run}
+  The university signs a diploma for Bob on day 2.
+  On day 100 Mallory takes the private key, and signs one for herself for each
+  of the two days:
+  \runpython[showcommand, chdir]{examples/daily.py}
+\end{example}
+
+The program is in \cref{sec:attack-daily}.
+
+The proof uses the kind of a text once.
+Is it there only to make the proof easier?
+
+\begin{exercise}[A shorter text]\label{ex:nokind}
+  A programmer leaves out the kind.
+  A diploma is now a day and a name, and a link is a day and a public key, a
+  row of characters.
+  In both, the day is the one when it is signed.
+
+  Mallory is a student.
+  The university prints any name that a student asks for.
+  She steals nothing.
+  What can she do on day 4?
+\end{exercise}
+
+She makes a key pair of her own, and asks for a diploma where the
+\enquote{name} is her public key.
+The university signs day 4 and this name.
+That is also a link, from day 4 to a key that is hers.
+From day 5 she signs all the diplomas that she wants, and an employer who gets
+her link accepts them.
+
+\begin{example}[Without and with the kind]\label{ex:nokind-run}
+  Mallory does this with both kinds of texts:
+  \runpython[showcommand, chdir]{examples/nokind.py}
+\end{example}
+
+The program is in \cref{sec:attack-nokind}.
+A link with the day of its key, as in \cref{def:daily}, would also stop this
+attack, but the kind doesn't depend on such a choice.
+So the condition in the proof was a line in the program here too.
+
+A scheme where the thief comes too late is called \emph{forward-secure}.
+There are others, where the employer has less to check than one link for each
+day.\autocite[Section 2.3.1]{Hartung2020}
+All of them need the old keys to be really gone, also from every backup.
+
+
+
+\section{Certificates}
+\label{sec:certificates}
+
+\subsection{What a certificate says}
+\label{sec:certificate}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOTrust}.
+
+  \textbf{Critical aspect}: a certificate moves the trust to whoever signed
+  it, and says only whose key it is.
+
+  \textbf{Try first}: \cref{ex:help-laptop} lets the students invent the
+  certificate.
+  They have the parts: a signature, and somebody whose public key is known
+  already.
+  In the room, tell it with \cref{fig:certificate}; its slide stands after the
+  summary.
+}%
+In the introduction, your laptop fetched a recipe from
+\texttt{recipes.example}, and Mallory could be on the way.
+We promised to come back to how the laptop can know that it is
+\texttt{recipes.example} that answers.
+With an address that begins with \texttt{http://} it can't.
+With \texttt{https://} the laptop and the server use TLS, and this section
+shows how the laptop finds out.
+
+\mode<all>{%
+\newcommand{\exhelplaptop}{%
+  \begin{exercise}[Help from somebody else]\label{ex:help-laptop}
+    How can your laptop know that it is \texttt{recipes.example} that
+    answers?
+    The introduction left that question open.
+
+    The laptop has never been in contact with \texttt{recipes.example}.
+    But it already has the public key of a company, Fernseal, which it
+    trusts.
+    How can Fernseal help the laptop to get the right public key for
+    \texttt{recipes.example}, although Mallory runs the network?
+  \end{exercise}}
+}
+
+\exhelplaptop
+
+Fernseal can sign the message \enquote{this is the public key of
+\texttt{recipes.example}}.
+The laptop checks the signature with Fernseal's public key, which didn't
+come over Mallory's network.
+If Mallory changes the key in the message, the check fails.
+
+\begin{frame}
+  \begin{definition}[Certificate]\label{def:certificate}
+    A \emph{certificate} is a signed message that says that a certain public
+    key belongs to a certain name.
+    The one who signs certificates is called a \emph{certificate authority},
+    CA.\autocite[Section 13.8]{BonehShoup2023}
+  \end{definition}
+
+  \begin{figure}[htbp]
+    \centering
+    \certpicture
+    \caption{A certificate, with the most important of its
+      fields \parencite[Section 4.1]{RFC5280}.}
+    \label{fig:certificate}
+  \end{figure}
+\end{frame}
+
+The server sends its certificate each time your laptop makes a new
+connection from scratch with \texttt{https://}.
+The certificate can come from anywhere, even from Mallory: what counts is the
+signature.
+
+\begin{exercise}[Who signed?]\label{ex:signer}
+  Your laptop gets two certificates for \texttt{recipes.example}, with
+  different public keys.
+  The signatures on both are valid.
+  One is signed by Fernseal.
+  The other is signed by \enquote{Best Certificates}, which your laptop
+  has never heard of.
+  What should it do with each of them, and why?
+\end{exercise}
+
+It accepts the first and refuses the second.
+Anybody can make a key pair, call themselves Best Certificates and sign
+whatever they like.
+Mallory can do it too.
+A valid signature shows that Best Certificates said it, not that it is
+true.
+
+So a certificate doesn't create trust from nothing.
+It moves the question from \enquote{is this the key of
+\texttt{recipes.example}?} to \enquote{do I trust the one who signed?}.
+The public keys of the CAs that your laptop trusts
+\textcquote[Chapter 13, introduction]{BonehShoup2023}{come pre-installed
+with an operating system or a Web browser}.
+Often there is one more step: a CA that the laptop knows signs a certificate
+for another CA, which signs the one for the server.
+The certificate of the second CA must say that its owner may sign
+certificates.\autocite[Section 13.8]{BonehShoup2023}
+Otherwise \texttt{recipes.example} could use its own certificate to sign one
+for any other name.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:signer}.
+
+  \textbf{What varies}: who signed the certificate, and with it the public
+  key.
+  \textbf{What stays invariant}: the name in it, that its signature is
+  valid, and the laptop.
+
+  \Cref{ex:says} then varies the statement and keeps the certificate.
+}%
+What do we know when the laptop has accepted the certificate?
+
+\begin{exercise}[What does it say?]\label{ex:says}
+  The certificate for \texttt{recipes.example} is signed by Fernseal, and
+  your laptop accepts it.
+  Which of these does the certificate say?
+  \begin{enumerate}
+    \item The recipes are safe to eat.
+    \item This public key belongs to \texttt{recipes.example}.
+    \item Whoever sends you this certificate is
+      \texttt{recipes.example}.
+    \item The people behind \texttt{recipes.example} are honest.
+  \end{enumerate}
+\end{exercise}
+
+Only the second.
+A certificate says whose key it is, and nothing about whether the owner is
+honest or good at cooking.
+A swindler who owns a name can get a certificate for that name.
+
+The third is worth a closer look.
+A certificate is public, and Mallory can copy it and send it to you.
+But she doesn't have the private key that belongs to it.
+So the server should show that it has the private key, by signing something.
+What?
+
+\begin{frame}
+  \begin{exercise}[What must the server sign?]\label{ex:sign-what}
+    Your laptop sends \(g^x\).
+    The server answers with \(g^y\), its certificate, and a signature made
+    with the private key that belongs to the certificate.
+    Then both derive a key from \(g^{xy}\).
+    Here are four proposals for what the server signs:
+    \begin{enumerate}
+      \item nothing, since the certificate is signed already;
+      \item its name, \texttt{recipes.example};
+      \item its number, \(g^y\);
+      \item everything that the two have sent to each other so far.
+    \end{enumerate}
+    For each of the first three: what can Mallory do?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:sign-what}.
+
+  \textbf{What varies}: what the signature covers.
+  \textbf{What stays invariant}: the certificate, the key exchange and
+  Mallory's network.
+
+  Give the pairs one proposal each, and let them draw the messages.
+  The third is the hard one.
+  Ask what the laptop knows about \emph{when} the signature was made.
+}%
+In the first, Mallory copies the certificate and sends her own \(g^z\).
+Nothing ties the number to the certificate, so this is the attack in
+\cref{ex:middle} again.
+
+In the second, she first connects to the server herself, and gets its
+signature on its name.
+It is the same for everybody.
+Then she sends it to your laptop, with the certificate and her own
+\(g^z\).
+
+In the third, she can't use her own number, since she has no signature on
+it.
+But she can record what the server once sent to somebody, \(g^y\) and the
+signature, and send that to your laptop next month.
+The check passes, so the laptop believes that the server is there, although
+it isn't.
+Mallory doesn't know \(y\), so she can't compute the key.
+But if \(y\) from one single connection ever leaks, she can pose as the
+server
+\textcquote[Section 21.4]{BonehShoup2023}{at any time, as often as
+\textins*{she} likes}.
+
+In the fourth, the signature covers \(g^x\) too, which your laptop has just
+chosen at random.
+A signature from another connection doesn't fit.
+That is what TLS 1.3 does: the server signs what the two have sent to each
+other so far,
+\textcquote[Section 2]{rfc9846}{using the private key corresponding to the
+public key in the Certificate message}.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.24\linewidth}R{0.34\linewidth}R{0.30\linewidth}@{}}
+      \toprule
+      The server signs & What Mallory can do & What the laptop learns \\
+      \midrule
+      nothing & send the certificate and her own \(g^z\) & whose key is in the
+        certificate \\
+      \addlinespace[2pt]
+      its name & the same, with a signature that she got once & that the
+        server has signed at some time \\
+      \addlinespace[2pt]
+      \(g^y\) & send an old \(g^y\) and its signature again & that
+        \(g^y\) was the server's at some time \\
+      \addlinespace[2pt]
+      everything so far & nothing of this & that the server answers now, and
+        that \(g^y\) is its number \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same certificate and the same key exchange, with four
+      proposals for what the server signs.}
+    \label{tab:sign-what}
+  \end{table}
+\end{frame}
+
+The textbook goes through more proposals of this kind, and shows an attack on
+each.\autocite[Sections 21.2.1 and 21.4.2]{BonehShoup2023}
+Altogether the laptop checks three things:
+
+\begin{frame}
+  \begin{block}{How your laptop knows who answers}
+    \begin{enumerate}
+      \item The certificate is signed by a CA that the laptop trusts, is
+        still valid, and hasn't been
+        revoked.\autocite[Section 6.1.3]{RFC5280}
+      \item The name in it is the name that you asked for:
+        \texttt{recipes.example}.\autocite[Section 4.3.4]{rfc9110}
+      \item The server signs this very connection with the private key that
+        belongs to the certificate.\autocite[Section 2]{rfc9846}
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\emph{Revoked} means that the CA has taken the certificate back; see
+\cref{sec:revoke}.
+The second is easy to forget.
+Mallory can have a perfectly good certificate for a name of her own.
+The standard says that a browser
+\textcquote[Section 4.3.4]{rfc9110}{\textins*{must} verify that the
+service's identity is an acceptable match for the URI's origin server}.
+
+\begin{exercise}[Fernseal is tricked]\label{ex:tricked}
+  Mallory convinces somebody at Fernseal that she is
+  \texttt{recipes.example}, and gets a certificate for that name with her
+  own public key.
+  Which of the laptop's three checks fail, if any?
+\end{exercise}
+
+None of them.
+Fernseal is trusted, the name is right, and Mallory has the private key.
+The laptop accepts her as \texttt{recipes.example}, without a warning.
+The real server doesn't notice either.
+
+This has happened.
+In 2011 somebody broke into the Dutch CA DigiNotar and obtained a
+certificate for \texttt{*.google.com}, among others.
+The makers of the major browsers stopped trusting everything that DigiNotar
+had signed, and the company went
+bankrupt.\autocite[Section 13.8.1]{BonehShoup2023}
+Your laptop trusts many CAs, and nearly every one of them can sign a
+certificate for any name.\autocite[Section 13.8.1]{BonehShoup2023}
+
+Since then there are public logs of certificates, called \emph{Certificate
+Transparency}.
+Whoever owns a name can watch the logs, and
+\textcquote[Section 13.8.1]{BonehShoup2023}{learn when someone issues a rogue
+certificate} for it.
+That doesn't stop the certificate, but it is discovered.
+
+A large quantum computer would give Mallory the same power over every CA that
+uses the signatures in this lecture.
+She could compute Fernseal's private key and sign certificates herself.
+But she needs the computer while laptops still trust that key.
+
+The introduction had one more open question: how the laptop can trust the
+answer when it asks for the address of \texttt{recipes.example}.
+The answers can be signed too.
+With DNSSEC,
+\textcquote[Section 3.1]{rfc4033}{cryptographically generated digital
+signatures} come with the answers, and the laptop, or a server that it asks,
+checks them.
+The key is again vouched for by somebody else, in a chain that ends in a key
+that was known from the start.
+
+\mode<article>{%
+  \subsection{Certificates that should no longer be trusted}
+  \label{sec:revoke}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  It follows from \cref{ex:diplomas}: what do you do when a private key has
+  been stolen?
+}%
+Suppose that the private key of \texttt{recipes.example} is stolen.
+The certificate still says that the key belongs to
+\texttt{recipes.example}, and its signature is still valid.
+Fernseal has to \emph{revoke} it: tell everybody that it no longer holds.
+There are three common ways.\autocite[Section 13.8.2]{BonehShoup2023}
+
+\begin{description}
+  \item[Short validity] The certificate is valid only for a short time, and
+    a new one is fetched before it ends.
+    To revoke it, the CA stops giving out new ones.
+  \item[A list] The CA signs a list of the certificates that it has revoked,
+    a \emph{certificate revocation list}, CRL.
+  \item[A question] The browser asks the CA about this very certificate,
+    with the \emph{online certificate status protocol}, OCSP.
+\end{description}
+
+With the last two the browser has to reach the CA.
+What should it do if there is no answer?
+If it accepts the certificate, Mallory only has to block the question.
+If it refuses, nobody can visit the site when the CA's server is down.
+OCSP also tells the CA which sites you visit.
+The server can instead fetch the CA's signed answer and send it along with
+the certificate, which is called \emph{stapling}, but in 2023 that was
+\textcquote[Section 13.8.2]{BonehShoup2023}{rarely used}.
+What the question tells the CA was the main reason why Let's Encrypt, a large
+CA, turned off its OCSP service in August 2025, and now publishes lists
+only.\autocite{LetsEncrypt2025OCSP}
+
+
+\mode<article>{%
+  \subsection{Trust without certificates}
+  \label{sec:kerberos}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  A contrast to certificates: the trusted party takes part every time, and
+  no public keys are needed.
+}%
+Can strangers get a key in common without public keys?
+Yes, if both share a key with somebody that they trust.
+
+Take a company where every employee's computer and every printer shares a
+secret key with a central server.
+When Alice wants to print, her computer asks the server.
+The server chooses a new key, and sends it to her encrypted with the key
+that it shares with her.
+It also sends the same key encrypted with the printer's key, which Alice
+passes on to the printer.
+Now Alice and the printer have a key in common.
+Kerberos is a well-known system built on this idea.\autocite{KerberosDialogue}
+
+Compare this with a CA.
+The server has to take part every time, while a CA signs once.
+The server knows every key, so whoever breaks into it can read everything,
+\textcquote[Section 21.12]{BonehShoup2023}{past and future}.
+A CA never learns the private keys.
+Within one organization this can be a good choice, but it is
+\textcquote[Section 21.12]{BonehShoup2023}{difficult to use for the global
+Internet}.
+
+
+\section{Files on a disk that everybody can read}
+\label{sec:storage}
+
+Until now everything was sent and received at about the same time.
+Now somebody writes today, and the reader comes later.
+
+\subsection{A reader next year}
+\label{sec:later}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{AsymLOChoose,AsymLOTrust}.
+
+  \textbf{Critical aspect}: storage is a message to a later reader, who can't
+  answer the writer.
+  This one is posited; we have found no study of it.
+  Behind it are two dimensions of what a protocol is: who receives, and when.
+  The lecture \emph{Ciphers} has the table with both.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:camera} and
+  \cref{tab:later}.
+  \textbf{What varies}: when the receiver receives, and so if they can take
+  part in the exchange.
+  \textbf{What stays invariant}: the methods, and what the adversary sees.
+  \emph{Who} receives varies next, from \cref{ex:camera} to
+  \cref{ex:folder}.
+
+  If somebody gives the camera a shared key, let the others say what the
+  thief gets.
+}%
+When Alice encrypts a file and stores it, she sends a message to herself.
+The disk is the network, and the receiver is Alice at a later time.
+That is an old way to see it:
+\textcquote{Schneier2010DataAtRest}{a stored message is a way for someone to
+communicate with himself through time}.
+The same methods work: they
+\textcquote[Chapter 2, introduction]{BonehShoup2023}{allow Alice to store a
+file on a disk so that no one else with access to the disk can read the file,
+but Alice herself can read the file at a later time}.
+But something is different.
+
+\begin{frame}
+  \begin{exercise}[The camera at the nest]\label{ex:camera}
+    Alice puts a camera at the nest of a rare bird, and leaves for a year.
+    The camera stores a picture every hour, on a disk that everybody can
+    read.
+    Nobody but Alice may see where the nest is.
+    \begin{enumerate}
+      \item Somebody may steal the camera during the year.
+        Which keys do you put in it, and what does it do for each picture?
+      \item Next year Alice is back, and somebody steals \emph{her} private
+        key.
+        What can the thief see?
+      \item When your laptop has agreed on a key with a server, and both have
+        deleted their numbers and the key, a private key that is stolen later
+        doesn't open the old connection.
+        Can Alice and the camera get that too?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+The camera gets Alice's public key, and nothing else.
+For each picture it chooses a new \(y\), derives a key, encrypts the picture,
+and deletes both, as in \cref{ex:hybrid-elgamal}.
+Whoever steals the camera finds no key that opens an old picture.
+If the camera had a fixed key in common with Alice instead, the thief would
+have that key, and could read everything on the disk.
+
+There is something between the two.
+After each picture the camera can replace the shared key by its hash, and
+Alice can do the same next year.
+Then the thief can't go back to the old keys.
+But somebody who only copies the key, and leaves the camera where it is, can
+compute all the later ones and read every new picture.
+With a public key there is nothing to copy.
+So here public-key encryption helps although Alice sends to herself: the one
+who writes doesn't have to be able to read.
+
+What Alice doesn't get is a sign that the pictures come from her camera.
+Anybody can encrypt a picture with her public key.
+The camera could sign, but then the key for signing is stolen with it.
+
+Diffie-Hellman wouldn't work here.
+It needs both parties there now, since each of them has to send something
+before there is a key.
+Public-key encryption is the same calculation, but the receiver sent their
+half long ago.
+So it works for a receiver who comes later.
+Nothing would change if the pictures were for Bob, who comes next year.
+What matters here is \emph{when} the receiver comes, and not \emph{who} it
+is.
+
+Alice's private key is another matter.
+It opens every picture that was ever encrypted for her, and the ciphertexts
+lie on a disk where everybody can fetch them.
+
+Why is the connection between the laptop and the server better off?
+There \(g^x\) and \(g^y\) are both new for each connection, and both sides
+delete \(x\) and \(y\) when they are done.
+The long-term private key only signs.
+A thief who gets it later can sign, but has nothing to decrypt old
+recordings with.
+
+\begin{frame}
+  \begin{definition}[Forward secrecy]\label{def:forward}
+    A key exchange has \emph{forward secrecy} if a theft of the long-term
+    keys doesn't reveal the keys of earlier
+    connections.\autocite[Section 21.3]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+For that \(x\) must be deleted before the thief comes.
+But Alice needs it next year, to read the pictures.
+A file that can still be read needs a key that still exists, so whoever gets
+everything that she has then can read it too.
+The standard for this kind of encryption says so about itself: its
+ciphertexts
+\textcquote[Section 9.7.4]{RFC9180}{are not forward secret with respect to
+recipient compromise in any mode}.
+
+She can limit the damage.
+She can make one key pair for each month, and put the twelve public keys in
+the camera.
+When she has looked at the pictures from January and doesn't need them any
+more, she deletes that private key, and from then on nobody can open them,
+not even she.
+So the files that she is done with can be kept safe from a later thief, even
+if somebody has kept the ciphertexts.
+\Textcite[Section 3.1]{Choi2021SelfEncryption} define this for a device that
+encrypts for itself, one file at a time instead of one month.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.29\linewidth}R{0.29\linewidth}R{0.29\linewidth}@{}}
+      \toprule
+      & A connection & A file on a disk \\
+      \midrule
+      The receiver & answers now & comes next year \\
+      \addlinespace[2pt]
+      The receiver's half, \(g^x\) & new each time & the same for all files \\
+      \addlinespace[2pt]
+      \(x\) can be deleted & after the connection & when nobody needs the
+        file \\
+      \addlinespace[2pt]
+      The writer's \(y\) can be deleted & after the connection & when the
+        file is written \\
+      \addlinespace[2pt]
+      Who has the ciphertext? & whoever recorded it & everybody \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same methods, for a receiver now and for a receiver later.}
+    \label{tab:later}
+  \end{table}
+\end{frame}
+
+So for storage as well, the writer's secrets can be deleted at once.
+The reader's must wait until nobody needs the file.
+That is where storage and conversations differ:
+\textcquote{Schneier2010DataAtRest}{\textins*{a}ny encryption keys must exist
+as long as the encrypted data exists}.
+The last row of \cref{tab:later} makes it worse.
+For a connection somebody must have been there to record it.
+A file on such a disk is already recorded.
+If a large quantum computer comes while the file still matters, it can be
+opened, as you will see in \cref{sec:time}.
+
+
+\subsection{Several readers}
+\label{sec:folder}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{AsymLOChoose,AsymLOTrust}.
+
+  \textbf{Variation pattern}: fusion, in
+  \cref{ex:folder,ex:who-wrote,ex:new-version}.
+  Who should read, who should write, and when they do it vary together.
+
+  In the room this is one exercise, \cref{ex:who-wrote}, for six to seven
+  minutes.
+  First tell how the folder is made, which is the answer to \cref{ex:folder}.
+  Let the students find the attack before you say anything about a repair.
+  The remark \enquote{Without a trusted server} has the answers.
+  Then say one sentence that isn't on the slide: a number for the version is
+  signed too, and a reader never goes back to a lower one.
+  On the slide it would answer \cref{ex:new-version}.
+  The slides for \cref{ex:folder,ex:new-version} come after the summary.
+
+  Say one sentence about who vouches for the three public keys: here nobody,
+  since they know each other; for a stranger, a certificate, or a name that is
+  made from the key, as in \cref{ex:ipfs}.
+  Keep asking: what do we still have to trust the disk's owner for?
+}%
+Now Alice wants to share files with others.
+Usually a server does that: it knows who may read, and refuses the others.
+Can we do without a server that we have to trust?
+
+\mode<all>{%
+\newcommand{\exfolder}{%
+  \begin{exercise}[A shared folder]\label{ex:folder}
+    Alice wants to share a long file with Bob and Carol, and read it herself
+    later.
+    Everybody can read the disk.
+    Its owner can also change what is on it, and give different answers to
+    different persons.
+    The three know each other's public keys, for encryption and for
+    signatures.
+
+    What does Alice store, if only the three should be able to read the file,
+    and it should be stored only once?
+  \end{exercise}}
+}
+
+\exfolder
+
+Alice chooses a random key \(k\), and encrypts the file once with it and an
+authenticated cipher.
+Then she encrypts \(k\) with Bob's public key, with Carol's, and with her
+own, and stores the three small ciphertexts beside the file.
+She
+\textcquote[Section 11.1.1]{BonehShoup2023}{grants access to herself just as
+she does for Bob}.
+A file for a hundred readers is still stored only once.
+
+Now the disk's owner doesn't have to decide who may read.
+The keys do that.
+Does it also work the other way, so that the readers know who wrote?
+
+\begin{frame}
+  \begin{exercise}[Who wrote it?]\label{ex:who-wrote}
+    Alice stores a file on a disk that everybody can read.
+    It is encrypted once, with a random key \(k\) and an authenticated cipher.
+    Beside it is \(k\), encrypted with the public keys of Bob, of Carol and of
+    Alice herself.
+    Bob should only be able to read.
+    \begin{enumerate}
+      \item How can he still make a new file that Carol decrypts without an
+        error?
+      \item Can somebody who isn't a reader do it too?
+      \item What does Alice have to add, and what must it cover?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \Cref{ex:who-wrote} has two attackers.
+  We expect that Bob is found first, since he has \(k\).
+  Then ask if somebody without \(k\) can do it too.
+  The belief to bring up is that an authenticated cipher shows who the writer
+  is.
+}%
+Bob has \(k\), so he can encrypt another file with it, and the authenticated
+cipher accepts it.
+That Carol sees no error tells her nothing about who wrote the file.
+It is the landlord's problem in \cref{ex:letter} again: a shared key can't
+tell those who share it apart.
+
+It is even worse.
+Carol's public key is public.
+Anybody can choose a new \(k\), encrypt a file of their own, and encrypt
+\(k\) for Carol.
+
+We can try both.
+The first program has the tools.
+It is \cref{ex:hybrid-elgamal} for real: [[wrap]] makes a new key pair for
+each encryption, and derives a key from the shared value.
+It also puts the writer's name into the derivation.
+\Cref{ex:whose-file} shows what that is for.
+The powers are calculated in another group, called X25519.
+
+<<[[seal.py]]>>=
+"""Encrypt a file with a key, and the key to a reader."""
+
+import os
+
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import x25519
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+RAW = (serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+
+
+def encrypt(key, data):
+    nonce = os.urandom(12)
+    return nonce + AESGCM(key).encrypt(nonce, data, None)
+
+
+def decrypt(key, box):
+    return AESGCM(key).decrypt(box[:12], box[12:], None)
+
+
+def derive(shared, sender, reader, writer):
+    info = b"file key for one reader" + sender + reader + writer
+    return HKDF(hashes.SHA256(), 32, None, info).derive(shared)
+
+
+def wrap(reader, key, writer):
+    """Diffie-Hellman with a new key pair, then encrypt."""
+    once = x25519.X25519PrivateKey.generate()
+    sender = once.public_key().public_bytes(*RAW)
+    shared = once.exchange(reader)
+    to = reader.public_bytes(*RAW)
+    secret = derive(shared, sender, to, writer)
+    return sender + encrypt(secret, key)
+
+
+def unwrap(private, wrapped, writer):
+    sender, box = wrapped[:32], wrapped[32:]
+    public = x25519.X25519PublicKey.from_public_bytes(sender)
+    shared = private.exchange(public)
+    reader = private.public_key().public_bytes(*RAW)
+    return decrypt(derive(shared, sender, reader, writer), box)
+@
+
+It shows how the parts fit together.
+For real use there is a standard, HPKE, and libraries that follow
+it.\autocite{RFC9180}
+
+<<[[readers.py]]>>=
+from cryptography.hazmat.primitives.asymmetric import x25519
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from seal import decrypt, encrypt, unwrap, wrap
+
+new = x25519.X25519PrivateKey.generate
+readers = {"Bob": new(), "Carol": new()}
+
+
+def publish(text):
+    key = AESGCM.generate_key(256)
+    keys = {}
+    for name, private in readers.items():
+        keys[name] = wrap(private.public_key(), key, b"Alice")
+    return {"keys": keys, "file": encrypt(key, text)}
+
+
+def read(name, stored):
+    key = unwrap(readers[name], stored["keys"][name], b"Alice")
+    return decrypt(key, stored["file"])
+
+
+stored = publish(b"We meet at 10.")
+print("Bob reads:  ", read("Bob", stored))
+print("Carol reads:", read("Carol", stored))
+print("Bytes per reader:", len(stored["keys"]["Bob"]))
+
+# Bob holds the file key, so he can encrypt another text with it.
+key = unwrap(readers["Bob"], stored["keys"]["Bob"], b"Alice")
+stored["file"] = encrypt(key, b"We meet at 12.")
+print("Carol reads:", read("Carol", stored), "(written by Bob)")
+
+# To publish takes public keys only, so anybody can do it.
+stored = publish(b"We meet at 14.")
+print("Carol reads:", read("Carol", stored), "(by somebody else)")
+@
+
+\begin{example}[Three writers]\label{ex:readers-run}
+  Alice publishes a file.
+  Then Bob replaces it, and then somebody else does:
+  \runpython[showcommand, chdir]{examples/readers.py}
+\end{example}
+
+Alice's name in the derivation didn't help, since anybody can write it there.
+
+So Alice signs what she stores.
+
+\begin{frame}
+  \begin{remark}[Without a trusted server]
+    What does the server's work now?
+    \begin{itemize}
+      \item The keys are the access control.
+        Nobody refuses a reader: whoever has a key that opens \(k\) can read.
+      \item To store something is to send it to a later time, perhaps to
+        oneself, and the later one can't ask the writer anything.
+      \item So what the reader must know has to be stored and signed: the file
+        with its keys, whose folder it is, and which folder.
+      \item We still need to know whose public keys they are.
+    \end{itemize}
+  \end{remark}
+\end{frame}
+
+Alice makes one signature that covers all of it: her name, the folder's name,
+and the encrypted file with its encrypted keys.
+Bob compares both names with what he asked for.
+A valid signature shows that Alice signed this, and not that it answers his
+question.
+
+One thing is left.
+A folder can have several files, and Alice wants to change them now and then.
+A new \emph{version} is always the whole folder: all the files and their names
+are encrypted together, as one text.
+So Bob gets all the files of one version, with the names that Alice gave them.
+The price is that each change, however small, encrypts and stores the whole
+folder again.
+
+\mode<all>{%
+\newcommand{\exnewversion}{%
+  \begin{exercise}[A new version]\label{ex:new-version}
+    Everything on the disk has an address: the hash of its content.
+    So a new version gets a new address.
+    Alice signs a small record with her name, the folder's name and the
+    address of the latest version.
+    Her readers ask the disk's owner for the record.
+    \begin{enumerate}
+      \item The owner can't forge a signature.
+        What can the owner still make Bob believe?
+      \item What can Alice add to the record, and what must Bob do with it?
+      \item Carol opens the folder for the first time.
+        Does your repair help her?
+    \end{enumerate}
+  \end{exercise}}
+}
+
+\exnewversion
+
+Since the address is a hash, the record fixes the content.
+An owner who finds another content with the same address has found a
+collision.
+
+But the old record still has a valid signature.
+Nothing in it shows that there is a newer one.
+So the owner can give Bob the old record, and with it the old version.
+This is called a \emph{rollback attack}: it
+\textcquote[Section 3.3]{SiRiUS2003}{involves misleading users into accessing
+stale data}.
+
+Alice can add a number that grows by one for each version.
+Bob remembers the highest number that he has seen, and refuses lower ones.
+What does that give, exactly?
+
+\begin{theorem}[Never back]\label{thm:record}
+  For each version of the whole folder Alice signs a record: her name, the
+  folder's name, a number that grows, and the address.
+  Bob accepts a record for this folder only if her signature is right, both
+  names are the ones that he asked for, and the number isn't lower than one
+  that he has accepted for it.
+  If the signature scheme is secure, then, except with a negligible
+  probability,
+  \begin{enumerate}
+    \item each record that Bob accepts is one that Alice has signed for this
+      folder, and
+    \item he never gets an older version than one that he has had.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  If the owner makes Bob accept a record that Alice didn't sign, the owner
+  wins the game for signatures.
+  So the names and the numbers are Alice's.
+  A lower number for this folder is an older version, and Bob refuses it.
+\end{proof}
+
+\leavevmode\ltnote{%
+  \Cref{thm:record} is a short reduction, for the notes.
+  Ask which step fails if Alice signs two versions with the same number: the
+  last one.
+
+  Then ask what the theorem does \emph{not} say.
+  It is as important as what it says, as in \cref{ex:contradiction}.
+}%
+In the game in \cref{def:signature} the owner may see signatures on messages
+of their choice.
+Here the owner only sees the records that Alice chose to sign, so the game
+covers it.
+The theorem is about one folder of one owner.
+Bob keeps a number for each folder that he reads.
+
+The theorem doesn't say that Bob gets the \emph{latest} version.
+The owner can keep showing him the same old one: he can be held back, but not
+taken back.
+The owner can also show Bob one version and Carol another.
+They notice that only if they compare their numbers.
+And a reader who is new has no number to compare with.
+Carol accepts any record that Alice ever signed for the folder.
+
+Alice can limit this with a last day in the record.
+
+The program checks the names and the content too:
+
+<<[[name.py]]>>=
+import hashlib
+import json
+
+from cryptography.hazmat.primitives.asymmetric import ed25519
+
+alice = ed25519.Ed25519PrivateKey.generate()
+public = alice.public_key()  # the readers have it
+
+
+def address(content):
+    return hashlib.sha256(content).hexdigest()
+
+
+def record(number, content):
+    fields = {"owner": "Alice", "folder": "holiday"}
+    fields |= {"number": number, "address": address(content)}
+    text = json.dumps(fields).encode()
+    return text, alice.sign(text)
+
+
+def accept(signed, content, last_seen=0):
+    """Say if a reader of Alice's folder "holiday" accepts this."""
+    text, signature = signed
+    public.verify(signature, text)  # an error if it is wrong
+    fields = json.loads(text)
+    if (fields["owner"], fields["folder"]) != ("Alice", "holiday"):
+        return "refused, not the folder that I asked for"
+    if fields["address"] != address(content):
+        return "refused, not the content that Alice signed"
+    if fields["number"] < last_seen:
+        return f"refused, I have seen number {last_seen}"
+    return f"accepted, number {fields['number']}"
+
+
+old, new = b"the first version", b"the second version"
+first, second = record(1, old), record(2, new)
+print("Bob, the new record:        ", accept(second, new))
+print("Bob, then the old one:      ", accept(first, old, 2))
+print("Bob, with another content:  ", accept(second, old))
+print("Carol, new here, the old:   ", accept(first, old))
+@
+
+\begin{example}[An old record]\label{ex:name-run}
+  Bob has seen the second version, and Carol is new.
+  The owner shows both of them the first record.
+  In between, the owner gives Bob the new record with the old content:
+  \runpython[showcommand, chdir]{examples/name.py}
+\end{example}
+
+There are systems that work in this way.
+In IPFS, many computers together store files and hand them out to whoever
+asks.
+
+\mode<all>{%
+\newcommand{\exipfs}{%
+  \begin{example}[IPFS]\label{ex:ipfs}
+    Many computers store files for each other:\autocite{IPFSDocs}
+    \begin{itemize}
+      \item The address of a file, its CID, is computed from its content.
+      \item The files aren't encrypted: whoever has the CID can fetch them.
+      \item A name leads to a signed record with the current address and a
+        number that grows.
+        The name is made from the public key.\autocite{IPNSRecord}
+    \end{itemize}
+    Bob has got such a name, but no certificate.
+    Can he check the record, and whom does he have to trust?
+  \end{example}}
+}
+
+\exipfs
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, between \cref{ex:ipfs,ex:signer}.
+  \textbf{What varies}: who vouches that a key belongs to a name.
+  \textbf{What stays invariant}: somebody has a name, and wants to check a
+  signature.
+}%
+He can check it.
+He hashes the public key that comes with the record, and compares with the
+name.
+Nobody has to vouch for the key, since
+\textcquote[Introduction]{IPNSRecord}{a name is simply the hash of a public
+key}.
+(A short key can stand in the name as it is.)
+
+Compare with \texttt{recipes.example}.
+That name says nothing about the key, so a CA has to connect the two.
+But we know what the name stands for.
+A name in IPFS is a long row of characters that says nothing about Alice.
+Bob must have got it from her in a way that he trusts.
+If it came over Mallory's network, she can have put her own name there, as
+she did with the key in \cref{sec:network}.
+The question didn't disappear, but moved from the key to the name.
+
+These records are called IPNS records.
+The documentation is open about the limit that we found: a reader may get
+\textcquote[IPNS]{IPFSDocs}{an outdated record}.
+An IPNS record therefore has a last day too.\autocite[Validity]{IPNSRecord}
+The rest is left to Alice.
+In IPFS
+\textcquote[Privacy and encryption]{IPFSDocs}{anyone can download and view
+that data if they have the CID}, so she has to encrypt before she stores.
+
+
+\mode<article>{%
+  \subsection{More about the shared folder}
+  \label{sec:folder-more}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{AsymLOChoose,AsymLOTrust}.
+
+  In the notes only.
+  Each exercise is an attack on the folder from \cref{sec:folder}, or a limit
+  of it.
+  They don't depend on each other.
+
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:removal-run,ex:whose-run,ex:two-run}.
+  \textbf{What varies}: in the first, the key of the new version, and then
+  which version Bob opens; in the other two, only the repair.
+  \textbf{What stays invariant}: Bob and the key that he has kept; in the
+  other two, what Mallory does.
+}%
+Next week Bob shouldn't be able to read the folder any more.
+
+\begin{exercise}[Removing a reader]\label{ex:remove}
+  Alice's first idea is to remove Bob's encrypted key from the list beside
+  the file, and to go on as before.
+  \begin{enumerate}
+    \item Why doesn't that work?
+    \item What should she do with the next version?
+    \item Should she also encrypt the old versions again?
+  \end{enumerate}
+\end{exercise}
+
+Bob has had \(k\), and can have kept it.
+If the next version is encrypted with \(k\) too, he can read it.
+We let him try:
+
+<<[[removal.py]]>>=
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from seal import decrypt, encrypt
+
+old_key = AESGCM.generate_key(256)
+version_1 = encrypt(old_key, b"Plan 1")
+bob_kept = old_key  # nobody can take it back
+
+
+def bob_reads(box):
+    try:
+        return decrypt(bob_kept, box)
+    except InvalidTag:
+        return "can't decrypt"
+
+
+same_key = encrypt(old_key, b"Plan 2")  # only the list changed
+new_key = AESGCM.generate_key(256)  # wrapped for Carol, not for Bob
+version_2 = encrypt(new_key, b"Plan 2")
+version_1_again = encrypt(new_key, b"Plan 1")
+
+print("Plan 2, the same key:   ", bob_reads(same_key))
+print("Plan 2, a new key:      ", bob_reads(version_2))
+print("Plan 1, encrypted again:", bob_reads(version_1_again))
+print("Plan 1, the old copy:   ", bob_reads(version_1))
+@
+
+\begin{example}[What Bob can read]\label{ex:removal-run}
+  Bob has the old key.
+  The program lets him try it on four things:
+  \runpython[showcommand, chdir]{examples/removal.py}
+\end{example}
+
+So Alice chooses a new key for the next version, and encrypts it for Carol
+and herself only.
+
+To encrypt the old version again looks safer, but it gains nothing here.
+Bob could read that version before, and may have copied it.
+The authors of a system called Plutus argue in this way for files that
+haven't changed.\autocite[Section 3.4]{Plutus2003}
+On our disk the argument is stronger: the old ciphertext may still be there,
+and then Bob doesn't even need a copy.
+Everything that uses only encryption on such a disk has this limit.
+\Textcite{BoskBuchegger2016} construct a system for a disk that everybody can
+read, and say that if a reader is excluded,
+\textcquote[Section 8]{BoskBuchegger2016}{it is only from future
+publications}.
+
+This isn't forward secrecy.
+A new key protects \emph{later} versions from somebody who had an
+\emph{earlier} key.
+Forward secrecy protects earlier messages from somebody who gets a later key.
+
+\begin{exercise}[Whose file is it?]\label{ex:whose-file}
+  Alice signs the encrypted file and the encrypted keys.
+  Suppose that she hasn't put her name into the derivation of the key that
+  encrypts \(k\).
+  Mallory isn't a reader, and can't decrypt anything.
+  How can she still make Bob believe that \emph{she} wrote the file?
+\end{exercise}
+
+She takes Alice's signature away, and signs the same ciphertexts herself.
+Bob checks her signature, decrypts without an error, and believes that the
+file is Mallory's.
+No signature of Alice's can stop that, since it is gone.
+
+The ciphertext itself has to say whose it is.
+That is why [[derive]] takes the writer's name.
+Bob uses the name of the one who signed.
+If that is Mallory, he gets another key than the one that Alice used, and the
+authenticated cipher refuses:
+
+\begin{example}[Without and with the name]\label{ex:whose-run}
+  Alice stores a file for Bob.
+  Alice signs it, and so does Mallory, first without and then with a name in
+  the derivation:
+  \runpython[showcommand, chdir]{examples/whose.py}
+\end{example}
+
+The program is in \cref{sec:attack-whose}.
+Boneh and Shoup prove, for one reader, that it is secure to encrypt and then
+sign, if the writer's name goes into the encryption and the reader's name into
+the signature.\autocite[Theorem 13.8]{BonehShoup2023}
+Their encryption must be secure against chosen ciphertexts, and nobody may be
+able to make even a new signature on an old message.
+Our folder has several readers, and their names aren't signed, so the theorem
+isn't about it.
+They also have an exercise where the two names have changed
+places.\autocite[Exercise 13.16]{BonehShoup2023}
+
+\begin{exercise}[One file, two contents]\label{ex:two-contents}
+  Now Mallory shares a folder with Bob and Carol, and she is dishonest.
+  She encrypts one key \(k\) for Bob and another key \(k'\) for Carol.
+  The disk has only one encrypted file, with one address and one signature.
+  Can both decrypt it without an error, and read different things?
+\end{exercise}
+
+It sounds impossible: an authenticated cipher refuses a changed file.
+But its definition is about an adversary who doesn't have the key, and
+Mallory has chosen both.
+
+Take AES-GCM.
+Let the encrypted file be three blocks \(c_1, c_2, c_3\), and let \(\ell\) be
+a block with its length.
+The tag, which the receiver checks, is\autocite[Section 9.7]{BonehShoup2023}
+\[
+  t = c_1 H^4 + c_2 H^3 + c_3 H^2 + \ell H + S .
+\]
+Here \(H\) depends on the key, and \(S\) on the key and the nonce.
+The blocks are elements of a finite field with \(2^{128}\) elements, where we
+can add, multiply and divide, and where \(u + u = 0\) for every \(u\).
+With \(k'\) the tag is the same expression with \(H'\) and \(S'\).
+Mallory wants the two to be equal:
+\[
+  c_3 \, (H^2 + H'^2) =
+  c_1 \, (H^4 + H'^4) + c_2 \, (H^3 + H'^3) + \ell \, (H + H') + S + S' .
+\]
+She knows everything except \(c_3\).
+In this field \(H^2 + H'^2 = (H + H')^2\), and that isn't \(0\), since
+\(H \ne H'\) for two different keys, except by a very unlikely chance.
+So she can divide, and gets the \(c_3\) that makes one tag right for both
+keys.
+
+She chooses \(c_1\) such that Bob reads what she wants in the first block, and
+\(c_2\) such that Carol does in the second.
+The other blocks look like random data to them.
+That can be hidden too: \textcite{Albertini2022} have a tool that makes files
+of common formats, among them PDF, that open normally with both keys.
+They warn that cloud services which encrypt one file for several readers can
+be attacked in this way, if they don't guard against it:
+\textcquote[Section 2]{Albertini2022}{the same ciphertext will decrypt to
+different plaintexts under different keys}.
+They name a product that had the problem.
+
+The textbook has the same attack on another authenticated
+cipher.\autocite[Exercise 9.18 (a)]{BonehShoup2023}
+
+Bob and Carol accept the same record, but nothing in it says which key they
+should have.
+So the writer must sign that too.
+The key itself can't stand in the record, since everybody can read it.
+From \(k\) the writer derives two values that look unrelated: one encrypts the
+file, and the other stands in the record, where each reader compares it with
+their own.\autocite[Section 5.2]{Albertini2022}
+
+\begin{example}[Without and with the comparison]\label{ex:two-run}
+  Mallory makes one file with two texts.
+  She knows how the keys are derived, so the attack works until the readers
+  compare:
+  \runpython[showcommand, chdir]{examples/twotexts.py}
+\end{example}
+
+The program is in \cref{sec:attack-two}.
+This is the folder with a signature, a number and these two repairs in it.
+
+\begin{definition}[A folder on a public disk]\label{def:folder}
+  A version is all the files in the folder and their names, written as one
+  text.
+  To store it, the writer
+  \begin{enumerate}
+    \item chooses a random \(k\), and derives
+      \(k_f = \KDF(\text{\enquote{file}}, k)\) and
+      \(t = \KDF(\text{\enquote{check}}, k)\),
+    \item encrypts the text with \(k_f\) and an authenticated cipher,
+    \item encrypts \(k\) for each reader, with the writer's own name in the
+      derivation, and stores all this at its address,
+    \item signs a record with the writer's name, the folder's name, a number
+      that is one higher than the last time, the address and \(t\).
+  \end{enumerate}
+  A reader refuses, unless
+  \begin{enumerate}
+    \item the signature is right, and both names are the ones that the reader
+      asked for,
+    \item the number isn't lower than one that the reader has accepted for this
+      folder,
+    \item what the reader has fetched has the address in the record,
+    \item \(k\), decrypted with the name of the one who signed, gives \(t\).
+  \end{enumerate}
+  Then the reader decrypts the text with \(k_f\).
+\end{definition}
+
+\Cref{thm:record} holds for this record too, since it only has more in it.
+It takes for granted that Alice is honest.
+The next one is about a writer who may not be.
+It needs more of \(\KDF\) than \cref{def:kdf} says.
+We assume that it is hard to find two inputs with the same value, as for a
+hash function.
+
+\begin{theorem}[One record, one text]\label{thm:same}
+  If two readers accept the same record, they read the same text, or we have
+  found two inputs with the same value of the hash function or of \(\KDF\).
+\end{theorem}
+\begin{proof}
+  Both have fetched something with the address in the record.
+  Either they have the same bytes, or two inputs with the same hash value.
+  Both have a key that gives \(t\).
+  Either they have the same \(k\), or two inputs with the same value of
+  \(\KDF\).
+  With the same \(k\) they have the same \(k_f\), and they decrypt the same
+  ciphertext with it.
+  That gives the same text.
+\end{proof}
+
+The program uses SHA-256 on the label and \(k\) as its \(\KDF\), so there both
+kinds are collisions in SHA-256.
+The theorem says nothing about \emph{which} text it is.
+Mallory can still write lies, but the same ones to everybody who has the same
+record.
+If she gives them different records, they see it when they compare.
+
+\begin{exercise}[Who is it for?]\label{ex:hidden}
+  The list beside the file says who the readers are.
+  Alice removes the names, and mixes the encrypted keys.
+  Each reader tries every one of them.
+  Does the list still tell the disk's owner who the readers are, if
+  \begin{enumerate}
+    \item the keys are encrypted with RSA, and
+    \item the keys are encrypted with ElGamal, where all use the same \(p\)
+      and \(g\)?
+  \end{enumerate}
+\end{exercise}
+
+With RSA it can.
+Each reader has their own \(n\), and a ciphertext for Bob is a number below
+Bob's \(n\).
+If all the numbers in a list are above it, Bob isn't a reader.
+So after many versions the owner can rule out those who have a small \(n\)
+and aren't readers.
+
+With ElGamal the ciphertext is \((g^y, m \cdot g^{xy})\).
+If the DDH problem is hard, \(g^{xy}\) looks like a random power of \(g\),
+whoever \(x\) belongs to.
+So the ciphertext looks the same for all readers.
+Both answers have been proved.\autocite{KeyPrivacy2001}
+The textbook has them as an exercise.\autocite[Exercise
+11.15]{BonehShoup2023}
+
+The disk still shows things that nobody has encrypted: how long the files
+are, how many readers they have, when something changes, and perhaps who
+fetches it.
+And nobody has promised Alice to keep them.
+
+\Cref{tab:folder} collects what we have found.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.24\linewidth}R{0.36\linewidth}R{0.28\linewidth}@{}}
+    \toprule
+    A server usually & Here instead & Left to trust \\
+    \midrule
+    decides who may read & the file's key is encrypted for each reader &
+      whose public keys are they? \\
+    \addlinespace[2pt]
+    vouches for the content & Alice's signature, on a record that fits only
+      one text & whose public key is it? and that Alice is honest \\
+    \addlinespace[2pt]
+    gives the latest version & a signed version number, and a reader who
+      remembers & that somebody shows the latest one \\
+    \addlinespace[2pt]
+    removes a reader & a new key for the next version & what was read
+      can't be taken back \\
+    \addlinespace[2pt]
+    keeps the file & & that somebody does \\
+    \bottomrule
+  \end{tabular}
+  \caption{What cryptography can do instead of a trusted server, and what
+    it can't.}
+  \label{tab:folder}
+\end{table}
+
+
+\section{Quantum computers}
+\label{sec:quantum}
+
+\subsection{Time and quantum computers}
+\label{sec:time}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOTime}.
+
+  \textbf{Critical aspect}: recorded secrets can be read later; a login only
+  has to hold when it happens.
+  Four of 19 participants in a study, security experts and students, saw no
+  immediate need to act
+  \parencite{Kunde2024QuantumMisconceptions}.
+
+  The year 2040 is invented for the exercise.
+  Say so: nobody knows when such a computer will exist, or if.
+}%
+Diffie-Hellman, ElGamal encryption, RSA and the signatures that you have met
+can be broken by whoever solves one of two problems: discrete logarithms or
+factoring.
+A large enough quantum computer that corrects its own errors would solve
+both, with Shor's method.\autocite{Shor1997}
+Nobody is publicly known to have one in December 2026.
+On the machines that can be used over the internet, a group of researchers
+could in 2025 only factor
+\textcquote[Section 7]{BagourdEtAl2025}{very small
+integers such as 15 and 21}.
+Nobody knows when there will be a large one.
+Does it matter today?
+
+\begin{frame}
+  \begin{exercise}[One day in 2028]\label{ex:recorded}
+    On the same day in 2028, over a network where Eve records everything,
+    \begin{itemize}
+      \item a source sends a document to a newspaper; it shows who the source
+        is, and nobody else may learn that for 30 years,
+      \item a reporter logs in to the newspaper's computer by signing a fresh
+        random number.
+    \end{itemize}
+    Both use the methods in this lecture.
+    Suppose that Eve gets a large quantum computer in 2040.
+    What can she do then with what she recorded?
+  \end{exercise}
+\end{frame}
+
+In 2040 she computes the private key from the public one, decrypts the
+document and learns who the source is.
+That is 18 years too early.
+
+The recorded login is worth nothing to her.
+It was an answer to a random number that was used once, in 2028.
+To log in as the reporter, she would have to forge a signature while the
+system still accepts the old key.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.30\linewidth}R{0.28\linewidth}R{0.28\linewidth}@{}}
+      \toprule
+      & The document & The login \\
+      \midrule
+      Must hold            & until 2058 & when it happens, in 2028 \\
+      \addlinespace[2pt]
+      Eve's recording is useful in 2040? & yes & no \\
+      \addlinespace[2pt]
+      Changing methods in 2035 helps? & no, not for what was sent in 2028 &
+        yes \\
+      \addlinespace[2pt]
+      New methods are needed & before it is sent & before the computer
+        exists \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same day, the same recording and the same quantum computer.}
+    \label{tab:recorded}
+  \end{table}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:recorded}.
+
+  \textbf{What varies}: what is protected, a secret or a login.
+  \textbf{What stays invariant}: the day, the recording, the year of the
+  quantum computer and the kind of mathematics.
+
+  Expect two proposals: to delete the keys, and to change methods in time.
+  Neither helps the document.
+}%
+Could the newspaper protect the document afterwards?
+It can delete its private key, but Eve computes the key from the public one.
+Nor does it help if the two agreed on a key with Diffie-Hellman and both have
+deleted their numbers: \(g^x\) and \(g^y\) were sent, and Eve has them.
+Forward secrecy (\cref{def:forward}) protects against somebody who steals
+keys later, not against somebody who can compute them.
+It can change to other methods in 2035, but Eve already has the recording
+from 2028.
+What has been sent can't be protected later.
+
+\begin{definition}[Harvest now, decrypt later]\label{def:hndl}
+  An adversary records encrypted data today, and decrypts it when a large
+  enough quantum computer exists.\autocite[Section 1]{NISTIR8547}
+\end{definition}
+
+Whether anybody does this systematically is not publicly
+known.\autocite[Section 5]{EuropolHNDL2026}
+What matters is how long your secret must last.
+
+Signatures aren't free from trouble either.
+If a system still trusts the old public keys when the computer exists,
+somebody can forge signatures with them.
+And a diploma from 2028 may be checked in 2050.
+By then a valid signature with an old method no longer shows who made it,
+just as when the key had been stolen in \cref{sec:old}.
+So signatures have to be replaced as well, before the computer exists.
+
+What about Alice's pictures on the public disk in \cref{sec:later}?
+They are like the document, but nobody even had to record them.
+
+\mode<article>{%
+  \subsection{Two key exchanges at once}
+  \label{sec:hybrid}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AsymLOTime}.
+  In the notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:hybrid}.
+  \textbf{What varies}: how the two keys are used, together or one at a
+  time.
+  \textbf{What stays invariant}: the two key exchanges, the message and what
+  Eve can break.
+
+  B is a natural first idea, and it is worse than either method alone.
+}%
+There are methods that rest on other problems, which are believed to be hard
+for quantum computers too.
+They are called \emph{post-quantum}, and run on ordinary computers.
+For key exchange the US standard is ML-KEM.
+Alice sends a public key, Bob answers with a ciphertext, and both get the
+same secret.
+It
+\textcquote[Abstract]{FIPS203}{is believed to be secure, even against
+adversaries who possess a quantum computer}.
+
+That is what NIST wrote in 2024, and the word \emph{believed} is there again.
+In November 2026 a quantum algorithm was published that attacks methods of
+this kind.\footnote{%
+  The algorithm comes from the company Anthropic, which also makes the
+  language model that this text was written with.
+  So we go by what others say about it.}
+A group of researchers has examined it.
+At the sizes in the standard it needs more computation than the best attacks
+that were known before, and those
+\textcquote{CIRG2026Lattices}{are already far beyond practical reach}.
+But if the standards were scaled up in a certain way, their security against
+quantum computers would grow much more slowly than was believed.
+They expect the attack to be improved.
+NIST said in December 2026 that it
+\textcquote{NISTStatement2026}{remains confident in the security of our
+post-quantum cryptography standards}.
+
+Another candidate, SIKE, was broken in 2022, at its lowest level of security
+\textcquote[Abstract]{CastryckDecru2023}{in about ten minutes on a single
+core} of an ordinary computer.
+So should Alice and Bob trust the old method or a new one?
+They can use both, if they do it right.
+
+\begin{exercise}[Both at once]\label{ex:hybrid}
+  Alice and Bob get \(k_1\) from Diffie-Hellman, where Bob sends \(c_1\), and
+  \(k_2\) from ML-KEM, where Bob sends the ciphertext \(c_2\).
+  Then they can do one of two things.
+  \begin{description}
+    \item[A] Both compute \(k = \KDF(k_1, k_2, c_1, c_2)\).
+      Alice sends \(\Enc_k(m)\), the message \(m\) encrypted with \(k\).
+    \item[B] Alice chooses a random \(k\), and sends \(\Enc_{k_1}(k)\),
+      \(\Enc_{k_2}(k)\) and \(\Enc_k(m)\).
+  \end{description}
+  Eve only listens, and can break one of the two key exchanges.
+  What does she learn in A, and what in B?
+\end{exercise}
+
+In A she learns nothing about the message, since she lacks \(k_1\) or
+\(k_2\).
+She has to break both.
+In B she learns everything: either of \(k_1\) and \(k_2\) opens \(k\).
+She has to break only one, and may choose which.
+
+\begin{definition}[Hybrid key exchange]\label{def:hybrid}
+  In a \emph{hybrid key exchange} two key exchanges are done side by side,
+  an old one and a post-quantum one.
+  With Diffie-Hellman and ML-KEM:
+  \begin{itemize}
+    \item \(g\) has \(q\) different powers modulo \(p\), with \(q\) prime.
+      Alice has the public key \(g^x\), and Bob sends \(c_1 = g^y\).
+      Alice refuses unless \(1 < c_1 < p\) and \(c_1^q = 1\).
+      Both compute \(k_1 = H(c_1, g^{xy})\).
+    \item With ML-KEM, Bob sends \(c_2\), and both get \(k_2\).
+    \item The key is \(k = \KDF(k_1, k_2, c_1, c_2)\).
+  \end{itemize}
+\end{definition}
+
+It is secure as long as one of the two is secure against somebody who may ask
+Alice.\autocite[Theorem 1 and Lemma 6]{Giacon2018}
+We don't know which one will fall, so both must be.
+Mallory can change messages, so she may also ask Alice, as in \cref{def:cca}.
+That \(\KDF\) behaves like a function that was chosen at random is an
+assumption here too.
+
+ML-KEM is made for somebody who asks, and
+\textcquote[Section 2.3]{SP800227}{is believed to satisfy IND-CCA}, which is
+the name of that game.
+Diffie-Hellman with these rules makes its key as in
+\cref{ex:hybrid-elgamal}, and needs the same check and the same
+assumptions.\autocite[Theorem 12.4 and Remark 12.1]{BonehShoup2023}
+Without it Mallory can learn about \(x\) as in \cref{ex:left-out}, long before
+ML-KEM falls.
+For elliptic curves the check looks different, but a standard says that the
+receiver \textcquote[Section 7.1.4]{RFC9180}{MUST validate the ephemeral public
+key}, which is our \(c_1\).
+
+Why should \(c_1\) and \(c_2\) go into \(\KDF\)?
+Eve sees them, so they are no secrets.
+\(c_1\) is already a part of \(k_1\), but nothing in \(\KDF(k_1, k_2)\)
+contains \(c_2\).
+Suppose that ML-KEM falls in such a way that Mallory can change \(c_2\) while
+\(k_2\) stays the same.
+With \(\KDF(k_1, k_2)\) the changed exchange then gives the same key, and that
+is enough to win the game in \cref{def:cca}, whatever \(\KDF\)
+is.\autocite[Section 4.6.3]{SP800227}
+With \(c_2\) in it, another \(c_2\) gives another key.
+The theorem that we cited for the claim is for any two methods, so it takes
+both; here \(c_1\) is there twice.
+The lecture on quantum computers has a theorem about \cref{def:hybrid}.
+It also carries out two attacks on an Alice who doesn't check \(c_1\) and whose
+\(k_1\) is \(g^{xy}\): one changes \(c_1\) under \(\KDF(k_1, k_2)\), and one
+finds a part of \(x\).
+In practice, use a standard, and don't combine them yourself.
+
+In TLS 1.3 there is a standard hybrid called X25519MLKEM768, since August
+2026.\autocite{RFC10024}
+It isn't an example of \cref{def:hybrid}.
+It only puts the two secrets after each other.\autocite[Section
+4.3]{RFC10024}
+What was sent comes in later, when TLS derives its keys from the secret and a
+hash of the messages so far.\autocite[Section 7.1]{rfc9846}
+The standard warns that its security analysis
+\textcquote[Section 6]{RFC10024}{relies crucially on the TLS 1.3 message
+transcript, and one cannot assume a similar hybridization is secure in other
+protocols}.
+In March 2026, 49\,\% of 684\,494 much visited domains that use TLS 1.3 chose
+a hybrid key exchange, but none was seen to use post-quantum
+signatures.\autocite[Sections 5 and 5.1]{Wickramasinghe2026}
+By the authors' estimate, 93.92\,\% of those that did had their settings
+managed by the company that provides their
+servers.\autocite[Section 5.2]{Wickramasinghe2026}
+Signal also protects the start of a conversation in this way, while the part
+that shows who you are talking to
+\textcquote[Section 4.1]{SignalPQXDH}{is not quantum-secure}, according to
+the specification as we read it in December 2026.
+That is the order that \cref{tab:recorded} suggests: secrets first,
+signatures after.
+
+By the plan that NIST had in December 2026, the old methods are advised
+against after 2030, and not allowed under its standards after
+2035.\autocite[Section 4]{NISTIR8547}
+On 3 December 2026 it said that a faster plan will come
+soon.\autocite{NISTStatement2026}
+Sweden's cyber security centre recommends that information that stays
+sensitive for more than ten years is protected with new methods by the end
+of 2030.\autocite[7]{NCSCSE2026Recommendations}
+
+\begin{remark}[Two meanings of hybrid]
+  \emph{Hybrid encryption}, in \cref{sec:elgamal}, is a public-key method for
+  a key and a cipher for the message.
+  \emph{Hybrid key exchange} is two key exchanges for one key.
+\end{remark}
+
+
+\mode<article>{%
+  \section{A first payment}
+  \label{sec:bank}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{AsymLOChoose,AsymLOTrust,AsymLORests,AsymLOTime}.
+
+  \textbf{Variation pattern}: fusion.
+  Who holds which key, where the public key comes from, what the certificate
+  says and how long the secret must last vary together.
+
+  In the notes only; \cref{sec:folder} is the fusion in the room.
+}%
+We end with something that uses all of it.
+
+\begin{exercise}[The first contact]\label{ex:bank}
+  Alice installs her bank's app on a new phone.
+  The phone has never been in contact with the bank.
+  She opens the app and pays a bill.
+  \begin{enumerate}
+    \item What does the phone need, and in which order?
+    \item Which key is used in each step, and whose is it?
+    \item What would a quantum computer change, and when?
+  \end{enumerate}
+\end{exercise}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}R{0.19\linewidth}R{0.33\linewidth}R{0.36\linewidth}@{}}
+    \toprule
+    Step & Whose key & With a quantum computer \\
+    \midrule
+    Agree on a key & a new number each, used once & recorded today, computed
+      later \\
+    \addlinespace[2pt]
+    Check the bank's certificate & the CA's public key & forged
+      certificates, once the computer exists \\
+    \addlinespace[2pt]
+    Check that it is the bank & the bank's private key signs, its public key
+      checks & forged signatures, once the computer exists \\
+    \addlinespace[2pt]
+    Send the payment & the shared key, with authenticated encryption & not
+      the weak point, if the key is safe \\
+    \addlinespace[2pt]
+    Approve the payment & Alice's private key signs, her public key checks &
+      a problem if the signature is checked again later \\
+    \bottomrule
+  \end{tabular}
+  \caption{One way to do a first payment.}
+  \label{tab:bank}
+\end{table}
+
+The phone agrees on a key before it knows with whom.
+The next two steps tell it who has the other half.
+These three steps are what happens when your browser makes a new connection
+with \texttt{https://}.
+After them the phone and the bank share a key, and as with the editor and
+the reporter, they don't need public keys to protect what they send to each
+other.
+
+Why is the payment signed too, if both share a key?
+Because of the landlord in \cref{ex:letter}.
+If Alice later says that she never made the payment, a tag with the shared
+key convinces nobody else, since the bank could have made it.
+Her signature can convince others, as long as her private key wasn't stolen.
+The bank must have learned her public key in some safe way first, for
+example when she showed her passport.
+
+Now go back to what you wrote in \cref{ex:strangers}.
+You have never met Bob, and the two of you have no secret in common.
+Against somebody who only listens, you can agree on a key in the open.
+Against somebody who changes what you send, you need to know that the public
+key is Bob's, and that knowledge has to come from somewhere else: from Bob
+himself, or from somebody whom you already trust.
+
+
+\mode<article>{%
+  \section{Where it came from}
+  \label{sec:history}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  Merkle's puzzles show that the idea is older than the mathematics, and
+  they are a good exercise for those who want more.
+}%
+That strangers can agree on a key wasn't known until the 1970s, and several
+people had the idea.\autocite[47]{HAC}
+
+Ralph Merkle's idea was to make many puzzles, each of which takes some work
+to solve.
+Alice sends Bob a million puzzles.
+Each hides a random number and a key, and she sends them in random order.
+Bob picks one at random, solves it, and tells Alice the number, in the open.
+Alice knows which key belongs to that number.
+Eve doesn't know which puzzle Bob picked, so on average she has to solve
+half of them.
+
+\begin{exercise}[Merkle's puzzles]\label{ex:merkle}
+  A puzzle takes one second to make and one second to solve, and Alice makes
+  a million of them.
+  How long does it take Alice, Bob and Eve?
+  Is that enough?
+\end{exercise}
+
+Alice needs a million seconds, about twelve days, and Bob one second.
+Eve needs half a million seconds on average, about six days: no more than
+Alice.
+It gets better if each puzzle takes a million seconds to solve.
+Then Alice and Bob need about twelve days each, and Eve needs 16\,000 years.
+If Alice and Bob each do \(L\) steps of work, Eve does about \(L^2\).
+That gap is real, but Alice and Bob have to work hard for
+it.\autocite[Section 10.8]{BonehShoup2023}
+
+Diffie and Hellman published their idea in 1976, with the key exchange in
+\cref{sec:dh} as the first practical method.\autocite[47]{HAC}
+There Eve's work grows much faster than Alice's and Bob's.
+In 1997 it became public that others had been there before.
+At CESG, a British government agency, James Ellis had shown in 1970 that
+encryption without a shared key is possible, and Clifford Cocks had found
+essentially RSA in 1973.
+Malcolm Williamson had found the same key exchange as Diffie and Hellman,
+and wrote it down in 1976.\autocite{Ellis1987}
+Diffie and Hellman also described what a digital signature should be, but
+the first practical one came with the article by Rivest, Shamir and Adleman
+in 1978.\autocite[Section 11.9]{HAC}
+
+Fifty years later the methods from that time are being replaced, since a
+large quantum computer would break them all.
+What you have learned about whose key it is, and about what a signature and
+a certificate say, stays true with the new ones.
+
+\mode<article>{\section{What to remember}}
+
+\begin{frame}
+  \begin{summary}
+    \only<article>{Take these with you:}
+    \begin{itemize}
+      \item Those who share a key can hide messages and notice changes with
+        it.
+        Strangers need public keys.
+      \item \emph{Secure} encryption means that no efficient adversary does
+        noticeably better than guessing in a certain game.
+        A proof turns a winner into somebody who solves a hard problem.
+      \item A signature shows that the private key was used, and that nothing
+        was changed since.
+        It hides nothing, and it doesn't show when.
+      \item You need a reason to believe whose key it is.
+        A certificate moves that question to the one who signed it.
+      \item To store something is to send it to a later time.
+        Without a trusted server, the keys decide who can read it.
+      \item A future computer may read what we send or store today.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+\mode<presentation>{%
+\section{More exercises}
+
+\begin{frame}\exonemessage\end{frame}
+
+\begin{frame}\excafe\end{frame}
+
+\begin{frame}\exwhichhelp\end{frame}
+
+\begin{frame}\exletter\end{frame}
+
+\begin{frame}\exhelplaptop\end{frame}
+
+\begin{frame}\exfolder\end{frame}
+
+\begin{frame}\exipfs\end{frame}
+
+\section{More attacks}
+
+\begin{frame}\exnewversion\end{frame}
+
+\begin{frame}
+  \begin{block}{A number that grows}
+    An old record still has a valid signature, so the owner can show it.
+
+    Alice signs a number too, and Bob refuses a lower one than he has seen.
+    Then he never gets an older version than one that he has had.
+
+    He may still not get the latest one, and Carol has no number to compare
+    with.
+    Alice can limit this with a last day in the record.
+  \end{block}
+\end{frame}
+
+\begin{frame}\exoutside\end{frame}
+
+\begin{frame}
+  \begin{block}{The message shines through}
+    \((g^{xy})^q = 1\), so \(c^q = m^q\).
+    That is 1 exactly if \(m\) is a power of \(g\).
+
+    With \(m_0 = 1\) and an \(m_1\) that isn't, Eve always
+    wins.\autocite[Exercise 11.6]{BonehShoup2023}
+
+    The proof needs that \(m_b \cdot w\) is random in \(G\).
+    That holds only if \(m_b\) is in \(G\).
+  \end{block}
+\end{frame}
+
+\begin{frame}\exleftout\end{frame}
+
+\begin{frame}
+  \begin{block}{Three possible keys}
+    The powers of 6 are 1, 6 and 36, so \(a^x\) is one of them.
+
+    Mallory makes a ciphertext for each.
+    The one that is accepted shows the remainder when \(x\) is divided
+    by 3.\autocite[Remark 12.1]{BonehShoup2023}
+
+    With the check, \(6^7 = 6 \neq 1\), and the computer refuses all three.
+  \end{block}
+\end{frame}
+
+\begin{frame}\excareless\end{frame}
+
+\begin{frame}
+  \begin{block}{A signature on anything}
+    \(h^r\) is 1 or \(-1\), and that is \(g^{rz}\) with \(z = 0\) or
+    \(z = 1\).
+
+    \(2r = -1\) gives \(2 = r^t\) with \(t = (p-3)/2\).
+
+    So \(s = t \cdot (H(m) - rz)\) gives
+    \(h^r \cdot r^s = g^{H(m)}\).\autocite[Note 11.67]{HAC}
+
+    The repair: a \(g\) whose number of powers is a large prime.
+  \end{block}
+\end{frame}
+}

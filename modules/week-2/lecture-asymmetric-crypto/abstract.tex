@@ -1,19 +1,56 @@
-\emph{Summary:}
-Public-key cryptography has a central role in modern cryptographic solutions, 
-it ranges from HTTPS to electronic ID systems.
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Choose: CO1, CO2.  Trust: CO2, CO4.  Rests: CO2.  Time: CO4.
 
-\emph{Intended learning outcomes:}
-You should be able
-\begin{itemize}
-  \item to \emph{analyse} a problem situation to determine suitable properties 
-    and
-  \item to \emph{apply} various public-key cryptography primitives in suitable 
-    situations determined by their high-level properties.
-\end{itemize}
+\emph{Overview}
+How can two persons who have never met send each other secrets, over a
+network where others listen?
+We let them agree on a key in front of everybody, and build an encryption
+from that.
+Then we ask what it means that the encryption is secure.
+We answer with a game, find an adversary who wins it, and prove that no
+efficient adversary does noticeably better than guessing, if a certain
+problem is hard.
+But the proof takes for granted that everybody has the right public key.
+Signatures and certificates are what we have for that, and we look closely
+at what each of them says and what it doesn't say.
+At the end we use everything at once, to share files on a disk that everybody
+can read, without a server that we have to trust.
+And we ask what happens to it all if somebody builds a large quantum
+computer.
 
-\emph{Reading:}
-This topic is partly covered by
-\begin{itemize}
-  \item Chapter 5 in \citetitle{Anderson2008sea}~\cite{Anderson2008sea} and
-  \item \citetitle{EOCS}~\cite{EOCS}.
-\end{itemize}
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{AsymLOChoose}\label{AsymLOChoose}%
+  construct a solution to a stated goal from public-key encryption,
+  signatures and shared keys, for a receiver who answers now and for one who
+  comes later, and say whose key is used for what;
+\end{restatable}
+\begin{restatable}{lo}{AsymLOTrust}\label{AsymLOTrust}%
+  analyse what a key exchange, a signature and a certificate give against
+  somebody who listens and against somebody who changes messages, and
+  judge if a public key can be relied on;
+\end{restatable}
+\begin{restatable}{lo}{AsymLORests}\label{AsymLORests}%
+  define security as a game, construct an adversary that wins it against a
+  weak scheme, prove a scheme secure from an assumption, and say what the
+  proof doesn't cover;
+\end{restatable}
+\begin{restatable}{lo}{AsymLOTime}\label{AsymLOTime}%
+  evaluate what a future quantum computer does to what we send, store and
+  sign today.
+\end{restatable}
+
+\emph{Prerequisites}
+You know what a cipher, a key and an attack model are, from the lecture
+\emph{Ciphers}, and what a hash function and a message authentication code
+are, from the lecture \emph{Cryptographic hash functions}.
+You can calculate modulo a number, and read short programs in Python.
+\Cref{sec:powers} has the number theory that we need beyond that.
+
+\emph{Reading}
+The textbook by \textcite{BonehShoup2023} is free to read.
+We refer to its sections, where you find the proofs that we leave out.

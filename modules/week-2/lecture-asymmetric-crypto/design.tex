@@ -1,0 +1,422 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains and defines.
+
+One scheme goes through the whole lecture.
+\Cref{def:elgamal} is built from Diffie-Hellman, broken for a bad choice of
+\(g\), proved secure for a good one, broken again by an adversary who may
+ask for more, repaired, and at last used to store files.
+So what varies is the adversary and the goal, and not the mathematics.
+
+\paragraph{Level}
+The course is on Master's level.
+In the room the students meet exact definitions (\cref{def:problems,%
+  def:cpa,def:cca,def:signature}), derive an attack with an advantage
+(\cref{thm:parity}), and go through one reduction with a reason for each
+step (\cref{thm:elgamal}).
+They construct a scheme that satisfies a bad definition
+(\cref{ex:useless}), explain why a proof and an attack don't contradict
+each other (\cref{ex:contradiction}), find what is wrong with three
+proposals for a protocol (\cref{ex:sign-what}), and attack a system without a
+trusted server and say what has to be signed (\cref{ex:who-wrote}).
+In the notes they design it themselves, repair it four times, and see proofs
+of what the repairs give and what they don't
+(\cref{sec:folder,sec:folder-more}).
+What they know from before goes fast: that a shared key can hide a message,
+and what Diffie-Hellman is.
+A program is evidence for one case, and the text says which.
+The number theory is in \cref{sec:powers}, with proofs, for those who need
+it.
+
+\paragraph{The objectives and the course}
+\Cref{AsymLOChoose} serves the course's outcomes on terminology and on
+concepts, \cref{AsymLOTrust} the ones on concepts and on threats,
+\cref{AsymLORests} the one on concepts, and \cref{AsymLOTime} the one on
+threats and countermeasures.
+The one on documentation isn't served here.
+
+\paragraph{Quantum computers}
+One more thing varies through the lecture: the adversary's computer.
+Most sections say what changes if the adversary has a large quantum
+computer, and \cref{sec:time} makes that question its own subject.
+In the room the teacher asks it aloud three times: at \cref{def:problems}
+(which of the three problems are still hard?), at \cref{tab:tag-signature}
+(which of the two can be forged?) and at the certificates (what can be done
+to an old connection, and what to a new one?).
+
+\paragraph{The lecture and the labs}
+The lecture has the questions, the definitions, the proof and the design.
+What needs time and a computer belongs in labs.
+Only the mandatory ones reach everybody, so nothing here depends on an
+optional one.
+\begin{description}
+  \item[Authenticated encryption with a library] is mandatory, and
+    builds on the two lectures before this one.
+    So we use authenticated ciphers here without looking inside, except in
+    \cref{ex:two-contents}, in the notes.
+  \item[ProVerif] is mandatory, in week 6.
+    It models protocols and searches for attacks on them.
+    This lecture gives it the man in the middle and the three bad proposals
+    in \cref{ex:sign-what}, which are small enough to be modelled.
+  \item[Cryptopals] is optional.
+    Sets 5 and 6 implement Diffie-Hellman with a man in the middle, attacks
+    with bad parameters, RSA without padding, padding oracles, and
+    signatures where the random number is used twice.
+    The lecture gives the reasons, and says that \(p\) and \(g\) must be
+    chosen with care, that textbook RSA can be changed, and that \(k\) must
+    be new.
+    It has two attacks with bad parameters of its own
+    (\cref{ex:left-out,ex:careless}), which aren't in those sets.
+    The first stops after one step and says that more is possible.
+  \item[Computational hardness] is optional and planned.
+    It measures how the time to find a discrete logarithm grows.
+    \Cref{ex:tries} is the lecture's only measure.
+  \item[Key derivation and TLS] is optional and planned.
+    \Cref{sec:kdf,sec:certificate} give it the reason for a key derivation
+    function and what the server signs.
+  \item[A shared folder on a public disk] is optional and planned.
+    \Cref{sec:folder} gives it the design, two attacks and a theorem about
+    old versions, and \cref{sec:folder-more} the rest, with the whole folder
+    in \cref{def:folder}.
+    There is no complete program.
+    The lab lets the students find out for themselves why a reader compares
+    the names in the record.
+    So the lecture says that readers must do it and why, and doesn't show an
+    attack.
+\end{description}
+
+\paragraph{Attacks as contrasts}
+A scheme with one line missing looks right until somebody breaks it.
+Each attack is asked for first, then carried out by a program, and then one
+thing is changed and the same attack tried again.
+What varies is that one thing, and the attack stays invariant.
+\Cref{tab:attacks} says where they stand.
+\Cref{app:attacks} has the programs for seven of them, and \cref{app:proofs}
+says what a program has checked of the proofs.
+
+When a proof doesn't cover some case, we change the scheme and not the
+theorem.
+So the broken version stays as an exercise, the repaired one is defined, and
+the theorem is about the repaired one.
+\Cref{sec:proof} tells the students this, and which theorems are about an
+attack instead.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.36\linewidth}R{0.30\linewidth}R{0.22\linewidth}@{}}
+    \toprule
+    What is wrong & What repairs it & Where \\
+    \midrule
+    \(g\) has an even number of powers (\cref{ex:two-messages}) &
+      a \(g\) of prime order & the room \\
+    \addlinespace[2pt]
+    ciphertexts can be changed (\cref{ex:malleable}) &
+      an authenticated cipher & the room \\
+    \addlinespace[2pt]
+    the server signs too little (\cref{ex:sign-what}) &
+      a signature on everything so far & the room \\
+    \addlinespace[2pt]
+    nobody signed the file (\cref{ex:who-wrote}) &
+      Alice's signature & the room \\
+    \addlinespace[2pt]
+    an old record is accepted (\cref{ex:new-version}) &
+      a number that grows, and a last day & told in the room, extra slide \\
+    \addlinespace[2pt]
+    a message outside the group (\cref{ex:outside}) &
+      only powers of \(g\) & notes, extra slide \\
+    \addlinespace[2pt]
+    \(a\) isn't checked (\cref{ex:left-out}) &
+      refuse unless \(1 < a < p\) and \(a^q = 1\) & notes, extra slide \\
+    \addlinespace[2pt]
+    \(g = 2\) for signatures (\cref{ex:careless}) &
+      a \(g\) of prime order & notes, extra slide \\
+    \addlinespace[2pt]
+    a stolen key signs for last year (\cref{ex:daily}) &
+      a new key each day & notes \\
+    \addlinespace[2pt]
+    a diploma is also a link (\cref{ex:nokind}) &
+      every signed text says its kind & notes \\
+    \addlinespace[2pt]
+    somebody else signs Alice's file (\cref{ex:whose-file}) &
+      the writer's name in the key derivation & notes \\
+    \addlinespace[2pt]
+    one file has two texts (\cref{ex:two-contents}) &
+      a value from the key in the signed record & notes \\
+    \addlinespace[2pt]
+    no fresh randomness (\cref{ex:vote-run}), no hash (\cref{ex:forge}), the
+      old key again (\cref{ex:removal-run}) & see there & notes \\
+    \bottomrule
+  \end{tabular}
+  \caption{The attacks, what repairs them, and where they stand.}
+  \label{tab:attacks}
+\end{table}
+
+\paragraph{Time}
+The time is two times 45 minutes, with a break after \cref{sec:proof}.
+\Cref{tab:time} plans 74 minutes of lecture and five minutes for questions in
+each half.
+The other six are for a late start.
+It is an estimate that nobody has tried: two to three minutes for an
+exercise, six to seven for the folder with what has to be told before and
+after it, and up to one minute for any other slide.
+
+To fit it, most programs and
+\cref{sec:kdf,sec:powers,sec:few,sec:padding,sec:which,sec:old,sec:scheme,%
+  sec:revoke,sec:kerberos,sec:folder-more,sec:hybrid,sec:bank,sec:history}
+stand in the notes only.
+Eight exercises are asked in the notes and told in the room, or left out
+there: \cref{ex:one-message,ex:cafe,ex:which-help,ex:letter,ex:help-laptop,%
+  ex:folder,ex:new-version,ex:ipfs}.
+They ask for something that most students have met before, or that the next
+slide shows.
+Their slides come after the summary, and so do those of three attacks, for a
+class that is faster or that asks.
+
+If the time gets short, leave \cref{tab:recorded} to the notes, and then the
+last question in \cref{ex:camera}.
+Don't shorten the proof: it is the one place where the students see a whole
+argument.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{@{}lrlr@{}}
+    \toprule
+    Before the break & min & After the break & min \\
+    \midrule
+    \Cref{sec:open} & 3 & \Cref{sec:cca} & 6 \\
+    \Cref{sec:shared} & 2 & \Cref{sec:network} & 2 \\
+    \Cref{sec:dh} & 6 & \Cref{sec:signature} & 3 \\
+    \Cref{sec:elgamal} & 3 & \Cref{sec:certificate} & 9 \\
+    \Cref{sec:cpa} & 10 & \Cref{sec:later} & 6 \\
+    \Cref{sec:proof} & 12 & \Cref{sec:folder} & 7 \\
+    Questions & 5 & \Cref{sec:time}, and the summary & 5 \\
+    & & Questions & 5 \\
+    \midrule
+    Sum & 41 & Sum & 43 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The time plan, for 84 of the 90 minutes.}
+  \label{tab:time}
+\end{table}
+
+
+\section{Which primitive, and whose key (\cref{AsymLOChoose})}
+\label{sec:design-choose}
+
+\AsymLOChoose*
+
+\paragraph{Encrypting and decrypting need different keys, so strangers can
+start without a shared secret, and those who share one don't need it.}
+\emph{Offered:} a contrast in \cref{tab:newspaper}: the same goals and the
+same newspaper, for two who share a key and for one who has only the
+public key.
+\Cref{ex:lock}, in the notes, generalizes it to a door and a phone.
+\emph{Possible to learn:} yes.
+
+\paragraph{The goal decides the primitive: a signature shows who signed and
+that nothing was changed, and hides nothing.}
+\emph{Offered:} a contrast in \cref{tab:tag-signature}: the same letter with
+a tag and with a signature, in what they hide and who can be convinced.
+\Cref{ex:letter}, in the notes, contrasts the two goals: the same letter and
+the same persons, first when only one may read it and then when everyone may
+check it.
+\Cref{ex:storm}, in the notes, generalizes it.
+\emph{Possible to learn:} yes.
+
+\paragraph{Each operation uses one particular person's half of a key
+pair.}
+\emph{Offered:} a contrast in \cref{tab:which}, in the notes: the same two
+parties, and the four operations beside each other.
+The letter then goes in the other direction, which changes the owner of
+every key and nothing else.
+In the room the aspect comes with \cref{ex:who-wrote}, where everybody has
+two key pairs.
+\emph{Possible to learn:} yes from the notes, if the students fill in the
+second direction themselves.
+In the room it is only used.
+
+\paragraph{Storage is a message to a later reader, who can't answer the
+writer.}
+\emph{Offered:} a contrast in \cref{tab:later}: the same methods, for a
+receiver who takes part in the exchange and for one who comes next year.
+\Cref{ex:camera} lets the students find that a file which can still be read
+needs a key that still exists, so a thief who gets everything can read it too.
+Only what Alice has finished with can be kept safe, by deleting its key.
+The slide after \cref{ex:who-wrote} says aloud that to store is to send to a
+later time, and so does the summary.
+
+Behind it is a wider aspect, of what a protocol is: \emph{who} the receiver
+is, and \emph{when} they receive.
+This lecture varies one at a time.
+From the laptop and the server to \cref{ex:camera}, \emph{when} changes, and
+Alice sends to herself.
+From \cref{ex:camera} to \cref{ex:who-wrote}, \emph{who} changes, and it is
+still later.
+The lecture \emph{Ciphers} has the whole table.
+That stored data is a message to oneself is an old
+idea.\autocite{Schneier2010DataAtRest}
+\emph{Possible to learn:} yes.
+We posit that the aspect is critical.
+We have found no study of how students see it.
+
+
+\section{What can be relied on (\cref{AsymLOTrust})}
+\label{sec:design-trust}
+
+\AsymLOTrust*
+
+\paragraph{In Diffie-Hellman the shared key is never sent, and nothing
+secret has to be shared before.}
+\emph{Offered:} a contrast in \cref{tab:dh-knows}, in the notes: the same
+exchange, and what Alice, Bob and Eve have after each step.
+In the room \cref{fig:dh} shows it.
+The numbers are small enough to break in \cref{ex:dh-run}, and then large.
+\emph{Possible to learn:} yes.
+
+\paragraph{A public key has to be the right person's.}
+\emph{Offered:} a contrast in \cref{tab:whose}, in the notes: the same
+encryption and the same key length, with a key from a printed page and a key
+from a network that Mallory runs.
+In the room \cref{fig:newspaper} is told, and \cref{ex:sign-what} lets the
+students use the attack.
+In the notes, \cref{ex:cafe} asks for it, and the same attack on
+Diffie-Hellman, in \cref{ex:middle-run}, generalizes it.
+The third value, a key with a certificate, comes in
+\cref{sec:certificate}, since it needs signatures.
+\emph{Possible to learn:} yes.
+
+\paragraph{A certificate moves the trust to whoever signed it, and says
+only whose key it is.}
+\emph{Offered:} in the room \cref{ex:sign-what}, where a copied certificate
+isn't enough, and the three checks after it.
+In the notes, a contrast in \cref{ex:signer}: the same name, with a
+certificate signed by somebody that the laptop trusts and by somebody else.
+Then \cref{ex:says} asks what the certificate says, one statement at a
+time.
+\Cref{ex:ipfs} varies who vouches for the key: a certificate authority,
+or nobody, when the name is made from the key itself.
+\emph{Possible to learn:} yes from the notes for who signed.
+In the room that part is told.
+That a mistake by the signer isn't noticed is argued and supported by a real
+case, not shown.
+
+\paragraph{A signature protects only what it covers.}
+\emph{Offered:} a contrast in \cref{tab:sign-what}: the same certificate and
+the same key exchange, with four different signatures.
+\Cref{ex:who-wrote} uses it again: the file, whose folder it is in and its
+number have to be signed.
+In the notes, \cref{ex:two-contents} adds the key.
+\emph{Possible to learn:} yes.
+We posit the aspect: we have no study of it.
+
+\paragraph{Old signatures are checked with the public key alone, and don't
+show when they were made.}
+\emph{Offered:} a contrast in \cref{ex:diplomas}, in the notes: the same old
+signature, when the private key is kept, lost or stolen.
+\Cref{ex:daily-run} then varies how long the private key is kept.
+In the room, the third proposal in \cref{ex:sign-what} is a case of it, and
+the old record in \cref{ex:new-version} is told.
+\emph{Possible to learn:} yes.
+
+
+\section{What a claim rests on (\cref{AsymLORests})}
+\label{sec:design-rests}
+
+\AsymLORests*
+
+\paragraph{A scheme can fail although nobody finds the key.}
+\emph{Offered:} a contrast in \cref{ex:useless}, between a definition about
+the key and one about the message, for a scheme that protects nothing.
+\Cref{thm:parity} then gives a real scheme where the adversary wins without
+the key.
+\emph{Possible to learn:} yes.
+We posit the aspect: we have no study of it.
+
+\paragraph{A proof ties the scheme to a problem that is assumed to be hard,
+in one direction.}
+\emph{Offered:} the students construct the reduction in \cref{ex:reduction}.
+The contrast comes in \cref{ex:contradiction}: the same scheme and the same
+proof, for a \(g\) where the problem is hard and for one where it is easy.
+\Cref{ex:direction}, in the notes, contrasts the two directions, after
+\cref{ex:crates} has done it with something to lift.
+\emph{Possible to learn:} yes.
+We found no study of it (\cref{app:checking}).
+
+\paragraph{A definition says what the adversary may do, and a proof covers
+nothing else.}
+\emph{Offered:} a contrast between \cref{def:cpa,def:cca}: the same scheme
+and the same goal, and one more thing that the adversary may ask for.
+\Cref{ex:outside,ex:left-out}, in the notes, contrast a scheme that keeps
+what the proof needs with one that has lost one condition.
+\emph{Possible to learn:} yes.
+We posit the aspect: we have no study of it.
+
+\paragraph{Anyone can encrypt guesses with the public key, so encryption
+needs fresh randomness.}
+\emph{Offered:} in the room, only the new \(y\) in \cref{def:elgamal}, and the
+remark that Eve can encrypt \(m_0\) and \(m_1\) herself.
+In the notes, \cref{thm:randomized} and a contrast in \cref{ex:vote-run}: the
+same two votes and the same key, without and with a fresh random number, and
+then a longer key.
+\emph{Possible to learn:} yes from the notes, since the program varies the
+randomness and the key length one at a time.
+In the room it is only told.
+
+
+\section{What a quantum computer changes (\cref{AsymLOTime})}
+\label{sec:design-time}
+
+\AsymLOTime*
+
+\paragraph{Recorded secrets can be read later; a login only has to hold
+when it happens.}
+\emph{Offered:} a contrast in \cref{ex:recorded}: the same day, the same
+recording and the same quantum computer, for a secret message and for a
+login.
+\Cref{ex:hybrid}, in the notes, continues with what to do about it.
+\emph{Possible to learn:} yes.
+The earlier sections prepare it, since most of them ask what a quantum
+computer would change.
+
+
+\section{All of it together}
+\label{sec:design-fusion}
+
+\Cref{sec:folder} is the fusion in the room.
+Who may read, who may write and when they do it vary together, and there is
+no server to trust.
+The students attack the folder as a dishonest reader in \cref{ex:who-wrote},
+and say what has to be signed.
+In the notes they first construct it, in \cref{ex:folder}, and then attack it
+as the disk's owner in \cref{ex:new-version}, as somebody who isn't a reader
+in \cref{ex:whose-file}, and as a dishonest writer in \cref{ex:two-contents}.
+Each repair comes after its attack.
+\Cref{def:folder} has all of them, and \cref{thm:record,thm:same} say exactly
+what they give.
+\Cref{tab:folder} collects what cryptography can do instead of a trusted
+server, and what it can't.
+\Cref{ex:bank}, in the notes, is a second one.
+A phone contacts a bank for the first time, and who holds which key, where
+the public key comes from, what the certificate says and how long the
+secret must last all vary together.
+
+Homomorphic encryption, Kerberos and the lists of certificates that are no
+longer valid have no aspect of their own.
+They are told in the notes, since later parts of the course and the
+textbooks use the words.
