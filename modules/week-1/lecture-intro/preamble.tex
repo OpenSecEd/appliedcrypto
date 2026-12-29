@@ -160,6 +160,20 @@
 \ProvideTranslation{swedish}{Learning objective}{Lärandemål}
 \ProvideTranslation{swedish}{Learning objectives}{Lärandemål}
 
+% The numbers of a list in a yellow block (an exercise) are white on
+% yellow by default, which can't be read: black there.
+\makeatletter
+\@ifclassloaded{beamer}{%
+  \AtBeginEnvironment{yellowblock}{%
+    \setbeamercolor{item projected}{fg=black}%
+    \setbeamercolor{subitem projected}{fg=black}}%
+}{%
+  % The references in the margin are links; hyperref's light green is hard
+  % to read in that size.
+  \hypersetup{citecolor=green!40!black}%
+}
+\makeatother
+
 % Paper titles in the generated hit-list tables can carry Greek letters;
 % scholar's table export sets them in math mode itself, and this mapping
 % stays as a guard for the same characters typed anywhere else.
