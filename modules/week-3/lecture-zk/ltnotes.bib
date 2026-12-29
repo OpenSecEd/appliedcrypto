@@ -1,0 +1,964 @@
+% The sources of the lecture, each with a provenance block that says what it
+% is cited for, how it was found, and which passage supports it.
+
+
+% === provenance: BonehShoup2023 ===
+% CLAIM: Schnorr's protocol and signatures, special soundness and extraction,
+%   honest-verifier zero knowledge and the simulator, or-proofs, the
+%   Fiat-Shamir transform, a proof for an encrypted vote, and the informal
+%   aims of multiparty computation, as described in the lecture; that a random
+%   number used twice for signatures gave away the key of the PlayStation 3.
+% FOUND-VIA: known item, not a search: the textbook by Boneh and Shoup,
+%   version 0.6 of January 2023,
+%   https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf
+% PICKED: A textbook that is free to read, that the course uses, and that
+%   states all the points.
+% QUOTE (Section 19.1, on the name): "For this reason, Schnorr’s protocol is
+%   sometimes called a “proof of knowledge” of a discrete logarithm."
+% QUOTE (Section 19.1, on extraction): "an attacker cannot use this strategy to
+%   extract the secret key"
+% QUOTE (Theorem 19.1): "Under the DL assumption for G, and assuming N := |C|
+%   is super-poly, Schnorr’s identification protocol is secure against direct
+%   attacks."
+% QUOTE (Section 18.5, the game with listening): "The adversary requests some
+%   number, say Q, of transcripts"
+% QUOTE (Theorem 19.3): "If an identification protocol I is secure against
+%   direct attacks, and is HVZK, then it is secure against eavesdropping
+%   attacks."
+% QUOTE (Definition 2.5): "is called negligible if for all"
+% QUOTE (Theorem 19.4): "Schnorr’s identification protocol is HVZK."
+% QUOTE (Section 19.1.1, a dishonest verifier): "there are no known effective,
+%   active attacks, but there is also no proof that rules out such an attack
+%   under the DL assumption"
+% QUOTE (Section 19.2.2, on the bound): "This reduction is very loose."
+% QUOTE (Theorem 19.10): "it provides special soundness and is special HVZK"
+% QUOTE (Theorem 19.19): "The OR protocol (P, V ) is a special HVZK Sigma
+%   protocol"
+% QUOTE (Section 19.1.1, on few questions): "it is trivial to break Schnorr’s
+%   identification protocol with advantage 1/|C|"
+% QUOTE (Section 19.1.1, the simulator): "there exists an efficient
+%   probabilistic algorithm Sim (called a simulator)"
+% QUOTE (Section 19.1.1, the honest verifier): "this simulation only works for
+%   conversations between P and the actual, “honest” verifier V"
+% QUOTE (Section 19.2, on the model): "if we model H as a random oracle, then
+%   Schnorr’s signature scheme is secure if Schnorr’s identification protocol
+%   is secure against eavesdropping attacks"
+% QUOTE (Exercise 13.6, derandomizing with a key of its own): "Let F be a
+%   secure PRF defined over"
+% QUOTE (Definition 10.8, on DDH): "Decisional Diffie-Hellman assumption"
+% QUOTE (Section 19.2, on a computed random number): "This derandomization is
+%   important in practice, to avoid bad randomness attacks"
+% QUOTE (Theorem 20.3): "If we model H as a random oracle, then FS-Π is niZK."
+% QUOTE (Theorem 20.3, on the bound (20.9), Qp(Qp + Qro) times the probability
+%   of guessing the first number): "making at most Qp proof queries and at most
+%   Qro random oracle queries"
+% QUOTE (Section 2.4): "We say that Alice’s anonymity set is of size n."
+% QUOTE (Section 19.3, on ECDSA): "This was used in a successful attack on the
+%   Sony PlayStation 3 because αt was the same for all issued signatures."
+% QUOTE (Section 19.4.1): "Schnorr’s Sigma protocol provides special soundness."
+% QUOTE (Section 19.7.2): "the protocol should not reveal if the prover has a
+%   witness for y0 or for y1"
+% QUOTE (Section 20.2): "either (u, v, e) or (u, v, e/g) is a DH-triple"
+% QUOTE (Section 20.3): "use a hash function H to derive the challenge"
+% QUOTE (Section 20.3.1): "takes all of the published ciphertexts"
+% QUOTE (Section 20.3.5): "zero knowledge in the random oracle model"
+% QUOTE (Section 23.1.1): "no party learns anything about any other party’s
+%   inputs (except for information that is inherently revealed by the outputs)"
+% QUOTE (Section 19.7, on the AND-proof): "a prover can convince a verifier that
+%   he “knows” witnesses for a pair of statements"
+% VERIFIED: full-text; the quoted sections read on 29 December 2026.  They are
+%   definitions, theorems and examples.  The quotations were compared by
+%   script with the text of the file in scholar's cache, which is Version 0.6.
+%   The command scholar prov check misses those from Sections 20.3, 20.3.1
+%   and 20.3.5, which do stand in that text.
+% COUNTER: scholar search as for Bernhard2012 (session tilkry-deck-zkp-fs) -- attacks on such
+%   protocols when the challenge is a digest, none on what this entry is cited
+%   for.
+% DATE: 2026-12-29
+@book{BonehShoup2023,
+  author       = {Boneh, Dan and Shoup, Victor},
+  title        = {A Graduate Course in Applied Cryptography},
+  edition      = {Version 0.6},
+  year         = {2023},
+  url          = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
+
+% === provenance: Marton2015 ===
+% FOUND-VIA (here): copied from an earlier deck's
+%   ltnotes.bib, 2026-12-24, with its provenance; cited for pp. 45-47.
+% CLAIM: Contrast must be experienced simultaneously (instances
+%   juxtaposed), not reconstructed from memory, for the varying aspect to
+%   be discerned.
+% FOUND-VIA: inherited from modules/files/slides/ltnotes.bib (branch
+%   notes-on-files) where it backs the same variation-pattern notes.
+% FOUND-VIA (an earlier deck): backed in Algoritmiskt tänkande
+%   (modules/computational-thinking/slides/ltnotes.bib); entry and
+%   provenance copied verbatim from that deck.  The entry originally
+%   came from this deck's own bib, without provenance; the provenance
+%   block was written for the model deck and is now carried back here.
+% FOUND-VIA (here, 2026-11-27): backed in the intropy deck on files
+%   (modules/files/slides/ltnotes.bib); entry and provenance copied
+%   verbatim.  Used in design.tex for the same claims and pages,
+%   not re-read for this deck.
+% FOUND-VIA (here, 2026-12-29): copied, with its provenance, from the background chapter
+%   on quantum computers (modules/week-5/background-quantum/ltnotes.bib) on 29
+%   December 2026; cited for pp. 45-47, not read again.
+% PICKED: the primary book-length statement of variation theory's
+%   necessary conditions, used course-wide in ltnotes.
+% QUOTE (pp. 45--47): "if you cannot see the greenness of any of three
+%   green, though otherwise different, things, you cannot see what they
+%   have in common, either" (p. 46); of two teachers juxtaposing objects,
+%   "[o]ne is betting on induction, the other on contrast. The latter
+%   wins" (p. 47); discernment comes from "the simultaneous experience of
+%   things that differ in color but are the same otherwise" (p. 46).
+% VERIFIED: full-text, on 2026-09-04 for an earlier deck and not again
+%   for this lecture, which cites the same pages for the same claims:
+%   re-read in an own copy of the book;
+%   the three pp. 45--47 quotes stand on printed pp. 46 ("if you cannot
+%   see the greenness ..."; "the simultaneous experience of things that
+%   differ in color but are the same otherwise") and 47 ("[o]ne is betting
+%   on induction, the other on contrast. The latter wins"), read off the
+%   running heads.  The same page (46) adds that which arrangement counts
+%   as contrast depends on the object of learning -- "we have to see this
+%   question from the point of view of what is to be learned".  Where a
+%   deck cites p. 13, that sentence is confirmed too ("the more clearly
+%   the teacher tells the students what is to be done, the less chance
+%   the students get to make the necessary distinctions"), framed by
+%   Brousseau's didactic contract and stated for teacher and students
+%   alike.
+% COUNTER: scholar search '"variation theory" learning contrast
+%   generalisation critique' and '"variation theory" learning criticism
+%   limitations' -n variation-theory-counter -l 0 -p openalex -p wos
+%   -p scopus -p s2 (2026-11-27, through the KTH tunnel) -- 408 unique
+%   records, NOT screened: design.tex attributes its method of analysis
+%   to this book and does not claim that the method is better than
+%   another, so no claim in the notes rests on the outcome.  One s2 cell
+%   failed (rate limited); the log is
+%   literature-search/variation-theory-counter.log.
+% FOUND-VIA (here, 2): copied, with its provenance, from the deck of the
+%   lecture Introduction to applied cryptography
+%   (modules/week-1/lecture-intro/ltnotes.bib, branch intro-deck), 2026-12-29.
+% FOUND-VIA (here, 3): copied, with its provenance, from the deck of the
+%   lecture on cryptographic hash functions, 2026-12-29.
+% DATE: 2026-07-20
+@book{Marton2015,
+  author    = {Marton, Ference},
+  title     = {Necessary Conditions of Learning},
+  publisher = {Routledge},
+  address   = {London},
+  year      = {2015},
+  isbn      = {978-0-415-739139}
+}
+
+% === provenance: Quisquater1990 ===
+% CLAIM: The story of a cave with a secret word, and of a film of the test
+%   that convinces nobody else.
+% FOUND-VIA: known item, found with WebSearch "How to explain zero-knowledge
+%   protocols to your children Quisquater Guillou"; read in the copy at
+%   https://www2.kenyon.edu/Depts/Math/Aydin/Teach/Sp24/328/AliBabaCave.pdf
+% PICKED: the primary source of the example.
+% QUOTE (p. 630, on repeating): "Each new test divided by two the chances of success for someone without
+%   the secret."
+% QUOTE (p. 631, on the films): "could not pass his conviction on to the judges in court or to the
+%   television audience either"
+% VERIFIED: full-text; a scan, whose text layer has stray spaces, so the
+%   quotations were compared by eye.  Our cave and our film are simpler than
+%   the ones in the paper.  Its heading has Tom Berson as a collaborator, whom
+%   Crossref leaves out.
+% COUNTER: scholar search as for Bernhard2012 (session tilkry-deck-zkp-fs) -- attacks on such
+%   protocols when the challenge is a digest, none on what this entry is cited
+%   for.
+% DATE: 2026-12-29
+@inproceedings{Quisquater1990,
+  author    = {Quisquater, Jean-Jacques and Quisquater, Myriam and Quisquater,
+               Muriel and Quisquater, Micha{\"e}l and Guillou, Louis and
+               Guillou, Marie Annick and Guillou, Ga{\"i}d and Guillou, Anna
+               and Guillou, Gwenol{\'e} and Guillou, Soazig and Berson, Tom},
+  title     = {How to Explain Zero-Knowledge Protocols to Your Children},
+  booktitle = {Advances in Cryptology -- {CRYPTO}' 89 Proceedings},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {435},
+  pages     = {628--631},
+  year      = {1990},
+  publisher = {Springer},
+  doi       = {10.1007/0-387-34805-0_60},
+}
+
+% === provenance: Bernhard2012 ===
+% CLAIM: What zero knowledge, completeness and soundness mean, in words; that
+%   the claim must be hashed too when the prover may choose it; that the voting
+%   system Helios, which has been used, had the weaker variant.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/978-3-642-34961-4_38 through
+%   scholar
+% PICKED: the paper that showed the attacks; its introduction defines the
+%   words plainly.
+% QUOTE (Section 1, the properties): "To be useful, such proof systems should satisfy completeness (the
+%   prover can convince the verifier that a true statement is indeed true)"
+% QUOTE (Section 1, without the rest): "without revealing anything else"
+% QUOTE (Section 1, the variants): "the hash takes only the prover’s first message as input"
+% QUOTE (Section 1, when it matters): "when the prover can chose his statement(s) to prove adaptively"
+% QUOTE (Section 1, Helios): "a cryptographic voting protocol that has been used in practice"
+% QUOTE (Section 1, the ballots): "a voter encrypts a vote and attaches NIZK proofs"
+% QUOTE (Section 1, who can read them): "All ballots are placed on a publicly readable bulletin board"
+% QUOTE (Section 1, the first attack): "contains any chosen number of votes for a specific candidate"
+% VERIFIED: full-text; the introduction and Section 3 read.  The sentence on
+%   use names a university, a student government and an association of
+%   researchers.
+% COUNTER: scholar search '("Fiat-Shamir") AND (attack OR attacks OR insecure OR
+%   insecurity OR false OR counterexample OR pitfalls OR flaw)' -l 0
+%   --in title-abstract -p openalex -p scopus -p s2 -p iacr -p wos (session
+%   tilkry-deck-zkp-fs, 374 records) -- Dao2023 confirms it for newer systems,
+%   Khovratovich2025 adds a failure of the transform itself.
+% DATE: 2026-12-29
+@inproceedings{Bernhard2012,
+  author    = {Bernhard, David and Pereira, Olivier and Warinschi, Bogdan},
+  title     = {How Not to Prove Yourself: Pitfalls of the {Fiat-Shamir}
+               Heuristic and Applications to {Helios}},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2012},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {7658},
+  pages     = {626--643},
+  year      = {2012},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-642-34961-4_38},
+}
+
+% === provenance: CDS1994 ===
+% CLAIM: A prover can show that they know some of several secrets without
+%   showing which.
+% FOUND-VIA: known item, by DOI 10.1007/3-540-48658-5_19; read in the authors'
+%   institute's copy at https://ir.cwi.nl/pub/1456/1456D.pdf
+% PICKED: the paper that introduced the general construction.
+% QUOTE (abstract): "the prover can show that he knows at least d out of n solutions
+%   without revealing which d instances are involved"
+% VERIFIED: full-text; abstract and introduction read.  A scan, so the
+%   quotation was compared by eye.
+% COUNTER: scholar search '("ring signature" OR "ring signatures" OR "group
+%   signature" OR "group signatures" OR "witness indistinguishable" OR "partial
+%   knowledge") AND (attack OR broken OR flaw OR deanonymization OR "statistical
+%   anonymity")' -l 0 --in title-abstract -p openalex -p scopus -p s2 -p iacr
+%   -p wos (session tilkry-deck-zkp-ring, 2015 records) -- only the titles with
+%   words for tracing or anonymity read; they concern other schemes.  The entry
+%   is cited for what the work itself introduces.
+% DATE: 2026-12-29
+@inproceedings{CDS1994,
+  author    = {Cramer, Ronald and Damg{\aa}rd, Ivan and Schoenmakers, Berry},
+  title     = {Proofs of Partial Knowledge and Simplified Design of Witness
+               Hiding Protocols},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '94},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {839},
+  pages     = {174--187},
+  year      = {1994},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-48658-5_19},
+}
+
+% === provenance: RST2001 ===
+% CLAIM: A ring signature comes from one of several persons, needs nothing from
+%   the others, and nobody can find out who signed.
+% FOUND-VIA: known item, by DOI 10.1007/3-540-45682-1_32; read at
+%   https://people.csail.mit.edu/rivest/pubs/RST01.pdf
+% PICKED: the paper that introduced ring signatures.
+% QUOTE (abstract): "makes it possible to specify a set of possible signers without revealing
+%   which member actually produced the signature"
+% QUOTE (Section 1): "there is no way to revoke the anonymity of the actual signer"
+% VERIFIED: full-text; abstract and Section 1 read.  The paper adds that the
+%   signer can choose to step forward.
+% COUNTER: scholar search '("ring signature" OR "ring signatures" OR "group
+%   signature" OR "group signatures" OR "witness indistinguishable" OR "partial
+%   knowledge") AND (attack OR broken OR flaw OR deanonymization OR "statistical
+%   anonymity")' -l 0 --in title-abstract -p openalex -p scopus -p s2 -p iacr
+%   -p wos (session tilkry-deck-zkp-ring, 2015 records) -- only the titles with
+%   words for tracing or anonymity read; they concern other schemes.  The entry
+%   is cited for what the work itself introduces.
+% DATE: 2026-12-29
+@inproceedings{RST2001,
+  author    = {Rivest, Ronald L. and Shamir, Adi and Tauman, Yael},
+  title     = {How to Leak a Secret},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2001},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2248},
+  pages     = {552--565},
+  year      = {2001},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-45682-1_32},
+}
+
+% === provenance: ChaumVanHeyst1991 ===
+% CLAIM: A group signature comes from a member of a group, and can be opened
+%   in case of a dispute.
+% FOUND-VIA: known item, by DOI 10.1007/3-540-46416-6_22; read in the copy on
+%   chaum.com
+% PICKED: the paper that introduced group signatures.
+% QUOTE (Section 1, property iii): "in case of dispute later on, the signature can be "opened""
+% VERIFIED: full-text; the introduction read.
+% COUNTER: scholar search '("ring signature" OR "ring signatures" OR "group
+%   signature" OR "group signatures" OR "witness indistinguishable" OR "partial
+%   knowledge") AND (attack OR broken OR flaw OR deanonymization OR "statistical
+%   anonymity")' -l 0 --in title-abstract -p openalex -p scopus -p s2 -p iacr
+%   -p wos (session tilkry-deck-zkp-ring, 2015 records) -- only the titles with
+%   words for tracing or anonymity read; they concern other schemes.  The entry
+%   is cited for what the work itself introduces.
+% DATE: 2026-12-29
+@inproceedings{ChaumVanHeyst1991,
+  author    = {Chaum, David and van Heyst, Eug{\`e}ne},
+  title     = {Group Signatures},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} '91},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {547},
+  pages     = {257--265},
+  year      = {1991},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-46416-6_22},
+}
+
+% === provenance: RFC8032 ===
+% CLAIM: EdDSA is a variant of Schnorr's signatures; it computes the random
+%   number from the message and a secret, so no random number is needed.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc8032.txt
+% PICKED: the specification itself.
+% QUOTE (Section 1): "is a variant of Schnorr's signature system"
+% QUOTE (Section 1, on random numbers): "The use of a unique random number for each signature is not required"
+% QUOTE (Section 8.2): "EdDSA signatures are deterministic."
+% QUOTE (Section 5.1.6, how r is computed): "Interpret the 64-octet digest as a
+%   little-endian integer r."
+% QUOTE (Section 5.1.7, on verification): "including S being out of range"
+% QUOTE (Section 5.1.6, step 4, the public key A in the hash): "Compute
+%   SHA512(dom2(F, C) || R || A || PH(M))"
+% VERIFIED: full-text of Sections 1, 5.1.6, 5.1.7 and 8.2, in the plain-text version of
+%   the RFC, which scholar cannot cache.
+% COUNTER: scholar search as for Bernhard2012 (session tilkry-deck-zkp-fs) -- attacks on such
+%   protocols when the challenge is a digest, none on what this entry is cited
+%   for.
+% DATE: 2026-12-29
+@techreport{RFC8032,
+  author      = {Josefsson, Simon and Liusvaara, Ilari},
+  title       = {{Edwards}-Curve Digital Signature Algorithm ({EdDSA})},
+  type        = {RFC},
+  number      = {8032},
+  institution = {RFC Editor},
+  year        = {2017},
+  month       = jan,
+  doi         = {10.17487/RFC8032},
+}
+
+% === provenance: RFC8235 ===
+% CLAIM: Schnorr's protocol leaks one bit to an honest verifier: whether the
+%   prover knows the logarithm.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc8235.txt
+% PICKED: specifies the protocol, and its variant with a hash function, for
+%   use on the Internet.
+% QUOTE (Section 6): "no more than one bit of information to the honest verifier: whether the
+%   prover knows the discrete logarithm"
+% QUOTE (Section 2.2, on the public key): "discrete logarithm of A with respect to the base g actually exists"
+% VERIFIED: full-text of Sections 1 to 6, in the plain-text version of the RFC,
+%   which scholar cannot cache.  Informational, not a standard.
+% COUNTER: scholar search as for Bernhard2012 (session tilkry-deck-zkp-fs) -- attacks on such
+%   protocols when the challenge is a digest, none on what this entry is cited
+%   for.
+% DATE: 2026-12-29
+@techreport{RFC8235,
+  author      = {Hao, Feng},
+  title       = {{Schnorr} Non-interactive Zero-Knowledge Proof},
+  type        = {RFC},
+  number      = {8235},
+  institution = {RFC Editor},
+  year        = {2017},
+  month       = sep,
+  doi         = {10.17487/RFC8235},
+}
+
+% === provenance: SignalGroups2019 ===
+% CLAIM: In Signal's design from 2019 for private groups, a member proves to
+%   the server, in zero knowledge, that they are on the group's encrypted list
+%   of members, without saying who they are; the server is the only verifier.
+% FOUND-VIA: known item, https://signal.org/blog/signal-private-group-system/
+% PICKED: the system's own description, open to read.  The paper behind it
+%   (Chase, Perrin and Zaverucha, DOI 10.1145/3372297.3417887) couldn't be
+%   obtained.
+% QUOTE (on the proof): "Alice provides a zero-knowledge proof to the server
+%   that she possesses an AuthCredential matching some particular entry"
+% QUOTE (on who checks): "the issuer and the verifier would be the same party
+%   (the Signal service)"
+% QUOTE (on what is hidden): "without revealing their UID or anything else"
+% VERIFIED: full-text of the page, read on 29 December 2026.  It describes a
+%   design in 2019 and calls it a technology preview, so the lecture says when.
+% COUNTER: scholar search '("Signal" AND ("private group" OR "private groups" OR
+%   "group system" OR "keyed-verification" OR "group messaging") AND (metadata
+%   OR anonymity OR membership) AND (attack OR attacks OR leak OR leakage OR
+%   weakness OR limitation OR deanonymize))'
+%   -l 0 --in title-abstract -p openalex -p scopus -p s2 -p iacr -p wos
+%   (session tilkry-deck-zkp-signal, 5 records) -- Brigham2025 qualifies it:
+%   the people in a group can be linked from who receives messages.  The
+%   lecture says so.
+% DATE: 2026-12-29
+@online{SignalGroups2019,
+  author       = {{Signal}},
+  title        = {Technology Preview: {Signal} Private Group System},
+  date         = {2019-12-09},
+  url          = {https://signal.org/blog/signal-private-group-system/},
+  urldate      = {2026-12-29},
+}
+% === provenance: Brigham2025 ===
+% CLAIM: Groups in Signal can be linked to the people in them from who receives
+%   messages, although the server isn't told who is in a group.
+% FOUND-VIA: the counter-search of SignalGroups2019 (session
+%   tilkry-deck-zkp-signal)
+% PICKED: the only record in that session about Signal's private groups.
+% QUOTE (abstract): "groups of communicating entities may be linked through recipient metadata alone"
+% VERIFIED: abstract, from OpenAlex; the full text remains to be read.  The
+%   abstract says that the attack was shown by theory and simulation.
+% COUNTER: scholar search '("Signal" AND ("private group" OR "private groups" OR
+%   "group system" OR "keyed-verification" OR "group messaging") AND (metadata
+%   OR anonymity OR membership) AND (attack OR attacks OR leak OR leakage OR
+%   weakness OR limitation OR deanonymize))'
+%   -l 0 --in title-abstract -p openalex -p scopus -p s2 -p iacr -p wos
+%   (session tilkry-deck-zkp-signal, 5 records) -- none of the other four
+%   speaks against it.
+% DATE: 2026-12-29
+@inproceedings{Brigham2025,
+  author    = {Brigham, Eric and Hopper, Nicholas J.},
+  title     = {No Safety in Numbers: Traffic Analysis of Sealed-Sender Groups
+               in {Signal}},
+  booktitle = {2025 22nd Annual International Conference on Privacy, Security,
+               and Trust ({PST})},
+  pages     = {1--10},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/pst65910.2025.11268871},
+}
+% === provenance: Zerocash2014 ===
+% CLAIM: A payment system where origin, destination and amount are hidden.
+% FOUND-VIA: known item, by DOI 10.1109/SP.2014.36; read in the extended version
+%   in scholar's cache
+% PICKED: the paper that introduced the system that Zcash builds on.
+% QUOTE (abstract): "hides the payment’s origin, destination, and transferred amount"
+% VERIFIED: full-text of the abstract and introduction, in the extended version
+%   of 18 May 2014.
+% COUNTER: scholar search '(Zcash OR Zerocash OR "shielded transactions") AND
+%   (linkability OR linkable OR deanonymization OR deanonymize OR traceability OR
+%   anonymity OR "empirical analysis")' -l 0 --in title-abstract -p openalex
+%   -p scopus -p s2 -p iacr -p wos (session tilkry-deck-zkp-zcash, 147 records) --
+%   Kappos2018 qualifies it: usage patterns shrink the anonymity set.
+% DATE: 2026-12-29
+@inproceedings{Zerocash2014,
+  author    = {Ben-Sasson, Eli and Chiesa, Alessandro and Garman, Christina and
+               Green, Matthew and Miers, Ian and Tromer, Eran and Virza,
+               Madars},
+  title     = {{Zerocash}: Decentralized Anonymous Payments from {Bitcoin}},
+  booktitle = {2014 {IEEE} Symposium on Security and Privacy},
+  pages     = {459--474},
+  year      = {2014},
+  publisher = {IEEE},
+  doi       = {10.1109/SP.2014.36},
+}
+
+% === provenance: ZcashSpec ===
+% CLAIM: In December 2026, spending a shielded amount shows only that it was
+%   received; transparent payments are as visible as in Bitcoin.
+% FOUND-VIA: known item, https://zips.z.cash/protocol/protocol.pdf
+% PICKED: the specification itself, in the version of 28 December 2026.
+% QUOTE (Section 1.2, on shielded amounts): "without revealing which one"
+% QUOTE (Section 1.2, on transparent ones): "Transfers of transparent value work essentially as in Bitcoin and have
+%   the same privacy properties."
+% QUOTE (Section 3.3, who checks): "each full validator is aware of a set of candidate blocks"
+% QUOTE (Section 4, on the proof when spending): "MUST be valid given a primary input"
+% VERIFIED: full-text of Sections 1.2 and 3.3, and the rules for a Spend in
+%   Section 4.  Section 1.2 calls itself an overview and imprecise in some
+%   aspects.  The quotations were compared by script.
+% COUNTER: scholar search '(Zcash OR Zerocash OR "shielded transactions") AND
+%   (linkability OR linkable OR deanonymization OR deanonymize OR traceability OR
+%   anonymity OR "empirical analysis")' -l 0 --in title-abstract -p openalex
+%   -p scopus -p s2 -p iacr -p wos (session tilkry-deck-zkp-zcash, 147 records) --
+%   Kappos2018 qualifies it: usage patterns shrink the anonymity set.
+% DATE: 2026-12-29
+@manual{ZcashSpec,
+  author       = {Hopwood, Daira-Emma and Bowe, Sean and Hornby, Taylor and
+                  Wilcox, Nathan},
+  title        = {Zcash Protocol Specification},
+  edition      = {Version v2026.9.1-404-g9f8953 [NU7]},
+  date         = {2026-12-28},
+  url          = {https://zips.z.cash/protocol/protocol.pdf},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: Khovratovich2025 ===
+% CLAIM: There are protocols where the Fiat-Shamir transform lets a false claim
+%   be proved for every hash function; until 2025 all examples were contrived,
+%   and then it was shown for a widely studied protocol used in practice.
+% FOUND-VIA: the counter-search of Bernhard2012 (session tilkry-deck-zkp-fs)
+% PICKED: the newest and strongest result against the transform.
+% QUOTE (abstract): "So far, all of these examples have been contrived protocols that were
+%   specifically designed to fail."
+% QUOTE (abstract, the attack): "which has been widely studied in the literature and also used in practice"
+% VERIFIED: abstract, from OpenAlex; the publisher's site was down and ePrint
+%   serves a bot check, so the full text remains to be read.
+% COUNTER: scholar search '("Fiat-Shamir") AND (attack OR attacks OR insecure OR
+%   insecurity OR false OR counterexample OR pitfalls OR flaw)' -l 0
+%   --in title-abstract -p openalex -p scopus -p s2 -p iacr -p wos (session
+%   tilkry-deck-zkp-fs, 374 records) -- Dao2023 confirms it for newer systems,
+%   Khovratovich2025 adds a failure of the transform itself.
+% DATE: 2026-12-29
+@inproceedings{Khovratovich2025,
+  author    = {Khovratovich, Dmitry and Rothblum, Ron D. and Soukhanov, Lev},
+  title     = {How to Prove False Statements: Practical Attacks on
+               {Fiat-Shamir}},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2025},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2025},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-032-01887-8_1},
+}
+
+% === provenance: Dao2023 ===
+% CLAIM: A survey of open-source implementations of modern proof systems found
+%   30 that hash too little.
+% FOUND-VIA: the counter-search of Bernhard2012 (session tilkry-deck-zkp-fs)
+% PICKED: the only survey of implementations in the session.
+% QUOTE (abstract): "We perform a survey of open-source implementations and find 30 weak F-S
+%   implementations affecting 12 different proof systems."
+% VERIFIED: abstract, from OpenAlex; no open copy was found, so the full text
+%   remains to be read.
+% COUNTER: scholar search '("Fiat-Shamir") AND (attack OR attacks OR insecure OR
+%   insecurity OR false OR counterexample OR pitfalls OR flaw)' -l 0
+%   --in title-abstract -p openalex -p scopus -p s2 -p iacr -p wos (session
+%   tilkry-deck-zkp-fs, 374 records) -- Dao2023 confirms it for newer systems,
+%   Khovratovich2025 adds a failure of the transform itself.
+% DATE: 2026-12-29
+@inproceedings{Dao2023,
+  author    = {Dao, Quang and Miller, Jim and Wright, Opal and Grubbs, Paul},
+  title     = {Weak {Fiat-Shamir} Attacks on Modern Proof Systems},
+  booktitle = {2023 {IEEE} Symposium on Security and Privacy ({SP})},
+  year      = {2023},
+  publisher = {IEEE},
+  doi       = {10.1109/SP46215.2023.10179408},
+}
+
+% === provenance: Kappos2018 ===
+% CLAIM: In the use of Zcash up to 2018, patterns of use made the anonymity set
+%   much smaller; most transactions did not use the shielded part.
+% FOUND-VIA: the counter-search of Zerocash2014 (session tilkry-deck-zkp-zcash)
+% PICKED: refereed, and examines the deployed system.
+% QUOTE (abstract): "it is also possible to shrink its anonymity set considerably by
+%   developing simple heuristics based on identifiable patterns of usage"
+% QUOTE (Section 4, on the share): "335,630, or 14.96%, in total"
+% VERIFIED: full-text of the arXiv version 1805.03180; abstract, introduction and
+%   Section 4 read.
+% COUNTER: scholar search '(Zcash OR Zerocash OR "shielded transactions") AND
+%   (linkability OR linkable OR deanonymization OR deanonymize OR traceability OR
+%   anonymity OR "empirical analysis")' -l 0 --in title-abstract -p openalex
+%   -p scopus -p s2 -p iacr -p wos (session tilkry-deck-zkp-zcash, 147 records) --
+%   Kappos2018 qualifies it: usage patterns shrink the anonymity set.
+% DATE: 2026-12-29
+@inproceedings{Kappos2018,
+  author    = {Kappos, George and Yousaf, Haaroon and Maller, Mary and
+               Meiklejohn, Sarah},
+  title     = {An Empirical Analysis of Anonymity in {Zcash}},
+  booktitle = {27th {USENIX} Security Symposium},
+  year      = {2018},
+  eprint    = {1805.03180},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Schnorr1991 ===
+% CLAIM: Schnorr's protocol and signature rest on the discrete logarithm.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/BF00196725
+% PICKED: the primary source, already used in the course.
+% QUOTE (Sec. 1): "We therefore have to assume that discrete logarithms with base α are
+%   difficult to compute."
+% QUOTE (Sec. 2, the protocol): "(Prover A proves its identity to verifier B)"
+% QUOTE (Sec. 2, a shorter message): "A can send in step 2 the t bit string h(x) = h(x, 0) instead of x"
+% VERIFIED: full-text; the sentence states the assumption.
+% COUNTER: see Pedersen1991
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@article{Schnorr1991,
+  author  = {Schnorr, C. P.},
+  title   = {Efficient signature generation by smart cards},
+  journal = {Journal of Cryptology},
+  volume  = {4},
+  number  = {3},
+  pages   = {161--174},
+  year    = {1991},
+  doi     = {10.1007/BF00196725},
+}
+
+% === provenance: Pedersen1991 ===
+% CLAIM: Pedersen's commitment hides perfectly and binds only as long as the
+%   committer cannot compute a discrete logarithm.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/3-540-46766-1_9
+% PICKED: the paper that introduced the scheme and proves both properties.
+% QUOTE (Sec. 3): "reveals no information about s, and that the committer cannot
+%   open a commitment to s as"
+% QUOTE (Sec. 1): "the dealer can succeed in distributing incorrect shares, if he
+%   can solve the discrete logarithm problem"
+% QUOTE (Sec. 4.1, on Shamir's scheme): "shareholders get no (Shannon) information about s"
+% VERIFIED: full-text; Theorem 3.1 gives the discrete logarithm of h from two
+%   openings, and shows that the commitment is uniformly distributed.
+% COUNTER: scholar search '("commitment scheme" OR "zero-knowledge" OR "Fiat-Shamir")
+%   AND ("quantum random oracle" OR "quantum rewinding" OR "quantum insecure" OR
+%   "collapse-binding" OR "quantum insecurity")' -p openalex -p scopus -p arxiv -p
+%   iacr -p s2 -p wos (session tilkry-pq-commit-zk-mpc) -- nothing against the hiding
+%   property; Jakobsson2026PiB builds on it.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{Pedersen1991,
+  author    = {Pedersen, Torben Pryds},
+  title     = {Non-Interactive and Information-Theoretic Secure Verifiable Secret
+               Sharing},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '91},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {576},
+  pages     = {129--140},
+  year      = {1992},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-46766-1_9},
+}
+
+% === provenance: Thaler2022 ===
+% CLAIM: A proof is sound against any prover, an argument only against bounded
+%   ones; a commitment cannot hide and bind statistically at once; statistical
+%   zero-knowledge proofs are unlikely for NP-complete problems, arguments are
+%   not limited in that way.
+% FOUND-VIA: known item: textbook, author's copy at
+%   people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf (version of 18 July
+%   2023)
+% PICKED: textbook that states the whole trade-off.
+% QUOTE (Sec. 12.3): "it cannot be simultaneously statistically hiding and
+%   binding"
+% QUOTE (Sec. 11.2): "unlikely to exist for any NP-complete problems"
+% QUOTE (Sec. 11.1, note 133): "a proof satisfies statistical soundness, while
+%   an argument satisfies computational soundness"
+% QUOTE (Sec. 11.1, note 135): "is zero-knowledge so long as the hash family
+%   used to instantiate the random oracle satisfies a property called
+%   programmability"
+% QUOTE (Sec. 14.1): "Pedersen commitments are perfectly hiding and
+%   computationally binding"
+% QUOTE (Sec. 3.2): "is an interactive proof for f in which the soundness
+%   condition is only required to hold against prover strategies that run in
+%   polynomial time"
+% QUOTE (Chapter 1, on what is proved): "provide a guarantee to a verifier that the prover
+%   performed a requested computation correctly"
+% QUOTE (Def. 11.1): "if for any probabilistic polynomial time verifier
+%   strategy"
+% QUOTE (Def. 3.1): "is said to have completeness error"
+% QUOTE (Sec. 5.3, note 70, on a repeated protocol): "does not yield a sound
+%   argument system in the random oracle model"
+% VERIFIED: full-text of the author's version of 2023; sections 3, 11, 12 and 14
+%   read in part. Section numbers are those of that version.
+% COUNTER: scholar search '("computational zero-knowledge" OR
+%   "computational zero knowledge" OR "computationally hiding" OR
+%   "computational hiding") AND (lattice OR lattices OR "post-quantum" OR
+%   "in-the-head" OR quantum)' --in title-abstract -p openalex -p scopus
+%   -p wos -p s2 -p arxiv -p iacr (session tilkry-ac-hidebind) --
+%   a survey of the same limit is found in the session (certified everlasting
+%   zero knowledge for QMA, 2022), which says the same.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@article{Thaler2022,
+  author  = {Thaler, Justin},
+  title   = {Proofs, Arguments, and Zero-Knowledge},
+  journal = {Foundations and Trends in Privacy and Security},
+  volume  = {4},
+  number  = {2--4},
+  pages   = {117--660},
+  year    = {2022},
+  doi     = {10.1561/3300000030},
+  url     = {https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf}
+}
+
+% === provenance: Don2019 ===
+% CLAIM: The Fiat-Shamir transformation keeps soundness and proof of knowledge also
+%   against quantum attackers, if the underlying protocol has them.
+% FOUND-VIA: the counter-query of Pedersen1991 (session tilkry-pq-commit-zk-mpc)
+% PICKED: general and refereed; answers the negative result of Ambainis2014 for the
+%   transformation itself.
+% QUOTE (abstract): "both these security properties, in both the computational and the
+%   statistical variant, are preserved under the Fiat-Shamir transformation even when
+%   allowing quantum attacks"
+% QUOTE (abstract, on the model): "attacking the Fiat-Shamir transformation in the quantum
+%   random-oracle model"
+% VERIFIED: full-text; abstract and introduction read.
+% COUNTER: see Pedersen1991
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{Don2019,
+  author    = {Don, Jelle and Fehr, Serge and Majenz, Christian and Schaffner,
+               Christian},
+  title     = {Security of the {Fiat}-{Shamir} Transformation in the Quantum
+               Random-Oracle Model},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2019},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {11693},
+  pages     = {356--383},
+  year      = {2019},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-26951-7_13},
+}
+
+% === provenance: BenSasson2019 ===
+% CLAIM: Succinct proofs that rest on pairings or discrete logarithms, such as those of
+%   Zcash, fall to a quantum computer; proofs from hash functions (STARK) plausibly
+%   do not.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/978-3-030-26954-8_23
+% PICKED: refereed, and compares the families by assumption. The authors propose one
+%   of them, so the comparison is theirs.
+% QUOTE (Sec. 3.1, A): "the reliance on number-theoretic knowledge of exponent
+%   assumptions (which are vulnerable to attacks by quantum computers)"
+% QUOTE (Sec. 3.1, B): "Shor’s quantum factoring algorithm solves the DLP efficiently,
+%   rendering this approach quantum-susceptible"
+% QUOTE (Sec. 3.1, F): "both are IOP-based, plausibly post-quantum secure and require
+%   only symmetric cryptographic assumptions"
+% VERIFIED: full-text; Sec. 3.1 read. Zcash is the paper's own example of the first
+%   family as of 2019.
+% COUNTER: see Pedersen1991
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{BenSasson2019,
+  author    = {Ben-Sasson, Eli and Bentov, Iddo and Horesh, Yinon and Riabzev,
+               Michael},
+  title     = {Scalable Zero Knowledge with No Trusted Setup},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2019},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {11694},
+  pages     = {701--732},
+  year      = {2019},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-26954-8_23},
+}
+
+% === provenance: Shor1997 ===
+% CLAIM: A quantum computer factors integers and computes discrete logarithms in
+%   polynomial time, with a small probability of error; no classical
+%   polynomial-time algorithm is known, but none is proved impossible.
+% FOUND-VIA: known item, the original paper; also returned by scholar search
+%   '(Shor OR "quantum algorithm" OR "quantum algorithms") AND ("polynomial time"
+%   OR "polynomial-time") AND (factoring OR factorization OR "discrete logarithm"
+%   OR "discrete logarithms" OR "elliptic curve" OR "elliptic curves")' (session
+%   tilkry-pq-shor-thm); read as arXiv quant-ph/9508027
+% PICKED: the primary source, in the full version of 1997.
+% QUOTE (Abstract): "These algorithms take a number of steps polynomial in the input
+%   size, e.g., the number of digits of the integer to be factored."
+% QUOTE (Sec. 1): "Two number theory problems which have been studied extensively but
+%   for which no polynomial-time algorithms have yet been discovered are finding
+%   discrete logarithms and factoring integers"
+% QUOTE (Sec. 1, next sentences): "We show that these problems can be solved in
+%   polynomial time on a quantum computer with a small probability of error."
+% QUOTE (Sec. 6): "All we need is that we know the order of the generator, and that we
+%   can multiply and take inverses of elements in polynomial time."
+% VERIFIED: full-text; arXiv version of the SIAM paper read.
+% COUNTER: scholar search '("Shor algorithm" OR "Shor's algorithm" OR "Shor's
+%   factoring" OR "quantum factoring") AND (criticism OR incorrect OR flaw OR
+%   unproven OR heuristic OR "rigorous proof" OR "fails" OR limitations)' (session
+%   tilkry-pq-shor-thm) -- no refutation; Cai2024 qualifies it for gates with
+%   uncorrected noise; a preprint against it (arXiv 2510.06271) states itself that
+%   it has an error.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@article{Shor1997,
+  author  = {Shor, Peter W.},
+  title   = {Polynomial-Time Algorithms for Prime Factorization and Discrete
+             Logarithms on a Quantum Computer},
+  journal = {SIAM Journal on Computing},
+  volume  = {26},
+  number  = {5},
+  pages   = {1484--1509},
+  year    = {1997},
+  doi     = {10.1137/S0097539795293172},
+  eprint  = {quant-ph/9508027},
+  eprinttype = {arxiv},
+}
+
+% === provenance: CamenischLysyanskaya2001 ===
+% CLAIM: The first practical system rests on the strong RSA and decisional
+%   Diffie-Hellman assumptions; its showing is a statistical zero-knowledge
+%   proof, but with the optional revocation of anonymity the verifier also gets
+%   an encryption of the pseudonym.
+% FOUND-VIA: known item by DOI, retrieved as
+%   api.crossref.org/works/10.1007/3-540-44987-6_7 (also in session
+%   tilkry-ac-transition)
+% PICKED: the founding construction.
+% QUOTE (Abstract): "credential system that is based on the strong RSA
+%   assumption and the"
+% QUOTE (Lemma 2): "is a statistical zero-knowledge proof of knowledge of"
+% QUOTE (Sec. 7.2): "must be adapted such that local revocation is possible
+%   using Cramer-Shoup encryption"
+% QUOTE (Abstract, on what it is): "Such a system is anonymous when transactions
+%   carried out by the same user cannot be linked."
+% VERIFIED: full-text; the lemma is about showing a single credential.
+% COUNTER: scholar search '(CREDENTIAL) AND (quantum OR "post-quantum") AND
+%   (deanonymize OR "harvest now" OR "store now" OR retroactive OR
+%   retrospective)' -p openalex -p scopus -p wos -p s2 -p arxiv -p iacr
+%   (session tilkry-ac-everlasting; CREDENTIAL stands for 13 names) --
+%   none refutes it.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{CamenischLysyanskaya2001,
+  author    = {Camenisch, Jan and Lysyanskaya, Anna},
+  title     = {An Efficient System for Non-transferable Anonymous Credentials with Optional Anonymity Revocation},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2001},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2001},
+  pages     = {93--118},
+  doi       = {10.1007/3-540-44987-6_7}
+}
+
+% === provenance: IRTFBBS16 ===
+% CLAIM: With a quantum computer BBS signatures can be forged, but BBS proofs
+%   reveal nothing more than before.
+% FOUND-VIA: WebSearch "BBS signatures CFRG draft post-quantum considerations
+%   "everlasting" OR "perfect" zero-knowledge proof unlinkability quantum
+%   adversary cannot deanonymize", read at datatracker.ietf.org
+% PICKED: the specification itself, newest version (December 2026).
+% QUOTE (Sec. 6.10): "the data authenticity property will not hold"
+% QUOTE (Sec. 6.10, on privacy): "data confidentiality cannot be broken, even by
+%   adversaries with unbounded computational resources and in possession of the
+%   Signer's secret key"
+% QUOTE (Sec. 6.10, on its scope): "this only considers BBS proofs, not BBS
+%   signatures"
+% QUOTE (Sec. 4.1.1): "create_generators generates constant points"
+% QUOTE (Sec. 4.2.5.4, the parts of a proof): "Three (3) valid points of the G1
+%   subgroup" and "Three (3) integers representing scalars" and "A number of
+%   integers representing scalars" and "One (1) integer representing a scalar"
+% QUOTE (Sec. 6.8, on randomness): "a cryptographically secure pseudorandom
+%   number generator or pseudo random function is REQUIRED"
+% VERIFIED: full-text; a draft, not a standard; states both halves of the claim.
+%   Quotes compared by script with the text saved from the source on 2026-12-23,
+%   since scholar cannot cache it.
+% COUNTER: scholar search '(CREDENTIAL) AND (quantum OR "post-quantum") AND
+%   (deanonymize OR "harvest now" OR "store now" OR retroactive OR
+%   retrospective)' -p openalex -p scopus -p wos -p s2 -p arxiv -p iacr
+%   (session tilkry-ac-everlasting; CREDENTIAL stands for 13 names) --
+%   nothing contradicts it for BBS proofs; tags and pseudonyms added to such
+%   systems can depend on the discrete logarithm (ChairattanaEtAl2025,
+%   BormannLehmann2026).
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@online{IRTFBBS16,
+  author  = {Looker, Tobias and Kalos, Vasilis and Whitehead, Andrew and Lodder, Mike and Bernstein, Greg},
+  title   = {The {BBS} Signature Scheme},
+  note    = {Internet-Draft draft-irtf-cfrg-bbs-signatures-16, work in progress},
+  date    = {2026-12},
+  url     = {https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16},
+  urldate = {2026-12-23}
+}
+
+% === provenance: IRTFBBSNym07 ===
+% CLAIM: Pseudonyms added to BBS are unlinkable only while discrete logarithms
+%   are hard; the draft limits the damage by a bound on the number of
+%   pseudonyms.
+% FOUND-VIA: known item: companion draft of IRTFBBS16, read at
+%   www.ietf.org/archive/id/draft-irtf-cfrg-bbs-per-verifier-linkability-07.txt
+% PICKED: the specification of the extension itself.
+% QUOTE (Sec. 6, what the proof shows): "was constructed from the nym_secrets
+%   signed by the BBS signature"
+% QUOTE (Sec. 5.3): "different from the Identity (Identity_G1)"
+% QUOTE (Sec. 6, how the base is made): "OP = hash_to_curve_g1(context_id,
+%   api_id) // a point in the curve group G1"
+% QUOTE (Sec. 10.1): "BBS pseudonyms are computationally unlinkable under the
+%   assumption of the hardness of the discrete log problem"
+% QUOTE (Sec. 10.1, on the bound): "as long as the _Prover_ does not generate
+%   (different) pseudonyms for more than N unique context identifiers"
+% QUOTE (Sec. 10.1, on several secrets): "if N > M the pseudonyms will be unlinkable"
+% VERIFIED: full-text of Secs. 5, 6 and 10.1.  Sec. 10.1 gives no proof and refers to none.
+%   (Version 03, Sec. 9.1, had the same text and a note that a proof was to be
+%   furnished.)  Version 07 was the latest on 2026-12-29, according to the IETF
+%   Datatracker.  Quotes compared by script with the text saved from the source
+%   that day, since scholar cannot cache it.
+% COUNTER: scholar search '(CREDENTIAL) AND (quantum OR "post-quantum") AND
+%   (deanonymize OR "harvest now" OR "store now" OR retroactive OR
+%   retrospective)' -p openalex -p scopus -p wos -p s2 -p arxiv -p iacr
+%   (session tilkry-ac-everlasting; CREDENTIAL stands for 13 names) --
+%   the source states its own limit.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29, and
+%   moved from version 03 to 07 the same day.
+% DATE: 2026-12-29
+@techreport{IRTFBBSNym07,
+  author      = {Kalos, Vasilis and Bernstein, Greg},
+  title       = {{BBS} per Verifier Linkability},
+  type        = {Internet-Draft},
+  number      = {draft-irtf-cfrg-bbs-per-verifier-linkability-07},
+  institution = {Internet Research Task Force},
+  year        = {2026},
+  month       = dec,
+  url         = {https://datatracker.ietf.org/doc/draft-irtf-cfrg-bbs-per-verifier-linkability/07/}
+}
+
+% === provenance: BormannLehmann2026 ===
+% CLAIM: In the most efficient schemes the quantum-vulnerable assumptions carry
+%   unforgeability only; privacy can be perfect. Such schemes can be used until
+%   a quantum computer can break their soundness.
+% FOUND-VIA: followed from the publication list of the Hasso Plattner Institute;
+%   read by DOI 10.1007/978-3-032-19567-8_1
+% PICKED: peer-reviewed survey of exactly these systems, 2026.
+% QUOTE (Sec. 3.1): "privacy can hold perfectly and unconditionally, which
+%   implies quantum-safeness"
+% QUOTE (Sec. 3.1, on extensions): "extensions for pseudonyms or conditional
+%   disclosure are, so far, often based on the DL assumption too"
+% QUOTE (Conclusion): "perfect/statistical privacy can be used until practical
+%   quantum-computers capable of breaking their soundness become a reality"
+% QUOTE (on showings): "can link the credentials it issued to the derived
+%   presentations the user sends to the relying parties"
+% VERIFIED: full-text; says "can", i.e. it depends on the protocol and its
+%   extensions.
+% COUNTER: scholar search '(CREDENTIAL) AND (quantum OR "post-quantum") AND
+%   (deanonymize OR "harvest now" OR "store now" OR retroactive OR
+%   retrospective)' -p openalex -p scopus -p wos -p s2 -p arxiv -p iacr
+%   (session tilkry-ac-everlasting; CREDENTIAL stands for 13 names) --
+%   qualifying: extensions often rest on the discrete logarithm, said in the
+%   source itself.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{BormannLehmann2026,
+  author    = {Bormann, Christian and Lehmann, Anja},
+  title     = {{SoK}: Anonymous Credentials for Digital Identity Wallets},
+  booktitle = {Security Standardisation Research},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2026},
+  pages     = {3--25},
+  doi       = {10.1007/978-3-032-19567-8_1}
+}
+
+% === provenance: Lehmann2026Translation ===
+% CLAIM: With anonymous credentials issuer and verifier together cannot trace a
+%   showing to the user, although the issuer knows the user; attributes and
+%   network addresses still can.
+% FOUND-VIA: WebSearch "EUDI wallet ARF 2026 zero-knowledge proof anonymous
+%   credentials batch issuance attestations unlinkability "Topic G" post-quantum
+%   discussion paper", then the document list of the Hasso Plattner Institute
+% PICKED: plain statement by a researcher in the field, October 2026.
+% QUOTE (p. 2): "Even if the issuer and RPs work together, they cannot trace a
+%   presentation back to the user the credential was issued to (untraceability)"
+% QUOTE (p. 2, on the limits): "Anonymous credentials alone therefore cannot
+%   prevent linking through the revealed attributes themselves, or through
+%   identifiers at other layers of the protocol stack, e.g., IP addresses"
+% VERIFIED: full-text; grey literature, consistent with the peer-reviewed
+%   BormannLehmann2026.
+% COUNTER: scholar search '(CREDENTIAL) AND ("anonymity set" OR timing OR
+%   "traffic analysis" OR metadata OR deanonymization)' -p openalex
+%   -p scopus -p wos -p s2 -p arxiv -p iacr (session tilkry-ac-transition;
+%   CREDENTIAL stands for 13 names) --
+%   PashalidisMitchell2006 qualifies it.
+% FOUND-VIA (here): copied, with its provenance, from the deck on quantum
+%   computers (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@report{Lehmann2026Translation,
+  author      = {Lehmann, Anja},
+  title       = {Lost in Translation: Zero-Knowledge Proofs and Pseudonyms in the {EUDI} Wallet},
+  institution = {Hasso Plattner Institute, University of Potsdam},
+  type        = {Discussion paper},
+  date        = {2026-10-28},
+  url         = {https://hpi.de/oldsite/fileadmin/user_upload/fachgebiete/lehmann/Projects/eudi-zkp-pseudonyms.pdf},
+  urldate     = {2026-12-23}
+}

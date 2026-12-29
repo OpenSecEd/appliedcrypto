@@ -1,0 +1,710 @@
+% The programs that carry out the attacks in the lecture.  Woven into an
+% appendix of both editions of the notes; the exercises that they belong
+% to stand in contents.nw.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+Each section has a program that breaks a version of a protocol which somebody
+could well have written, and which looks right.
+Don't copy the broken versions.
+Each program then changes one thing, and tries the same attack again.
+
+The programs use the functions from the lecture.
+Most are from [[schnorr.py]].
+The functions [[prove]] and [[accepts_one]] are from [[several.py]].
+The numbers are small, so that they run in a second.
+That an attack fails once shows nothing about other attacks.
+For that we have the proofs.
+
+
+\section{The same random number twice (\cref{ex:twice})}
+\label{sec:attack-twice}
+
+Alice answers the questions 67 and 800, and Eve listens.
+From $s_1 - s_2 = (c_1 - c_2)\, x \bmod q$ Eve computes $x$, if the two rounds
+have the same $r$:
+
+<<[[twice.py]]>>=
+from schnorr import G, P, Q, answer
+
+x = 345  # only Alice knows this
+y = pow(G, x, P)
+
+
+def listen(r1, r2):
+    """Let Alice answer two questions, and let Eve subtract."""
+    c1, c2 = 67, 800
+    s1, s2 = answer(r1, c1, x), answer(r2, c2, x)
+    t1, t2 = pow(G, r1, P), pow(G, r2, P)
+    print("Eve hears", (t1, c1, s1), (t2, c2, s2))
+    found = (s1 - s2) * pow(c1 - c2, -1, Q) % Q
+    right = pow(G, found, P) == y
+    print("She computes", found, "- is it the key?", right)
+@
+
+First with the faulty phone, and then with a new random number in the second
+round:
+
+<<[[twice.py]]>>=
+
+
+listen(123, 123)
+listen(123, 901)
+@
+
+\Cref{ex:twice-run} shows the run.
+With two different numbers, $r_1 - r_2$ is left in the difference, and Eve
+doesn't know it.
+She sees which case she has: if $r$ is the same, so is $t$.
+
+
+\section{A question that the verifier computes (\cref{ex:oddquestion})}
+\label{sec:attack-odd}
+
+Alice draws $r$ and sends $t$.
+Bob computes his question from it:
+
+<<[[odd.py]]>>=
+import random
+
+from schnorr import G, P, Q, answer, first
+from sign import check, question
+
+random.seed(8)
+x = 345
+y = pow(G, x, P)
+message = "Bob's rent is paid for the whole year."
+
+r, t = first()  # Alice begins
+c = question(y, t, message)  # Bob asks
+s = answer(r, c, x)  # Alice answers, as usual
+signed = check(y, message, t, s)
+print("Bob computes c from t.  A signature?", signed)
+@
+
+Now Bob has to choose $c$ and send a commitment to it before he sees $t$.
+He can still choose any number, but not one that depends on $t$:
+
+<<[[odd.py]]>>=
+
+c = random.randrange(Q)  # Bob has sent a commitment to this
+r, t = first()
+s = answer(r, c, x)
+signed = check(y, message, t, s)
+print("Bob chooses c before t. A signature?", signed)
+@
+
+\Cref{ex:odd-run} shows the run.
+
+
+\section{Only the first number in the hash (\cref{ex:weak})}
+\label{sec:attack-weak}
+
+Mallory wants a public key with a proof that she knows its private key.
+She takes any $t$ in the group and any $s$.
+In our group $p = 2q + 1$, and the square of a number $u$ is always in the
+group, since $(u^2)^q = u^{p-1} = 1$.
+She computes the question from $t$ alone, and the public key last:
+
+<<[[weak.py]]>>=
+from schnorr import G, P, Q, accepts
+from sign import question
+
+t = 45**2 % P
+s = 500
+c = question(t)
+y = pow(pow(G, s, P) * pow(t, -1, P), pow(c, -1, Q), P)
+print("Mallory publishes the key", y, "and the proof", (t, s))
+print("With c = H(t) it is accepted:   ", accepts(y, t, c, s))
+@
+
+The reader who hashes $y$ too gets another question:
+
+<<[[weak.py]]>>=
+c = question(y, t)
+print("With c = H(y, t) it is accepted:", accepts(y, t, c, s))
+@
+
+\Cref{ex:weak-run} shows the run.
+To get through the second check in the same way, she would need a $y$ that
+fits a question which depends on that $y$.
+
+
+\section{Short questions (\cref{ex:short})}
+\label{sec:attack-short}
+
+Mallory guesses a question, prepares $t$ and $s$ for it, and computes the
+digest.
+If it doesn't give the question that she guessed, she starts again.
+Here [[bits]] is the length of the question:
+
+<<[[trial.py]]>>=
+import random
+
+from schnorr import G, P, accepts, alone
+from sign import question
+
+
+def short(y, t, message, bits):
+    """Return the last `bits` bits of the usual question."""
+    return question(y, t, message) % 2**bits
+
+
+def forge(y, message, bits):
+    """Return the number of digests needed for a false signature."""
+    tries = 0
+    while True:
+        tries += 1
+        guess = random.randrange(2**bits)
+        t, s = alone(y, guess)
+        c = short(y, t, message, bits)
+        if c == guess:
+            assert accepts(y, t, c, s)
+            return tries
+@
+
+She makes 200 signatures of each length:
+
+<<[[trial.py]]>>=
+
+
+random.seed(16)
+y = pow(G, 345, P)
+for bits in (2, 4, 6, 8):
+    tries = [forge(y, f"Bicycle {n}", bits) for n in range(200)]
+    mean = sum(tries) // len(tries)
+    print(f"{bits} bits: {mean:3} digests for a signature")
+years = 2**32 // (60 * 60 * 24 * 365)
+print("Years for 2**32 tries at a door:", years)
+@
+
+\Cref{ex:trial-run} shows the run.
+Two more bits make it four times as many.
+So the repair is a longer question, and nothing else.
+
+
+\section{Many short rounds (\cref{ex:rounds})}
+\label{sec:attack-rounds}
+
+A proof consists of eight rounds, and the question in each of them is 0 or 1.
+In the first version each round has a digest of its own.
+Mallory finishes one round before she begins the next:
+
+<<[[rounds.py]]>>=
+import random
+
+from schnorr import G, P, accepts, alone
+from sign import question
+
+ROUNDS = 8
+
+
+def one_by_one(y):
+    """Return the digests needed if each round is hashed alone."""
+    tries = 0
+    for number in range(ROUNDS):
+        guess, asked = 0, 1
+        while asked != guess:
+            tries += 1
+            guess = random.randrange(2)
+            t, s = alone(y, guess)
+            asked = question(y, number, t) % 2
+        assert accepts(y, t, asked, s)
+    return tries
+@
+
+In the second version, one digest of all the first numbers gives all the
+questions, one bit for each round:
+
+<<[[rounds.py]]>>=
+
+
+def together(y):
+    """Return the digests needed if all rounds are hashed at once."""
+    tries = 0
+    guess, asked = [0], [1]
+    while asked != guess:
+        tries += 1
+        guess = [random.randrange(2) for _ in range(ROUNDS)]
+        made = [alone(y, c) for c in guess]
+        digest = question(y, [t for t, _ in made])
+        asked = [digest >> i & 1 for i in range(ROUNDS)]
+    assert all(accepts(y, t, c, s) for (t, s), c in zip(made, asked))
+    return tries
+
+
+random.seed(18)
+y = pow(G, 345, P)
+ways = {"one by one": one_by_one, "together  ": together}
+for name, forge in ways.items():
+    mean = sum(forge(y) for _ in range(200)) // 200
+    print(f"Hashed {name}: {mean:3} digests for a false proof")
+@
+
+\Cref{ex:rounds-run} shows the run.
+She expects two tries for each round.
+In the first version she adds them, $2 \cdot 8 = 16$, and in the second she
+multiplies them, $2^8 = 256$.
+
+
+\section{A ballot outside the group (\cref{ex:outside})}
+\label{sec:attack-outside}
+
+The powers of $g$ are only half of the numbers from 1 to $p - 1$.
+Mallory takes a valid ballot and changes its sign, which gives her one of the
+others.
+She makes the proof as if the sign weren't there.
+It is accepted when the part of the question that belongs to $C$ is even:
+
+<<[[outside.py]]>>=
+import random
+
+from ballot import H, both, valid, vote
+from schnorr import P, Q
+from several import accepts_one, prove
+from sign import question
+
+
+def unchecked(ballot, proof):
+    """Check the proof, but not that `ballot` is in the group."""
+    asked = question(ballot, tuple(proof[0]))
+    return accepts_one(both(ballot), asked, proof, H)
+
+
+random.seed(21)
+r = 111
+ballot = -pow(H, r, P) % P
+
+
+def ask(*t):
+    return question(ballot, t)
+
+
+proofs = [prove(both(ballot), 0, r, ask, H) for _ in range(1000)]
+passed = sum(unchecked(ballot, proof) for proof in proofs)
+print("Of 1000 proofs for a ballot outside the group,")
+print("accepted without the check:", passed)
+passed = sum(valid(ballot, proof) for proof in proofs)
+print("accepted with the check:   ", passed)
+@
+
+Then we multiply her ballot with Alice's.
+A product that can be opened is $g^m h^r$ for some $m$ and $r$, and all such
+numbers are powers of $g$.
+So we look whether the product is one:
+
+<<[[outside.py]]>>=
+
+honest, _ = vote(1, 222, claim=1)
+product = honest * ballot % P
+print("Can the board open the product?", pow(product, Q, P) == 1)
+@
+
+\Cref{ex:outside-run} shows the run.
+\Cref{sec:attack-second} has the same trick in another protocol.
+
+
+\section{A copied ballot (\cref{ex:copy})}
+\label{sec:attack-copy}
+
+Mallory publishes Alice's ballot, with its proof, as her own.
+In the first version the ballot is from [[ballot.py]], which knows nothing
+about who sends it.
+In the second it is from [[election.py]], where the voter's name is hashed too:
+
+<<[[copied.py]]>>=
+import random
+
+import ballot
+import election
+
+random.seed(19)
+copy = ballot.vote(1, 111, claim=1)
+print("Without a name, Mallory's copy is valid:", ballot.valid(*copy))
+copy = election.vote("Alice", 1, 111)
+for name in ("Alice", "Mallory"):
+    accepted = election.valid(name, *copy)
+    print(f"With names, it is valid for {name}:", accepted)
+@
+
+\Cref{ex:copy-run} shows the run.
+
+
+\section{Who chose the number \texorpdfstring{$h$}{h}? (\cref{ex:chosen})}
+\label{sec:attack-chosen}
+
+Mallory has chosen $h = g^a$ herself, and kept $a$.
+Her ballot holds the vote 5, and still she can write it as a power of $h$:
+\[ g^5 h^r = h^{5/a} h^r = h^z, \qquad z = r + 5/a \bmod q. \]
+So she knows the secret that the proof asks for, and proves honestly that
+she knows it:
+
+<<[[chosen.py]]>>=
+import random
+
+from ballot import both
+from election import H
+from schnorr import G, P, Q
+from several import accepts_one, prove
+from sign import question
+
+
+def cheat(h, a):
+    """Return True if a ballot with a 5 passes, given h and `a`."""
+    r = 333
+    ballot = pow(G, 5, P) * pow(h, r, P) % P
+    z = (r + 5 * pow(a, -1, Q)) % Q
+
+    def ask(*t):
+        return question(ballot, t)
+
+    proof = prove(both(ballot), 0, z, ask, h)
+    asked = question(ballot, tuple(proof[0]))
+    return accepts_one(both(ballot), asked, proof, h)
+
+
+random.seed(20)
+a = 777
+print("Mallory chose h, a 5 is accepted:", cheat(pow(G, a, P), a))
+@
+
+The repair is to compute $h$ in a way that leaves nobody a choice, and that
+everybody can repeat.
+In [[election.py]] it is made from the name of the election:
+
+<<[[chosen.py]]>>=
+print("h is from a digest, accepted:    ", cheat(H, a))
+@
+
+\Cref{ex:chosen-run} shows the run.
+In our small group Mallory could now compute the logarithm of $h$ by trying.
+In a real group she can't.
+
+
+\section{Two cinemas that agree (\cref{ex:twocinemas})}
+\label{sec:attack-cinemas}
+
+The first cinema takes some $k_1$, and the second takes $k_2 = k_1^a$.
+They compare their lists by raising each number in the first to the power $a$:
+
+<<[[cinemas.py]]>>=
+from intogroup import into_group
+from schnorr import G, P
+
+at_first = [345, 678, 90]  # the customers' secrets, which stay
+at_second = [678, 901, 345]  # in their phones
+
+
+def compare(k1, k2, a):
+    """Print both lists, and the pairs that the cinemas find."""
+    one = [pow(k1, x, P) for x in at_first]
+    two = [pow(k2, x, P) for x in at_second]
+    found = [(b, pow(b, a, P)) for b in one if pow(b, a, P) in two]
+    print("  the lists:", one, "and", two)
+    print("  the same customers:", found)
+
+
+a = 10
+k1 = pow(G, 555, P)
+print("The cinemas choose k:")
+compare(k1, pow(k1, a, P), a)
+@
+
+The repair is that nobody chooses.
+Each $k$ is made from a name:
+
+<<[[cinemas.py]]>>=
+print("The phone makes k from the cinema's name:")
+k1 = into_group("The harbour cinema")
+k2 = into_group("The cinema on Main Street")
+compare(k1, k2, a)
+@
+
+\Cref{ex:cinemas-run} shows the run.
+There is still an $a$ with $k_2 = k_1^a$, and in our small group the cinemas
+could find it by trying.
+In a real group that is to compute a logarithm.
+\Cref{thm:pseudonym} says that there is no other way to compare the lists
+either, in the random oracle model and if DDH is hard.
+
+
+\section{Two proofs instead of one (\cref{ex:same})}
+\label{sec:attack-same}
+
+The proposal is two rounds of Schnorr's protocol: one for $y = g^x$ with the
+base $g$, and one for $b = k^x$ with the base $k$.
+Alice takes the secret in $b$ from Dana's card:
+
+<<[[same.py]]>>=
+import random
+
+from intogroup import into_group
+from schnorr import G, P, accepts, answer, first
+
+random.seed(14)
+K = into_group("The harbour cinema")
+x, other = 345, 678  # on Alice's card, and on Dana's
+y = pow(G, x, P)
+
+b = pow(K, other, P)
+(r1, t1), (r2, t2) = first(G), first(K)
+print("Two rounds, two secrets:", end=" ")
+print(accepts(y, t1, 100, answer(r1, 100, x), G), end=" ")
+print(accepts(b, t2, 200, answer(r2, 200, other), K))
+@
+
+In the repaired protocol there is one $r$, one question and one answer for
+both checks.
+We try it with the same secret, and with different ones:
+
+<<[[same.py]]>>=
+
+for secret in (x, other):
+    b = pow(K, secret, P)
+    r, t = first(G)
+    u = pow(K, r, P)
+    s = answer(r, 100, x)
+    print(f"One round, b = K**{secret}:", end="   ")
+    print(accepts(y, t, 100, s, G), accepts(b, u, 100, s, K))
+@
+
+\Cref{ex:same-run} shows the run.
+
+
+\section{Cinemas that compare keys (\cref{ex:linked})}
+\label{sec:attack-linked}
+
+The customers prove with the protocol of \cref{ex:same}, made without Bob.
+The cinema needs $y$ for the check, so it gets $y$ with $b$:
+
+<<[[linked.py]]>>=
+import random
+
+from intogroup import into_group
+from schnorr import G, P, Q, accepts, answer
+from sign import question
+
+random.seed(31)
+
+
+def show(x, cinema):
+    """Return y, b and the proof that the cinema gets."""
+    k = into_group(cinema)
+    y, b = pow(G, x, P), pow(k, x, P)
+    r = random.randrange(Q)
+    t, u = pow(G, r, P), pow(k, r, P)
+    c = question(cinema, y, b, t, u)
+    return y, b, (t, u, c, answer(r, c, x))
+
+
+def checks(cinema, y, b, proof):
+    """Return True if the proof fits, as the cinema checks it."""
+    k = into_group(cinema)
+    t, u, c, s = proof
+    if c != question(cinema, y, b, t, u):
+        return False
+    return accepts(y, t, c, s) and accepts(b, u, c, s, k)
+
+
+lists = []
+for cinema, secrets in (
+    ("The harbour cinema", [345, 678, 90]),
+    ("The cinema on Main Street", [678, 901, 345]),
+):
+    shown = [show(x, cinema) for x in secrets]
+    assert all(checks(cinema, *one) for one in shown)
+    lists.append(shown)
+first, second = lists
+same_b = {b for _, b, _ in first} & {b for _, b, _ in second}
+same_y = {y for y, _, _ in first} & {y for y, _, _ in second}
+print("The same pseudonyms:", same_b)
+print("The same keys:", same_y)
+@
+
+\Cref{ex:linked-run} shows the run.
+The repair is the proof in [[nym.py]], which hides $y$.
+
+
+\section{The cinema's own list (\cref{ex:rigged})}
+\label{sec:attack-rigged}
+
+The cinema puts Alice's key on a list with a key of its own, and gives the
+list to every phone.
+A phone whose key isn't there can't prove anything:
+
+<<[[rigged.py]]>>=
+import random
+
+from intogroup import into_group
+from nym import prove, valid
+from schnorr import G, P
+from sign import check
+from sign import prove as sign
+
+random.seed(41)
+students = {"Alice": 345, "Dana": 678, "Eve": 90}
+own = 777  # the cinema's own secret
+cinema = "The harbour cinema"
+rigged = [pow(G, students["Alice"], P), pow(G, own, P)]
+
+accepted = []
+for name, x in students.items():
+    y = pow(G, x, P)
+    if y in rigged:
+        b, proof = prove(x, rigged.index(y), rigged, cinema)
+        assert valid(rigged, cinema, b, proof)
+        assert b != pow(into_group(cinema), own, P)
+        accepted.append(name)
+print("Accepted with the cinema's list:", accepted)
+assert accepted == ["Alice"]
+@
+
+The proof is as good as before, and the pseudonym isn't the cinema's own.
+So it is Alice.
+
+The repair is that the university dates and signs its list, and that the phone
+checks the signature before it proves anything:
+
+<<[[rigged.py]]>>=
+
+university = 456  # only the university knows this
+known = pow(G, university, P)  # in every phone
+published = [pow(G, x, P) for x in students.values()]
+date = "25 January 2027"
+t, s = sign(university, (date, published))
+for whose, members in (
+    ("The university's", published),
+    ("The cinema's", rigged),
+):
+    fits = check(known, (date, members), t, s)
+    print(f"{whose} list, signature fits:", fits)
+assert check(known, (date, published), t, s)
+assert not check(known, (date, rigged), t, s)
+@
+
+\Cref{ex:rigged-run} shows the run.
+The signature doesn't stop a university that signs one list for Alice and
+another for Dana.
+That is why everybody must see the same list.
+And an old list, from when there were few students on it, is signed too.
+That is why the phone takes the newest one.
+
+
+\section{A second pseudonym (\cref{ex:second})}
+\label{sec:attack-second}
+
+Now Alice uses the repaired protocol, with a digest as the question.
+She answers for $b$, but hashes and sends $-b$.
+The equations hold when $c$ is even, and she can draw a new $r$ until it is.
+We count how often it works:
+
+<<[[second.py]]>>=
+import random
+
+from intogroup import into_group
+from schnorr import G, P, accepts, answer, first, in_group
+from sign import question
+
+random.seed(23)
+K = into_group("The harbour cinema")
+x = 345
+y, b = pow(G, x, P), pow(K, x, P)
+sent = -b % P
+
+passed = 0
+for _ in range(1000):
+    r, t = first(G)
+    u = pow(K, r, P)
+    c = question(y, sent, t, u)
+    s = answer(r, c, x)
+    passed += accepts(y, t, c, s, G) and accepts(sent, u, c, s, K)
+print("Pseudonyms at one cinema:", b, "and", sent)
+print("Of 1000 proofs for the second, accepted:", passed)
+@
+
+The repair is to check the pseudonym too.
+The number $b + p$ fits the same equations, since it is $b$ modulo $p$, and
+[[in_group]] refuses it as well:
+
+<<[[second.py]]>>=
+print("In the group:", in_group(b), in_group(sent), in_group(b + P))
+@
+
+\Cref{ex:second-run} shows the run.
+
+
+\section{Somebody in between (\cref{ex:between})}
+\label{sec:attack-between}
+
+Mallory has one connection to Alice and one to Bob.
+First she passes on the three messages of Schnorr's protocol:
+
+<<[[between.py]]>>=
+import hmac
+import random
+
+from schnorr import G, P, Q, accepts, answer, first, in_group
+from sign import check, digest, prove
+
+random.seed(29)
+x = 345  # only Alice knows this
+y = pow(G, x, P)
+
+r, t = first()  # from Alice, and Mallory passes it on
+c = random.randrange(Q)  # from Bob, passed on to Alice
+s = answer(r, c, x)  # from Alice, passed on to Bob
+print("Schnorr's protocol, Bob accepts:", accepts(y, t, c, s))
+@
+
+Then Alice and Bob make a key with Diffie-Hellman, and Alice's proof has
+Bob's name and the digest of the two shares in the hash.
+First Mallory puts her own share in place of both:
+
+<<[[between.py]]>>=
+
+
+def tag(key, message):
+    """Return a MAC on the `message` with the `key`."""
+    mac = hmac.new(str(key).encode(), message.encode(), "sha256")
+    return mac.digest()
+
+
+a, b, m = (random.randrange(1, Q) for _ in range(3))
+A, B, M = pow(G, a, P), pow(G, b, P), pow(G, m, P)
+t, s = prove(x, ("Bob", digest(A, M)))
+bob_sees = ("Bob", digest(M, B))
+print("Shares replaced, Bob accepts:", check(y, bob_sees, t, s))
+@
+
+Then she passes the shares on.
+The proof fits, but she has seen only $g^a$ and $g^b$.
+She makes the MAC on her message with a key that she can compute, $g^{am}$,
+and that is the wrong one:
+
+<<[[between.py]]>>=
+t, s = prove(x, ("Bob", digest(A, B)))
+bob_sees = ("Bob", digest(A, B))
+print("Shares passed on, Bob accepts:", check(y, bob_sees, t, s))
+message = "Pay Mallory 100"
+forged = tag(pow(A, m, P), message)
+right = tag(pow(A, b, P), message)  # Bob's key
+accepted = hmac.compare_digest(forged, right)
+print("Mallory's message accepted:", accepted)
+assert not accepted
+@
+
+Last she sends Alice $p - 1$ instead of a share.
+Its powers are only 1 and $p - 1$, so she could guess Alice's key, but Alice
+checks that what she gets is in the group:
+
+<<[[between.py]]>>=
+low = P - 1
+assert pow(low, a, P) in (1, low)
+print("Mallory's p - 1 is in the group:", in_group(low))
+assert not in_group(low)
+@
+
+\Cref{ex:between-run} shows the run.
+In our small group Mallory could find the key by trying.
+In a real group that is the Diffie-Hellman problem.

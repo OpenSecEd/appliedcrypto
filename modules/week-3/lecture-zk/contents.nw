@@ -1,0 +1,3819 @@
+\mode*
+
+\section{The closed envelopes}
+\label{sec:open}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOShow}.
+
+  \Cref{ex:open} is the pre-test, and it is open on purpose.
+  It names no property and no tool.
+  Listen for what the students think has to be trusted, and for whether
+  anybody asks what the others get to know.
+  Don't answer it: the lecture ends with the same election, in
+  \cref{sec:count}.
+}%
+A student union elects its chair over the internet.
+There are two candidates, and each member votes 0 or 1.
+A vote is put in a commitment, a closed envelope that the member can't
+change and that nobody else can look into.
+All the envelopes are published, so that everybody can see that none is lost
+or added.
+
+\begin{frame}
+  \begin{exercise}[Closed envelopes]\label{ex:open}
+    A student union elects its chair over the internet.
+    Each member votes 0 or 1, and publishes the vote in a commitment, a
+    closed envelope.
+
+    You see all the envelopes, and may open none of them.
+    What would you like to be sure of before you accept the result?
+    Whom would you have to believe?
+  \end{exercise}
+\end{frame}
+
+One thing to worry about is that somebody has put a 5 in their envelope, or
+a $-3$.
+Everybody has to follow the rules, and nobody wants to be seen doing it.
+We come back to whom one has to believe in \cref{sec:count}.
+
+It sounds impossible to check a rule without looking.
+We begin with something smaller: to show that one knows a secret, without
+telling it.
+
+
+\section{The cave}
+\label{sec:cave}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{ZKLOProperties,ZKLOTransfer}.
+
+  \Cref{ex:cave} is for the reader of the notes.
+  In the room, tell both ways in \cref{fig:ways}, and let the students work
+  on \cref{ex:film}, where the ways are compared.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:film}.
+  \textbf{What varies}: what Bob gets to see.
+  \textbf{What stays invariant}: the cave, the word, and that Bob is
+  convinced.
+}%
+A cave has an entrance and a fork, and the two passages meet at the back.
+There is a locked door between them, which opens for whoever says the right
+word.
+
+\Cref{fig:cave} shows it from above.
+
+\begin{frame}
+  \begin{figure}[htbp]
+    \cave{}
+    \caption{A cave with a locked door at the back.
+      Alice says that she knows the word that opens it.
+      The door closes itself, and it can't be heard from the entrance what
+      somebody says at the door.}
+    \label{fig:cave}
+  \end{figure}
+\end{frame}
+
+\begin{exercise}[The word]\label{ex:cave}
+  Alice says that she knows the word.
+  Bob doesn't believe her, and she doesn't want to tell him the word.
+  How can she convince him?
+\end{exercise}
+
+\Cref{fig:ways} has two ways.
+
+\begin{frame}
+  \begin{figure}[htbp]
+    \begin{minipage}[t]{0.47\linewidth}
+      \centering
+      \cave{\person{-0.25,-0.75}{A}\person{0.45,-1.15}{B}
+        \draw[say, blue!70!black] (-0.6,-0.75)
+          .. controls (-2.1,-0.6) and (-2.1,1.35) .. (-0.35,1.5);
+        \draw[say, blue!70!black] (0.35,1.5)
+          .. controls (2.1,1.35) and (2.1,-0.6) .. (0.75,-0.9);}
+      \subcaption{Bob stands at the fork.
+        Alice goes in to the left and comes out from the right.}
+      \label{fig:round}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.47\linewidth}
+      \centering
+      \cave{\person{-1.35,1.1}{A}\person{0,-1.75}{B}}
+      \subcaption{Bob waits outside until Alice stands at the door.
+        Then he goes to the fork and calls out from which side she shall
+        come.}
+      \label{fig:call}
+    \end{minipage}
+    \caption{Two ways for Alice (A) to convince Bob (B).}
+    \label{fig:ways}
+  \end{figure}
+\end{frame}
+
+In the first way, Bob sees at once that she got through the door.
+In the second he doesn't, so they do it twenty times.
+So why would anybody choose the second way?
+
+\begin{frame}
+  \begin{exercise}[Bob has a camera]\label{ex:film}
+    Bob films what he sees, the whole time.
+    Afterwards he shows the film to Carol, who wasn't there and who doesn't
+    trust Bob.
+    What does Carol believe, if Bob and Alice did it
+    \begin{enumerate}
+      \item the first way?
+      \item the second way, twenty times?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+After the first way, Carol is convinced too.
+The film shows somebody walking through a locked door.
+Alice wanted to convince Bob, and now Bob can convince anybody.
+
+After the second way, Carol has reason to doubt.
+Bob could have agreed with a friend beforehand on what he would call out.
+Then the friend goes in on the right side each time, and the film looks the
+same, but the friend doesn't know the word.
+He could also have filmed until it had gone well twenty times, and cut away
+the rest.
+
+So the film says nothing to Carol, but Bob is convinced.
+He knows something that Carol doesn't: that he chose the sides himself, by
+tossing a coin, and that nobody knew them beforehand.
+
+A cave with a secret word, and a film that convinces nobody else, are from a
+paper of 1989 by Jean-Jacques Quisquater, Louis Guillou and
+others.\autocite{Quisquater1990}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: each property is about another cheater.
+
+  \Cref{ex:cheatcave} is for the reader of the notes.
+  In the room, go through \cref{tab:cheatcave}.
+
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:cheatcave,tab:cheatcave}.
+  \textbf{What varies}: who deviates from what was agreed.
+  \textbf{What stays invariant}: the cave, the second way, and what each of
+  them wants.
+
+  The three names come last, in the definition.
+  Refer back to \enquote{who cheats?} each time one of them is used.
+}%
+We stay with the second way and ask who could cheat.
+
+\begin{exercise}[Who could cheat?]\label{ex:cheatcave}
+  Alice and Bob agree to do it the second way, twenty times.
+  What happens, and what should happen, if
+  \begin{enumerate}
+    \item both do as they agreed?
+    \item it isn't Alice but Mallory who goes in, and she doesn't know the
+      word?
+    \item Bob would like to find out the word?
+  \end{enumerate}
+\end{exercise}
+
+\Cref{tab:cheatcave} has the three cases beside each other.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{R{0.2\linewidth}R{0.42\linewidth}l}
+      \toprule
+      Who cheats & What should happen & Protects \\
+      \midrule
+      nobody & Alice always comes from the right side, and Bob is
+        convinced & Alice \\
+      \addlinespace
+      the one who goes in & comes from the wrong side sooner or later, and
+        Bob isn't convinced & Bob \\
+      \addlinespace
+      Bob & gets nothing that he couldn't have made without Alice & Alice \\
+      \bottomrule
+    \end{tabular}
+    \caption{The cave where Bob calls out the side, with nobody or with one
+      of them cheating.}
+    \label{tab:cheatcave}
+  \end{table}
+\end{frame}
+
+Mallory may be lucky and stand on the right side already.
+That happens every other time.
+Twenty times in a row happens once in $2^{20}$ attempts, which is about a
+million.
+
+And Bob could have made a film like his without ever meeting Alice.
+So he can't have learned anything about the word from making it with her.
+
+These are the three things that we want, and they have names.
+Alice is the \emph{prover} and Bob is the \emph{verifier}.
+
+\begin{frame}
+  \begin{definition}[Zero-knowledge proof]\label{def:zkp}
+    A protocol where a prover (Alice) convinces a verifier (Bob) of a claim
+    is a zero-knowledge proof if it is
+    \begin{description}
+      \item[complete] An honest prover with a true claim convinces an honest
+        verifier.
+      \item[sound] A prover whose claim is false convinces the verifier only
+        with a very small probability.
+      \item[zero-knowledge] The verifier learns nothing except that the claim
+        is true.\autocite[Section 1]{Bernhard2012}
+    \end{description}
+  \end{definition}
+\end{frame}
+
+\enquote{Proof} means something else here than in mathematics.
+There is a small probability that Bob is wrong, and he chooses how small by
+choosing how many times to repeat.
+In our cave the claim is \enquote{I know the word}.
+Such a proof is called a \emph{proof of knowledge}.
+
+The definition is in words that can be read in more than one way.
+What does \enquote{learns nothing} mean?
+How small is \enquote{very small}, and for which provers?
+We make them exact when we have a protocol to try them on, in
+\cref{def:game,def:zk,def:special}.
+
+
+\section{A secret number}
+\label{sec:number}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOSchnorr}.
+
+  \textbf{Try first}: \cref{ex:mask} is the protocol without Bob's question.
+  The students can find out themselves why something is missing, if they get
+  to play Mallory.
+  Give them the time.
+
+  The three words commitment, challenge and response wait until
+  \cref{def:schnorr}.
+  Until then they are the first number, the question and the answer.
+}%
+Now we do the same thing with numbers.
+Take the group from the lecture \emph{Asymmetric cryptography}: a prime $p$,
+and a number $g$ whose powers modulo $p$ take $q$ different values, where $q$
+is a prime too.
+The notes of that lecture have a section on calculating with such powers.
+Alice has a private key $x$, a random number below $q$, and everybody knows
+her public key
+\[ y = g^x \bmod p. \]
+The private key is her secret word.
+We call the set of all $q$ powers of $g$ the group $G$.
+We assume that discrete logarithms are \emph{hard} in $G$: every efficient
+program finds $x$ from $y$ with only a negligible probability, one so small
+that it doesn't matter in practice.
+Not everything in the lecture needs this assumption, so we say when we use it.
+
+Now Alice wants to convince Bob that she knows $x$.
+She could send him $x$, and he would compute $g^x$ and compare.
+But then he knows it too.
+Here is another proposal.
+
+\begin{frame}
+  \begin{exercise}[Two numbers]\label{ex:mask}
+    Alice has a private key $x$, and everybody knows $y = g^x \bmod p$.
+    The powers of $g$ take $q$ different values, and $q$ is a prime.
+
+    It is proposed that she draws a random number $r$ below $q$, and
+    sends Bob two numbers, first $t = g^r \bmod p$ and then
+    $s = r + x \bmod q$.
+    \begin{enumerate}
+      \item Bob knows $y$, $t$ and $s$.
+        What can he check?
+      \item What does he learn about $x$?
+      \item Mallory knows $y$ but not $x$.
+        Can she send two numbers that pass the same check?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Bob can check that $g^s = t \cdot y$, since
+$g^{r+x} = g^r \cdot g^x$.
+(We leave out \enquote{$\bmod\ p$} when we write powers of $g$.)
+
+He doesn't get $x$ from $s$.
+For every $x$ there is an $r$ that gives the same $s$, so $s$ alone fits all
+private keys.
+And $t$ gives him $r$ only if he can compute a discrete logarithm, and then he
+could have computed $x$ from $y$ at once.
+
+But Mallory can do it.
+She takes any number as $s$, and computes $t = g^s \cdot y^{-1}$.
+Then $t \cdot y = g^s$, and Bob's check passes.
+The proposal hides $x$, but it doesn't show that anybody knows it.
+She has begun with the answer and computed the first number from it.
+
+It is like the cave without Bob's call.
+If she knows from which side to come, she goes in on that side.
+So Bob needs something to ask, and he must ask it when Alice has already sent
+her first number, as in \cref{fig:schnorr}.
+
+\begin{frame}
+  \begin{figure}[htbp]
+    \threemessages{$t$}{$c$}{$s$}%
+      {draws $r$\\ $t = g^r$}{$s = r + c x \bmod q$}%
+      {draws $c$}{checks that\\ $g^s = t \cdot y^c$}
+    \caption{Alice shows that she knows the $x$ in $y = g^x$.
+      Bob's question $c$ is a random number below $q$.}
+    \label{fig:schnorr}
+  \end{figure}
+\end{frame}
+
+The check works for an honest Alice, since
+\[ g^s = g^{r + c x} = g^r \cdot (g^x)^c = t \cdot y^c. \]
+This holds for every $x$, $r$ and $c$.
+So the protocol is complete in the exact sense: an honest prover with the
+right $x$ is accepted with probability 1.
+
+One thing is easy to forget.
+Bob should check that $y$ is a power of $g$, for otherwise there is no $x$ to
+know.
+He can: the powers of $g$ are the numbers $v$ with $v^q = 1$, since $p$ is a
+prime and there are exactly $q$ of each.
+He does it once, when he gets $y$.
+We come back to what happens when somebody forgets it, in
+\cref{ex:outside}.
+In the lecture \emph{Asymmetric cryptography} a public key is called $h$.
+Here $h$ is kept for commitments.
+
+Let us do it with small numbers.
+We use the same group as in the lecture \emph{Applied hash functions}, with
+$p = 2039$, $q = 1019$ and $g = 4$.
+These functions are all we need for the rest of the lecture:
+
+<<[[schnorr.py]]>>=
+import random
+
+P, Q, G = 2039, 1019, 4
+
+
+def first(base=G):
+    """Return a random number r, and `base` to the power r."""
+    r = random.randrange(Q)
+    return r, pow(base, r, P)
+
+
+def answer(r, c, x):
+    """Return the answer to the question `c`."""
+    return (r + c * x) % Q
+
+
+def accepts(y, t, c, s, base=G):
+    """Return True if the answer `s` fits `y`, `t` and `c`."""
+    if not (0 <= c < Q and 0 <= s < Q):
+        return False
+    return pow(base, s, P) == t * pow(y, c, P) % P
+
+
+def in_group(v):
+    """Return True if `v` is a power of G."""
+    return 0 < v < P and pow(v, Q, P) == 1
+@
+
+The function [[accepts]] also refuses a $c$ or an $s$ that isn't below $q$.
+\Cref{ex:copy} shows why.
+The programs draw their numbers with [[random]] and from a fixed start, so
+that they print the same thing each time.
+That is only for a lecture: whoever knows the start knows all the numbers.
+For real secrets, use the module [[secrets]].
+
+In this round the random numbers are chosen by us, so that you can check
+them with a calculator:
+
+<<[[round.py]]>>=
+from schnorr import G, P, accepts, answer
+
+x = 345
+y = pow(G, x, P)
+print("Alice's public key y:", y)
+r = 123
+t = pow(G, r, P)
+print("Alice sends t:       ", t)
+c = 67
+print("Bob asks c:          ", c)
+s = answer(r, c, x)
+print("Alice answers s:     ", s)
+print("Bob computes", pow(G, s, P), "and", t * pow(y, c, P) % P)
+print("Bob accepts:         ", accepts(y, t, c, s))
+@
+
+\begin{frame}[fragile]
+  \begin{example}[One round]\label{ex:round-run}
+    Alice's private key is 345 and her random number is 123:
+    \runpython[showcommand, chdir]{examples/round.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{definition}[Schnorr's protocol]\label{def:schnorr}
+    The prover knows $x$, and the verifier knows $y = g^x$ and has checked
+    that $y^q = 1$.
+    \begin{description}
+      \item[Commitment] The prover draws a random $r$ below $q$ and sends
+        $t = g^r$.
+      \item[Challenge] The verifier sends a random number $c$ below $q$.
+      \item[Response] The prover sends $s = r + c x \bmod q$.
+    \end{description}
+    The verifier accepts if $g^s = t \cdot y^c$.
+    It is complete: $g^{r + c x} = g^r \cdot (g^x)^c$, so an honest prover is
+    always accepted.\autocite[Section 19.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+The protocol is named after Claus Schnorr, who made it so that a smart card
+could show who it belongs to.\autocite{Schnorr1991}
+Many protocols have the same three steps with other calculations, and the
+textbook calls them \emph{Sigma protocols}.\autocite[Section
+19.4]{BonehShoup2023}
+
+In real use the numbers are as large as in the lecture \emph{Asymmetric
+cryptography}, with a $q$ of at least 256 bits.
+Then nobody can try every $x$, which anybody can in our group.
+
+\subsection<article>{Another way to commit?}
+\label{sec:othercommit}
+
+\leavevmode\ltnote{%
+  For the notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:othercommit}.
+  \textbf{What varies}: how Alice commits to $r$.
+  \textbf{What stays invariant}: the question, the answer, and Bob's check.
+
+  Both commitments bind, so that isn't what decides.
+  The first number is chosen for the sake of the check.
+}%
+The number $t$ is a commitment to $r$.
+When Alice has sent it she can't change her mind about $r$.
+She is bound from that moment, before Bob has checked anything.
+The powers $g^0, g^1, \dots, g^{q-1}$ are all different, so there is only one
+$r$ below $q$ that gives this $t$.
+That has nothing to do with what is hard to compute.
+Bob, on the other hand, can't compute $r$ from $t$, and that does rest on
+discrete logarithms being hard.
+
+The lecture \emph{Applied hash functions} has other commitments.
+
+\begin{exercise}[Another commitment]\label{ex:othercommit}
+  Alice draws $r$ and $u$, and sends Pedersen's commitment $g^r h^u$ instead
+  of $g^r$, where nobody knows the logarithm of $h$.
+  Then she gets the question $c$ and answers $s = r + c x \bmod q$, as
+  before.
+  \begin{enumerate}
+    \item Can she change her mind about $r$?
+    \item What does Bob's check give?
+    \item What more would she have to send, and is it safe?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:othercommit}]
+  She can't, as long as she can't compute the logarithm of $h$.
+  Pedersen's commitment is binding.
+
+  The check fails also when she is honest.
+  Bob has $g^r h^u$ in the place of $t$, and gets
+  $g^r h^u \cdot y^c = g^s h^u$, not $g^s$.
+
+  She can send $u$ with her answer.
+  Then Bob checks that $g^s h^u = g^r h^u \cdot y^c$.
+  It is safe: from $u$ he can compute $g^r$, which he gets in the usual
+  protocol anyway.
+\end{solution}
+
+So a first number has two jobs.
+It binds Alice to $r$, and it lets Bob calculate with $r$ in the exponent
+without knowing it.
+The number $g^r$ does both, and nothing more is needed.
+
+A digest does only the first.
+If Alice sends $H(r)$ she is bound, since nobody finds another number with the
+same digest, and real values of $r$ have hundreds of bits, so Bob can't guess
+it.
+In the lecture \emph{Applied hash functions} we committed to a message $m$ with
+$H(r \,\|\, m)$, where the random $r$ was there because $m$ could be guessed.
+Here $r$ is random already.
+But Bob can't multiply with a digest, and he can't compute $g^r$ from it.
+Nor can Alice open the commitment for him: whoever knows both $r$ and $s$ can
+compute $x = (s - r) / c \bmod q$.
+
+She can send $H(g^r)$, though, the digest of the group element.
+Bob computes $g^s \cdot y^{-c}$, which is $g^r$ if she has answered right,
+and compares the digests.
+Schnorr describes this to make the first message
+shorter.\autocite{Schnorr1991}
+
+Somebody might want to encrypt $t$ on its way to Bob.
+It isn't needed: Bob, and anybody who listens, may see it.
+
+
+\section{Bob's question}
+\label{sec:question}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOSchnorr}.
+
+  \textbf{Critical aspect}: what stops the cheating prover is that the first
+  number is fixed before the question is known.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:guess,ex:guess-run}.
+  \textbf{What varies}: how many questions Bob chooses between.
+  \textbf{What stays invariant}: Mallory, her preparation, and Bob's check.
+}%
+Mallory got through when there was no question.
+What can she do now?
+
+\begin{frame}
+  \begin{exercise}[Mallory prepares]\label{ex:guess}
+    Mallory knows $y$ but not $x$, and wants Bob to accept her as Alice.
+    She has to send $t$ before Bob asks, and he checks that
+    $g^s = t \cdot y^c$.
+    What is the best she can do, if Bob
+    \begin{enumerate}
+      \item asks $c = 67$ each time?
+      \item tosses a coin and asks 0 or 1?
+      \item draws $c$ among all the numbers below $q$?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+She can do what she did before, for one question at a time.
+She guesses $c$, takes any $s$, and computes the $t$ that fits:
+\[ t = g^s \cdot y^{-c}. \]
+Then $t \cdot y^c = g^s$, and Bob accepts if he asks what she guessed:
+
+<<[[schnorr.py]]>>=
+
+
+def alone(y, c, base=G):
+    """Return t and s that fit `y` and `c`, without the secret."""
+    s = random.randrange(Q)
+    return pow(base, s, P) * pow(y, -c, P) % P, s
+@
+
+We let her try ten thousand times with each of Bob's ways to ask:
+
+<<[[guess.py]]>>=
+import random
+
+from schnorr import G, P, accepts, alone
+
+random.seed(25)
+y = pow(G, 345, P)
+
+
+def cheat(questions, rounds=10_000):
+    """Return in how many rounds Bob accepts Mallory."""
+    accepted = 0
+    for _ in range(rounds):
+        guess = random.choice(questions)
+        t, s = alone(y, guess)
+        c = random.choice(questions)
+        accepted += accepts(y, t, c, s)
+    return accepted
+
+
+print("Always the question 67:", cheat([67]))
+print("One of 2 questions:    ", cheat(range(2)))
+print("One of 10 questions:   ", cheat(range(10)))
+print("One of 1019 questions: ", cheat(range(1019)))
+@
+
+\begin{frame}[fragile]
+  \begin{example}[How often Bob is fooled]\label{ex:guess-run}
+    Out of 10\,000 rounds, Bob accepts Mallory in
+    \runpython[showcommand, chdir]{examples/guess.py}
+  \end{example}
+\end{frame}
+
+Nothing has changed but the number of questions, and that Mallory can't know
+which one comes.
+With two questions we are back in the cave, and Bob needs many rounds.
+
+\begin{frame}
+  \begin{definition}[Soundness error]\label{def:error}
+    The \emph{soundness error} of a protocol is the highest probability with
+    which an honest verifier accepts a false
+    claim.\autocite[Definition 3.1]{Thaler2022}
+  \end{definition}
+  \begin{remark}[Mallory guesses the question]
+    With $N$ equally likely questions she is accepted with the probability
+    $1/N$.
+    With $n$ rounds, and a new random question in each, she has to be right
+    every time: $1/N^n$.
+    \begin{itemize}
+      \item 2 questions and 20 rounds: $2^{-20}$.
+      \item $2^{128}$ questions and one round: $2^{-128}$.
+    \end{itemize}
+  \end{remark}
+\end{frame}
+
+Repeating helps since each question is new.
+What Mallory learned in the last round tells her nothing about the next
+question.
+\only<article>{\Cref{ex:repeat} has the proof.}
+In our small group, one round is about as good as ten in the cave, since
+$2^{10} = 1024$.
+With a $q$ of 256 bits, one round is enough: nobody guesses the question.
+
+So Bob must take care of two things.
+He asks only when he has got $t$, and nobody can predict what he will ask.
+If Mallory knows the question in advance, the mathematics doesn't help him.
+
+\leavevmode\ltnote{%
+  The game is the exact form of \enquote{who could cheat}.
+  From here to the break the lecture is one proof: what the transcripts are
+  worth (\cref{thm:hvzk}), and what a right answer requires
+  (\cref{thm:impersonation}).
+  Say so, and write the two parts on the board.
+  The words efficient, negligible and reduction are from the lecture
+  \emph{Asymmetric cryptography}.
+}%
+Is there a better way for Mallory than to guess?
+She may have listened to Alice many times before.
+That one program fails says nothing about all the others, so we have to say
+exactly what she may do.
+A \emph{transcript} is what somebody who listens can write down from one
+round: $t$, $c$ and $s$.
+
+\begin{frame}
+  \begin{definition}[Impersonation]\label{def:game}
+    An adversary plays this game against a challenger, who runs it.
+    \begin{enumerate}
+      \item The challenger draws $x$ at random and gives the adversary
+        $y = g^x$.
+      \item The adversary asks for \emph{transcripts} $(t, c, s)$, as many as
+        it likes, of rounds where both parties follow the protocol.
+      \item The adversary sends a number $t$ in $G$, gets a random $c$, and
+        sends $s$.
+    \end{enumerate}
+    It wins if $g^s = t \cdot y^c$.
+    Its \emph{advantage} is the probability that it wins.
+    The protocol is \emph{secure} in this game if every efficient adversary
+    has a \emph{negligible} advantage, one so small that it doesn't matter in
+    practice.\autocite[Sections 18.3 and 18.5]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+Exactly, an advantage is negligible if it is below $1/n^d$ for every $d$, once
+the length $n$ of $q$ is large enough.\autocite[Section 2.3.1]{BonehShoup2023}
+For a $q$ of a fixed length that says nothing, so there we have to look at the
+number itself, as in \cref{ex:loose}.
+
+Mallory, who guesses the question, has the advantage $1/q$.
+We shall see that no efficient adversary does noticeably better, if discrete
+logarithms are hard.
+First we ask what the transcripts in step~2 are worth, and then what it takes
+to give the answer in step~3.
+
+
+\section{What Bob takes home}
+\label{sec:home}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOProperties}.
+
+  \textbf{Critical aspect}: nothing leaks, since Bob could have made the same
+  numbers alone.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:whichlist}.
+  \textbf{What varies}: whether Alice took part.
+  \textbf{What stays invariant}: the public key, the check, and what the
+  numbers look like.
+
+  Let the students look for a difference for a minute, and vote.
+  That they can't find one is the point, so don't hurry to the answer.
+  Then ask how somebody without the secret could make the other list; they
+  have just seen Mallory do it.
+}%
+Alice and Bob have done five rounds.
+Bob goes home with fifteen numbers in his notebook: the transcripts of the
+five rounds.
+What are they worth to somebody who wants to know Alice's secret?
+
+\begin{frame}[fragile]
+  \begin{exercise}[Two lists]\label{ex:whichlist}
+    One of the lists is from five rounds with Alice, whose public key is 921.
+    Bob has made the other at home, without her.
+    Every line passes his check, $g^s = t \cdot y^c$.
+    Which list is which?
+    \runpython[showcommand, chdir]{examples/home.py}
+  \end{exercise}
+\end{frame}
+
+List~B is the one with Alice.
+If you guessed, you had one chance in two, and there is no way to do better.
+
+Bob made list~A in the same way as Mallory prepared herself, only that he
+doesn't have to guess.
+He draws $c$ and $s$ first, and computes the $t$ that fits last:
+
+<<[[home.py]]>>=
+import random
+
+from schnorr import G, P, Q, accepts, alone, answer, first
+
+random.seed(13)
+x = 345
+y = pow(G, x, P)
+
+
+def with_alice():
+    """Return t, c and s when both follow the protocol."""
+    r, t = first()
+    c = random.randrange(Q)
+    return t, c, answer(r, c, x)
+
+
+def without_alice():
+    """Return t, c and s that Bob makes on his own."""
+    c = random.randrange(Q)
+    t, s = alone(y, c)
+    return t, c, s
+
+
+for name, make in (("A", without_alice), ("B", with_alice)):
+    print(f"List {name}:   t     c     s   accepted")
+    for _ in range(5):
+        t, c, s = make()
+        print(f"       {t:5} {c:5} {s:5}   {accepts(y, t, c, s)}")
+@
+
+Mallory can't use Bob's trick when she talks to him.
+She has to send $t$ first.
+Bob, alone at his desk, may take the numbers in any order.
+The transcript doesn't show in which order the numbers were made.
+Only the one who took part, and who drew $c$ after getting $t$, knows that.
+That is why Bob is convinced, and why his notebook convinces nobody else.
+It is his film of the cave.
+
+\leavevmode\ltnote{%
+  The first of the two proofs.
+  Let the students find the step \enquote{when $r$ runs through all values
+  once, so does $s$}; it is the argument for the one-time pad, with addition
+  modulo $q$ instead of \(\oplus\).
+}%
+\enquote{Looks right} isn't enough.
+Perhaps some transcripts are more common with Alice than without, and somebody
+with a long list could notice it.
+
+\begin{frame}
+  \begin{theorem}[With and without Alice]\label{thm:hvzk}
+    Draw $c$ and $s$ at random below $q$, and compute $t = g^s \cdot y^{-c}$.
+    The transcript $(t, c, s)$ then has exactly the same distribution as one
+    from Alice and an honest Bob.\autocite[Theorem 19.4]{BonehShoup2023}
+  \end{theorem}
+  \begin{proof}
+    In both cases $g^s = t \cdot y^c$, so $c$ and $s$ decide $t$.
+    It is enough to look at the pair $(c, s)$.
+    \begin{description}
+      \item[Without Alice] Each of the $q^2$ pairs has the probability
+        $1/q^2$.
+      \item[With Alice] The pairs $(r, c)$ have the probability $1/q^2$ each.
+        Take any $c$.
+        When $r$ runs through $0, \dots, q-1$, then $s = r + c x \bmod q$
+        takes each value exactly once.
+        So each pair $(c, s)$ also has the probability $1/q^2$.
+    \end{description}
+  \end{proof}
+\end{frame}
+
+So each transcript is equally likely with Alice as without her.
+The theorem is a promise about the protocol: it says what nobody can do.
+All the theorems in this lecture are promises of that kind, and the attacks
+are shown with programs instead.
+The proof uses no assumption about what is hard to compute.
+It holds for every group with $q$ elements, and against everybody who looks
+at the transcripts, whatever computer they have.
+It does use that $r$ is random, that it isn't used again, and that $c$ is
+drawn without looking at $t$.
+
+Our group is so small that a program can go through all the transcripts, and
+\cref{sec:check-hvzk} does.
+
+\subsection<article>{What it means to learn nothing}
+
+A program that makes transcripts without the secret is called a
+\emph{simulator}.
+It is how one shows that a protocol leaks nothing.
+
+\begin{frame}
+  \begin{definition}[Zero knowledge]\label{def:zk}
+    A protocol is \emph{honest-verifier zero-knowledge} if there is a
+    \emph{simulator}: an efficient program that gets the public values but
+    not the secret, and whose output has the same distribution as the
+    transcripts of a prover and a verifier who both follow the
+    protocol.\autocite[Section 19.1.1]{BonehShoup2023}
+
+    It is \emph{zero-knowledge} if there is a simulator for every efficient
+    verifier, also for those who choose their messages in another
+    way.\autocite[Section 11.1]{Thaler2022}
+  \end{definition}
+\end{frame}
+
+In the second part it is enough that no efficient program can tell the two
+distributions apart.
+
+Think about what the definition means.
+Whatever Bob can compute from his transcripts, he could have computed from
+transcripts that he made himself.
+Those he makes from $y$, which he already had.
+So the real ones teach him nothing about $x$ that $y$ didn't.
+The same holds for Eve, who has listened to the whole conversation.
+
+Bob does learn one thing, and only because he took part: that Alice knows
+$x$.
+An RFC that describes Schnorr's protocol for use on the internet says
+that the prover leaks \textcquote[Section 6]{RFC8235}{no more than one bit of
+information to the honest verifier: whether the prover knows the discrete
+logarithm}.
+
+\Cref{thm:hvzk} says that Schnorr's protocol is honest-verifier
+zero-knowledge.
+Our simulator draws $c$ at random, so it shows what happens when Bob does so
+too.
+In \cref{sec:nobob} he doesn't.
+
+Now we can answer the first question about the game in \cref{def:game}.
+The transcripts in step~2 are worth nothing.
+An adversary who uses them could run the simulator instead, and would see
+exactly the same distribution, so its advantage would be the same without
+step~2.\autocite[Theorem 19.3]{BonehShoup2023}
+
+
+\section{The same random number twice}
+\label{sec:twice}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOSchnorr}.
+
+  \textbf{Critical aspect}: two answers with the same random number give the
+  secret, and the same computation is what \enquote{knows} means.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:twice}.
+  \textbf{What varies}: how many questions are answered with the same $r$.
+  \textbf{What stays invariant}: Alice, her key, and Eve who only listens.
+
+  Let the students set up the two equations themselves.
+  It is the same step as when two messages are encrypted with the same key
+  stream, from the lecture \emph{Ciphers}.
+}%
+Alice's phone has a fault: when it restarts, it draws the same
+\enquote{random} number as last time.
+She shows Bob that she knows $x$, the phone restarts, and she does it again.
+
+\begin{frame}
+  \begin{exercise}[A phone that restarts]\label{ex:twice}
+    Alice shows Bob that she knows $x$.
+    Her phone restarts, and she does it again.
+    But the phone draws the same \enquote{random} $r$ as before.
+
+    Eve has listened to both rounds.
+    How does she notice?
+    What can she compute from
+    \[ s_1 = r + c_1 x \bmod q
+      \qquad\text{and}\qquad
+      s_2 = r + c_2 x \bmod q\,? \]
+  \end{exercise}
+\end{frame}
+
+She sees the same $t$ twice.
+When she subtracts one answer from the other, $r$ disappears:
+$s_1 - s_2 = (c_1 - c_2)\, x \bmod q$.
+She knows everything in it but $x$, and divides:
+
+\begin{frame}[fragile]
+  \begin{example}[Eve subtracts]\label{ex:twice-run}
+    First the same $r$ in both rounds, and then a new one in the second:
+    \runpython[showcommand, chdir]{examples/twice.py}
+  \end{example}
+\end{frame}
+
+The program is in \cref{sec:attack-twice}.
+It took no logarithm, only a subtraction and a division modulo $q$.
+It works in a group of any size.
+A random number that hides one answer doesn't hide two.
+What was missing is the assumption in \cref{thm:hvzk} that $r$ is new and
+random in each round.
+With a new $r$, the same subtraction leaves $r_1 - r_2$, and gives Eve
+nothing.
+
+This has happened.
+Signatures of a related kind need a fresh random number for each signature,
+and in the game console PlayStation~3 it
+\textcquote[Section 19.3]{BonehShoup2023}{was the same for all issued
+signatures}, so that the secret key could be computed.
+
+Now back to Mallory.
+She sends Bob a number $t$.
+If she could answer two different questions about that $t$, she could compute
+$x$, just as Eve did.
+
+\leavevmode\ltnote{%
+  The second proof, a reduction like the one for ElGamal in the lecture
+  \emph{Asymmetric cryptography}.
+  What is new is that the adversary is run twice from the same point.
+  Ask before you show it: you have Mallory as a program on your computer.
+  How do you get two answers to the same $t$ from her?
+
+  On the slide the last step is only stated.
+  Say that the notes have it, in \cref{sec:rewind}.
+}%
+This is the key to our question about the game.
+Suppose that Mallory is a program, and that you have it on your computer.
+You can stop it when it has sent $t$, save its state, and give it one question
+and then another.
+
+\begin{frame}
+  \begin{theorem}[Impersonation and logarithms]\label{thm:impersonation}
+    For every adversary with the advantage $\varepsilon$ in the game there
+    is a program that computes discrete logarithms in $G$, in about twice the
+    time, with a probability of at least
+    $\varepsilon^2 - \varepsilon / q$.\autocite[Theorems 19.1 and
+    19.3]{BonehShoup2023}
+  \end{theorem}
+\end{frame}
+
+\begin{frame}
+  \begin{proof}
+    The program gets $y$ and shall find its logarithm.
+    \begin{enumerate}
+      \item It gives $y$ to the adversary, and makes the transcripts that
+        the adversary asks for with the simulator.
+      \item When the adversary sends $t$, it saves the adversary's state.
+        It sends a random $c$ and gets $s$.
+      \item It goes back to the saved state, sends a new random $c'$, and
+        gets $s'$.
+      \item If both answers are right and $c \neq c'$, the logarithm is
+        $x = (s - s') / (c - c') \bmod q$.
+    \end{enumerate}
+    Both are right, with $c \neq c'$, with a probability of at least
+    $\varepsilon^2 - \varepsilon / q$.
+  \end{proof}
+\end{frame}
+
+Read it backwards.
+If discrete logarithms are hard, the probability
+$\varepsilon^2 - \varepsilon / q$ is negligible for every efficient adversary.
+When $1/q$ is negligible too, so is $\varepsilon$, since $\varepsilon^2$ is at
+most that probability plus $1/q$.
+So no efficient adversary does noticeably better than to guess, not even one
+with an attack that we haven't thought of.
+\only<article>{\Cref{sec:rewind} goes through the steps.}
+
+The theorem also says what it means that Alice \emph{knows} $x$.
+We can't look into her head, or into her computer.
+But from whoever is accepted often enough, $x$ can be computed.
+
+\begin{frame}
+  \begin{definition}[Special soundness]\label{def:special}
+    A protocol with a commitment, a random challenge and a response has
+    \emph{special soundness} if there is an efficient program, an
+    \emph{extractor}, that for every $y$ in $G$ computes the secret from $y$
+    and two accepted transcripts $(t, c, s)$ and $(t, c', s')$ with
+    $c \neq c'$.\autocite[Section 19.4.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+The computation is called \emph{extraction}, and the program that does it an
+\emph{extractor}.
+To go back to a saved state of the prover is to \emph{rewind} it.
+In other texts the secret that makes the claim true, here $x$, is called a
+\emph{witness}.
+A protocol with special soundness, and with so many challenges that nobody
+guesses one, is a \emph{proof of knowledge}.
+
+\subsection<article>{The proof, step by step}
+\label{sec:rewind}
+
+\leavevmode\ltnote{%
+  For the notes only.
+  The lemma is the only place where probability is needed beyond counting.
+}%
+Look at each step of the proof of \cref{thm:impersonation} once more.
+
+\begin{enumerate}
+  \item The adversary expects $y = g^x$ for a random $x$, and that is what
+    it gets.
+    By \cref{thm:hvzk} the transcripts have the distribution that they have
+    in the game.
+    So the adversary behaves as in the game, and answers right with the
+    probability $\varepsilon$.
+  \item If the adversary uses random numbers, let it draw them all before
+    it sends $t$.
+    They are then a part of its state.
+  \item The new question is drawn in the same way as the first, and
+    independently of it.
+    So the second answer is right equally often as the first.
+    They aren't independent of each other, since $t$ is the same, and that is
+    what the lemma below takes care of.
+  \item Both answers are right, so $g^s = t \cdot y^c$ and
+    $g^{s'} = t \cdot y^{c'}$.
+    Divide the first by the second: $g^{s - s'} = y^{c - c'}$.
+    Since $q$ is a prime and $c \neq c'$, the number $c - c'$ has an
+    inverse modulo $q$.
+    So $y = g^{(s - s')/(c - c')}$.
+    The last step uses that $y$ is a power of $g$, so that $y^q = 1$ and we may
+    calculate modulo $q$ in its exponent.
+    Here the challenger made $y$, so it is.
+\end{enumerate}
+
+\begin{lemma}[Rewinding]\label{lem:rewind}
+  Let the adversary be right with the probability $\varepsilon$.
+  Then it is right on both $c$ and $c'$, and $c \neq c'$, with a probability
+  of at least $\varepsilon^2 - \varepsilon / q$.\autocite[Lemma
+  19.2]{BonehShoup2023}
+\end{lemma}
+
+\begin{proof}
+  Look at the adversary in one saved state.
+  It answers some number $\ell$ of the $q$ questions right.
+  Let $\delta = \ell / q$ be that part.
+  There are $\ell$ choices of $c$ that it answers, and for each of them
+  $\ell - 1$ other choices of $c'$.
+  So from this state both are right, and different, with the probability
+  \[ \frac{\ell (\ell - 1)}{q^2} = \delta^2 - \frac{\delta}{q}. \]
+
+  The part $\delta$ depends on the state, which is random.
+  Its mean is $\varepsilon$.
+  The mean of $(\delta - \varepsilon)^2$ can't be negative, and it is the mean
+  of $\delta^2$ minus $\varepsilon^2$.
+  So the mean of $\delta^2$ is at least $\varepsilon^2$, and the mean of
+  $\delta^2 - \delta/q$ at least $\varepsilon^2 - \varepsilon / q$.
+\end{proof}
+
+\begin{exercise}[How much does the theorem promise?]\label{ex:loose}
+  Suppose that nobody, with the time and the computers they have, finds a
+  logarithm in $G$ with a probability above $2^{-80}$.
+  Let $q$ have 256 bits.
+  \begin{enumerate}
+    \item What does \cref{thm:impersonation} say about the best advantage in
+      the game?
+    \item Does it follow that somebody can have that advantage?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:loose}]
+  If $\varepsilon$ is at least $1/q$, then
+  \[ \left(\varepsilon - \frac{1}{q}\right)^2
+    = \varepsilon^2 - \frac{2 \varepsilon}{q} + \frac{1}{q^2}
+    \leq \varepsilon^2 - \frac{\varepsilon}{q} \leq 2^{-80}. \]
+  So $\varepsilon$ is at most $1/q + 2^{-40}$, for an adversary with half of
+  that time.
+
+  It doesn't follow.
+  The theorem gives a limit from above, and no attack.
+  A proof that loses as much as this is called \emph{loose}.
+  Somebody who wants the proof itself to promise $2^{-80}$ has to take a group
+  where logarithms are found with a probability of at most $2^{-160}$.
+\end{solution}
+
+\subsection<article>{Can Bob extract the secret?}
+
+If the secret can be extracted, how can the protocol leak nothing?
+
+\begin{exercise}[Extraction by Bob]\label{ex:extract}
+  Bob wants Alice's secret.
+  He knows how extraction works.
+  What would he need, and what stops him?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:extract}]
+  He would need Alice's answers to two different questions about the same
+  $t$.
+  From one round he gets one answer.
+  When he starts again, she draws a new $r$ and sends another $t$.
+  He can't wind Alice back to the moment when she had just sent $t$.
+\end{solution}
+
+Extraction is a thought experiment.
+It describes what somebody with full control of the prover could do, as when
+one starts a program again from a saved state.
+In an ordinary conversation, nobody has that control over
+Alice.\autocite[Section 19.1]{BonehShoup2023}
+When her phone restarted with the same random number, it gave Eve just that:
+Alice was wound back.
+So the two properties don't contradict each other, but they do say how
+carefully $r$ must be drawn.
+
+\subsection<article>{To know and to be true}
+\label{sec:knowtrue}
+
+\leavevmode\ltnote{%
+  For the notes only.
+  Relevant learning objective: \cref{ZKLOProperties}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:knowtrue}.
+  \textbf{What varies}: the claim.
+  \textbf{What stays invariant}: the group, and that Alice wants to
+  convince Bob.
+
+  In \cref{ex:repeat}, what varies is whether each question is new.
+}%
+In \cref{def:zkp}, soundness was about false claims.
+
+\begin{exercise}[Two claims]\label{ex:knowtrue}
+  Everybody knows $g$, $h$, and the numbers below, which are all powers of
+  $g$.
+  For each claim, could it be false?
+  \begin{enumerate}
+    \item \enquote{There is an $x$ with $y = g^x$.}
+    \item \enquote{There is one $r$ that gives both $a = g^r$ and
+      $b = h^r$.}
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:knowtrue}]
+  The first is always true, since $y$ is a power of $g$.
+  To convince Bob of it is worth nothing: Mallory could claim it as well as
+  Alice.
+  What is interesting is who \emph{knows} the exponent.
+
+  The second can be false.
+  The number $a$ decides $r$, and then only one $b$ fits.
+  Here Bob may want to know whether it is true, and not care about who
+  knows $r$.
+\end{solution}
+
+So \enquote{a false claim is rejected} would be an empty promise for
+Schnorr's protocol, where no claim of the first kind is false.
+There we ask for the stronger property, that the secret can be extracted.
+It is called \emph{knowledge soundness}, and it includes the weaker one: if
+the secret can be computed, then it exists, and the claim is true.
+
+Special soundness (\cref{def:special}) is a simple way to show it for
+protocols with three steps, and it gives the weaker property
+too.\autocite[Section 20.1]{BonehShoup2023}
+Without probabilities it is easy to see.
+If the claim is false there is no secret, so nobody can compute it, not even
+from two transcripts.
+So for each $t$ there is at most one question with an accepted answer, and a
+prover with a false claim gets through with a probability of at most $1/q$,
+whatever computer they have.
+(This too is for numbers in the group.)
+Now we can say exactly why Bob is helped by asking more than once.
+
+\begin{exercise}[Many rounds]\label{ex:repeat}
+  A protocol has special soundness and $N$ possible questions.
+  The claim is false.
+  \begin{enumerate}
+    \item Bob does $n$ rounds, one after the other, and draws a new random
+      question in each.
+      Show that he accepts all of them with a probability of at most
+      $1/N^n$, also if the prover remembers everything that has happened.
+    \item Bob is lazy.
+      He draws one question at random, and asks it in all $n$ rounds.
+      Which step of your argument fails?
+      What is the probability now?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:repeat}]
+  Look at one round.
+  The prover sends $t$, perhaps with the help of all that has happened
+  before.
+  For that $t$ at most one question has an accepted answer.
+  Bob's question is random and independent of everything before it, so it is
+  that one with a probability of at most $1/N$, whatever happened in the
+  other rounds.
+  The rounds multiply: at most $1/N^n$.
+
+  The lazy Bob's questions aren't independent.
+  After the first round the prover knows the rest of them.
+  If Mallory guesses the first she can prepare for all, so she gets through
+  with a probability of $1/N$, however many rounds he does.
+\end{solution}
+
+
+\section{Without Bob}
+\label{sec:nobob}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOTransfer}.
+
+  \textbf{Critical aspect}: who chooses the question decides who can be
+  convinced.
+
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:nobody,ex:oddquestion,tab:whochooses}.
+  \textbf{What varies}: who chooses $c$.
+  \textbf{What stays invariant}: Alice, her key, and the check.
+
+  In \cref{ex:nobody} many will let Alice draw $c$ at random.
+  Ask how a reader can see that she did.
+
+  \Cref{ex:weak,ex:oddquestion} are plausible mistakes with an attack.
+  In the first, what varies is whether $y$ is hashed, and in the second
+  when $c$ is fixed; the check stays invariant.
+  \Cref{ex:envelope} is for the notes only.
+}%
+So far Bob had to be there.
+Now Alice wants to write down one proof, once, and put it on her web page.
+Anybody should be able to check it, also when she is asleep.
+
+\begin{frame}
+  \begin{exercise}[Nobody asks]\label{ex:nobody}
+    Alice writes $t$, $c$ and $s$ on her web page.
+    The readers check that $g^s = t \cdot y^c$.
+    There is nobody to ask her anything.
+    \begin{enumerate}
+      \item What is it worth if she has chosen $c$ herself?
+      \item How could $c$ be chosen so that the readers don't have to
+        believe her?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+If she may choose $c$ freely, it is worth nothing.
+Mallory can choose too, and she takes $c$ and $s$ first and computes $t$ last.
+The readers can't see in which order the numbers were made.
+
+So $c$ has to be a number that nobody can know before $t$ is fixed.
+A cryptographic hash function gives such a number: a digest, taken as a number
+below $q$.
+Anybody can compute it again and see that it is right.
+Whoever changes what is hashed gets another $c$, and can't predict which.
+But what should be hashed?
+
+\begin{frame}
+  \begin{exercise}[A list of public keys]\label{ex:weak}
+    A programmer writes a service where people publish a public key $y$, with a
+    proof $(t, s)$ that they know its private key.
+    \enquote{The question must depend on $t$, so $c$ is its digest,
+    $c = H(t)$}, says the programmer.
+    Everybody checks that $g^s = t \cdot y^c$.
+
+    Mallory wants to publish some key $y$ with a valid proof, without knowing
+    its private key.
+    Can she?
+  \end{exercise}
+\end{frame}
+
+She can.
+She takes any $t$ in the group and any $s$, and computes $c = H(t)$.
+Last she computes the key that fits:
+\[ y = (g^s \cdot t^{-1})^{1/c}, \]
+where $1/c$ is computed modulo $q$.
+Then $t \cdot y^c = g^s$.
+She knows no exponent for $t$, and none for $y$:
+
+\begin{frame}[fragile]
+  \begin{example}[The key comes last]\label{ex:weak-run}
+    With $c = H(t)$ Mallory computes $y = (g^s \cdot t^{-1})^{1/c}$ last.
+    With $c = H(y, t)$ she can't, since $c$ changes with $y$.
+    \runpython[showcommand, chdir]{examples/weak.py}
+  \end{example}
+\end{frame}
+
+The program is in \cref{sec:attack-weak}.
+It is the same trick as with Bob's question.
+Whatever isn't in the hash can be chosen last.
+
+Where does our argument for soundness fail?
+In \cref{thm:impersonation} the adversary gets $y$ first, and then sends $t$.
+We went back to the moment after $t$, and got two answers about the same $t$
+\emph{and the same} $y$.
+Here $y$ isn't fixed at that moment.
+With another question Mallory computes another $y$, and from two equations
+about two keys nobody gets a logarithm.
+Hash $y$ too, $c = H(y, t)$, and the order is right again: $y$ and $t$ first,
+then $c$.
+So the claim must be hashed, and everything that the proof is about.
+
+This way to replace the verifier by a hash function is named after Amos Fiat
+and Adi Shamir.
+
+\begin{frame}
+  \begin{definition}[Fiat-Shamir]\label{def:fs}
+    The \emph{Fiat-Shamir transform} turns an \emph{interactive} protocol
+    with a random challenge into a \emph{non-interactive} proof, one message.
+    The prover computes the challenge as the digest of the claim and the
+    commitment, and answers it.
+    The proof is the commitment and the response, and anybody can check
+    it.\autocite[Section 20.3]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+A non-interactive zero-knowledge proof is often called a NIZK.
+
+The hash function can take more than $y$ and $t$.
+Let Alice put a message there too.
+This time she doesn't draw $r$, since we saw in \cref{ex:twice} what a random
+generator that repeats itself costs.
+She computes it from her private key and the message:
+
+<<[[sign.py]]>>=
+import hashlib
+
+from schnorr import G, P, Q, accepts, answer
+
+
+def digest(*parts):
+    """Return the digest of all `parts`, as a number."""
+    return int(hashlib.sha256(repr(parts).encode()).hexdigest(), 16)
+
+
+def question(*parts):
+    """Return a number below Q that depends on all `parts`."""
+    return digest(*parts) % Q
+
+
+def prove(x, message):
+    """Return t and s for the secret `x` and the `message`."""
+    y = pow(G, x, P)
+    r = digest("my secret number", x, message) % Q
+    t = pow(G, r, P)
+    return t, answer(r, question(y, t, message), x)
+
+
+def check(y, message, t, s):
+    """Return True if t and s fit `y` and the `message`."""
+    return accepts(y, t, question(y, t, message), s)
+
+
+if __name__ == "__main__":
+    x = 345
+    y = pow(G, x, P)
+    t, s = prove(x, "Dana may borrow my bicycle.")
+    print("t and s:", t, s)
+    for message in (
+        "Dana may borrow my bicycle.",
+        "Dana may keep my bicycle.",
+    ):
+        print(check(y, message, t, s), message)
+@
+
+\begin{frame}[fragile]
+  \begin{example}[A message in the hash]\label{ex:sign-run}
+    Alice computes $c = H(y, t, m)$ with a message $m$.
+    She publishes $m$, $t$ and $s$:
+    \runpython[showcommand, chdir]{examples/sign.py}
+    Only somebody who knows $x$ could make $t$ and $s$: this is a digital
+    signature.
+  \end{example}
+\end{frame}
+
+\begin{exercise}[What have we built?]\label{ex:message}
+  Who can make the $t$ and $s$ in \cref{ex:sign-run}, and who can check them?
+  What is such a thing called?
+\end{exercise}
+
+It is a digital signature.
+Only somebody who knows $x$ can make it, and anybody with the public key can
+check it.
+If the message is changed, the question is another one, and the answer
+doesn't fit.
+
+\begin{frame}
+  \begin{definition}[Schnorr signature]\label{def:schnorr-signature}
+    The signature on $m$ is $t = g^r$ and $s = r + c x \bmod q$, where
+    $c = H(y, t, m)$, and $r$ is a digest of $x$ and $m$, taken below $q$.
+    It is valid if $g^s = t \cdot y^c$.\autocite[Section 19.2, and after
+    Exercise 13.6]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+The textbook hashes only $m$ and $t$, and mentions the variant with the public
+key.
+If the readers have known Alice's public key for years, the shorter variant
+does no harm, since the key is fixed before $t$.
+We always take $y$ along, because of \cref{ex:weak}, and so does
+EdDSA.\autocite[Section 5.1.6]{RFC8032}
+A signature is thus a proof, about a message, that somebody knows the private
+key.
+The scheme EdDSA is a variant of Schnorr's signatures.\autocite[Section
+1]{RFC8032}
+
+The textbook first draws $r$ at random, and then says that it is important in
+practice not to do so, because of faulty random generators.\autocite[Section
+19.2]{BonehShoup2023}
+Is a computed $r$ as good?
+Pretend that the hash function answers each new input with a random number.
+That is the \emph{random oracle model}, and we come back to it in
+\cref{sec:hashneeds}.
+Whoever hasn't asked for the digest of $x$ and $m$ then sees a random $r$, and
+another one for each message.
+Whoever has asked for it already knows $x$.
+The same message always gives the same signature.
+Two messages give the same $t$ only as often as two random numbers would: in
+our group after a few dozen signatures, in a real group practically never.
+The two uses of the hash function are kept apart by what is hashed: the digest
+for $r$ begins with a text, and a question with a number.
+The textbook makes $r$ with a key of its own instead, in its Exercise 13.6.
+That $x$ is enough, in the model, is \cref{thm:nizk}.
+With a real $q$ the digest has to be a good deal longer than $q$, or some $r$
+are more common than others.
+EdDSA takes 512~bits for a $q$ of 253.\autocite[Sections 5.1 and
+5.1.6]{RFC8032}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:short}.
+  \textbf{What varies}: whether Mallory has to ask somebody for the
+  question.
+  \textbf{What stays invariant}: the length of the question, and Mallory's
+  method.
+  What a try costs varies too, as a consequence.
+
+  \Cref{ex:short,ex:rounds} are for the notes, and have slides under
+  \enquote{More attacks}.
+}%
+How long does the question have to be?
+
+\begin{exercise}[Short questions]\label{ex:short}
+  A company makes key cards, and wants to save time by letting $c$ be a
+  random number of only 32~bits.
+  \begin{enumerate}
+    \item The card shows a door that it knows $x$, and the door draws $c$.
+      One try takes a second.
+      Are 32~bits enough?
+    \item The card signs messages instead, and 32~bits of the digest are
+      $c$.
+      Are 32~bits enough?
+  \end{enumerate}
+\end{exercise}
+
+In both cases Mallory guesses $c$, prepares $t$ and $s$ for it, and is right
+once in $2^{32}$ tries.
+At the door each try takes a second, so she needs more than a hundred years
+on average.
+With the hash function she needs nobody.
+She computes digests at home until one of them is the question that she is
+prepared for, and shows only that one.
+
+With really short questions we can do what she does:
+
+\begin{example}[Forged at home]\label{ex:trial-run}
+  Without the secret, Mallory makes 200 signatures of each length:
+  \runpython[showcommand, chdir, timeout=300]{examples/trial.py}
+\end{example}
+
+The program is in \cref{sec:attack-short}.
+So the same number of bits can be enough when somebody asks, and too few when
+a hash function does.
+How long the question has to be depends on how many times the adversary can
+try, and who can stop them.
+What fails isn't the count, $1/2^{32}$ for each try, but the assumption that
+there are few tries.
+
+Now somebody remembers the cave, where many short questions were as good as a
+long one.
+
+\begin{exercise}[Many short rounds]\label{ex:rounds}
+  A protocol has only the questions 0 and 1, and 128 rounds.
+  When Bob asks, a false claim gets through with the probability $2^{-128}$.
+
+  \enquote{Without Bob, each round has its own digest}, somebody proposes.
+  \enquote{In round $i$ the question is one bit of $H(y, i, t_i)$.
+  There are 128 rounds, so it is as good as before.}
+  \begin{enumerate}
+    \item How many digests does Mallory need to compute for a false proof?
+    \item Change one thing in the proposal so that she needs about $2^{128}$.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:rounds}]
+  She takes one round at a time.
+  She guesses the bit, prepares $t_i$, and tries again until the digest agrees
+  with her.
+  That takes two tries on average, and then the round is finished for good.
+  So she needs about $2 \cdot 128 = 256$ digests.
+  It doesn't help to hash the earlier rounds along, since they are finished.
+
+  When Bob asked, a wrong guess in round 100 meant that she had to begin again
+  from round 1.
+  Here nobody makes her do that.
+
+  Send all the $t_i$ first, and take all the questions from one digest,
+  $H(y, t_1, \dots, t_{128})$.
+  Then she has to be right in all rounds at once.
+\end{solution}
+
+\begin{example}[Eight rounds]\label{ex:rounds-run}
+  With eight rounds the difference is already large:
+  \runpython[showcommand, chdir, timeout=300]{examples/rounds.py}
+\end{example}
+
+The program is in \cref{sec:attack-rounds}.
+The same is known for every protocol of this kind that is repeated round after
+round.\autocite[Section 5.3 and Exercise 5.1]{Thaler2022}
+
+Now that we have the hash function, let us look at Bob again.
+
+\begin{frame}
+  \begin{exercise}[A question that looks random]\label{ex:oddquestion}
+    We are back at the protocol where Bob asks.
+    Alice sends $t$, gets $c$ and answers $s$.
+    But Bob doesn't draw $c$ at random.
+    He takes her $t$ and computes
+    \[ c = H(y, t, \text{\enquote{Bob's rent is paid for the whole year.}}) \]
+    Alice answers as usual.
+    What does Bob have when he goes home?
+  \end{exercise}
+\end{frame}
+
+He has Alice's signature on that sentence.
+She has never seen it, and she can't notice anything: to her, $c$ looks like
+any random number.
+Let us check it:
+
+\begin{frame}[fragile]
+  \begin{example}[What Bob has]\label{ex:odd-run}
+    First Bob computes $c$ from $t$, and then he has to choose it before:
+    \runpython[showcommand, chdir]{examples/odd.py}
+  \end{example}
+\end{frame}
+
+This is why it matters that Bob is honest.
+The argument in \cref{sec:home} was that he could have made the same numbers
+alone, by choosing $c$ first.
+Now his $c$ depends on $t$, and that he can't do alone.
+So what we said about Bob's notebook holds when Bob draws his question at
+random.
+That is also what one means when one says that an interactive proof can't be
+transferred to others, and that Alice can deny it afterwards.
+
+If a protocol is zero-knowledge in the second sense of \cref{def:zk}, there is
+a simulator for this Bob too.
+It makes what he shows Carol without Alice, so that alone wouldn't convince
+her.
+Schnorr's protocol isn't of that kind, if nobody can forge signatures made with
+this hash function: the simulator would be the forger.
+The argument is our own, and it has two steps:
+\begin{enumerate}
+  \item Carol's check is an efficient program, and Alice's numbers always pass
+    it.
+    If the simulator's numbers often failed, the check would tell the two
+    apart, and no efficient program can do that.
+  \item The simulator gets $y$ but not $x$.
+    What passes the check is a $t$ and an $s$ where $c$ is the digest of $y$,
+    $t$ and the sentence.
+    That is a signature on the sentence, made without $x$.
+\end{enumerate}
+It doesn't follow that Bob learns $x$.
+
+It is different if the questions come from a public source that Carol trusts,
+and she knows that each $t$ was fixed before its question came.
+Then she is convinced, whatever simulator there is.
+
+Without Bob there is no question that he could choose with care.
+\Cref{thm:nizk} says that nobody then learns anything about $x$ from the
+proofs, in the random oracle model.
+If Alice wants to be able to deny it, Bob has to go on asking, and then he can
+be made to choose before he has seen $t$.
+We don't prove here that this is enough.
+
+\begin{exercise}[Bob chooses first]\label{ex:envelope}
+  Bob puts his question in an envelope, a commitment, before Alice sends $t$.
+  He opens it when he has got $t$, and Alice answers only if it fits.
+  \begin{enumerate}
+    \item What can Bob no longer do?
+    \item What could Mallory do as the prover, if she could look into the
+      envelope?
+    \item The proof of \cref{thm:impersonation} goes back to a saved state and
+      asks a new question.
+      What stops it here?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:envelope}]
+  His question can't depend on $t$, as in the second line of
+  \cref{ex:odd-run}.
+  (The program is in \cref{sec:attack-odd}.)
+  In our small group he could still look for another message that has his $c$
+  as its digest, and would find one after about $q$ tries.
+
+  If Mallory knows $c$ before she sends $t$, she makes the numbers in the
+  other order, as Bob does at home, and is always accepted.
+
+  The envelope was closed before $t$, and it is binding, so whoever goes back
+  can't open it to another question.
+  So the soundness of this version doesn't follow from our proof.
+  It needs care: the envelope has to hide $c$ from Mallory, and the argument
+  has to be made again.
+\end{solution}
+
+Alice should also use one key for signing and another for showing who she is,
+and it must be known which is which, for example from her certificate.
+
+Can a dishonest Bob do more, and learn enough to pass as Alice later?
+\Cref{thm:hvzk} says nothing about him.
+According to the textbook no such attack on Schnorr's protocol is known, but
+neither is a proof that there is none.\autocite[Section
+19.1.1]{BonehShoup2023}
+
+\Cref{tab:whochooses} compares the ways to choose $c$ that we have seen.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{R{0.35\linewidth}lll}
+      \toprule
+      Who chooses $c$ & Bob & Carol, & Can Alice \\
+      & is convinced & afterwards & deny it? \\
+      \midrule
+      Alice & no & no & yes \\
+      \addlinespace
+      Bob, at random & yes & no & yes \\
+      \addlinespace
+      Bob, as a digest of $y$, $t$ and a message & yes & yes & no \\
+      \addlinespace
+      Alice, as a digest of $y$, $t$ and a message & yes & yes & no \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same Alice, the same $x$ and the same check.
+      Carol sees $t$, $c$ and $s$ (and the message) but wasn't there.}
+    \label{tab:whochooses}
+  \end{table}
+\end{frame}
+
+If Bob drew $c$ at random, Alice can say afterwards that Bob made the
+transcript himself, and nobody can tell.
+With the digest she can't, since nobody makes such numbers without $x$.
+That she can't deny it is called \emph{non-repudiation}.
+Neither is better than the other.
+A contract should convince a court, so there the digest is right.
+But somebody who shows who they are at a door may not want to leave a
+document behind that says so.
+
+\subsection<article>{Logging in}
+\label{sec:login}
+
+\leavevmode\ltnote{%
+  For the notes only.
+  Relevant learning objective: \cref{ZKLOTransfer}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:login,tab:login}.
+  \textbf{What varies}: what Alice sends.
+  \textbf{What stays invariant}: Alice, the server, and that she wants to
+  show who she is.
+}%
+Alice wants to log in to her digital postbox.
+There are several ways for her to show that it is she.
+
+\begin{exercise}[Three ways to log in]\label{ex:login}
+  What does the server have afterwards, and what can somebody who controls
+  the server do with it, if Alice
+  \begin{enumerate}
+    \item sends her password, and the server compares its hash with the one
+      that it has stored?
+    \item signs a random number that the server has sent?
+    \item runs Schnorr's protocol with the server?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:login}]
+  See \cref{tab:login}.
+
+  In the first way the server stores only a hash, but it receives the
+  password itself each time.
+  Whoever controls the server can log in as Alice, there and wherever she
+  uses the same password.
+  Nothing about that is zero knowledge.
+
+  In the second, nobody can use the signature to log in again, since the
+  next number is another one.
+  But it is a signature.
+  The server can show it to others as evidence that Alice was there.
+  And if the server chooses the \enquote{random} number with care, Alice may
+  sign something that means something.
+
+  In the third, an honest server has nothing that it couldn't have made
+  itself.
+\end{solution}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{R{0.24\linewidth}R{0.3\linewidth}R{0.3\linewidth}}
+    \toprule
+    Alice & Can the server log in as Alice? & Can it show others that she was
+      there? \\
+    \midrule
+    sends her password & yes & no, it could have written the log itself \\
+    \addlinespace
+    signs a number & no & yes \\
+    \addlinespace
+    runs Schnorr's protocol & no & no, if the question was random \\
+    \bottomrule
+  \end{tabular}
+  \caption{What is left at the server when Alice has logged in.}
+  \label{tab:login}
+\end{table}
+
+Both the second and the third way stop Mallory from logging in as Alice.
+That signatures can't be forged doesn't make them the better choice here.
+The difference is what the server can do with what it gets.
+
+\subsection<article>{What the hash function has to be}
+\label{sec:hashneeds}
+
+\leavevmode\ltnote{%
+  For the notes only.
+
+  \Cref{app:use} has the search behind what we say about attacks.
+  Of the survey from 2023 and the attack from 2025 we have read only the
+  abstracts, and the text says no more than they do.
+}%
+Two things are left to say.
+The first is how common the mistake in \cref{ex:weak} is.
+Bernhard, Pereira and Warinschi call the variant without the claim
+\emph{weak} and the one with it \emph{strong}, and
+show in 2012 how the weak one opened for attacks on
+Helios, a voting system that
+\textcquote[Section 1]{Bernhard2012}{has been used in practice}, for example
+for the election of a university's president.
+With the weak variant, those who run an election could make a single ballot
+that is accepted and holds as many votes as they like.\autocite[Section
+1]{Bernhard2012}
+It is an easy mistake.
+In a survey from 2023, 30 open programs for newer kinds of proofs hashed too
+little.\autocite{Dao2023}
+
+The second thing is what the hash function must be like.
+We argued as if every new $t$ gives a random question.
+A real hash function isn't random: it is a program that everybody has.
+The proofs about Fiat-Shamir are made in the random oracle model, where one
+pretends that the hash function answers each new input with a random
+number.\autocite[Sections 19.2 and 20.3]{BonehShoup2023}
+For signatures the result looks like this, for the variant where $c$ is a
+digest of $m$ and $t$ and takes $N$ different values.
+Let an adversary compute $Q_h$ digests and get signatures on $Q_s$ messages
+that it chooses.
+Let $\varepsilon'$ be the probability to find a discrete logarithm in about
+twice the time.
+Then the probability that it forges a signature on a new message is at
+most\autocite[Section 19.2.2]{BonehShoup2023}
+\[ \frac{Q_s (Q_s + Q_h + 1)}{q} + \frac{Q_h + 1}{N}
+  + (Q_h + 1) \sqrt{\varepsilon'}. \]
+You can recognize the parts.
+The last is what we get from \cref{thm:impersonation}, once for each $t$ that
+the adversary tries.
+The middle one is guessing at home: with questions of 32~bits and $N$ digests,
+the theorem promises nothing, and \cref{ex:trial-run} shows why.
+The first is the risk that a signature happens to use a $t$ that the
+adversary has already hashed.
+
+The proof is valid for the model, and a real hash function isn't the model.
+There are protocols that are sound when somebody asks at random, but where a
+false claim can be proved whatever hash function one takes.
+The first examples of that were made up to show the problem.
+In 2025 it was shown for a widely studied protocol that is also used in
+practice.\autocite{Khovratovich2025}
+For Schnorr's signatures we have found no such attack.
+
+And is it still zero-knowledge?
+With Bob we had to assume that he draws his question at random.
+Without him nobody chooses the question, so one theorem covers all readers.
+In the random oracle model, the simulator may choose the hash function's
+answers.
+
+\begin{theorem}[Without Bob]\label{thm:nizk}
+  In the random oracle model, let the hash function answer each new input with
+  a random number, so that questions and the $r$ of [[prove]] in [[sign.py]]
+  are random below $q$.
+  There is a simulator that gets $y$ but not $x$, and chooses the hash
+  function's answers.
+  Take a program that asks for at most $Q_h$ digests, and for proofs from
+  [[prove]] with messages that it chooses, at most $Q_s$ different ones.
+  It tells the simulator from Alice with an advantage of at most
+  $Q_s (Q_s + Q_h) / q + \varepsilon$, where $\varepsilon$ is the probability
+  that a program about as fast computes $x$ from $y$.\autocite[after Theorem
+  20.3]{BonehShoup2023}
+\end{theorem}
+\begin{proof}
+  The simulator remembers its proof for each message, and gives the same one
+  when the message comes again, as [[prove]] does.
+  For a new message $m$ it draws $c$ and $s$ at random and computes
+  $t = g^s \cdot y^{-c}$.
+  From then on it answers $c$ to whoever asks for $H(y, t, m)$.
+  Every other new input gets a random answer, also those for $r$.
+
+  With Alice, $r$ is a new random number for each new message, as long as
+  nobody has asked for the digest of her $x$ and $m$.
+  Then, by \cref{thm:hvzk}, $t$, $c$ and $s$ have the same distribution as
+  the simulator's.
+  So there are two differences.
+  The first is when $H(y, t, m)$ already had an answer.
+  Since $t$ is random in $G$, that happens with a probability of at most
+  $(Q_s + Q_h) / q$ for each new message.
+  The second is when the program asks for the digest for $r$ with the right
+  $x$.
+  Up to the first difference the program sees the same with Alice as with
+  the simulator, so it asks that as often in both.
+  Run it with the simulator, and look among its questions for an $x'$ with
+  $g^{x'} = y$: that program computes $x$ as often, at most $\varepsilon$.
+\end{proof}
+
+The theorem is a promise about [[prove]].
+\Cref{sec:check-nizk} counts the cases for one proof with a random $r$, in a
+very small group.
+
+With a real hash function nobody chooses the answers, so nobody can do what
+the simulator does.
+That is why the proof still convinces the readers.
+It is less than what Alice had with Bob: everybody who reads her web page gets
+something that they couldn't have made themselves, the proof.
+
+\subsection<article>{Two signatures}
+
+\leavevmode\ltnote{%
+  For the notes only.
+
+  \textbf{Generalization} of \cref{ex:twice}: the calculation is the same,
+  and now nobody asks.
+}%
+Our program computes $r$.
+What if it had drawn a random number for each signature, as in a round with
+Bob?
+
+\begin{exercise}[Two signatures]\label{ex:twosignatures}
+  Alice's phone draws $r$ for its signatures, and still draws the same $r$
+  each time it restarts.
+  She has signed two messages.
+  What can a reader of her web page compute?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:twosignatures}]
+  Her private key.
+  The two signatures have the same $t$, and the messages are different, so
+  the questions are too.
+  The rest is as in \cref{ex:twice-run}.
+  In a proof with Bob there are at least only those who listened.
+  Signatures are there for everybody to read.
+\end{solution}
+
+That is why [[prove]] computes $r$.
+The same message then gives the same $r$, and the same signature, and another
+message gives another $r$.
+EdDSA does the same, with a secret that belongs to the private
+key.\autocite[Sections 1, 5.1.6 and 8.2]{RFC8032}
+
+
+\section{One of several}
+\label{sec:several}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOShow}.
+
+  \textbf{Critical aspect}: one can prove \enquote{one of these} without
+  showing which.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:oneoftwo,ex:several-run}.
+  \textbf{What varies}: which of the two secrets the prover knows.
+  \textbf{What stays invariant}: the two public keys and the check.
+
+  Give a hint if nobody comes further: what could Bob do at home?
+}%
+Alice and Dana sit on the board of a club.
+Everybody knows their public keys, $y_0$ and $y_1$.
+One of them wants to tell a member, Bob, that something is wrong in the
+accounts.
+Bob needs to be sure that it comes from the board.
+
+\begin{frame}
+  \begin{exercise}[Somebody on the board]\label{ex:oneoftwo}
+    Alice and Dana are the board of a club.
+    Everybody knows their public keys, $y_0$ and $y_1$.
+
+    Alice wants to convince Bob that one of the two is talking to him, but
+    not which.
+    She knows her own secret $x_0$ and not Dana's $x_1$.
+    How can she do it with two rounds of Schnorr's protocol, one for each
+    public key?
+  \end{exercise}
+\end{frame}
+
+For her own key she can answer any question.
+For Dana's key she can do what Bob did at home: choose $c_1$ and $s_1$ first,
+and compute the $t_1$ that fits.
+But then she must be able to decide the question for Dana's key herself, and
+Bob mustn't let her decide both.
+
+So Bob asks one question $c$, and Alice may divide it in two parts, as long as
+$c_0 + c_1 = c \bmod q$.
+\Cref{fig:or} has the protocol.
+
+\begin{frame}
+  \begin{figure}[htbp]
+    \threemessages{$t_0, t_1$}{$c$}{$c_0, s_0, c_1, s_1$}%
+      {makes round 1 alone\\ draws $r_0$\\ $t_0 = g^{r_0}$}%
+      {$c_0 = c - c_1$\\ $s_0 = r_0 + c_0 x_0$}%
+      {draws $c$}{checks both rounds\\ and $c_0 + c_1 = c$}
+    \caption{Alice shows that she knows the secret of $y_0$ or of $y_1$.
+      She has $x_0$.
+      All exponents are computed modulo $q$.}
+    \label{fig:or}
+  \end{figure}
+\end{frame}
+
+She has fixed $c_1$ beforehand.
+When Bob's question comes, $c_0 = c - c_1$ is decided, and she couldn't know
+it before.
+So one of the two rounds is real, and she needs one of the secrets for it.
+
+<<[[several.py]]>>=
+import random
+
+from schnorr import G, Q, accepts, alone, answer, first
+
+
+def prove(ys, mine, x, ask, base=G):
+    """Return a proof that the prover knows one of two secrets.
+
+    `x` is the secret of the key `ys[mine]`.  `ask` returns the
+    question when it gets the two first numbers.
+    """
+    other = 1 - mine
+    c, t, s = [0, 0], [0, 0], [0, 0]
+    c[other] = random.randrange(Q)
+    t[other], s[other] = alone(ys[other], c[other], base)
+    r, t[mine] = first(base)
+    c[mine] = (ask(*t) - c[other]) % Q
+    s[mine] = answer(r, c[mine], x)
+    return t, c, s
+
+
+def accepts_one(ys, asked, proof, base=G):
+    """Return True if both rounds fit and the questions add up."""
+    t, c, s = proof
+    return sum(c) % Q == asked and all(
+        accepts(ys[i], t[i], c[i], s[i], base) for i in (0, 1)
+    )
+@
+
+\begin{frame}[fragile]
+  \begin{example}[One from Alice, one from Dana]\label{ex:several-run}
+    Bob asks 500 each time.
+    Each line has the numbers for $y_0$ and for $y_1$:
+    \runpython[showcommand, chdir]{examples/which.py}
+    Which one is from Alice?
+  \end{example}
+\end{frame}
+
+Nobody can tell.
+(It is the second, and this is the program.)
+
+<<[[which.py]]>>=
+import random
+
+from schnorr import G, P
+from several import accepts_one, prove
+
+random.seed(9)
+secret = [345, 678]
+ys = [pow(G, x, P) for x in secret]
+for mine in (1, 0):
+    t, c, s = proof = prove(ys, mine, secret[mine], lambda *t: 500)
+    print(f"t: {t}  c: {c}  s: {s}", accepts_one(ys, 500, proof))
+@
+
+A round that is made alone looks exactly like a real one, as you saw in
+\cref{sec:home}, and the two parts of the question are both random numbers.
+
+But does Bob know that it is one of them?
+Mallory has neither secret, and she may divide the question as she likes.
+
+\begin{exercise}[Can Mallory divide it so that it fits?]\label{ex:orsound}
+  Mallory has sent $t_0$ and $t_1$.
+  \begin{enumerate}
+    \item Suppose that she can answer two different questions, $c$ and $c'$,
+      about them.
+      Show that one of the two secrets can be computed from her answers.
+    \item Bob's program checks both rounds, but somebody forgot the line that
+      checks $c_0 + c_1 = c$.
+      What can Mallory do?
+      Which step of your argument fails?
+  \end{enumerate}
+\end{exercise}
+
+She has divided $c = c_0 + c_1$ and $c' = c_0' + c_1'$.
+If both parts were the same, $c$ and $c'$ would be the same too.
+So at least one part differs, $c_0 \neq c_0'$ or $c_1 \neq c_1'$.
+For that key there are two accepted transcripts with the same $t$ and
+different questions, and they give its secret.
+
+Without the last check, she makes both rounds alone.
+The step that fails is \enquote{at least one part differs}: her $c_0$ and $c_1$
+have nothing to do with Bob's question, and can be the same for all of them.
+
+\begin{frame}
+  \begin{theorem}[One of two]\label{thm:or}
+    For $y_0$ and $y_1$ in $G$, the protocol with a divided question has
+    special soundness:
+    two accepted transcripts with the same $t_0, t_1$ and different questions
+    give $x_0$ or $x_1$.
+    It is honest-verifier zero-knowledge, and the transcripts have the same
+    distribution whichever secret the prover has.\autocite[Section
+    19.7.2]{BonehShoup2023}
+  \end{theorem}
+  \begin{proof}
+    \begin{description}
+      \item[Soundness] If $c \neq c'$, then $c_0 \neq c_0'$ or
+        $c_1 \neq c_1'$.
+        For that key there are two answers about the same $t$.
+      \item[Which secret?] In both cases $c_1$, $s_0$ and $s_1$ are random and
+        independent, and they decide $c_0 = c - c_1$, $t_0$ and $t_1$.
+    \end{description}
+  \end{proof}
+\end{frame}
+
+The first part is the answer to \cref{ex:orsound}.
+For the second, look at one question $c$.
+If the prover has $x_0$, then $c_1$ and $s_1$ are drawn at random, and
+$s_0 = r_0 + c_0 x_0$ is random since $r_0$ is.
+If the prover has $x_1$, then $c_0$ and $s_0$ are drawn at random, and $s_1$
+is random since $r_1$ is.
+In both cases $c_1$, $s_0$ and $s_1$ are three independent random numbers
+below $q$, and they decide the rest: $c_0 = c - c_1$, and $t_0$ and $t_1$ from
+the check.
+So there is nothing that tells the two provers apart, for any computer.
+This too is a promise about the protocol.
+
+And there is a simulator that needs neither secret: draw $c$, $c_1$, $s_0$ and
+$s_1$ at random and compute the rest.
+In a very small group, a program has gone through all transcripts of the two
+provers (\cref{sec:check-or}).
+
+Such a proof is called an \emph{or-proof}: \enquote{I know the first secret
+or the second}.
+It works for more keys too, with one real round and the rest made
+alone.\autocite{CDS1994}
+An \emph{and-proof}, \enquote{I know both secrets}, is simpler.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{R{0.2\linewidth}R{0.34\linewidth}R{0.34\linewidth}}
+      \toprule
+      Claim & The questions & The prover needs \\
+      \midrule
+      I know $x_0$ \emph{and} $x_1$ & the same $c$ in both rounds &
+        both secrets, for two real rounds \\
+      \addlinespace
+      I know $x_0$ \emph{or} $x_1$ & $c_0$ and $c_1$ with
+        $c_0 + c_1 = c$ & one secret; the other round is made alone \\
+      \bottomrule
+    \end{tabular}
+    \caption{Two rounds of Schnorr's protocol, put together in two ways.
+      In both, the prover sends $t_0$ and $t_1$ first, and Bob asks one
+      question $c$.}
+    \label{tab:andor}
+  \end{table}
+\end{frame}
+
+In the and-proof, two accepted transcripts with different questions give both
+secrets, and one simulator for each round makes the transcripts.
+So it has the same properties.\autocite[Section 19.7.1]{BonehShoup2023}
+The textbook divides the question with \(\oplus\) instead of with addition,
+which works equally well.\autocite[Section 19.7.2]{BonehShoup2023}
+
+Put a hash function in Bob's place, and a message in the hash.
+Then it is a signature from one of the board members, and nobody can say
+which.
+
+\begin{definition}[Ring and group signatures]\label{def:ring}
+  Both are signatures from one of several persons, and the reader can't see
+  from whom.
+  \begin{description}
+    \item[Ring signature] The signer takes the public keys of the others,
+      without asking them.
+      Nobody can find out afterwards who
+      signed.\autocite{RST2001}
+    \item[Group signature] The members have joined a group.
+      In case of a dispute a signature can be opened, to see who
+      made it.\autocite{ChaumVanHeyst1991}
+  \end{description}
+\end{definition}
+
+\subsection<article>{Who checks the proof?}
+\label{sec:whochecks}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{ZKLOTransfer,ZKLOShow}.
+
+  \textbf{Variation pattern}: generalization, in \cref{ex:whochecks}.
+  \textbf{What varies}: the application, and who checks the proof.
+  \textbf{What stays invariant}: somebody shows that they follow a rule,
+  without showing more.
+}%
+Proofs like these are used in systems of very different kinds.
+
+\begin{frame}
+  \begin{example}[Who checks?]\label{ex:whochecks}
+    In three systems somebody proves that they follow the rules:
+    \begin{description}
+      \item[Signal] In the design from 2019, somebody proves to the server
+        that they are on a group's encrypted list of members, without saying
+        who they are.\autocite{SignalGroups2019}
+      \item[Helios] A voter proves that an encrypted vote is valid.
+        The ballots are public, and everybody can
+        check.\autocite{Bernhard2012}
+      \item[Zcash] In a shielded payment, somebody proves that they once got
+        the money, without showing when.
+        Every computer with the whole list of payments
+        checks.\autocite[Sections 1.2 and 3.3]{ZcashSpec}
+    \end{description}
+  \end{example}
+\end{frame}
+
+In the first, one server checks, at once.
+It could just as well have asked a random question.
+(Signal describes a non-interactive proof all the same.)
+What the proof takes away is that the server has to know who is in the group.
+It takes away no more than that.
+According to a paper from 2025, groups in Signal can still be linked to the
+people in them, from who receives messages.\autocite{Brigham2025}
+
+In the other two nobody knows who will check, or when.
+Nobody can wait for them all to ask, so the proof must be non-interactive.
+Zcash has no server at all that decides which payments are valid.
+A company that did so would see who pays whom.
+Here the rule is checked by everybody, and the proof tells them nothing more.
+
+\subsection<article>{A folder with several writers}
+
+\leavevmode\ltnote{%
+  For the notes only.
+  The shared folder comes in several lectures, with another part each time.
+  Here it asks what a server that is trusted to know the writers can be
+  replaced by.
+
+  \textbf{Generalization} of \cref{ex:oneoftwo}: more keys, and a file
+  instead of a board member.
+}%
+Eight persons keep a folder with files on a disk that everybody can read, such
+as IPFS.
+They don't trust whoever runs the disk.
+Everybody knows their eight public keys.
+
+\begin{exercise}[Who has written this?]\label{ex:folder}
+  A reader finds a new file in the folder next week, when its writer isn't
+  there.
+  How can the writer let the reader check that one of the eight wrote this
+  file, without showing who?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:folder}]
+  An ordinary signature would show whose key it is.
+
+  The writer proves \enquote{I know one of these eight secrets}, with one
+  real round and seven made alone.
+  The writer isn't there when somebody reads, so the proof has to be
+  non-interactive.
+  The question is the digest of all eight public keys, the eight first
+  numbers, the file's name and its content.
+  Then the proof fits only this file.
+  No server has to check who may write: each reader does it.
+\end{solution}
+
+The same doesn't work for reading.
+Nobody guards a disk that everybody can read, so there is nobody to show a
+proof to.
+There only encryption helps.
+
+And the proof isn't everything.
+Whoever runs the disk can still remove a file, or put back an older version
+with its older proof.
+They may see from where each file is sent.
+When something goes wrong, the seven others can't find out who did it, which a
+group signature would let them do.
+
+\subsection<article>{Valid ballots}
+\label{sec:ballots}
+
+Now we can go back to the ballots.
+The member's vote is in a commitment of Pedersen's kind, as in the lecture
+\emph{Applied hash functions}:
+\[ C = g^m h^r, \]
+where $m$ is the vote, $r$ is random, and nobody knows the logarithm of $h$ to
+the base $g$.\autocite{Pedersen1991}
+
+\leavevmode\ltnote{%
+  \Cref{ex:ballot} is for the reader of the notes.
+  In the room, tell how the claim is written, with \cref{ex:ballot-run}.
+
+  \textbf{Generalization}: the ballot in \cref{ex:ballot,ex:ballot-run} is
+  the same or-proof as in \cref{ex:several-run}.
+  \textbf{What varies}: what the two claims are about.
+  \textbf{What stays invariant}: one real round, one made alone, and a
+  question that is divided.
+}%
+\begin{exercise}[A valid ballot]\label{ex:ballot}
+  Alice knows the $m$ and the $r$ in her ballot $C = g^m h^r$.
+  For which $m$ does she know a number $z$ such that
+  \begin{enumerate}
+    \item $C = h^z$?
+    \item $C / g = h^z$?
+  \end{enumerate}
+  How can she show that her vote is 0 or 1, without saying which?
+\end{exercise}
+
+If $m = 0$ then $C = h^r$, and if $m = 1$ then $C/g = h^r$.
+So for a valid vote she knows the logarithm to the base $h$ of one of the
+numbers $C$ and $C/g$.
+For a 5 she knows neither: $C$ is then $g^5 h^r$, and she would need the
+logarithm of $h$ to write it as a power of $h$.
+
+That is a claim we can prove.
+She uses the or-proof with $C$ and $C/g$ instead of the two public keys, and
+with $h$ instead of $g$.
+A digest is the question, so that everybody can check her ballot.
+
+<<[[ballot.py]]>>=
+import random
+
+from schnorr import G, P, in_group
+from several import accepts_one, prove
+from sign import question
+
+H = pow(G, 777, P)  # h in the text, for now
+
+
+def both(ballot):
+    """Return C and C/g for the ballot C."""
+    return [ballot, ballot * pow(G, -1, P) % P]
+
+
+def vote(m, r, claim):
+    """Return a ballot for `m`, and a proof made for `claim`."""
+    ballot = pow(G, m, P) * pow(H, r, P) % P
+
+    def ask(*t):
+        return question(ballot, t)
+
+    return ballot, prove(both(ballot), claim, r, ask, H)
+
+
+def valid(ballot, proof):
+    """Return True if the proof shows a vote of 0 or 1."""
+    if not in_group(ballot):
+        return False
+    asked = question(ballot, tuple(proof[0]))
+    return accepts_one(both(ballot), asked, proof, H)
+
+
+if __name__ == "__main__":
+    random.seed(10)
+    print("Alice votes 0:  ", valid(*vote(0, 111, claim=0)))
+    print("Dana votes 1:   ", valid(*vote(1, 222, claim=1)))
+    print("Mallory votes 5:", valid(*vote(5, 333, claim=1)))
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Three ballots]\label{ex:ballot-run}
+    A ballot is $C = g^m h^r$, where nobody knows the logarithm of $h$.
+    If $m = 0$ then $C = h^r$, and if $m = 1$ then $C / g = h^r$.
+    So a voter proves: \enquote{I know the logarithm to the base $h$ of $C$ or
+    of $C / g$.}
+    \runpython[showcommand, chdir]{examples/ballot.py}
+  \end{example}
+\end{frame}
+
+Mallory's ballot is refused.
+We don't know what was in it, but it wasn't 0 or 1.
+Alice's and Dana's are accepted, and all we learn is that each of them holds
+one of the two valid votes.
+
+In our small group, one such proof in 1019 passes by chance, and Mallory can
+try until it does.
+She could also compute the logarithm of $h$.
+With real sizes she can do neither.
+
+What the proof says is that the voter \emph{knows} how to open the ballot as 0
+or 1.
+It can't say that a 5 isn't in it: a Pedersen commitment can be opened to every
+number by somebody who can compute logarithms.
+
+\leavevmode\ltnote{%
+  \Cref{ex:outside,ex:copy,ex:chosen} are for the notes, and have slides under
+  \enquote{More attacks}.
+
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:outside-run,ex:copy-run,ex:chosen-run}.
+  \textbf{What varies}: whether the ballot is checked to be in the group,
+  then whether the voter's name is hashed, and last who has chosen $h$.
+  \textbf{What stays invariant}: the protocol for the proof.
+}%
+\begin{exercise}[Is the first check needed?]\label{ex:outside}
+  The function [[valid]] begins by checking that the ballot is in the group.
+  Somebody removes that to save time: \enquote{The proof shows that the ballot
+  is $h^z$ or $g h^z$, and then it is in the group}.
+
+  Mallory sends $C = -h^r \bmod p$, which isn't a power of $g$.
+  \begin{enumerate}
+    \item What is $(-1)^{c_0}$?
+      How often does she get through?
+    \item In which step of the proof of special soundness is the mistake?
+    \item What does her ballot do to the count, where all ballots are
+      multiplied?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:outside}]
+  It is 1 when $c_0$ is even.
+  Then $(-h^r)^{c_0} = (h^r)^{c_0}$, and Bob's check can't see the sign.
+  She gets through about every other time, and with Fiat-Shamir she just tries
+  again.
+
+  From two accepted transcripts we get $h^{s - s'} = C^{c - c'}$.
+  Then we divided by $c - c'$ modulo $q$ in the exponent.
+  That is allowed only if $C^q = 1$, and here $C^q = -1$.
+  (The same $-1$ gave a commitment away in the lecture \emph{Applied hash
+  functions}, where the powers of $g$ were all the numbers from 1 to
+  $p - 1$.)
+  So the proof is right for ballots in the group and says nothing about others,
+  and the argument for removing the check goes in a circle.
+
+  The product of all the ballots gets a minus sign too.
+  Then it isn't in the group, and there are no numbers that open it.
+  One member can stop the election with a ballot that everybody accepts.
+
+  The numbers $t_0$ and $t_1$ need no such check.
+  If $C$ is in the group and the equation holds, so are they.
+\end{solution}
+
+\begin{example}[A ballot outside the group]\label{ex:outside-run}
+  The program in \cref{sec:attack-outside} tries it without the check and with
+  it:
+  \runpython[showcommand, chdir, timeout=300]{examples/outside.py}
+\end{example}
+
+The RFC on Schnorr's protocol asks for this check on the public key, so that
+its logarithm exists.\autocite[Section 2.2]{RFC8235}
+
+\begin{exercise}[The same ballot twice]\label{ex:copy}
+  Mallory doesn't know how Alice votes, but wants to vote like her.
+  She publishes a copy of Alice's ballot, with Alice's proof, as her own.
+  \begin{enumerate}
+    \item Is her ballot valid?
+    \item What property of the proof has failed, if any?
+    \item Change one thing in [[vote]] and [[valid]] so that the copy is
+      refused.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:copy}]
+  It is valid, since it passes the same check.
+
+  No property has failed.
+  The proof says that somebody who knows how to open $C$ made it, and that is
+  still true: Alice did.
+  It says nothing about who publishes it.
+
+  Put the voter's name in the hash, with $C$, $t_0$ and $t_1$.
+  Hash which election it is too, or the ballot can be used again in the next
+  one.
+  Under Mallory's name the question is then another one, and Alice's answers
+  don't fit it.
+  To answer the new question Mallory would have to know $r$.
+  One can also refuse a $C$ that is already on the list, but that takes
+  somebody who looks at all of them.
+  Compare $C$, and not the proof.
+  The equation holds for $s + q$ as well as for $s$, so Mallory could write
+  Alice's proof in another way.
+  That is why [[accepts]] refuses an $s$ that isn't below $q$, and so does
+  EdDSA.\autocite[Section 5.1.7]{RFC8032}
+  In \cref{sec:count} the voters also send $m$ and $r$ to the election board,
+  and there Mallory has nothing to send.
+\end{solution}
+
+\begin{example}[A copy, with and without names]\label{ex:copy-run}
+  The program in \cref{sec:attack-copy} tries both:
+  \runpython[showcommand, chdir]{examples/copied.py}
+\end{example}
+
+The argument for the ballots used an assumption that is easy to forget.
+
+\begin{exercise}[Who chose $h$?]\label{ex:chosen}
+  \enquote{We need two numbers, $g$ and $h$}, says Mallory, who writes the
+  program for the election.
+  \enquote{I have drawn an $h$, here it is.}
+  \begin{enumerate}
+    \item What can she do, if she has computed $h$ as $g^a$ and knows $a$?
+    \item The theorem about the or-proof still holds.
+      Which step from the theorem to \enquote{the vote is 0 or 1} fails?
+    \item How could $h$ be chosen instead?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:chosen}]
+  Then $g^5 h^r = h^{5/a + r}$, so she knows the logarithm of a ballot with a
+  5 to the base $h$.
+  Her proof is honest, and it is accepted.
+  She can also open a ballot, or the product of all of them, as any vote.
+
+  The proof shows that the voter knows the logarithm of $C$ or of $C/g$.
+  That the vote then has to be 0 or 1 is another step: somebody who knows
+  both $C = g^m h^r$ and $C = h^z$ for an $m$ other than 0 can compute the
+  logarithm of $h$, as $m / (z - r)$.
+  We assumed that nobody can, and Mallory can.
+
+  Compute $h$ from a text that everybody knows, with a hash function, so that
+  nobody has a choice and everybody can do it again.
+\end{solution}
+
+\begin{example}[A ballot with a 5]\label{ex:chosen-run}
+  The program in \cref{sec:attack-chosen} makes the ballot for both ways to
+  choose $h$:
+  \runpython[showcommand, chdir]{examples/chosen.py}
+\end{example}
+
+So we need a function that makes a number in the group from a text.
+In our group $p = 2q + 1$, and the square of a number $u$ is in the group when
+$p$ doesn't divide $u$, since $(u^2)^q = u^{p-1} = 1$.
+The digest is 128~bits longer than $p$, so that every square comes about
+equally often, as for $r$.
+The square can be 0, which isn't in the group, or 1.
+With $k = 1$ every pseudonym would be 1, and with $h = 1$ a ballot would show
+the vote.
+Then we hash again, with the next counter:
+
+<<[[intogroup.py]]>>=
+import hashlib
+
+from schnorr import P
+
+LENGTH = (P.bit_length() + 128 + 7) // 8  # in bytes
+
+
+def square(text, counter):
+    """Return the square of a long digest of `text` and `counter`."""
+    data = repr(("into the group", text, counter)).encode()
+    long = hashlib.shake_256(data).digest(LENGTH)
+    return pow(int.from_bytes(long, "big"), 2, P)
+
+
+def into_group(text):
+    """Return a power of G, other than 1, that nobody has chosen."""
+    counter = 0
+    while square(text, counter) in (0, 1):
+        counter += 1
+    return square(text, counter)
+@
+
+\Cref{sec:check-names} tries it with many names.
+
+With that we can put the three repairs together:
+
+\begin{definition}[A ballot with a proof]\label{def:ballot}
+  The number $h$ is made from the name of the election, with a hash function
+  into the group.
+  \begin{description}
+    \item[The voter] draws a random $r$, computes $C = g^m h^r$, and makes
+      the or-proof for $C$ and $C/g$ to the base $h$.
+      The question is the digest of the election, the voter's name, $C$, $t_0$
+      and $t_1$.
+    \item[Everybody] checks that $C$ is in the group, $0 < C < p$ and
+      $C^q = 1$, that both rounds fit, and that $c_0 + c_1$ is that digest.
+  \end{description}
+\end{definition}
+
+If nobody can compute the logarithm of $h$, the proof shows, in the random
+oracle model, that whoever made it for that name can open $C$ as 0 or as 1,
+and in no other way.
+We use these ballots from now on:
+
+<<[[election.py]]>>=
+from ballot import both
+from intogroup import into_group
+from schnorr import G, P, in_group
+from several import accepts_one, prove
+from sign import question
+
+ELECTION = "The student union's election, 2027"
+H = into_group(ELECTION)
+
+
+def vote(name, m, r):
+    """Return the ballot of `name` for `m`, and its proof."""
+    ballot = pow(G, m, P) * pow(H, r, P) % P
+
+    def ask(*t):
+        return question(ELECTION, name, ballot, t)
+
+    return ballot, prove(both(ballot), m, r, ask, H)
+
+
+def valid(name, ballot, proof):
+    """Return True if the proof is for `name`, and 0 or 1."""
+    if not in_group(ballot):
+        return False
+    asked = question(ELECTION, name, ballot, tuple(proof[0]))
+    return accepts_one(both(ballot), asked, proof, H)
+@
+
+
+\section{Proofs and the years}
+\label{sec:years}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ZKLOYears}.
+
+  \textbf{Critical aspect}: cheating and hiding can rest on different
+  things, and matter for different times.
+
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:laterballot,tab:proofyears}.
+  \textbf{What varies}: the kind of commitment, and then when the computer
+  exists.
+  \textbf{What stays invariant}: the vote, the election day, and what the
+  computer can do.
+
+  The two commitments and the year 2045 come from the lecture
+  \emph{Applied hash functions}, so the first question goes fast.
+  The second is new: what the proof on the ballot is worth.
+}%
+The election is held in 2027.
+Somebody copies all the ballots and keeps them.
+Suppose that this person has a computer in 2045 that can compute discrete
+logarithms.
+
+\begin{frame}
+  \begin{exercise}[The same vote in 2045]\label{ex:laterballot}
+    The ballots of 2027 are copied.
+    In 2045 somebody has a computer that computes discrete logarithms.
+    A vote $m$ can be in one of two commitments: Pedersen's, $g^m h^r$, or
+    ElGamal's, $g^r$ and $g^m h^r$.
+    A proof on the ballot says that $m$ is 0 or 1.
+    \begin{enumerate}
+      \item Which of the two ballots can be read in 2045?
+      \item For which of them can there be a proof that no computer can
+        cheat, not even on the day of the election?
+        Why?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+We play 2045 in our small group, where every computer can compute logarithms:
+
+<<[[later.py]]>>=
+from ballot import H
+from schnorr import G, P, Q
+
+
+def logarithm(y, base=G):
+    """Return the logarithm of `y`, by trying every exponent."""
+    return next(e for e in range(Q) if pow(base, e, P) == y)
+
+
+m, r = 1, 222  # Alice's vote and random number
+with_message = pow(G, m, P) * pow(H, r, P) % P
+
+found = logarithm(pow(G, r, P))
+print("ElGamal: r is", found, end=", ")
+print("so m is", logarithm(with_message * pow(H, -found, P) % P))
+
+z = logarithm(H)
+for vote in (0, 1, 5):
+    other = (r + (m - vote) * pow(z, -1, Q)) % Q
+    same = pow(G, vote, P) * pow(H, other, P) % P == with_message
+    print(f"Pedersen: m may be {vote}, with r = {other}: {same}")
+@
+
+\begin{example}[With a computer from 2045]\label{ex:later-run}
+  The ballots hold the vote 1, with $r = 222$:
+  \runpython[showcommand, chdir]{examples/later.py}
+\end{example}
+
+In ElGamal's commitment, $g^r$ gives $r$, and then the vote can be read.
+Nobody could ever change it, since $g^r$ decides $r$ and then $g^m h^r$
+decides $m$.
+In Pedersen's commitment every vote is possible, each with its own $r$.
+So the computer learns nothing about the vote.
+But a voter with such a computer could have opened a ballot in any way they
+liked.
+
+What does this do to the proof that the vote is 0 or 1?
+For ElGamal's commitment the claim is either true or false.
+There is a protocol for it, built from the same
+parts,\autocite[Sections 19.5.2 and 20.2]{BonehShoup2023} and no computer can
+answer a random question about a false claim, except by luck: at
+most one of the $q$ questions has an answer, as we saw in \cref{sec:knowtrue}.
+For Pedersen's, every number in the group can be opened both as 0 and as 1.
+The proof shows only that the voter \emph{knows} such an opening, and one who
+can compute logarithms knows them all.
+
+\begin{frame}
+  \begin{definition}[Proof and argument]\label{def:argument}
+    When a protocol is sound against every prover, whatever they can
+    compute, it is called a \emph{proof}.
+    When it is sound only against provers who can't solve some hard problem,
+    it is called an \emph{argument}.\autocite[Section 3]{Thaler2022}
+  \end{definition}
+\end{frame}
+
+In everyday language both are called zero-knowledge proofs, and so we do too.
+Schnorr's protocol is a proof in this sense that somebody knows $x$: whoever is
+accepted often enough can be made to give $x$, however much they compute.
+But if everybody can compute logarithms, then everybody knows $x$, and
+the proof says nothing about Alice.
+
+\Cref{tab:proofyears} compares the two for both days.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{R{0.27\linewidth}R{0.27\linewidth}R{0.27\linewidth}}
+      \toprule
+      Somebody computes logarithms & Pedersen's & ElGamal's \\
+      \midrule
+      on the election day & A voter can cheat.
+        Votes stay secret. & Nobody can cheat.
+        Votes can be read. \\
+      \addlinespace
+      in 2045 & Too late to cheat.
+        Votes stay secret. & Too late to cheat.
+        Votes can be read. \\
+      \bottomrule
+    \end{tabular}
+    \caption{The election of 2027 with two kinds of commitment, and a proof
+      for each ballot where Bob asks at random.}
+    \label{tab:proofyears}
+  \end{table}
+\end{frame}
+
+This is the same choice as for commitments.
+A commitment can't both hide from every computer and bind every
+computer.\autocite[Section 12.3]{Thaler2022}
+Soundness has to hold on the day the proof is used, and secrecy as long as
+somebody keeps a copy.
+So for ballots, Pedersen's kind is the better choice.
+
+The table is about proofs where somebody asks at random.
+With Fiat-Shamir, soundness also rests on the hash function.
+It still holds against quantum computers, if the protocol was sound against
+them to begin with and we treat the hash function as
+random.\autocite{Don2019}
+
+And Alice's own key?
+With such a computer, anyone who sees a public key in Schnorr's protocol can
+compute the secret and pass as the prover.\autocite{Shor1997,Schnorr1991}
+That doesn't come from the transcripts, which still tell nothing more than
+$y$ does.
+It comes from $y$.
+
+There are proofs that don't need discrete logarithms to be hard, for example
+those that build on hash
+functions.\autocite{BenSasson2019}
+
+
+\section{Showing a card}
+\label{sec:cards}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{ZKLOShow,ZKLOYears}.
+
+  \textbf{Critical aspect}: anonymity is never stronger than the weakest
+  value shown.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:card,tab:cards}.
+  \textbf{What varies}: what Alice shows beside the claim that she is a
+  student.
+  \textbf{What stays invariant}: Alice, the cinema, and that the cinema is
+  convinced.
+}%
+A cinema sells cheaper tickets to students.
+The university has put a card in Alice's phone.
+It holds her public key $y$, the word \enquote{student}, and the university's
+signature on both.
+
+\begin{frame}
+  \begin{exercise}[At the cinema]\label{ex:card}
+    A cinema sells cheaper tickets to students.
+    Alice's phone has a card with her public key $y$, the word
+    \enquote{student}, and the university's signature on both.
+    She shows the card, and proves with Schnorr's protocol that she knows the
+    private key.
+    \begin{enumerate}
+      \item What does the cinema need to know?
+      \item What more does it get to know, today and when she comes back?
+      \item What if the cinema and the university compare what they have?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+The cinema needs to know that she is a student.
+It also gets $y$ and the signature, and they are the same each time.
+So it knows which films this student has seen.
+The university knows whose $y$ it is.
+The proof leaked nothing, but everything beside it did.
+
+By now you may guess what to do.
+Alice doesn't show the card.
+She proves that she has one: \enquote{I know a private key, and a signature
+from the university on it and on the word student}.
+The cinema sees the claim, the university's public key and the proof.
+
+\begin{frame}
+  \begin{definition}[Anonymous credential]\label{def:credential}
+    An \emph{anonymous credential} is a signature from an \emph{issuer} (the
+    university) on facts about a person.
+    The \emph{holder} (Alice) proves in zero knowledge that they have one, and
+    shows only the facts that are needed.
+    Two showings can't be linked, neither to each other nor to when the
+    credential was
+    issued.\autocite{CamenischLysyanskaya2001,BormannLehmann2026}
+  \end{definition}
+\end{frame}
+
+The signature has to be of a kind that allows such a proof.
+One is called BBS, after Boneh, Boyen and Shacham, and in December 2026 there
+is a draft of a standard for it.\autocite{IRTFBBS16}
+
+Now the cinema wants to give every tenth ticket for free.
+It has to recognize a student who comes back, but doesn't need a name.
+So let each cinema have a number $k$ of its own.
+Alice sends $b = k^x$ with her proof, where $x$ is the secret on her card.
+At the same cinema she sends the same number each time.
+
+\leavevmode\ltnote{%
+  For the notes, and with slides under \enquote{More attacks}.
+
+  \textbf{Generalization} of \cref{ex:chosen}: a number that somebody has
+  chosen with care, in another protocol.
+  \textbf{Variation pattern}: contrast, in \cref{ex:twocinemas,ex:cinemas-run}.
+  \textbf{What varies}: who chooses $k$.
+  \textbf{What stays invariant}: the customers, their secrets, and
+  $b = k^x$.
+}%
+\begin{exercise}[Two cinemas]\label{ex:twocinemas}
+  Each cinema chooses its own $k$, any power of $g$, and tells Alice's phone
+  what it is.
+  Two cinemas want to find out which customers they share.
+  They may talk to each other before they choose.
+  \begin{enumerate}
+    \item How should they choose $k_1$ and $k_2$, two different numbers?
+    \item How should $k$ be chosen instead?
+  \end{enumerate}
+\end{exercise}
+
+The first takes any $k_1$, and the second takes $k_2 = k_1^a$ for an $a$ that
+they agree on.
+Then $k_2^x = (k_1^x)^a$.
+They raise every number in the first list to the power $a$, and look for it in
+the second.
+Alice's phone can't see that anything is wrong.
+Between any two powers of $g$ other than 1 there is such an $a$, and what
+matters is whether somebody knows it.
+
+\begin{example}[Two lists of customers]\label{ex:cinemas-run}
+  Two of the three customers go to both cinemas.
+  The program in \cref{sec:attack-cinemas} compares the lists:
+  \runpython[showcommand, chdir]{examples/cinemas.py}
+\end{example}
+
+So a cinema must not choose its number.
+
+\begin{definition}[Pseudonym]\label{def:pseudonym}
+  The university publishes the list of its students' public keys, dated, signed
+  and the same for everybody.
+  The phone and the cinema both take the newest list from there, and the phone
+  refuses a list that the cinema sends.
+  Let $k$ be made from the cinema's name, with a hash function into the group.
+  Alice's \emph{pseudonym} at the cinema is $b = k^x$, where $x$ is the secret
+  on her card.
+  Her phone computes $k$ itself, and sends $b$ with a proof that $b = k^{x_i}$
+  for the secret $x_i$ of one of the keys $y_i = g^{x_i}$ on the list, without
+  showing which.
+  The cinema also computes $k$ itself, checks that $b$ is in the group and
+  not 1, and checks the proof.
+\end{definition}
+
+\Cref{sec:same} builds the proof.
+A list is the simplest way to say who is a student.
+The draft of a standard for pseudonyms makes $k$ in this way
+too.\autocite[Section 6]{IRTFBBSNym07}
+It uses the university's signature instead of a list: the phone proves that
+the pseudonym \textcquote[Section 6]{IRTFBBSNym07}{was constructed from the
+nym\_secrets signed by the BBS signature}.
+It too refuses a pseudonym that is the identity, here 1.\autocite[Section
+5.3]{IRTFBBSNym07}
+The phone has to take the name from a certificate that the cinema shows, and
+not just believe what the cinema says.
+Otherwise two cinemas could give the same name, and get the same $k$.
+
+\begin{exercise}[Every tenth ticket]\label{ex:pseudonym}
+  Alice comes back with the same $k^x$.
+  \begin{enumerate}
+    \item What can the cinema link now?
+    \item Another cinema has another name.
+      Can the two compare their lists?
+    \item What can somebody do with the lists in 2045, with a computer
+      that computes logarithms?
+  \end{enumerate}
+\end{exercise}
+
+The cinema can link Alice's visits to it.
+Two cinemas can't compare, as long as a problem called DDH is hard
+(\cref{thm:pseudonym}, in \cref{sec:same}).
+In 2045 somebody computes $x$ from each of them, and then all the lists can be
+joined.
+
+That holds for a pseudonym made from one secret, as here.
+A draft of a standard makes them from several secrets, and says that some
+pseudonyms, but fewer than the secrets, can't be linked even with a quantum
+computer.
+It gives no proof of that.\autocite[Section 10.1]{IRTFBBSNym07}
+
+\subsection<article>{The same secret in two places}
+\label{sec:same}
+
+\leavevmode\ltnote{%
+  For the notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:same,ex:same-run}.
+  \textbf{What varies}: whether the two checks share $r$ and $c$.
+  \textbf{What stays invariant}: the two claims and the secrets.
+
+  Then a second contrast, in \cref{ex:linked-run,ex:nym-run}.
+  \textbf{What varies}: whether the cinema sees $y$.
+  \textbf{What stays invariant}: the customers, the cinemas and $b$.
+
+  And a third, in \cref{ex:rigged,ex:rigged-run}.
+  \textbf{What varies}: who makes the list.
+  \textbf{What stays invariant}: the proof and the customers.
+
+  The students construct a protocol and prove it, with the two proofs of
+  the lecture as patterns.
+
+  \Cref{ex:second} generalizes \cref{ex:outside}: the same missing check, in
+  another protocol.
+  It has slides under \enquote{More attacks}.
+}%
+How does Alice prove that the $x$ in $k^x$ is the one on her card?
+We simplify, and let the card's public key $y = g^x$ be known.
+
+\begin{exercise}[The same $x$]\label{ex:same}
+  Alice sends $b = k^x$, with a $k$ made from the cinema's name, and wants to
+  prove that $y = g^x$ and $b = k^x$ have
+  the same exponent.
+  Somebody proposes that she runs Schnorr's protocol twice: one round for $y$
+  with the base $g$, and one for $b$ with the base $k$.
+  \begin{enumerate}
+    \item What is wrong with the proposal?
+    \item Construct a protocol with one $r$, one $c$ and one $s$ that does
+      what Alice wants.
+    \item Prove that it has special soundness, and that it leaks nothing to
+      an honest verifier.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:same}]
+  The two rounds show that somebody knows the logarithm of $y$ and somebody
+  the logarithm of $b$, as an and-proof does.
+  They don't show that the logarithms are equal.
+  Alice could use her own card with a pseudonym from Dana's secret, if Dana
+  helps her.
+
+  She draws one $r$ and sends both $t = g^r$ and $u = k^r$.
+  She gets one $c$, and answers $s = r + c x \bmod q$.
+  Bob checks that $b^q = 1$, that $g^s = t \cdot y^c$ and that
+  $k^s = u \cdot b^c$.
+  \Cref{ex:second} is about the first of these checks.
+
+  Special soundness: take two accepted transcripts with the same $t$ and $u$,
+  and $c \neq c'$.
+  As before, the first check gives $y = g^{(s - s')/(c - c')}$.
+  In the same way the second gives $b = k^{(s - s')/(c - c')}$.
+  It is the same exponent in both.
+
+  Zero knowledge with an honest verifier: draw $c$ and $s$ at random, and
+  compute $t = g^s y^{-c}$ and $u = k^s b^{-c}$.
+  In a real round too, $c$ and $s$ are random and independent, by the argument
+  in \cref{thm:hvzk}, and they decide $t$ and $u$.
+
+  The protocol is called Chaum and Pedersen's.\autocite[Section
+  19.5.2]{BonehShoup2023}
+\end{solution}
+
+\begin{example}[Two checks]\label{ex:same-run}
+  First the proposal, with different secrets, and then the protocol with one
+  $r$, with the same secret and with different ones:
+  \runpython[showcommand, chdir]{examples/same.py}
+\end{example}
+
+The proposal accepts two different secrets.
+The program shows only that one attempt to cheat with the protocol fails.
+That all fail, except with a probability of $1/q$, is what the proof says.
+It is in \cref{sec:attack-same}.
+
+The cinema needs $y$ to check the protocol.
+
+\begin{exercise}[What the cinemas get]\label{ex:linked}
+  Alice proves with the protocol of \cref{ex:same} at two cinemas.
+  What can the two compare?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:linked}]
+  Both get $y$ with $b$.
+  So they join their lists on $y$, and the pseudonyms don't help.
+  Zero knowledge hides the secret, not what the proof is about.
+\end{solution}
+
+\begin{example}[Joined on the key]\label{ex:linked-run}
+  The program in \cref{sec:attack-linked} lets the customers of
+  \cref{ex:cinemas-run} prove at both cinemas:
+  \runpython[showcommand, chdir]{examples/linked.py}
+\end{example}
+
+So the proof must hide $y$ too, as \cref{def:pseudonym} says.
+That is \enquote{one of several} again: Alice proves that $b$ has the same
+exponent as one of the keys on the list, without showing which.
+Each round is the protocol of \cref{ex:same} for one key, and the question is
+divided among the rounds, as in \cref{sec:several}.
+For the other keys the phone draws $c_i$ and $s_i$, and computes $t_i$ and
+$u_i$ from the checks.
+The parameters after the star have the values that we always use.
+Only \cref{sec:check-nym} gives others, to try all cases in a small group:
+
+<<[[nym.py]]>>=
+import random
+
+from intogroup import into_group
+from schnorr import G, P, Q, accepts, in_group
+from sign import question
+
+
+def prove(
+    x,
+    mine,
+    members,
+    cinema,
+    *,
+    draw=random.randrange,
+    group=(P, Q, G),
+    hashes=(into_group, question),
+):
+    """Return the pseudonym, and a proof that hides `mine`."""
+    p, q, g = group
+    make_k, ask = hashes
+    k = make_k(cinema)
+    b = pow(k, x, p)
+    n = len(members)
+    t, u, c, s = [0] * n, [0] * n, [0] * n, [0] * n
+    for i in range(n):
+        if i != mine:
+            c[i], s[i] = draw(q), draw(q)
+            t[i] = pow(g, s[i], p) * pow(members[i], -c[i], p) % p
+            u[i] = pow(k, s[i], p) * pow(b, -c[i], p) % p
+    r = draw(q)
+    t[mine], u[mine] = pow(g, r, p), pow(k, r, p)
+    asked = ask(cinema, members, b, t, u)
+    c[mine] = (asked - sum(c)) % q
+    s[mine] = (r + c[mine] * x) % q
+    return b, (t, u, c, s)
+
+
+def valid(members, cinema, b, proof):
+    """Return True if `b` is a pseudonym of a member."""
+    if not in_group(b) or b == 1:
+        return False
+    k = into_group(cinema)
+    t, u, c, s = proof
+    if sum(c) % Q != question(cinema, members, b, t, u):
+        return False
+    return all(
+        accepts(y, ti, ci, si) and accepts(b, ui, ci, si, k)
+        for y, ti, ui, ci, si in zip(members, t, u, c, s)
+    )
+
+
+if __name__ == "__main__":
+    random.seed(37)
+    secrets = [345, 678, 90]  # on the cards of Alice, Dana and Eve
+    members = [pow(G, x, P) for x in secrets]
+    cinemas = ["The harbour cinema", "The cinema on Main Street"]
+    for cinema in cinemas:
+        b, proof = prove(345, 0, members, cinema)
+        print(f"{cinema}: {b},", valid(members, cinema, b, proof))
+    b, proof = prove(901, 0, members, cinema)
+    ok = valid(members, cinema, b, proof)
+    print("A secret that isn't on the list:", ok)
+@
+
+\begin{example}[A pseudonym that hides the key]\label{ex:nym-run}
+  Alice proves at two cinemas, and then somebody whose key isn't on the list
+  tries:
+  \runpython[showcommand, chdir]{examples/nym.py}
+\end{example}
+
+What does such a proof show, and what does it tell?
+
+\begin{theorem}[One on the list]\label{thm:nym}
+  Let $b$, $k \neq 1$ and the keys $y_i$ on the list be in $G$, and let a
+  verifier draw the question at random instead of the hash function.
+  Then the protocol of [[nym.py]] has special soundness: two accepted
+  transcripts with the same first numbers and different questions give an
+  $x_i$ with $y_i = g^{x_i}$ and $b = k^{x_i}$, for one of the keys.
+  It is also \emph{special} honest-verifier zero-knowledge, which means for a
+  given question: from the list, $k$, $b$ and the question, but no secret, a
+  simulator makes transcripts with the same distribution as the prover's for
+  that question.\autocite[Theorems 19.10
+  and 19.19]{BonehShoup2023}
+\end{theorem}
+\begin{proof}
+  \emph{Soundness}: the $c_i$ add up to the question, so if the questions
+  differ, then $c_i \neq c_i'$ for at least one key.
+  For that key there are two answers about the same $t_i$ and $u_i$, and the
+  solution to \cref{ex:same} gives $x_i = (s_i - s_i')/(c_i - c_i')$, the same
+  in both checks.
+
+  \emph{Zero knowledge}: the simulator draws all $s_i$ at random, and all
+  $c_i$ at random among those that add up to the question.
+  Then it computes $t_i = g^{s_i} y_i^{-c_i}$ and $u_i = k^{s_i} b^{-c_i}$
+  from the checks.
+  The prover draws all $c_i$ but her own, which is what remains of the
+  question, so they have the same distribution.
+  Her own $s_i$ is random since $r$ is, and the others are drawn.
+  With her too, the checks decide $t_i$ and $u_i$.
+\end{proof}
+
+This is a promise about the protocol.
+The textbook proves it for one key, and for one of two claims.
+For a list, with the question divided as a sum, the proof is ours, and in
+\cref{sec:check-nym} we count what [[prove]] makes in two very small groups.
+The simulator doesn't say that $b$ itself hides the key: only one key on the
+list fits $b$, and whoever computes logarithms finds it.
+How well $b$ hides it is the question of \cref{thm:pseudonym}.
+
+What does the list cost?
+The proof has four numbers for each key, $t_i$, $u_i$, $c_i$ and $s_i$, so it
+grows with the number of students, and so does the work to make and to check
+it.
+And what does it give?
+The proof tells the cinema only that the customer is on the list.
+So the list is Alice's \emph{anonymity set}, all those who the customer might
+be.\autocite[Section 2.4]{BonehShoup2023}
+The shorter it is, the less is hidden, and with only her key on it, nothing.
+A proof about a BBS signature doesn't grow with the number of students: it has
+three group elements and four numbers, and one number more for each message
+that it keeps secret.\autocite[Section 4.2.5.4]{IRTFBBS16}
+
+\begin{exercise}[Whose list?]\label{ex:rigged}
+  In \cref{def:pseudonym} the phone refuses a list that the cinema sends.
+  Suppose that it didn't.
+  The cinema wants to know when Alice comes.
+  Which list does it send?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:rigged}]
+  A list with Alice's key and one that the cinema has made itself.
+  Only Alice's phone can prove that it is on that list.
+  With half of the students on the list, the cinema learns which half the
+  customer is in.
+
+  The proof is right each time: the customer is on the list.
+  But the cinema has chosen the anonymity set.
+\end{solution}
+
+\begin{example}[The cinema's list]\label{ex:rigged-run}
+  The program in \cref{sec:attack-rigged} sends such a list to three phones,
+  and then tries the signature on it:
+  \runpython[showcommand, chdir]{examples/rigged.py}
+\end{example}
+
+Can two cinemas with different names still join their lists?
+That rests on the problem behind ElGamal's encryption, from the lecture
+\emph{Asymmetric cryptography}.
+
+\begin{definition}[Decisional Diffie-Hellman]\label{def:ddh}
+  In the \emph{decisional Diffie-Hellman problem}, DDH, a program gets $g^x$
+  and $g^a$ for random $x$ and $a$ below $q$, and a $w$ that is either
+  $g^{ax}$ or a random power of $g$.
+  It shall say which.
+  Its \emph{advantage} is the difference between the probabilities that it
+  says \enquote{$g^{ax}$} in the two cases.
+  DDH is \emph{hard} if every efficient program has a negligible
+  advantage.\autocite[Section 10.5]{BonehShoup2023}
+\end{definition}
+
+\begin{theorem}[Two pseudonyms]\label{thm:pseudonym}
+  In the random oracle model, let the hash function into the group answer each
+  new name with a random power of $g$ other than 1, and the other one each new
+  input with a random number below $q$.
+  Alice and Dana are on the list, with the keys $g^x$ and $g^z$ for random $x$
+  and $z$.
+  A program gets the list, and may ask for at most $Q_h$ digests in all, of
+  either kind.
+  When it has asked for those of two different names, it chooses them as the
+  cinemas.
+  Then it gets the pseudonyms of both at the first cinema, and at the second
+  Alice's or Dana's, each with its proof from [[nym.py]], and may ask for more
+  digests.
+  If it says whose with an advantage $\varepsilon$, there is a program, about
+  as fast, with an advantage of at least
+  \[ \frac{1 - 1/q}{2 Q_h} \left( \varepsilon - \frac{6 (Q_h + 3)}{q} \right)
+  \]
+  in the decisional Diffie-Hellman problem.
+\end{theorem}
+\begin{proof}
+  Change what the program gets in four steps, from Alice's pseudonym at the
+  second cinema to Dana's.
+  \begin{enumerate}
+    \item Make the three proofs with the simulator of \cref{thm:nym}, for
+      random questions, and let the hash function answer with those questions,
+      as in the proof of \cref{thm:nizk}.
+      The program sees a difference only if the hash function already had an
+      answer for one of the three.
+      Since the $t_i$ are random, that has a probability of at most
+      $3 (Q_h + 3) / q$.\autocite[Theorem 20.3]{BonehShoup2023}
+    \item Replace Alice's pseudonym $k_2^x$ at the second cinema by a random
+      power of $g$.
+    \item Replace that by Dana's pseudonym $k_2^z$.
+    \item Make the proofs with the secrets again, which costs at most
+      $3 (Q_h + 3) / q$ once more.
+  \end{enumerate}
+  Step~2 is a DDH problem.
+  The new program gets $g^x$, $g^a$ and $w$, where $w$ is $g^{ax}$ or a random
+  power of $g$.
+  It draws $z$, and gives the program the list $g^x$ and $g^z$.
+  It answers each name with a random power $g^{d_i} \neq 1$, except one name,
+  drawn among the $Q_h$ digests, which gets $g^a$.
+  If $g^a \neq 1$ and the program names that one as the second cinema, which
+  together happen with a probability of at least $(1 - 1/q) / Q_h$, the new
+  program knows $d_1$ for the first, since the names differ.
+  It hands over $(g^x)^{d_1} = k_1^x$ and $k_1^z$ at the first cinema and $w$
+  at the second, with proofs made as in step~1, and says what the program
+  says.
+  Otherwise it gives up and always says the same thing.
+  If $w = g^{ax}$, then $w = k_2^x$, and otherwise it is a random power of $g$.
+  Step~3 is the same with $g^z$ in place of $g^x$: the new program draws $x$
+  itself, and computes $k_1^x$ and $(g^z)^{d_1} = k_1^z$.
+  Steps 2 and 3 together change the advantage by at least
+  $\varepsilon - 6 (Q_h + 3) / q$, so one of them by at least half of that.
+\end{proof}
+
+The theorem is a promise about the pseudonyms of \cref{def:pseudonym}, made
+by [[nym.py]].
+The term $6 (Q_h + 3) / q$ is the price for the three proofs.
+The fraction in front is the price for the pseudonyms: two changes, and a guess
+of the right name among $Q_h$ digests.
+The other keys on the list can be anybody's, since the simulator needs no
+secret.
+The proof is our own, after the pattern of the one for ElGamal.
+It is for two customers and two cinemas.
+For more of both we expect the same steps, repeated for each,
+to work, with a bound that grows with their number, but we haven't written
+that proof.
+So if DDH is hard, two cinemas can't tell whether they have the same customer,
+not even if the university tells them whose each key is.
+Where does the argument fail when the cinemas choose?
+In step~2, where the new program chose the number of the second cinema.
+And where does it fail for the protocol of \cref{ex:same}?
+There the program gets $g^x$ or $g^z$ with the second pseudonym, and needs
+nothing more.
+
+
+
+\begin{exercise}[The next visit]\label{ex:second}
+  At her next visit, Alice wants to look like a new customer.
+  She sends $-b \bmod p$ instead of $b = k^x$, and answers as before.
+  The cinema's program checks that $g^s = t \cdot y^c$ and that
+  $k^s = u \cdot (-b)^c$.
+  \begin{enumerate}
+    \item How often is she accepted?
+    \item What does the extractor compute from two accepted answers about the
+      same $t$ and $u$?
+      What is $k$ to that power?
+    \item Which step of the proof fails, and what should the program check?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:second}]
+  When $c$ is even, $(-b)^c = b^c$.
+  So she is accepted about every other time, and with Fiat-Shamir she just
+  tries again.
+  Then she has two pseudonyms at the same cinema.
+
+  The extractor computes $x$, since the first equation is right.
+  But $k^x$ is $b$ and not $-b$.
+  No power of $k$ is $-b$, so there is nothing to extract for the pseudonym.
+
+  The step that fails is to divide by $c - c'$ modulo $q$ in the exponent of
+  the second equation, as in \cref{ex:outside}.
+  It needs a pseudonym in the group, and $(-b)^q = -1$.
+  The program should check that the pseudonym is in the group, $0 < b < p$
+  and $b^q = 1$, as [[valid]] in [[nym.py]] does.
+\end{solution}
+
+\begin{example}[Two pseudonyms]\label{ex:second-run}
+  The program in \cref{sec:attack-second} makes a thousand proofs for $-b$:
+  \runpython[showcommand, chdir]{examples/second.py}
+\end{example}
+
+\subsection<article>{Who can link what}
+
+\Cref{tab:cards} compares the three ways to show a card.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{R{0.27\linewidth}R{0.27\linewidth}R{0.27\linewidth}}
+      \toprule
+      Beside \enquote{student}, Alice shows & Who can link two visits
+        today? & And in 2045, from old lists? \\
+      \midrule
+      her public key and the signature & everybody who sees them &
+        everybody who has them \\
+      \addlinespace
+      a proof, and the pseudonym $k^x$, with $k$ from a digest of the cinema's
+        name & the cinema, but not two cinemas together & all the cinemas
+        together \\
+      \addlinespace
+      only a proof & nobody & nobody \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same student at the same cinemas.
+      The proof is made for a signature of the kind BBS, which allows proofs
+      that hide from every computer.}
+    \label{tab:cards}
+  \end{table}
+\end{frame}
+
+A proof of the BBS type tells nothing about who shows it, whatever one can
+compute.\autocite[Section 6.10]{IRTFBBS16}
+But it doesn't help what is shown beside it.
+Anonymity is never stronger than the weakest value shown, and several values
+together can say more than each of them alone.
+Such a value can also be something that has nothing to do with cryptography,
+such as the address that the phone connects
+from,\autocite[2]{Lehmann2026Translation} or that Alice is the only one in town
+who studies Icelandic.
+
+\begin{exercise}[A recorded proof]\label{ex:recorded}
+  Alice shows only the proof, and Eve records it.
+  In 2045 Eve can compute discrete logarithms, but the proof doesn't tell her
+  who made it.
+  What else can she do with her computer, against the cinema?
+  When is it worth anything to her?
+\end{exercise}
+
+She can compute the university's private key from its public key, and then
+make credentials for anybody.
+That is worth something only if there is still somebody who accepts
+credentials under that public key.
+It is as with the ballots: hiding has to last as long as there are copies,
+and soundness as long as the proof is
+accepted.\autocite{BormannLehmann2026}
+
+That the proof hides from every computer has one condition.
+The numbers $r$ come from a random generator, and if somebody can predict it,
+the proof hides nothing.
+
+This leads to a question that we leave open.
+If the computer that breaks the issuer's key is years away, can the issuer
+change its key so often that it doesn't matter?
+Think about what would have to be true for that to work.
+We take it up in the lecture about quantum computers.
+
+
+\section{The count}
+\label{sec:count}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{ZKLOProperties,ZKLOShow,ZKLOYears}.
+
+  \textbf{Variation pattern}: fusion, in \cref{ex:count,ex:noboard}.
+  \textbf{What varies}: who cheats, when, and with which computer.
+
+  This is where the lecture's parts are put together, so give it ten
+  minutes, five for each exercise.
+  In \cref{ex:noboard} the students construct something themselves.
+  Let them begin in pairs, and take their proposals before you show one.
+  Compare with the answers to \cref{ex:open}: which worries are gone, and
+  whom does one still have to believe?
+}%
+Back to the student union.
+Each member publishes a ballot $C = g^m h^r$ with a proof, as in
+\cref{def:ballot}.
+Each also sends $m$ and $r$ in secret to the election board.
+
+Multiply two ballots, and the votes are added:
+\[ g^{m_1} h^{r_1} \cdot g^{m_2} h^{r_2}
+  = g^{m_1 + m_2} h^{r_1 + r_2}. \]
+So the product of all the ballots is a commitment to the sum of all the votes.
+The board opens that one, and no other.
+
+<<[[count.py]]>>=
+import random
+
+from election import H, valid, vote
+from schnorr import G, P, Q
+
+random.seed(11)
+votes = {"Alice": 1, "Bob": 0, "Carol": 1, "Dana": 1, "Eve": 0}
+numbers = {name: random.randrange(Q) for name in votes}
+published = {n: vote(n, m, numbers[n]) for n, m in votes.items()}
+right = all(valid(n, *ballot) for n, ballot in published.items())
+print("All ballots are valid:", right)
+
+product = 1
+for ballot, _ in published.values():
+    product = product * ballot % P
+
+r = sum(numbers.values()) % Q  # the board computes this
+for total in (3, 4):
+    fits = pow(G, total, P) * pow(H, r, P) % P == product
+    print(f"The board says {total} votes for candidate 1:", fits)
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Five ballots]\label{ex:count-run}
+    Everybody publishes $C = g^m h^r$ with a proof that $m$ is 0 or 1, for
+    their name and this election, and sends $m$ and $r$ in secret to the
+    board.
+    The product of all $C$ is a commitment to the sum of the votes, and the
+    board opens only that one:
+    \runpython[showcommand, chdir]{examples/count.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The election again]\label{ex:count}
+    The ballots $C = g^m h^r$ are public, with proofs, and the board has got
+    every $m$ and $r$.
+    What stops
+    \begin{enumerate}
+      \item a member from voting 5?
+      \item the board from announcing the wrong result?
+      \item a neighbour from finding out how you voted, today and in 2045?
+      \item the board from telling others how you voted?
+    \end{enumerate}
+    For which of them would it matter if somebody could compute logarithms
+    on the day of the election?
+  \end{exercise}
+\end{frame}
+
+\mode<article>{%
+\begin{solution}[to \cref{ex:count}]
+  \begin{enumerate}
+    \item The proof on the ballot, since it is sound.
+      Everybody can check it.
+      With logarithms on that day, a member could make a proof for a 5.
+    \item That the product is binding.
+      The board can open it in only one way, and everybody can compute the
+      product.
+      With logarithms on that day, the board could open it to any result.
+    \item That the commitment is hiding, and that the proof doesn't tell the
+      votes apart.
+      Every Pedersen ballot can be opened as 0 and as 1.
+      Whichever opening the voter has, $t_0$, $t_1$ and $c_1$ are random and
+      independent, and they and the digest decide the rest.
+      So the proof looks the same for both votes, to every computer, in 2045
+      too.
+      What the member sent to the board in secret is another matter: it was
+      encrypted, and whether that can be read in 2045 depends on the
+      encryption.
+    \item Nothing.
+      The board knows all the votes.
+      We have to believe that it keeps them to itself, but we no longer have
+      to believe that it counts right.
+  \end{enumerate}
+\end{solution}
+}
+
+A member who sends the board an $m$ and $r$ that don't fit $C$ stops the
+opening.
+So the member signs what they send.
+Then the board can show that it doesn't fit, and name the member.
+
+With proofs, the members don't have to trust the board about the result.
+They still have to trust it with their secrets.
+The textbook describes an election where the votes are encrypted instead, so
+that only the sum needs to be decrypted.\autocite[Section
+20.3.1]{BonehShoup2023}
+Whoever has the key could still decrypt each vote.
+
+So the last thing we trust one party for is the secret.
+
+\begin{frame}
+  \begin{exercise}[Without the board]\label{ex:noboard}
+    The board knows how everybody has voted.
+    Change the protocol so that no single person does, and so that everybody
+    can still check the result.
+    You may use three persons who don't trust each other.
+    What do the members have to believe now?
+  \end{exercise}
+\end{frame}
+
+\mode<article>{%
+\begin{solution}[to \cref{ex:noboard}]
+  One way is that each member divides the vote.
+  Alice draws $m_1$ and $m_2$ at random and takes
+  $m_3 = m - m_1 - m_2 \bmod q$, and she divides $r$ in the same way.
+  She publishes three commitments, $C_j = g^{m_j} h^{r_j}$.
+  Their product is $C = g^m h^r$, and she proves that it holds 0 or 1 as
+  before.
+  Then she sends $m_1$ and $r_1$ in secret to the first person, and so on.
+
+  Each of the three adds the numbers that they have got from all the members,
+  and publishes the two sums.
+  Everybody can check them against the product of the commitments for that
+  person.
+  The three sums of votes give the result.
+
+  Any two of the three together have two random numbers, which say nothing
+  about $m$.
+  So the members have to believe that not all three work together.
+
+  Something is lost: if one of the three doesn't publish the sums, there is no
+  result.
+  And somebody must find out who is wrong if Alice sends a number that doesn't
+  fit its commitment.
+\end{solution}
+}
+
+There are other ways, for example to encrypt the votes and share the key among
+the three so that any two of them can use it but one alone can't, which is for
+the lectures about multiparty computation.
+
+Who may vote, and only once?
+The union has a public list of its members and their public keys.
+Each member signs the election's name, $C$ and the proof.
+The name in the digest is the signer's entry in the list, and any other ballot
+is rejected.
+The election's name must differ between rounds.
+\Cref{sec:check-rules} tries a ballot under other names and in other
+elections.
+A member is crossed off when the first ballot comes in.
+So everybody can check that each ballot belongs to a member, and that no
+member has two.
+The list shows who has voted, but not how.
+
+Everybody must also see the same list of ballots.
+Otherwise the board could show one list to Alice and another to Dana, and
+both would find everything in order.
+No proof on a ballot prevents that.
+It takes a log that everybody can compare, as in the lecture \emph{Applied
+hash functions}.
+
+A real election needs more than this.
+Nothing here helps a member who is threatened, and has to show somebody how
+they voted.
+
+\begin{frame}
+  \begin{summary}
+    What to remember from this lecture:
+    \begin{itemize}
+      \item The prover commits first, and then gets a question that nobody
+        could predict.
+      \item Nothing leaks to a verifier who asks at random, who could have
+        made the same numbers alone, in another order.
+      \item In Schnorr's protocol, two answers with the same random number give
+        the secret.
+        So whoever can cheat can compute logarithms.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+\begin{frame}
+  \begin{summary}[Proofs in use]
+    When proofs are used:
+    \begin{itemize}
+      \item A hash of the claim and the commitment, in the verifier's place,
+        convinces everybody.
+      \item One can prove \enquote{one of these} without showing which, but
+        look at what is shown beside the proof.
+      \item Hiding must last as long as there are copies, soundness as long
+        as the proof is accepted.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+In \cref{ex:noboard} three persons computed a sum together, and none of them
+saw the numbers behind it.
+Can one do the same with more than sums?
+That is the subject of the lecture about multiparty computation.
+
+
+\mode<presentation>{%
+\section{More attacks}
+
+\begin{frame}
+  \begin{exercise}[Short questions]
+    A company makes key cards, and lets $c$ be a number of only 32~bits.
+    \begin{enumerate}
+      \item The card shows a door that it knows $x$, and the door draws $c$.
+        One try takes a second.
+        Are 32~bits enough?
+      \item The card signs messages, and 32~bits of the digest are $c$.
+        Are 32~bits enough?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Forged at home]
+    With the hash function, Mallory needs nobody for her tries:
+    \runpython[showcommand, chdir, timeout=300]{examples/trial.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Many short rounds]
+    A protocol has only the questions 0 and 1, and 128 rounds.
+    When Bob asks, a false claim gets through with the probability
+    $2^{-128}$.
+
+    \enquote{Without Bob, the question in round $i$ is one bit of
+    $H(y, i, t_i)$.
+    There are 128 rounds, so it is as good as before.}
+    \begin{enumerate}
+      \item How many digests does Mallory need for a false proof?
+      \item Change one thing so that she needs about $2^{128}$.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Eight rounds]
+    She finishes one round before she begins the next, $2 \cdot 128$ digests.
+    If all $t_i$ are hashed together, she has to be right in all of them at
+    once.
+    \runpython[showcommand, chdir, timeout=300]{examples/rounds.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Is the first check needed?]
+    A ballot is $C = g^m h^r$, and the program first checks that
+    $C^q = 1$, so that $C$ is a power of $g$.
+    Somebody removes that check: \enquote{The proof shows that the ballot is
+    $h^z$ or $g h^z$, and then it is in the group}.
+
+    Mallory sends $C = -h^r \bmod p$.
+    \begin{enumerate}
+      \item What is $(-1)^c$?
+        How often does she get through $h^s = t \cdot C^c$?
+      \item In which step of the proof of special soundness is the mistake?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[A ballot outside the group]
+    When $c$ is even, nobody sees the sign.
+    The proof divides by $c - c'$ modulo $q$ in the exponent, and that needs
+    $C^q = 1$.
+    \runpython[showcommand, chdir, timeout=300]{examples/outside.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The same ballot twice]
+    Mallory doesn't know how Alice votes, but wants to vote like her.
+    She publishes a copy of Alice's ballot, with Alice's proof, as her own.
+    \begin{enumerate}
+      \item Is her ballot valid?
+      \item What property of the proof has failed, if any?
+      \item Change one thing so that the copy is refused.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[A copy, with and without names]
+    The proof says that somebody can open the ballot, and Alice can.
+    With the voter's name in the hash, it is a proof for Alice only:
+    \runpython[showcommand, chdir]{examples/copied.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Who chose $h$?]
+    A ballot is $g^m h^r$, with a proof that somebody knows the logarithm of
+    $C$ or of $C/g$ to the base $h$.
+
+    \enquote{I have drawn an $h$, here it is}, says Mallory, who writes the
+    program.
+    \begin{enumerate}
+      \item What can she do, if $h = g^a$ and she knows $a$?
+      \item Which step of the argument fails?
+      \item How could $h$ be chosen instead?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[A ballot with a 5]
+    Mallory writes $g^5 h^r$ as $h^{5/a + r}$.
+    We assumed that nobody knows the logarithm of $h$.
+    \runpython[showcommand, chdir]{examples/chosen.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Two cinemas]
+    At a cinema with the number $k$, Alice sends $b = k^x$ each time, so that
+    she gets every tenth ticket for free.
+    Each cinema chooses its own $k$, any power of $g$.
+
+    Two cinemas want to find out which customers they share.
+    They may talk to each other before they choose.
+    \begin{enumerate}
+      \item How should they choose $k_1$ and $k_2$, two different numbers?
+      \item How should $k$ be chosen instead?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two lists of customers]
+    With $k_2 = k_1^a$ they get $k_2^x = (k_1^x)^a$.
+    If the phone makes $k$ from a digest of the cinema's name, nobody chooses,
+    and in a real group, finding $a$ is computing a logarithm:
+    \runpython[showcommand, chdir]{examples/cinemas.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The same $x$]
+    Alice wants to prove that $y = g^x$ and $b = k^x$ have the same exponent.
+
+    It is proposed that she runs Schnorr's protocol twice: one round for $y$
+    with the base $g$, and one for $b$ with the base $k$.
+    \begin{enumerate}
+      \item What is wrong with the proposal?
+      \item Construct a protocol with one $r$, one $c$ and one $s$.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two checks]
+    Two rounds show that somebody knows each of the logarithms, not that they
+    are equal.
+    Send $t = g^r$ and $u = k^r$, and check $g^s = t \cdot y^c$ and
+    $k^s = u \cdot b^c$:
+    \runpython[showcommand, chdir]{examples/same.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The next visit]
+    Alice's pseudonym at a cinema is $b = k^x$, where $k$ is made from the
+    cinema's name.
+    At her next visit she wants to look like a new customer, and sends
+    $-b \bmod p$ instead.
+    The cinema's program checks $g^s = t \cdot y^c$ and
+    $k^s = u \cdot (-b)^c$.
+    \begin{enumerate}
+      \item How often is she accepted?
+      \item What does the extractor compute from two accepted answers?
+        What is $k$ to that power?
+      \item Which step of the proof fails?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two pseudonyms]
+    When $c$ is even, nobody sees the sign.
+    The extractor gives $x$, but $k^x$ is $b$ and not $-b$.
+    To divide by $c - c'$ in the exponent, one needs $(-b)^q = 1$.
+    \runpython[showcommand, chdir]{examples/second.py}
+  \end{example}
+\end{frame}
+}
+
+
+\section<article>{More about proofs}
+\label{sec:more}
+
+\leavevmode\ltnote{%
+  This section stands in the notes only.
+  It holds what somebody may ask after the lecture, and nothing in the
+  lecture depends on it.
+}%
+This section isn't part of the lecture.
+
+\subsection<article>{What a proof doesn't do}
+\label{sec:doesnt}
+
+\begin{exercise}[Somebody in between]\label{ex:between}
+  Mallory talks to Bob and says that she is Alice.
+  At the same time she talks to Alice, and says that she is Bob.
+  How can she get Bob to accept, although she can't compute $x$ and never
+  learns anything about it?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:between}]
+  She passes on every message: $t$ from Alice to Bob, $c$ from Bob to Alice,
+  and $s$ back.
+  Bob is right that somebody who knows $x$ has answered his question.
+  He is wrong about who he is talking to.
+\end{solution}
+
+A proof shows its claim and nothing more.
+If Bob wants to know that the one he is connected to is Alice, the proof has
+to be tied to a key that only the two of them have, and the tie goes into
+what is hashed.
+First they agree on a key with Diffie-Hellman, from the lecture
+\emph{Asymmetric cryptography}: Alice sends $g^a$ and Bob $g^b$, with new $a$
+and $b$, and both compute $g^{ab}$.
+Let $v$ be the digest of $g^a$ and $g^b$.
+Alice sends a proof without Bob's question, with
+$c = H(y, t, \text{Bob's name}, v)$, and everything after it is encrypted and
+has a MAC, with the key.
+If Mallory puts her own numbers in place of $g^a$ and $g^b$, the two ends get
+different $v$, and Alice's proof doesn't fit Bob's.
+If she passes them on, the proof fits, but she can't compute the key, so she
+can neither read nor change what follows.
+This assumes that Bob knows Alice's $y$ beforehand, that $a$ and $b$ are new,
+that the Diffie-Hellman problem is hard, and that the encryption and the MAC
+are secure.
+Both also check that the number they get is in the group and not 1.
+Alice still doesn't know that she talks to Bob; for that, he has to prove too.
+The price is that Bob now has something that he can show others.
+
+\begin{example}[Passed on]\label{ex:between-run}
+  The program in \cref{sec:attack-between} passes on the messages of both
+  versions:
+  \runpython[showcommand, chdir]{examples/between.py}
+\end{example}
+
+Nor does a proof encrypt anything.
+Zero knowledge says what the proof doesn't tell about the secret.
+If Alice wants to send Bob a letter that nobody else can read, a proof is of
+no help, since Bob can't get anything out of it either.
+For that she needs encryption, and she may need both: a voter can encrypt the
+vote, and prove that what is encrypted is a valid vote.
+
+\subsection<article>{Where proofs like these are used}
+\label{sec:used}
+
+In Schnorr's protocol the claim is always \enquote{I know $x$}, and in the
+or-proof it was put together from such claims.
+There are proofs for much more general claims: that a program, run on a secret
+input, gives a certain output.\autocite[Chapter 1]{Thaler2022}
+
+One use is payments.
+In 2014 a group of researchers described Zerocash.
+A payment there \textcquote{Zerocash2014}{hides the payment's origin,
+destination, and transferred amount}.
+Still everybody can check that the money exists and hasn't been spent before.
+The cryptocurrency Zcash builds on it.
+Its specification from December 2026 says that whoever spends an amount shows
+that it once was received,
+\textcquote[Section 1.2]{ZcashSpec}{without revealing which one}.
+That is \enquote{one of several} again.
+
+It holds for payments between \emph{shielded} addresses.
+Zcash also has \emph{transparent} ones, whose payments
+\textcquote[Section 1.2]{ZcashSpec}{have the same privacy properties} as those
+in Bitcoin, which are recorded for everybody to
+see.\autocite{Zerocash2014}
+And a study in 2018 of how Zcash was used found that it is
+\textcquote{Kappos2018}{possible to shrink its anonymity set considerably}.
+The anonymity set is all those who might be behind a payment.
+It got smaller because people moved money in and out of the shielded part in
+ways that could be recognized.
+
+\subsection<article>{Computing together}
+\label{sec:mpc}
+
+\leavevmode\ltnote{%
+  For the notes only.
+  The definition stood in the older slides, together with zero-knowledge
+  proofs.
+  The subject has a lecture of its own, so here is only what is needed to
+  see how the two are related.
+}%
+A zero-knowledge proof is a special case of something more general.
+
+\begin{exercise}[Who is richest?]\label{ex:richest}
+  Some friends want to know who of them earns the most, but nobody wants to
+  tell the others their salary.
+  How would they do it if there were somebody whom they all trust?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:richest}]
+  Everybody tells that person their salary in private.
+  The person says who earns the most, and nothing else, and forgets the
+  numbers.
+\end{solution}
+
+In \emph{multiparty computation} there is no such person.
+There are $n$ participants, each with a secret input $x_i$, and a function
+$f$ that they agree on.
+They run a protocol together, so that they all get
+$y = f(x_1, \dots, x_n)$.
+The aim is that it shall be as if they had used a person whom everybody
+trusts: the result is right, and nobody learns more about the others' inputs
+than what $y$ and their own input tell them.\autocite[Section
+23.1]{BonehShoup2023}
+
+What $y$ tells can be a lot.
+If two persons compute the sum of their salaries, each can subtract their own.
+
+In a zero-knowledge proof there are two participants.
+Alice has the input $x$, Bob has none, and the function answers whether
+$g^x = y$.
+Proofs are also useful inside such protocols, to show that everybody follows
+the rules.

@@ -1,20 +1,64 @@
-\emph{Summary:}
-This session introduces two important building blocks for constructing highly 
-secure services. Zero-knowledge proofs-of-knowledge are a core primitive used 
-in many scenarios, e.g. for authentication or correctness during protocol runs. 
-Multiparty computation allows several mistrusting parties to do joint 
-computations including each individual's secret data.
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% ZKLOProperties: CO1, CO2.  The other four: CO2, CO4.
 
-\emph{Intended learning outcomes:}
-You should be able
-\begin{itemize}
-  \item to \emph{apply} zero-knowledge proofs-of-knowledge and secure 
-    multiparty computation based on the high-level properties of the primitives 
-    and the situation at hand.
-\end{itemize}
+\emph{Overview}
+Alice can convince Bob that she knows a secret, without telling him
+anything about it.
+This lecture is about how that is possible, and about what Bob has when they
+are done.
+We begin in a cave, do the same thing with numbers, and ask each time who
+could cheat, and what they would need to do it.
+Then we ask what changes when Bob isn't there.
+Mistakes that are easy to make are shown with the attacks that they allow.
+Last, we use proofs like these where somebody has to follow the rules but
+doesn't want to be seen doing it: a voter with a ballot, and a student with
+a student card.
 
-\emph{Reading:}
-The topic is covered by
-\begin{itemize}
-  \item various entries in \citetitle{EOCS}~\cite{EOCS}.
-\end{itemize}
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{ZKLOProperties}\label{ZKLOProperties}%
+  explain what a zero-knowledge proof shows, and to whom, define its three
+  properties, and say which of them protects whom;
+\end{restatable}
+\begin{restatable}{lo}{ZKLOSchnorr}\label{ZKLOSchnorr}%
+  prove what a cheating prover and a curious verifier can achieve in
+  Schnorr's protocol, and judge what a change in the protocol does to the
+  proofs;
+\end{restatable}
+\begin{restatable}{lo}{ZKLOTransfer}\label{ZKLOTransfer}%
+  decide whether a situation needs a proof that convinces only the one who
+  takes part or one that can be shown to others, construct the second from
+  the first, and find the flaw in a construction that looks right;
+\end{restatable}
+\begin{restatable}{lo}{ZKLOShow}\label{ZKLOShow}%
+  construct a proof that one of several claims is true, use it where
+  somebody has to follow a rule without being seen, and find what is still
+  visible;
+\end{restatable}
+\begin{restatable}{lo}{ZKLOYears}\label{ZKLOYears}%
+  say which of the properties hold against any computer, and what changes
+  the day somebody can compute discrete logarithms.
+\end{restatable}
+
+\emph{Prerequisites}
+You know what a commitment is, and what hiding and binding mean.
+You can calculate with powers modulo a prime, and know what a discrete
+logarithm is.
+The notes of the lecture \emph{Asymmetric cryptography} have a section on
+that, \enquote{Calculating with powers}.
+You know what a digital signature shows, and what a cryptographic hash
+function is.
+You have seen a security game and a reduction, and know what an adversary's
+advantage is, and what \enquote{efficient} and \enquote{negligible} mean.
+These come from the lectures \emph{Applied hash functions},
+\emph{Asymmetric cryptography} and \emph{Cryptographic hash functions}.
+You can read short programs in Python.
+
+\emph{Reading}
+The textbook by \textcite{BonehShoup2023} is free to read.
+Its chapters 19 and 20 cover the protocols in this lecture, with more general
+theorems and full proofs, and we refer to its sections.
