@@ -1,0 +1,253 @@
+% What a machine has checked of the lecture's proofs.  Woven into an
+% appendix of both editions of the notes.  "make check-proofs" runs the
+% programs.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+For small numbers, a program can also go through all the cases.
+That checks the statement for these numbers, and not the argument.
+
+Each program stops with an error if something that it checks doesn't hold.
+We have tried that: with a false statement in its place, each of them stops.
+The programs need only Python; we ran them with version 3.14.4.
+
+
+\section{The Eve who always wins (\cref{thm:parity})}
+\label{sec:check-parity}
+
+The function [[eve_answers]] plays one game, with the Eve in the proof:
+
+<<[[parity_all.py]]>>=
+from itertools import product
+
+
+def is_prime(n):
+    return n > 1 and all(n % d for d in range(2, n))
+
+
+def powers(g, p):
+    return [pow(g, i, p) for i in range(p - 1)]
+
+
+def eve_answers(p, g, x, y, bit):
+    """Play one game, and return Eve's answer."""
+
+    def T(u):
+        return 1 if pow(u, (p - 1) // 2, p) == 1 else -1
+
+    h, a = pow(g, x, p), pow(g, y, p)
+    c = [1, g][bit] * pow(h, y, p) % p
+    mask = 1 if T(h) == 1 or T(a) == 1 else -1
+    return 0 if T(c) * mask == 1 else 1
+@
+
+We take every odd prime below 48, every \(g\) whose powers are all the numbers
+from 1 to \(p - 1\), every \(x\), every \(y\) and both messages:
+
+<<[[parity_all.py]]>>=
+
+
+games = 0
+for p in filter(is_prime, range(3, 48)):
+    for g in range(1, p):
+        if len(set(powers(g, p))) < p - 1:
+            continue
+        for x, y, bit in product(range(p - 1), range(p - 1), (0, 1)):
+            assert eve_answers(p, g, x, y, bit) == bit
+            games += 1
+print("Eve is right in all", games, "games")
+@
+
+\begin{example}[Every game]\label{ex:parity-all-run}
+  The program plays all of them:
+  \runpython[showcommand, chdir]{examples/parity_all.py}
+\end{example}
+
+\paragraph{What was checked.}
+For these primes Eve is right in every single game, so her advantage is
+exactly 1.
+
+\paragraph{What was not checked.}
+Larger primes, and that she is efficient.
+The proof of \cref{thm:parity} is for every \(p > 2\).
+
+
+\section{The reduction (\cref{thm:elgamal})}
+\label{sec:check-reduction}
+
+The theorem says that the advantage of Eve is exactly twice the advantage of
+\(D\).
+For \(p = 23\) we can count both, without any rounding.
+The function [[advantage]] takes a list of everything that can happen in each
+of the two cases, where all are equally likely:
+
+<<[[reduction_all.py]]>>=
+import random
+from fractions import Fraction
+from itertools import product
+
+p = 23
+random.seed(1)
+
+
+def advantage(says_one, first, second):
+    """The advantage in telling two kinds of input apart."""
+    a = Fraction(sum(says_one(*v) for v in first), len(first))
+    b = Fraction(sum(says_one(*v) for v in second), len(second))
+    return abs(a - b)
+@
+
+The function [[compare]] makes those lists, for Eve in her game and for
+\(D\) in the proof:
+
+<<[[reduction_all.py]]>>=
+
+
+def compare(g, q, m, eve):
+    """Return the advantage of Eve, and of D, which uses her."""
+    power = [pow(g, i, p) for i in range(q)]
+    pairs = list(product(range(q), repeat=2))
+
+    def sent(b, x, y):
+        return power[x], power[y], m[b] * power[x * y % q] % p
+
+    game = [[sent(b, *pair) for pair in pairs] for b in (0, 1)]
+
+    def D(x, y, z, b):
+        """Give Eve the three powers; the exponents aren't used."""
+        u, v, w = power[x], power[y], power[z]
+        return eve(u, v, m[b] * w % p) == b
+
+    real = [(x, y, x * y % q, b) for x, y in pairs for b in (0, 1)]
+    rand = list(product(range(q), range(q), range(q), (0, 1)))
+    return advantage(eve, *game), advantage(D, real, rand)
+@
+
+The theorem is about every Eve.
+We can't try them all, so we take a hundred who answer at random, and the one
+who always wins when \(g = 5\):
+
+<<[[reduction_all.py]]>>=
+
+
+def some_eve():
+    """An Eve who answers at random, but the same each time."""
+    table = {}
+    return lambda *seen: table.setdefault(seen, random.randrange(2))
+
+
+def parity_eve(h, a, c):
+    odd = [pow(u, 11, p) != 1 for u in (h, a, c)]
+    return int(odd[2] != (odd[0] and odd[1]))
+
+
+for g, q in (2, 11), (5, 22):
+    for i in range(50):
+        m = [pow(g, random.randrange(q), p) for _ in "01"]
+        eve, d = compare(g, q, m, some_eve())
+        assert eve == 2 * d
+    print(f"g = {g}: twice as large for 50 Eves")
+
+eve, d = compare(5, 22, [1, 5], parity_eve)
+assert (eve, d) == (1, Fraction(1, 2))
+print("The Eve who always wins:", eve, "and", d)
+@
+
+\begin{example}[Eve and \(D\)]\label{ex:reduction-all-run}
+  With \(g = 2\) there are 11 powers, and with \(g = 5\) there are 22:
+  \runpython[showcommand, chdir, timeout=120]{examples/reduction_all.py}
+\end{example}
+
+The last line is \cref{ex:contradiction} in numbers.
+With \(g = 5\) the theorem holds, and \(D\) has the advantage
+\(\frac{1}{2}\), so the problem is easy there.
+
+\paragraph{What was checked.}
+For \(p = 23\), and for these 101 programs with messages in \(G\), the two
+advantages are as the theorem says.
+If one message is outside \(G\), the program stops with an error, as
+\cref{ex:outside} tells us to expect.
+
+\paragraph{What was not checked.}
+Other groups, other programs, programs that toss coins, and how long \(D\)
+takes.
+
+
+\section{Powers, RSA and ElGamal signatures}
+\label{sec:check-powers}
+
+First the two theorems about powers, \cref{thm:exponents,thm:fermat}, for all
+primes below 48:
+
+<<[[powers_all.py]]>>=
+from itertools import product
+from math import gcd
+
+
+def is_prime(n):
+    return n > 1 and all(n % d for d in range(2, n))
+
+
+def order(a, p):
+    return next(i for i in range(1, p) if pow(a, i, p) == 1)
+
+
+primes = list(filter(is_prime, range(2, 48)))
+
+for p in primes:
+    for a in range(1, p):
+        n = order(a, p)
+        assert pow(a, p - 1, p) == 1 and (p - 1) % n == 0
+        for i, j in product(range(p), repeat=2):
+            same = pow(a, i, p) == pow(a, j, p)
+            assert same == ((i - j) % n == 0)
+print("Powers: all primes to", primes[-1])
+@
+
+Then \cref{thm:rsa}, that decryption undoes encryption in textbook RSA, for
+every message and every \(e\) that can be used:
+
+<<[[powers_all.py]]>>=
+
+
+for p1, p2 in product(primes[:8], repeat=2):
+    n, size = p1 * p2, (p1 - 1) * (p2 - 1)
+    if p1 == p2:
+        continue
+    for e in range(1, size + 1):
+        if gcd(e, size) == 1:
+            d = pow(e, -1, size)
+            assert all(pow(m, e * d, n) == m for m in range(n))
+print("RSA: all pairs of different primes to", primes[7])
+@
+
+And at last that an honest signature passes the check in
+\cref{def:elgamal-signature}:
+
+<<[[powers_all.py]]>>=
+
+
+p, g = 23, 5
+for x, k, H in product(range(22), repeat=3):
+    if gcd(k, 22) == 1:
+        h, r = pow(g, x, p), pow(g, k, p)
+        s = (H - x * r) * pow(k, -1, 22) % 22
+        assert pow(g, H, p) == pow(h, r, p) * pow(r, s, p) % p
+print("ElGamal signatures: all keys and hash values for p = 23")
+@
+
+\begin{example}[All small cases]\label{ex:powers-all-run}
+  The program prints a line for each of the three:
+  \runpython[showcommand, chdir]{examples/powers_all.py}
+\end{example}
+
+\paragraph{What was checked.}
+That the calculations come out as the theorems say, in every case with these
+small numbers.
+
+\paragraph{What was not checked.}
+That the schemes are secure: with small numbers they aren't.
+We have no program for \cref{thm:randomized,thm:daily,thm:record,thm:same}.
+Their proofs are short, and stand beside them.

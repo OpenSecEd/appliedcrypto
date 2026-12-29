@@ -1,0 +1,535 @@
+% The programs that carry out attacks in the lecture.  Woven into an
+% appendix of both editions of the notes; the exercises that they belong to
+% stand in contents.nw.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+Each section has a program that breaks a scheme which somebody could well
+have written, and which looks right.
+Don't copy the broken versions.
+Each program then changes one thing, and tries the same attack again.
+
+The numbers in the first three are small, so that the programs run in a
+second.
+That an attack fails once shows nothing about other attacks.
+For that we have the proofs.
+
+At the end each program asserts what the text says about it, and stops with an
+error if that isn't so.
+We have tried that: without the repair, or without the attack, it does.
+
+
+\section{A message outside the group (\cref{ex:outside})}
+\label{sec:attack-outside}
+
+The scheme is \cref{def:elgamal}, with a \(g\) that has \(q = 7\) powers.
+Nothing in it says what \(m\) may be:
+
+<<[[outside.py]]>>=
+import secrets
+
+p, g, q = 43, 4, 7  # 4 has seven powers modulo 43
+
+
+def encrypt(m, h):
+    y = secrets.randbelow(q)
+    return pow(g, y, p), m * pow(h, y, p) % p
+@
+
+Eve raises \(c\) to \(q\), and \(g^{xy}\) disappears.
+She plays a thousand games with a message that isn't a power of \(g\), and
+then a thousand with one that is:
+
+<<[[outside.py]]>>=
+
+
+def eve(c):
+    """Eve knows that m is 1 if c**q is 1."""
+    return 0 if pow(c, q, p) == 1 else 1
+
+
+def games(m1):
+    right = 0
+    for game in range(1000):
+        h = pow(g, secrets.randbelow(q), p)
+        bit = secrets.randbelow(2)
+        a, c = encrypt([1, m1][bit], h)
+        right += eve(c) == bit
+    return right
+
+
+outside, inside = games(3), games(16)
+print("1 or  3, not a power of 4:", outside, "right of 1000")
+print("1 or 16, a power of 4:    ", inside, "right of 1000")
+assert outside == 1000 and 400 < inside < 600
+@
+
+\Cref{ex:outside-run} shows the run.
+Only the second message differs.
+
+
+\section{A check left out (\cref{ex:left-out})}
+\label{sec:attack-left-out}
+
+The function [[newspaper]] is \emph{Decrypt} in \cref{ex:hybrid-elgamal}.
+With [[check=False]] its first line is left out:
+
+<<[[leftout.py]]>>=
+import hashlib
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+p, g, q = 43, 4, 7
+x = 5  # the newspaper's private key
+
+
+def kdf(a, shared):
+    return hashlib.sha256(bytes([a, shared])).digest()
+
+
+def newspaper(a, box, check):
+    """Say if the newspaper's computer accepts the ciphertext."""
+    if check and not (1 < a < p and pow(a, q, p) == 1):
+        return False
+    try:
+        AESGCM(kdf(a, pow(a, x, p))).decrypt(bytes(12), box, None)
+        return True
+    except InvalidTag:
+        return False
+@
+
+The nonce is always 0 here, which is safe only since no key is used for two
+messages in an honest run.
+Mallory needs no secret.
+She makes one ciphertext for each key that the newspaper can get:
+
+<<[[leftout.py]]>>=
+
+
+def seal(a, shared):
+    return AESGCM(kdf(a, shared)).encrypt(bytes(12), b"Hello", None)
+
+
+def mallory(check):
+    a = 6  # has order 3, so a**x is 1, 6 or 36
+    for i in range(3):
+        if newspaper(a, seal(a, pow(a, i, p)), check):
+            return f"x leaves the remainder {i} when divided by 3"
+    return "refused three times"
+
+
+without, repaired = mallory(check=False), mallory(check=True)
+print("Without the check:", without)
+print("With the check:   ", repaired)
+assert without == f"x leaves the remainder {x % 3} when divided by 3"
+assert repaired == "refused three times"
+@
+
+The check has two parts, and 6 is refused by the second.
+So we also try four other numbers, each with the right key, so that only the
+check can refuse them.
+The numbers 1 and \(p + 4\) are refused by the first part alone:
+
+<<[[leftout.py]]>>=
+for a in 0, 1, p, p + g:
+    box = seal(a, pow(a, x, p))
+    assert newspaper(a, box, check=False)
+    assert not newspaper(a, box, check=True)
+@
+
+\Cref{ex:left-out-run} shows the run, and \(5 = 3 + 2\).
+
+
+\section{Powers of two (\cref{ex:careless})}
+\label{sec:attack-careless}
+
+From \cref{def:elgamal-signature} we need only the check:
+
+<<[[careless.py]]>>=
+import hashlib
+import secrets
+
+p = 1000003157  # p - 1 is 4 times a prime
+
+
+def H(message):
+    digest = hashlib.sha256(message.encode()).digest()
+    return int.from_bytes(digest) % (p - 1)
+
+
+def check(g, h, message, r, s):
+    left = pow(g, H(message), p)
+    right = pow(h, r, p) * pow(r, s, p) % p
+    return 0 < r < p and left == right
+@
+
+Mallory calculates as in the answer to \cref{ex:careless}:
+
+<<[[careless.py]]>>=
+
+
+def mallory(h, message):
+    """Sign with the public key only."""
+    r, t = (p - 1) // 2, (p - 3) // 2
+    z = 0 if pow(h, r, p) == 1 else 1
+    return r, t * (H(message) - r * z) % (p - 1)
+@
+
+The last function counts the forgeries that pass (\cref{ex:careless-run}).
+Here \(16 = 2^4\) has a prime number of powers, \((p - 1)/4\):
+
+<<[[careless.py]]>>=
+
+
+def forged(g):
+    passed = 0
+    for i in range(1000):
+        h = pow(g, secrets.randbelow(p - 1), p)
+        message = f"Alice earned {i} kronor"
+        passed += check(g, h, message, *mallory(h, message))
+    return passed
+
+
+careless, repaired = forged(2), forged(16)
+print("g = 2: ", careless, "of 1000 forgeries pass")
+print("g = 16:", repaired, "of 1000 forgeries pass")
+assert careless == 1000 and repaired < 10
+@
+
+
+\section{A stolen key (\cref{ex:daily})}
+\label{sec:attack-daily}
+
+The university signs as in \cref{def:daily}.
+With [[daily=False]] the key of the next day is the same key again, which is
+the usual way to sign:
+
+<<[[daily.py]]>>=
+import json
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import ed25519
+
+new_key = ed25519.Ed25519PrivateKey.generate
+read_key = ed25519.Ed25519PublicKey.from_public_bytes
+
+
+def diploma_text(day, name):
+    return json.dumps(["diploma", day, name]).encode()
+
+
+def link_text(day, key):
+    return json.dumps(["key", day, key]).encode()
+
+
+def public(private):
+    return private.public_key().public_bytes_raw().hex()
+
+
+class University:
+    def __init__(self, daily):
+        self.daily, self.day, self.private = daily, 1, new_key()
+        self.first, self.links = public(self.private), []
+
+    def diploma(self, name):
+        signed = diploma_text(self.day, name)
+        return name, self.day, self.private.sign(signed)
+
+    def evening(self):
+        self.day += 1
+        after = new_key() if self.daily else self.private
+        link = link_text(self.day, public(after))
+        self.links.append((public(after), self.private.sign(link)))
+        self.private = after  # nobody has the old one now
+@
+
+The employer checks the links and then the diploma, in the same way for
+both:
+
+<<[[daily.py]]>>=
+
+
+def valid(key, signature, signed):
+    try:
+        read_key(bytes.fromhex(key)).verify(signature, signed)
+        return True
+    except InvalidSignature:
+        return False
+
+
+def employer(first, links, diploma):
+    name, day, signature = diploma
+    if len(links) < day - 1:
+        return "refused, a link is missing"
+    key = first
+    for i in range(2, day + 1):
+        following, link = links[i - 2]
+        if not valid(key, link, link_text(i, following)):
+            return "refused, a link is wrong"
+        key = following
+    if not valid(key, signature, diploma_text(day, name)):
+        return "refused"
+    return "accepted"
+@
+
+Mallory is the thief.
+What she writes in the diploma, also the day, is up to her:
+
+<<[[daily.py]]>>=
+
+
+def thief(daily):
+    """Say what the employer answers to three diplomas."""
+    school = University(daily)
+    school.evening()
+    diplomas = [school.diploma("Bob")]
+    while school.day < 100:
+        school.evening()
+    stolen = school.private
+    for day in 2, 100:
+        signed = stolen.sign(diploma_text(day, "Mallory"))
+        diplomas.append(("Mallory", day, signed))
+    first, links = school.first, school.links
+    return [employer(first, links, diploma) for diploma in diplomas]
+
+
+if __name__ == "__main__":
+    for daily in False, True:
+        bob, early, late = thief(daily)
+        print("A new key each day:", daily)
+        print("  Bob, day 2:", bob)
+        print("  Mallory, day 2:", early)
+        print("  Mallory, day 100:", late)
+        assert bob == late == "accepted"
+        assert early == ("refused" if daily else "accepted")
+@
+
+\Cref{ex:daily-run} shows the run.
+Bob's diploma stays good in both cases.
+
+
+\section{A diploma that is a link (\cref{ex:nokind})}
+\label{sec:attack-nokind}
+
+We use the university and the employer from [[daily.py]], and change only how
+a text is written.
+As in the exercise, the day is the one when the text is signed, also in a link,
+which is signed the day before its key is used:
+
+<<[[nokind.py]]>>=
+import json
+
+import daily
+
+
+def with_kind(kind, day, content):
+    return json.dumps([kind, day, content]).encode()
+
+
+def without_kind(kind, day, content):
+    return json.dumps([day, content]).encode()
+
+
+def mallory(text, before=1):
+    """Ask for one diploma on day 4, and sign one for day 5."""
+    daily.diploma_text = lambda day, name: text("diploma", day, name)
+    daily.link_text = lambda day, key: text("key", day - before, key)
+    school = daily.University(daily=True)
+    while school.day < 4:
+        school.evening()
+    private = daily.new_key()
+    name = daily.public(private)
+    signature = school.diploma(name)[2]
+    links = school.links + [(name, signature)]
+    signed = private.sign(daily.diploma_text(5, "Mallory"))
+    diploma = "Mallory", 5, signed
+    return daily.employer(school.first, links, diploma)
+
+
+without, repaired = mallory(without_kind), mallory(with_kind)
+print("Without the kind:", without)
+print("With the kind:   ", repaired)
+assert without == "accepted"
+assert repaired == "refused, a link is wrong"
+@
+
+With [[before=0]] a link has the day of its key, as in \cref{def:daily}.
+That stops this attack too, even without the kind:
+
+<<[[nokind.py]]>>=
+assert mallory(without_kind, before=0) == "refused, a link is wrong"
+@
+
+\Cref{ex:nokind-run} shows the run.
+
+
+\section{Somebody else's file (\cref{ex:whose-file})}
+\label{sec:attack-whose}
+
+The function [[store]] is what Alice does before she signs, with the tools in
+[[seal.py]].
+With [[named=False]] the name is left empty:
+
+<<[[whose.py]]>>=
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.asymmetric import ed25519, x25519
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from seal import decrypt, encrypt, unwrap, wrap
+
+bob = x25519.X25519PrivateKey.generate()
+sign_key = ed25519.Ed25519PrivateKey.generate
+writers = {"Alice": sign_key(), "Mallory": sign_key()}
+
+
+def store(text, named):
+    key = AESGCM.generate_key(256)
+    name = b"Alice" if named else b""
+    return wrap(bob.public_key(), key, name), encrypt(key, text)
+
+
+def bob_reads(writer, stored, signature, named):
+    wrapped, file = stored
+    public = writers[writer].public_key()
+    public.verify(signature, wrapped + file)  # or an error
+    name = writer.encode() if named else b""
+    try:
+        text = decrypt(unwrap(bob, wrapped, name), file)
+    except InvalidTag:
+        return f"refused, not encrypted by {writer}"
+    return f"{writer} wrote: {text.decode()}"
+@
+
+Mallory never decrypts anything.
+She only signs what lies on the disk:
+
+<<[[whose.py]]>>=
+
+
+for named in False, True:
+    stored = store(b"I found the comet.", named)
+    print("The writer's name in the derivation:", named)
+    answers = []
+    for writer in writers:
+        signature = writers[writer].sign(b"".join(stored))
+        answer = bob_reads(writer, stored, signature, named)
+        answers.append(answer)
+        print("  Bob:", answer)
+    assert answers[0] == "Alice wrote: I found the comet."
+    expected = "refused" if named else "Mallory wrote"
+    assert answers[1].startswith(expected)
+@
+
+\Cref{ex:whose-run} shows the run.
+
+
+\section{Two texts (\cref{ex:two-contents})}
+\label{sec:attack-two}
+
+We need the inside of AES-GCM.
+The function [[tag]] is the formula in the answer to \cref{ex:two-contents},
+and [[times]] and [[inverse]] calculate in its field:
+
+<<[[twotexts.py]]>>=
+import hashlib
+import os
+
+from cryptography.hazmat.primitives.ciphers import (
+    Cipher,
+    algorithms,
+    modes,
+)
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+
+def aes(key, data):
+    box = Cipher(algorithms.AES(key), modes.ECB()).encryptor()
+    return int.from_bytes(box.update(data))
+
+
+def times(a, b):
+    product = 0
+    for i in range(127, -1, -1):
+        product ^= b if a >> i & 1 else 0
+        b = b >> 1 ^ (0xE1 << 120 if b & 1 else 0)
+    return product
+
+
+def inverse(a):
+    result = 1 << 127  # the number one: the bits stand backwards
+    for i in range(127, -1, -1):
+        result = times(result, result)
+        result = times(result, a) if i else result
+    return result  # a to the power 2**128 - 2
+
+
+def tag(key, nonce, c1, c2, c3):
+    H, total = aes(key, bytes(16)), 0
+    for value in c1, c2, c3, 3 * 128:  # the last is the length
+        total = times(total ^ value, H)
+    return total ^ aes(key, nonce + b"\0\0\0\1")
+@
+
+Mallory chooses the first two blocks as she likes, and computes the third.
+With \(c_3 = 0\) the two tags differ by some value.
+The third block has to remove it:
+
+<<[[twotexts.py]]>>=
+
+
+def one_file(bob, carol, nonce):
+    """Bob reads the first block, and Carol the second."""
+    mask_1 = aes(bob, nonce + b"\0\0\0\2")
+    mask_2 = aes(carol, nonce + b"\0\0\0\3")
+    c1 = int.from_bytes(b"The party is on.") ^ mask_1
+    c2 = int.from_bytes(b"No party, sorry.") ^ mask_2
+    differ = tag(bob, nonce, c1, c2, 0)
+    differ ^= tag(carol, nonce, c1, c2, 0)
+    H, G = aes(bob, bytes(16)), aes(carol, bytes(16))
+    c3 = times(differ, inverse(times(H, H) ^ times(G, G)))
+    blocks = c1, c2, c3, tag(bob, nonce, c1, c2, c3)
+    return b"".join(b.to_bytes(16) for b in blocks)
+@
+
+The readers derive two values from their \(k\), as in \cref{def:folder}.
+Mallory signs the record herself, so we leave out the signature.
+With [[compare=False]] the readers don't look at the value in the record:
+
+<<[[twotexts.py]]>>=
+
+
+def derive(label, k):
+    return hashlib.sha256(label + k).digest()
+
+
+def read(k, record, compare):
+    if compare and derive(b"check", k) != record["check"]:
+        return "refused, not the key in the record"
+    nonce, file = record["nonce"], record["file"]
+    text = AESGCM(derive(b"file", k)).decrypt(nonce, file, None)
+    for start in 0, 16, 32:
+        block = text[start : start + 16].decode("latin-1")
+        if block.isascii() and block.isprintable():
+            return block
+
+
+bob, carol = os.urandom(32), os.urandom(32)
+nonce = os.urandom(12)
+file = one_file(derive(b"file", bob), derive(b"file", carol), nonce)
+record = {"nonce": nonce, "file": file}
+record["check"] = derive(b"check", bob)
+for compare in False, True:
+    texts = read(bob, record, compare), read(carol, record, compare)
+    print("The readers compare:", compare)
+    print("  Bob:  ", texts[0])
+    print("  Carol:", texts[1])
+    assert texts[0] == "The party is on."
+    refused = "refused, not the key in the record"
+    assert texts[1] == (refused if compare else "No party, sorry.")
+@
+
+\Cref{ex:two-run} shows the run.
+Two of the three blocks look like random data to each reader, and [[read]]
+returns the one that doesn't.
