@@ -485,3 +485,1067 @@ That is what \cref{tab:proofyears} says about Pedersen's kind.
 Other groups, and other hash functions.
 Nor did the program check that two accepted or-proofs give one of the
 secrets, only the extraction that the argument for it uses.
+
+
+% The lecture's proofs in Lean 4.  Sections for the appendix "Proofs checked
+% by machine", after the programs that try all small cases.  Needs the
+% project in modules/proofs (common.nw there) and leansigns.tex.
+
+\section{The proofs in Lean}
+\label{sec:lean-zk}
+
+The programs so far try small groups.
+Here are proofs from the lecture once more, for all groups, written for the
+proof assistant Lean, which checks every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share.
+What you should read here is the statements, and why they say the same as the
+theorems in the lecture.
+
+<<[[Zk.lean]]>>=
+import Tilkry.Exp
+import Tilkry.Elgamal
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.LinearCombination
+
+namespace Tilkry.Zk
+
+open Finset
+
+variable {G : Type*} [CommGroup G] [Fintype G] {q : ℕ} [NeZero q] {g : G}
+
+<<Schnorr's protocol>>
+
+<<with and without Alice>>
+
+<<two answers>>
+
+<<rewinding>>
+
+<<impersonation>>
+
+<<claims that are false>>
+
+<<one of two>>
+
+<<one on the list>>
+
+<<two pseudonyms>>
+
+end Tilkry.Zk
+@
+
+[[ZMod q]] is the set of the numbers modulo \(q\).
+[[g ^ₑ r]] is \(g^r\), with such a number as the exponent, and [[Gen g q]]
+says that the group has \(q\) elements, which are the powers of \(g\).
+Both are from the lecture \emph{Asymmetric cryptography}, and so are the rules
+for powers.
+
+
+\subsection{Schnorr's protocol (\cref{def:schnorr})}
+
+[[Accepts]] is Bob's check.
+An honest prover, with \(y = g^x\) and \(t = g^r\), passes it:
+
+<<Schnorr's protocol>>=
+/-- Bob's check: `g^s = t · y^c`. -/
+def Accepts (g y t : G) (c s : ZMod q) : Prop := g ^ₑ s = t * y ^ₑ c
+
+/-- An honest prover is accepted. -/
+theorem complete (hg : Gen g q) (x r c : ZMod q) :
+    Accepts g (g ^ₑ x) (g ^ₑ r) c (r + c * x) := by
+  unfold Accepts
+  rw [ex_add (hg.pow_q g), mul_comm c x, ex_mul (hg.pow_q g)]
+@
+
+For each \(c\) and \(s\) there is exactly one \(t\) that passes.
+We call it [[fit]]:
+
+<<Schnorr's protocol>>=
+/-- The `t` that fits `c` and `s`. -/
+def fit (g y : G) (c s : ZMod q) : G := g ^ₑ s * (y ^ₑ c)⁻¹
+
+theorem accepts_iff (g y t : G) (c s : ZMod q) :
+    Accepts g y t c s ↔ t = fit g y c s := by
+  unfold Accepts fit
+  rw [eq_mul_inv_iff_mul_eq, eq_comm]
+
+/-- What an honest prover sends fits. -/
+theorem fit_honest (hg : Gen g q) (x r c : ZMod q) :
+    fit g (g ^ₑ x) c (r + c * x) = g ^ₑ r :=
+  ((accepts_iff _ _ _ _ _).1 (complete hg x r c)).symm
+@
+
+In \cref{ex:guess} Mallory prepares \(t\) for one question.
+She is right with probability \(1/q\):
+
+<<Schnorr's protocol>>=
+theorem guess_right {y : G}
+    (hy : Function.Injective fun c : ZMod q => y ^ₑ c) (guess s : ZMod q) :
+    Pr (ZMod q) (fun c => Accepts g y (fit g y guess s) c s) = 1 / q := by
+  have only : ∀ c, Accepts g y (fit g y guess s) c s ↔ c = guess := by
+    intro c
+    rw [accepts_iff, fit, fit, mul_right_inj, inv_inj]
+    exact ⟨fun h => (hy h).symm, fun h => by rw [h]⟩
+  rw [Pr_congr only, Pr_point, ZMod.card]
+@
+
+The assumption [[hy]] says that different questions \(c\) give different
+\(y^c\).
+It holds when \(q\) is a prime and \(y \neq 1\).
+
+
+\subsection{With and without Alice (\cref{thm:hvzk})}
+
+Two ways to make a transcript have the same distribution if everything that
+can be said about it is equally likely.
+That is how it is written: [[E]] is any property of a transcript
+\((t, c, s)\).
+On the first line, Alice draws \(r\) and Bob \(c\).
+On the second, somebody without \(x\) draws \(c\) and \(s\).
+
+<<with and without Alice>>=
+/-- Theorem "With and without Alice". -/
+theorem simulator (hg : Gen g q) (x : ZMod q)
+    (E : G × ZMod q × ZMod q → Prop) :
+    Pr (ZMod q × ZMod q) (fun (r, c) => E (g ^ₑ r, c, r + c * x))
+      = Pr (ZMod q × ZMod q)
+          (fun (c, s) => E (fit g (g ^ₑ x) c s, c, s)) := by
+  apply Pr_inj fun (r, c) => (c, r + c * x)
+  · rintro ⟨r, c⟩ ⟨r', c'⟩ h
+    obtain ⟨rfl, h⟩ := Prod.mk.inj h
+    rw [add_right_cancel h]
+  · rfl
+  · rintro ⟨r, c⟩
+    dsimp only
+    rw [fit_honest hg]
+@
+
+The proof renames the draws \((r, c)\) to \((c, s)\) with \(s = r + cx\).
+Different draws get different names, and that is the lecture's
+\enquote{takes each value exactly once}.
+
+
+\subsection{Two answers to the same \texorpdfstring{\(t\)}{t}
+  (\cref{def:special})}
+
+The extractor computes \((s - s')/(c - c')\).
+We can divide, since \(q\) is a prime and \(c \neq c'\).
+
+<<two answers>>=
+/-- Special soundness of Schnorr's protocol. -/
+theorem extract [Fact q.Prime] (hg : Gen g q) {y t : G} {c s c' s' : ZMod q}
+    (h : Accepts g y t c s) (h' : Accepts g y t c' s')
+    (different : c ≠ c') : g ^ₑ ((s - s') / (c - c')) = y := by
+  obtain ⟨x, rfl⟩ := hg.exists_log y
+  obtain ⟨r, rfl⟩ := hg.exists_log t
+  unfold Accepts at h h'
+  rw [← ex_mul (hg.pow_q g), ← ex_add (hg.pow_q g)] at h h'
+  have e : s = r + x * c := hg.inj h
+  have e' : s' = r + x * c' := hg.inj h'
+  congr 1
+  rw [div_eq_iff (sub_ne_zero.2 different), e, e']
+  ring
+@
+
+
+\subsection{Rewinding (\cref{sec:rewind})}
+
+[[S]] is the set of the saved states, all equally likely, and [[right s c]]
+says that the adversary in the state [[s]] answers [[c]] right.
+We first draw a state and one question.
+Then we draw a state and \emph{two} questions, and that is to go back to the
+saved state and ask again.
+
+<<rewinding>>=
+/-- Lemma "Rewinding". -/
+theorem rewinding {S : Type*} [Fintype S] [Nonempty S]
+    (right : S → ZMod q → Prop) :
+    let ε := Pr (S × ZMod q) (fun (s, c) => right s c)
+    ε ^ 2 - ε / q ≤ Pr (S × ZMod q × ZMod q)
+      (fun (s, c, c') => right s c ∧ right s c' ∧ c ≠ c') := by
+  classical
+  intro ε
+  have hq : (0 : ℚ) < q := by
+    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have hS : (0 : ℚ) < Fintype.card S := by exact_mod_cast Fintype.card_pos
+  <<one state>>
+  <<the mean of all states>>
+@
+
+In one state, let \(\ell\) be the number of questions that are answered
+right.
+Then \(\ell(\ell - 1)\) pairs are right and different.
+
+<<one state>>=
+let ℓ : S → ℚ := fun s => ((univ.filter (right s)).card : ℚ)
+have once : ε = (∑ s, ℓ s) / q / Fintype.card S := by
+  show Pr _ _ = _
+  rw [Pr_prod]
+  simp only [Pr_eq, ZMod.card]
+  rw [← Finset.sum_div]
+have twice : ∀ s, Pr (ZMod q × ZMod q)
+    (fun p => right s p.1 ∧ right s p.2 ∧ p.1 ≠ p.2)
+    = (ℓ s * ℓ s - ℓ s) / (q * q) := by
+  intro s
+  have pairs : (univ.filter fun p : ZMod q × ZMod q =>
+      right s p.1 ∧ right s p.2 ∧ p.1 ≠ p.2)
+      = (univ.filter (right s)).offDiag := by
+    ext p; simp [mem_offDiag]
+  rw [Pr_eq, Fintype.card_prod, ZMod.card, pairs, offDiag_card,
+    Nat.cast_sub (Nat.le_mul_self _)]
+  push_cast
+  rfl
+@
+
+The lecture then says that the mean of the squares is at least the square of
+the mean.
+The library has it as [[sq_sum_le_card_mul_sum_sq]].
+
+<<the mean of all states>>=
+have squares : (∑ s, ℓ s) ^ 2 ≤ Fintype.card S * ∑ s, ℓ s * ℓ s := by
+  have := sq_sum_le_card_mul_sum_sq (s := (univ : Finset S)) (f := ℓ)
+  simpa only [card_univ, pow_two] using this
+rw [Pr_prod]
+simp only [twice]
+rw [← Finset.sum_div, Finset.sum_sub_distrib, once]
+set K := ∑ s, ℓ s
+set Q := ∑ s, ℓ s * ℓ s
+have : (K / q / Fintype.card S) ^ 2 - K / q / Fintype.card S / q
+    = (K ^ 2 / Fintype.card S - K) / (q * q) / Fintype.card S := by
+  field_simp
+rw [this]
+have : K ^ 2 / Fintype.card S ≤ Q := by
+  rw [div_le_iff₀ hS, mul_comm]; exact squares
+gcongr
+@
+
+
+\subsection{Impersonation and logarithms (\cref{thm:impersonation})}
+
+The adversary in \cref{def:game} gets \(y\) and sees \(n\) transcripts.
+Then it sends \(t\), gets \(c\), and sends \(s\).
+[[A]] is the set that it draws its random choices from.
+An adversary may ask for fewer transcripts than \(n\): it need not look at
+them all.
+
+<<impersonation>>=
+/-- `n` transcripts `(t, c, s)`. -/
+abbrev Seen (G : Type*) (q n : ℕ) := Fin n → G × ZMod q × ZMod q
+
+structure Adversary (G : Type*) (q n : ℕ) (A : Type*) where
+  commit : A → G → Seen G q n → G
+  respond : A → G → Seen G q n → ZMod q → ZMod q
+
+section
+variable {n : ℕ} {A : Type*} [Fintype A]
+
+/-- The transcripts of `n` honest rounds, from the draws `(r, c)`. -/
+def honest (g : G) (x : ZMod q) (rc : Fin n → ZMod q × ZMod q) : Seen G q n :=
+  fun i => (g ^ₑ (rc i).1, (rc i).2, (rc i).1 + (rc i).2 * x)
+
+/-- The simulator's transcripts, from `y` and the draws `(c, s)`. -/
+def simulated (g y : G) (cs : Fin n → ZMod q × ZMod q) : Seen G q n :=
+  fun i => (fit g y (cs i).1 (cs i).2, (cs i).1, (cs i).2)
+
+def Wins (g : G) (I : Adversary G q n A) (a : A) (y : G) (seen : Seen G q n)
+    (c : ZMod q) : Prop :=
+  Accepts g y (I.commit a y seen) c (I.respond a y seen c)
+
+/-- The advantage in the game. -/
+noncomputable def adv (g : G) (I : Adversary G q n A) : ℚ :=
+  Pr ((ZMod q × A × (Fin n → ZMod q × ZMod q)) × ZMod q)
+    fun ((x, a, rc), c) => Wins g I a (g ^ₑ x) (honest g x rc) c
+@
+
+The program in the proof gets \(y\), and not \(x\).
+[[a]], [[cs]], [[c]] and [[c']] are what it draws.
+It goes back to the saved state by using the same [[a]] and [[cs]] with
+another question.
+
+<<impersonation>>=
+/-- The program that computes logarithms. -/
+def program (g : G) (I : Adversary G q n A) (y : G) (a : A)
+    (cs : Fin n → ZMod q × ZMod q) (c c' : ZMod q) : ZMod q :=
+  let answer := I.respond a y (simulated g y cs)
+  (answer c - answer c') * (c - c')⁻¹
+
+/-- The probability that it finds the logarithm of `g^x`. -/
+noncomputable def finds (g : G) (I : Adversary G q n A) : ℚ :=
+  Pr ((ZMod q × A × (Fin n → ZMod q × ZMod q)) × ZMod q × ZMod q)
+    fun ((x, a, cs), c, c') => program g I (g ^ₑ x) a cs c c' = x
+@
+
+The first step is to give the adversary transcripts from the simulator.
+It is the renaming from \cref{thm:hvzk}, in all \(n\) rounds at once.
+
+<<impersonation>>=
+theorem adv_simulated (hg : Gen g q) (I : Adversary G q n A) :
+    adv g I = Pr ((ZMod q × A × (Fin n → ZMod q × ZMod q)) × ZMod q)
+      fun ((x, a, cs), c) =>
+        Wins g I a (g ^ₑ x) (simulated g (g ^ₑ x) cs) c := by
+  apply Pr_inj fun ((x, a, rc), c) =>
+    ((x, a, fun i => ((rc i).2, (rc i).1 + (rc i).2 * x)), c)
+  · rintro ⟨⟨x, a, rc⟩, c⟩ ⟨⟨x', a', rc'⟩, c'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
+    obtain ⟨⟨rfl, rfl, h⟩, rfl⟩ := h
+    refine ⟨⟨rfl, rfl, ?_⟩, rfl⟩
+    funext i
+    obtain ⟨h1, h2⟩ := Prod.mk.inj (congrFun h i)
+    rw [h1] at h2
+    exact Prod.ext (add_right_cancel h2) h1
+  · rfl
+  · rintro ⟨⟨x, a, rc⟩, c⟩
+    have : honest g x rc = simulated g (g ^ₑ x)
+        (fun i => ((rc i).2, (rc i).1 + (rc i).2 * x)) := by
+      funext i
+      simp only [honest, simulated, fit_honest hg]
+    simp only [this]
+@
+
+Then the lemma on rewinding says how often there are two right answers, and
+the extractor gives the logarithm.
+
+<<impersonation>>=
+/-- Theorem "Impersonation and logarithms". -/
+theorem impersonation [Fact q.Prime] [Nonempty A] (hg : Gen g q)
+    (I : Adversary G q n A) :
+    adv g I ^ 2 - adv g I / q ≤ finds g I := by
+  rw [adv_simulated hg]
+  refine (rewinding (S := ZMod q × A × (Fin n → ZMod q × ZMod q))
+    fun (x, a, cs) c =>
+      Wins g I a (g ^ₑ x) (simulated g (g ^ₑ x) cs) c).trans ?_
+  apply Pr_mono
+  rintro ⟨⟨x, a, cs⟩, c, c'⟩ ⟨h, h', different⟩
+  have := extract hg h h' different
+  rw [div_eq_mul_inv] at this
+  exact hg.inj this
+
+end
+@
+
+\Cref{ex:loose} asks what this promises.
+If nobody finds a logarithm with a probability above \(2^{-80}\), then nobody
+wins the game with more than \(1/q + 2^{-40}\):
+
+<<impersonation>>=
+theorem loose (ε q : ℝ) (hq : 0 < q) (h : 1 / q ≤ ε)
+    (hard : ε ^ 2 - ε / q ≤ (1 / 2) ^ 80) : ε ≤ 1 / q + (1 / 2) ^ 40 := by
+  have square : (ε - 1 / q) ^ 2 ≤ ε ^ 2 - ε / q := by
+    have rest : ε ^ 2 - ε / q - (ε - 1 / q) ^ 2 = 1 / q * (ε - 1 / q) := by
+      field_simp; ring
+    have : 0 ≤ 1 / q * (ε - 1 / q) :=
+      mul_nonneg (by positivity) (sub_nonneg.2 h)
+    linarith
+  have : (ε - 1 / q) ^ 2 ≤ ((1 / 2 : ℝ) ^ 40) ^ 2 := by
+    rw [← pow_mul]; exact square.trans hard
+  linarith [(abs_le_of_sq_le_sq' this (by positivity)).2]
+@
+
+
+\subsection{Claims that are false}
+
+Schnorr's protocol is about a claim that is always true: every \(y\) has a
+logarithm.
+In \cref{ex:same} the claim can be false: \(a\) and \(b\) are made with the
+same \(r\), as \(g^r\) and \(h^r\).
+If they aren't, at most one question has an accepted answer:
+
+<<claims that are false>>=
+theorem false_claim [Fact q.Prime] (hg : Gen g q) {h a b t u : G}
+    (is_false : ¬ ∃ r : ZMod q, a = g ^ₑ r ∧ b = h ^ₑ r)
+    {c s c' s' : ZMod q}
+    (h1 : Accepts g a t c s) (h2 : Accepts h b u c s)
+    (h1' : Accepts g a t c' s') (h2' : Accepts h b u c' s') : c = c' := by
+  by_contra different
+  apply is_false
+  refine ⟨(s - s') / (c - c'), (extract hg h1 h1' different).symm, ?_⟩
+  obtain ⟨w, rfl⟩ := hg.exists_log h
+  obtain ⟨β, rfl⟩ := hg.exists_log b
+  obtain ⟨ρ, rfl⟩ := hg.exists_log u
+  unfold Accepts at h2 h2'
+  simp only [← ex_mul (hg.pow_q g), ← ex_add (hg.pow_q g)] at h2 h2' ⊢
+  have e : w * s = ρ + β * c := hg.inj h2
+  have e' : w * s' = ρ + β * c' := hg.inj h2'
+  congr 1
+  rw [mul_div_assoc', eq_div_iff (sub_ne_zero.2 different)]
+  linear_combination e' - e
+@
+
+If only \(t\) is hashed, Mallory chooses the public key last, as in
+\cref{ex:weak}.
+This key passes for any \(t\), \(s\) and \(c \neq 0\):
+
+<<claims that are false>>=
+theorem key_comes_last [Fact q.Prime] (hg : Gen g q) (t : G) (c s : ZMod q)
+    (hc : c ≠ 0) : Accepts g ((g ^ₑ s * t⁻¹) ^ₑ c⁻¹) t c s := by
+  unfold Accepts
+  rw [← ex_mul (hg.pow_q _), inv_mul_cancel₀ hc, ex_one' (hg.pow_q _),
+    mul_comm (g ^ₑ s), mul_inv_cancel_left]
+@
+
+And in \cref{ex:chosen} somebody who writes a ballot with another \(m\) than 0
+as a power of \(h\) has computed the logarithm of \(h\):
+
+<<claims that are false>>=
+theorem ballot_needs_log [Fact q.Prime] (hg : Gen g q) {h : G}
+    {m r z : ZMod q} (hm : m ≠ 0) (same : g ^ₑ m * h ^ₑ r = h ^ₑ z) :
+    g ^ₑ (m / (z - r)) = h := by
+  obtain ⟨x, rfl⟩ := hg.exists_log h
+  rw [← ex_mul (hg.pow_q g), ← ex_mul (hg.pow_q g),
+    ← ex_add (hg.pow_q g)] at same
+  have e : m + x * r = x * z := hg.inj same
+  have not_zero : z - r ≠ 0 := by
+    intro h0
+    rw [sub_eq_zero.1 h0] at e
+    exact hm (by linear_combination e)
+  congr 1
+  rw [div_eq_iff not_zero]
+  linear_combination e
+@
+
+
+\subsection{One of two (\cref{thm:or})}
+
+A transcript has six numbers and the question \(c\), which Bob draws.
+The prover in [[prove₀]] knows \(x_0\), draws \(r_0\), \(c_1\) and \(s_1\),
+and computes the rest.
+[[prove₁]] is the same with the two sides exchanged.
+
+<<one of two>>=
+structure OrProof (G : Type*) (q : ℕ) where
+  (t₀ t₁ : G) (c₀ s₀ c₁ s₁ : ZMod q)
+
+/-- Bob's check, when he asked `c`. -/
+def OrAccepts (g y₀ y₁ : G) (c : ZMod q) (p : OrProof G q) : Prop :=
+  Accepts g y₀ p.t₀ p.c₀ p.s₀ ∧ Accepts g y₁ p.t₁ p.c₁ p.s₁ ∧ p.c₀ + p.c₁ = c
+
+def prove₀ (g y₁ : G) (x₀ c r₀ c₁ s₁ : ZMod q) : OrProof G q :=
+  { t₀ := g ^ₑ r₀, t₁ := fit g y₁ c₁ s₁
+    c₀ := c - c₁, s₀ := r₀ + (c - c₁) * x₀, c₁, s₁ }
+
+def prove₁ (g y₀ : G) (x₁ c r₁ c₀ s₀ : ZMod q) : OrProof G q :=
+  { t₀ := fit g y₀ c₀ s₀, t₁ := g ^ₑ r₁
+    c₀, s₀, c₁ := c - c₀, s₁ := r₁ + (c - c₀) * x₁ }
+
+/-- Both are accepted. -/
+theorem or_complete (hg : Gen g q) (x c r c' s' : ZMod q) (y : G) :
+    OrAccepts g (g ^ₑ x) y c (prove₀ g y x c r c' s') ∧
+      OrAccepts g y (g ^ₑ x) c (prove₁ g y x c r c' s') :=
+  ⟨⟨complete hg _ _ _, (accepts_iff _ _ _ _ _).2 rfl, sub_add_cancel _ _⟩,
+    (accepts_iff _ _ _ _ _).2 rfl, complete hg _ _ _, add_sub_cancel _ _⟩
+@
+
+\paragraph{Soundness.}
+If \(c \neq c'\), one of the two parts of the question is different, and the
+extractor works on that side.
+
+<<one of two>>=
+/-- Theorem "One of two", special soundness. -/
+theorem or_extract [Fact q.Prime] (hg : Gen g q) {y₀ y₁ : G} {c c' : ZMod q}
+    {p p' : OrProof G q} (h : OrAccepts g y₀ y₁ c p)
+    (h' : OrAccepts g y₀ y₁ c' p') (same₀ : p.t₀ = p'.t₀)
+    (same₁ : p.t₁ = p'.t₁) (different : c ≠ c') :
+    g ^ₑ ((p.s₀ - p'.s₀) / (p.c₀ - p'.c₀)) = y₀ ∨
+      g ^ₑ ((p.s₁ - p'.s₁) / (p.c₁ - p'.c₁)) = y₁ := by
+  obtain ⟨a₀, a₁, sum⟩ := h
+  obtain ⟨b₀, b₁, sum'⟩ := h'
+  rw [← same₀] at b₀
+  rw [← same₁] at b₁
+  by_cases equal : p.c₀ = p'.c₀
+  · right
+    refine extract hg a₁ b₁ fun h => different ?_
+    rw [← sum, ← sum', equal, h]
+  · left
+    exact extract hg a₀ b₀ equal
+@
+
+\paragraph{Zero knowledge.}
+The simulator knows neither secret.
+It draws \(c_0\), \(s_0\), \(c_1\) and \(s_1\), and computes the rest.
+With Bob's random question, both provers' transcripts have the same
+distribution as the simulator's, and so the same as each other.
+
+<<one of two>>=
+def orSimulated (g y₀ y₁ : G) (c₀ s₀ c₁ s₁ : ZMod q) : ZMod q × OrProof G q :=
+  (c₀ + c₁, { t₀ := fit g y₀ c₀ s₀, t₁ := fit g y₁ c₁ s₁, c₀, s₀, c₁, s₁ })
+
+/-- Theorem "One of two", zero knowledge, with the secret `x₀`. -/
+theorem or_simulator₀ (hg : Gen g q) (x₀ : ZMod q) (y₁ : G)
+    (E : ZMod q × OrProof G q → Prop) :
+    Pr (ZMod q × ZMod q × ZMod q × ZMod q)
+        (fun (c, r₀, c₁, s₁) => E (c, prove₀ g y₁ x₀ c r₀ c₁ s₁))
+      = Pr (ZMod q × ZMod q × ZMod q × ZMod q)
+        (fun (c₀, s₀, c₁, s₁) =>
+          E (orSimulated g (g ^ₑ x₀) y₁ c₀ s₀ c₁ s₁)) := by
+  apply Pr_inj fun (c, r₀, c₁, s₁) => (c - c₁, r₀ + (c - c₁) * x₀, c₁, s₁)
+  · rintro ⟨c, r, c₁, s₁⟩ ⟨c', r', c₁', s₁'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
+    obtain ⟨h1, h2, rfl, rfl⟩ := h
+    rw [h1] at h2
+    exact ⟨sub_left_injective h1, add_right_cancel h2, rfl, rfl⟩
+  · rfl
+  · rintro ⟨c, r, c₁, s₁⟩
+    simp only [orSimulated, prove₀, fit_honest hg, sub_add_cancel]
+
+/-- The same with the secret `x₁`. -/
+theorem or_simulator₁ (hg : Gen g q) (x₁ : ZMod q) (y₀ : G)
+    (E : ZMod q × OrProof G q → Prop) :
+    Pr (ZMod q × ZMod q × ZMod q × ZMod q)
+        (fun (c, r₁, c₀, s₀) => E (c, prove₁ g y₀ x₁ c r₁ c₀ s₀))
+      = Pr (ZMod q × ZMod q × ZMod q × ZMod q)
+        (fun (c₀, s₀, c₁, s₁) =>
+          E (orSimulated g y₀ (g ^ₑ x₁) c₀ s₀ c₁ s₁)) := by
+  apply Pr_inj fun (c, r₁, c₀, s₀) => (c₀, s₀, c - c₀, r₁ + (c - c₀) * x₁)
+  · rintro ⟨c, r, c₀, s₀⟩ ⟨c', r', c₀', s₀'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
+    obtain ⟨rfl, rfl, h1, h2⟩ := h
+    rw [h1] at h2
+    exact ⟨sub_left_injective h1, add_right_cancel h2, rfl, rfl⟩
+  · rfl
+  · rintro ⟨c, r, c₀, s₀⟩
+    simp only [orSimulated, prove₁, fit_honest hg, add_sub_cancel]
+@
+
+
+\subsection{One on the list (\cref{thm:nym})}
+
+Now there is a list of keys, [[y i]] for each [[i]] in [[J]], and a pseudonym
+\(b\), made with \(k\).
+A transcript has four numbers for each key.
+The verifier's check is that of [[nym.py]]: the questions add up to [[C]], and
+for each key both rounds fit, with the same question and the same answer.
+
+<<one on the list>>=
+structure NymProof (J G : Type*) (q : ℕ) where
+  (t u : J → G) (c s : J → ZMod q)
+
+variable {J : Type*} [Fintype J] [DecidableEq J]
+
+def NymAccepts (g k b : G) (y : J → G) (C : ZMod q) (p : NymProof J G q) :
+    Prop :=
+  ∑ i, p.c i = C ∧ ∀ i, Accepts g (y i) (p.t i) (p.c i) (p.s i) ∧
+    Accepts k b (p.u i) (p.c i) (p.s i)
+@
+
+\paragraph{Soundness.}
+The extractor from Schnorr's protocol works for every \(g\) that gives all of
+the group.
+With a prime number of elements, every \(k\) other than 1 does, too:
+
+<<one on the list>>=
+theorem gen_of_ne_one [Fact q.Prime] (hg : Gen g q) {k : G} (hk : k ≠ 1) :
+    Gen k q :=
+  ⟨hg.card, orderOf_eq_prime (hg.pow_q k) hk⟩
+@
+
+If the questions differ, then the parts for at least one key do.
+There the extractor finds the same number in both rounds, since it only looks
+at \(c_i\) and \(s_i\):
+
+<<one on the list>>=
+/-- Theorem "One on the list", special soundness. -/
+theorem nym_extract [Fact q.Prime] (hg : Gen g q) {k b : G} (hk : k ≠ 1)
+    {y : J → G} {C C' : ZMod q} {p p' : NymProof J G q}
+    (h : NymAccepts g k b y C p) (h' : NymAccepts g k b y C' p')
+    (same_t : p.t = p'.t) (same_u : p.u = p'.u) (different : C ≠ C') :
+    ∃ i, ∃ x, x = (p.s i - p'.s i) / (p.c i - p'.c i) ∧
+      y i = g ^ₑ x ∧ b = k ^ₑ x := by
+  obtain ⟨i, other⟩ : ∃ i, p.c i ≠ p'.c i := by
+    by_contra none
+    push Not at none
+    refine different ?_
+    rw [← h.1, ← h'.1]
+    exact sum_congr rfl fun i _ => none i
+  have h₁ := h'.2 i
+  rw [← same_t, ← same_u] at h₁
+  exact ⟨i, _, rfl, (extract hg (h.2 i).1 h₁.1 other).symm,
+    (extract (gen_of_ne_one hg hk) (h.2 i).2 h₁.2 other).symm⟩
+@
+
+\paragraph{Zero knowledge.}
+Alice's key is number [[j]] on the list.
+[[fill j a f]] is a list that has [[a]] in her place, and in the others what
+[[f]] says.
+
+<<one on the list>>=
+def fill {B : Type*} (j : J) (a : B) (f : {i // i ≠ j} → B) (i : J) : B :=
+  if h : i = j then a else f ⟨i, h⟩
+
+theorem fill_same {B : Type*} (j : J) (a : B) (f : {i // i ≠ j} → B) :
+    fill j a f j = a := by simp [fill]
+
+theorem fill_sum (j : J) (a : ZMod q) (f : {i // i ≠ j} → ZMod q) :
+    ∑ i, fill j a f i = a + ∑ i, f i := by
+  rw [Fintype.sum_eq_add_sum_subtype_ne _ j, fill_same]
+  congr 1
+  exact sum_congr rfl fun i _ => by simp [fill, i.2]
+@
+
+The prover draws \(r\), and \(c_i\) and \(s_i\) for the other keys.
+She gets what remains of the question for her own.
+The simulator gets the question, and draws all the \(s_i\), and the \(c_i\)
+among those that add up to it.
+Then the checks decide the rest, as [[fit]] says.
+
+<<one on the list>>=
+def nymProve (g k b : G) (y : J → G) (j : J) (x C r : ZMod q)
+    (c s : {i // i ≠ j} → ZMod q) : NymProof J G q :=
+  { t := fill j (g ^ₑ r) fun i => fit g (y i) (c i) (s i)
+    u := fill j (k ^ₑ r) fun i => fit k b (c i) (s i)
+    c := fill j (C - ∑ i, c i) c
+    s := fill j (r + (C - ∑ i, c i) * x) s }
+
+def nymSimulated (g k b : G) (y : J → G) (c s : J → ZMod q) :
+    NymProof J G q :=
+  { t := fun i => fit g (y i) (c i) (s i)
+    u := fun i => fit k b (c i) (s i), c, s }
+@
+
+Each choice of the prover's belongs to exactly one of the simulator's, with
+the same transcript.
+So every event [[E]] is equally likely for both:
+
+<<one on the list>>=
+/-- The simulator's choices that belong to the prover's. -/
+def theSame (j : J) (x C : ZMod q) :
+    ZMod q × ({i // i ≠ j} → ZMod q) × ({i // i ≠ j} → ZMod q)
+      ≃ {c : J → ZMod q // ∑ i, c i = C} × (J → ZMod q) where
+  toFun := fun (r, c, s) =>
+    (⟨fill j (C - ∑ i, c i) c, by rw [fill_sum, sub_add_cancel]⟩,
+      fill j (r + (C - ∑ i, c i) * x) s)
+  invFun := fun (c, s) =>
+    (s j - c.1 j * x, fun i => c.1 i, fun i => s i)
+  left_inv := fun (r, c, s) => by
+    simp only [fill_same, add_sub_cancel_right, Prod.mk.injEq, true_and]
+    exact ⟨funext fun i => by simp [fill, i.2],
+      funext fun i => by simp [fill, i.2]⟩
+  right_inv := fun (⟨c, hc⟩, s) => by
+    have mine : C - ∑ i : {i // i ≠ j}, c i = c j := by
+      rw [← hc, Fintype.sum_eq_add_sum_subtype_ne _ j, add_sub_cancel_right]
+    simp only [mine, sub_add_cancel, Prod.mk.injEq, Subtype.mk.injEq]
+    constructor <;> funext i <;> by_cases h : i = j
+    · subst h; simp [fill]
+    · simp [fill, h]
+    · subst h; simp [fill]
+    · simp [fill, h]
+
+/-- Theorem "One on the list", zero knowledge. -/
+theorem nym_simulator [Fact q.Prime] (hg : Gen g q) {k : G} (hk : k ≠ 1)
+    (y : J → G) (j : J) (x C : ZMod q) (hers : y j = g ^ₑ x)
+    (E : NymProof J G q → Prop) :
+    Pr (ZMod q × ({i // i ≠ j} → ZMod q) × ({i // i ≠ j} → ZMod q))
+        (fun (r, c, s) => E (nymProve g k (k ^ₑ x) y j x C r c s))
+      = Pr ({c : J → ZMod q // ∑ i, c i = C} × (J → ZMod q))
+        (fun (c, s) => E (nymSimulated g k (k ^ₑ x) y c.1 s)) := by
+  refine Pr_equiv (theSame j x C) ?_
+  rintro ⟨r, c, s⟩
+  refine iff_of_eq (congrArg E ?_)
+  simp only [nymProve, nymSimulated, theSame, NymProof.mk.injEq]
+  refine ⟨?_, ?_, by trivial⟩ <;> funext i <;> by_cases h : i = j
+  · subst h; simp only [fill_same, hers, fit_honest hg]
+  · simp [fill, h]
+  · subst h; simp only [fill_same, fit_honest (gen_of_ne_one hg hk)]
+  · simp [fill, h]
+@
+
+
+\subsection{Two pseudonyms (\cref{thm:pseudonym})}
+
+Lean checks steps 2 and 3 of the proof in a smaller game, and the sum at the
+end.
+The program gets the list and the three pseudonyms, but no proofs.
+And the names of the two cinemas are given, so there is nothing to guess.
+What is only read is in \cref{sec:lean-pseudonym-read}.
+
+A hash function that answers at random gives the two cinemas' numbers
+\(k_1 = g^d\) and \(k_2 = g^a\), with random \(d\) and \(a\) other than 0,
+since \(g^0 = 1\) is the one power that it never gives.
+The names are different, so \(d\) and \(a\) are drawn separately.
+[[NotOne q]] is the set of those exponents.
+
+The program [[P]] gets Alice's key \(g^x\), Dana's key \(g^z\), \(k_1\),
+\(k_2\), the pseudonyms \(k_1^x\) and \(k_1^z\) at the first cinema, and a
+pseudonym \(b\) at the second.
+In [[alice]], \(b\) is Alice's, \(k_2^x\), and in [[dana]] it is Dana's,
+\(k_2^z\).
+[[middle]] is the game between the two steps, where \(b\) is a random power
+\(g^e\) of \(g\).
+
+<<two pseudonyms>>=
+/-- The exponents other than 0. -/
+abbrev NotOne (q : ℕ) := {a : ZMod q // a ≠ 0}
+
+variable [DecidableEq G] {R : Type*} [Fintype R]
+
+/-- What the program sees: the two keys, the cinemas' numbers, both
+pseudonyms at the first cinema, and one at the second. -/
+abbrev Joiner (G R : Type*) := R → G → G → G → G → G → G → G → Bool
+
+noncomputable def alice (g : G) (P : Joiner G R) : ℚ :=
+  Pr ((ZMod q × NotOne q) × ((ZMod q × NotOne q) × R))
+    fun ((x, a), ((z, d), ρ)) =>
+      P ρ (g ^ₑ x) (g ^ₑ z) (g ^ₑ d.1) (g ^ₑ a.1) ((g ^ₑ d.1) ^ₑ x)
+        ((g ^ₑ d.1) ^ₑ z) ((g ^ₑ a.1) ^ₑ x)
+
+noncomputable def middle (g : G) (P : Joiner G R) : ℚ :=
+  Pr (((ZMod q × NotOne q) × ZMod q) × ((ZMod q × NotOne q) × R))
+    fun (((x, a), e), ((z, d), ρ)) =>
+      P ρ (g ^ₑ x) (g ^ₑ z) (g ^ₑ d.1) (g ^ₑ a.1) ((g ^ₑ d.1) ^ₑ x)
+        ((g ^ₑ d.1) ^ₑ z) (g ^ₑ e)
+
+noncomputable def dana (g : G) (P : Joiner G R) : ℚ :=
+  Pr ((ZMod q × NotOne q) × ((ZMod q × NotOne q) × R))
+    fun ((x, a), ((z, d), ρ)) =>
+      P ρ (g ^ₑ x) (g ^ₑ z) (g ^ₑ d.1) (g ^ₑ a.1) ((g ^ₑ d.1) ^ₑ x)
+        ((g ^ₑ d.1) ^ₑ z) ((g ^ₑ a.1) ^ₑ z)
+@
+
+\paragraph{Giving up.}
+Both new programs in the proof get \(g^x\), \(g^a\) and \(w\), and give up
+when \(g^a = 1\).
+That happens for one \(a\) in \(q\), and for the others the exponent is as in
+[[NotOne q]]:
+
+<<two pseudonyms>>=
+theorem Pr_not_zero [Fact q.Prime] {W : Type*} [Fintype W]
+    (E : ZMod q → W → Prop) :
+    Pr (ZMod q × W) (fun w => w.1 ≠ 0 ∧ E w.1 w.2)
+      = (1 - 1 / q) * Pr (NotOne q × W) (fun w => E w.1.1 w.2) := by
+  classical
+  have same : (univ.filter fun w : ZMod q × W => w.1 ≠ 0 ∧ E w.1 w.2).card
+      = (univ.filter fun w : NotOne q × W => E w.1.1 w.2).card := by
+    rw [← Fintype.card_subtype, ← Fintype.card_subtype]
+    exact Fintype.card_congr
+      { toFun := fun w => ⟨(⟨w.1.1, w.2.1⟩, w.1.2), w.2.2⟩
+        invFun := fun w => ⟨(w.1.1.1, w.1.2), w.1.1.2, w.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+  have two := (Fact.out : q.Prime).two_le
+  have card : Fintype.card (NotOne q) = q - 1 := by
+    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, ZMod.card]
+  rw [Pr_eq, Pr_eq, same, Fintype.card_prod, Fintype.card_prod, card,
+    ZMod.card, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega),
+    Nat.cast_one]
+  have : (q : ℚ) - 1 ≠ 0 := by
+    have : (2 : ℚ) ≤ q := by exact_mod_cast two
+    linarith
+  rcases eq_or_ne (Fintype.card W : ℚ) 0 with empty | full
+  · simp [empty]
+  · field_simp
+@
+
+The factor \(1 - 1/q\) isn't negative, since \(q\) is a prime:
+
+<<two pseudonyms>>=
+theorem one_sub_inv_nonneg [Fact q.Prime] : (0 : ℚ) ≤ 1 - 1 / q := by
+  have : (2 : ℚ) ≤ q := by exact_mod_cast (Fact.out : q.Prime).two_le
+  rw [sub_nonneg, div_le_one (by linarith)]
+  linarith
+@
+
+So a program that gives up when \(g^a = 1\), and otherwise does what [[F]]
+does, says 1 with \(1 - 1/q\) times the probability that [[F]] does, with
+\(a\) drawn from [[NotOne q]].
+The problem DDH is the one from the lecture \emph{Asymmetric cryptography},
+with its names [[ddhReal]], [[ddhRandom]] and [[ddhAdv]].
+
+<<two pseudonyms>>=
+/-- Give up if `g^a = 1`, and otherwise do what `F` does. -/
+def unlessOne {W : Type*} (F : W → G → G → G → Bool) :
+    W → G → G → G → Bool :=
+  fun ρ gx ga w => if ga = 1 then false else F ρ gx ga w
+
+open Elgamal in
+theorem one_iff (hg : Gen g q) (a : ZMod q) : g ^ₑ a = 1 ↔ a = 0 := by
+  rw [← ex_zero (q := q) g]
+  exact hg.inj.eq_iff
+
+open Elgamal in
+theorem give_up_real [Fact q.Prime] (hg : Gen g q) {W : Type*} [Fintype W]
+    (F : W → G → G → G → Bool) :
+    ddhReal g q (unlessOne F) = (1 - 1 / (q : ℚ)) *
+      Pr ((ZMod q × NotOne q) × W) (fun ((x, a), ρ) =>
+        F ρ (g ^ₑ x) (g ^ₑ a.1) (g ^ₑ (x * a.1)) = true) := by
+  let E := fun (a : ZMod q) (v : ZMod q × W) =>
+    F v.2 (g ^ₑ v.1) (g ^ₑ a) (g ^ₑ (v.1 * a)) = true
+  rw [ddhReal, Pr_congr (E' := fun w => w.1.2 ≠ 0 ∧ E w.1.2 (w.1.1, w.2))
+    fun w => by simp only [unlessOne, one_iff hg, E]; split_ifs <;> simp_all]
+  refine (Pr_equiv (E' := fun w => w.1 ≠ 0 ∧ E w.1 w.2)
+    { toFun := fun w => (w.1.2, (w.1.1, w.2))
+      invFun := fun w => ((w.2.1, w.1), w.2.2)
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl } fun _ => Iff.rfl).trans ?_
+  rw [Pr_not_zero E]
+  exact congrArg _ (Pr_equiv
+    { toFun := fun w => ((w.2.1, w.1), w.2.2)
+      invFun := fun w => (w.1.2, (w.1.1, w.2))
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl } fun _ => Iff.rfl)
+
+open Elgamal in
+theorem give_up_random [Fact q.Prime] (hg : Gen g q) {W : Type*}
+    [Fintype W] (F : W → G → G → G → Bool) :
+    ddhRandom g q (unlessOne F) = (1 - 1 / (q : ℚ)) *
+      Pr (((ZMod q × NotOne q) × ZMod q) × W) (fun (((x, a), e), ρ) =>
+        F ρ (g ^ₑ x) (g ^ₑ a.1) (g ^ₑ e) = true) := by
+  let E := fun (a : ZMod q) (v : (ZMod q × ZMod q) × W) =>
+    F v.2 (g ^ₑ v.1.1) (g ^ₑ a) (g ^ₑ v.1.2) = true
+  rw [ddhRandom, Pr_congr (E' := fun w =>
+      w.1.1.2 ≠ 0 ∧ E w.1.1.2 ((w.1.1.1, w.1.2), w.2))
+    fun w => by simp only [unlessOne, one_iff hg, E]; split_ifs <;> simp_all]
+  refine (Pr_equiv (E' := fun w => w.1 ≠ 0 ∧ E w.1 w.2)
+    { toFun := fun w => (w.1.1.2, ((w.1.1.1, w.1.2), w.2))
+      invFun := fun w => (((w.2.1.1, w.1), w.2.1.2), w.2.2)
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl } fun _ => Iff.rfl).trans ?_
+  rw [Pr_not_zero E]
+  exact congrArg _ (Pr_equiv
+    { toFun := fun w => (((w.2.1.1, w.1), w.2.1.2), w.2.2)
+      invFun := fun w => (w.1.1.2, ((w.1.1.1, w.1.2), w.2))
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl } fun _ => Iff.rfl)
+@
+
+\paragraph{Step 2.}
+The new program draws \(z\) and \(d\) itself.
+It gives [[P]] the list \(g^x\) and \(g^z\), \(k_1 = g^d\), \(k_2 = g^a\),
+\((g^x)^d\), \(k_1^z\) and \(w\).
+If \(w = g^{ax}\), [[P]] is in the game [[alice]], since \((g^x)^d = k_1^x\)
+and \(g^{ax} = k_2^x\).
+If \(w\) is random, it is in [[middle]].
+[[mask]], from the lecture on ElGamal, says that \((g^x)^d = (g^d)^x\).
+
+<<two pseudonyms>>=
+def step₂ (g : G) (P : Joiner G R) :
+    ((ZMod q × NotOne q) × R) → G → G → G → Bool :=
+  unlessOne fun ((z, d), ρ) gx ga w =>
+    P ρ gx (g ^ₑ z) (g ^ₑ d.1) ga (gx ^ₑ d.1) ((g ^ₑ d.1) ^ₑ z) w
+
+open Elgamal in
+theorem step₂_adv [Fact q.Prime] (hg : Gen g q) (P : Joiner G R) :
+    ddhAdv g q (step₂ (q := q) g P)
+      = (1 - 1 / q) * |alice (q := q) g P - middle (q := q) g P| := by
+  rw [ddhAdv, step₂, give_up_real hg, give_up_random hg, ← mul_sub,
+    abs_mul]
+  simp only [Nat.cast_one]
+  rw [abs_of_nonneg (one_sub_inv_nonneg (q := q))]
+  unfold alice middle
+  congr 3
+  · refine Pr_congr fun w => ?_
+    rcases w with ⟨⟨x, a⟩, ⟨z, d⟩, ρ⟩
+    dsimp only
+    rw [mask hg x d.1, mul_comm, ex_mul (hg.pow_q g)]
+  · refine Pr_congr fun w => ?_
+    rcases w with ⟨⟨⟨x, a⟩, e⟩, ⟨z, d⟩, ρ⟩
+    dsimp only
+    rw [mask hg x d.1]
+@
+
+\paragraph{Step 3.}
+The same, with Dana's key: now the new program draws \(x\) and \(d\), and
+\(g^x\) from the problem is Dana's key \(g^z\).
+The games list their random choices in another order here, so we swap \(x\)
+and \(z\).
+
+<<two pseudonyms>>=
+def step₃ (g : G) (P : Joiner G R) :
+    ((ZMod q × NotOne q) × R) → G → G → G → Bool :=
+  unlessOne fun ((x, d), ρ) gz ga w =>
+    P ρ (g ^ₑ x) gz (g ^ₑ d.1) ga ((g ^ₑ d.1) ^ₑ x) (gz ^ₑ d.1) w
+
+open Elgamal in
+theorem step₃_adv [Fact q.Prime] (hg : Gen g q) (P : Joiner G R) :
+    ddhAdv g q (step₃ (q := q) g P)
+      = (1 - 1 / q) * |dana (q := q) g P - middle (q := q) g P| := by
+  rw [ddhAdv, step₃, give_up_real hg, give_up_random hg, ← mul_sub,
+    abs_mul]
+  simp only [Nat.cast_one]
+  rw [abs_of_nonneg (one_sub_inv_nonneg (q := q))]
+  unfold dana middle
+  congr 3
+  ·
+    <<swap [[x]] and [[z]]>>
+  ·
+    <<swap [[x]] and [[z]] in [[middle]]>>
+<<swap [[x]] and [[z]]>>=
+refine Pr_equiv (Ω := (ZMod q × NotOne q) × ((ZMod q × NotOne q) × R))
+  { toFun := fun w => ((w.2.1.1, w.1.2), ((w.1.1, w.2.1.2), w.2.2))
+    invFun := fun w => ((w.2.1.1, w.1.2), ((w.1.1, w.2.1.2), w.2.2))
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl } fun w => ?_
+rcases w with ⟨⟨z, a⟩, ⟨x, d⟩, ρ⟩
+dsimp only [Equiv.coe_fn_mk]
+rw [mask hg z d.1, mul_comm, ex_mul (hg.pow_q g)]
+<<swap [[x]] and [[z]] in [[middle]]>>=
+refine Pr_equiv
+  (Ω := ((ZMod q × NotOne q) × ZMod q) × ((ZMod q × NotOne q) × R))
+  { toFun := fun w =>
+      (((w.2.1.1, w.1.1.2), w.1.2), ((w.1.1.1, w.2.1.2), w.2.2))
+    invFun := fun w =>
+      (((w.2.1.1, w.1.1.2), w.1.2), ((w.1.1.1, w.2.1.2), w.2.2))
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl } fun w => ?_
+rcases w with ⟨⟨⟨z, a⟩, e⟩, ⟨x, d⟩, ρ⟩
+dsimp only [Equiv.coe_fn_mk]
+rw [mask hg z d.1]
+@
+
+\paragraph{Together.}
+From Alice's pseudonym to Dana's, the change is at most the change in step~2
+plus that in step~3.
+So one of the two new programs has at least half of it, times
+\(1 - 1/q\):
+
+<<two pseudonyms>>=
+open Elgamal in
+/-- Steps 2 and 3 of "Two pseudonyms", in a smaller game. -/
+theorem two_pseudonyms [Fact q.Prime] (hg : Gen g q) (P : Joiner G R) :
+    (1 - 1 / q) / 2 * |alice (q := q) g P - dana (q := q) g P|
+      ≤ max (ddhAdv g q (step₂ (q := q) g P))
+          (ddhAdv g q (step₃ (q := q) g P)) := by
+  rw [step₂_adv hg, step₃_adv hg]
+  have c := one_sub_inv_nonneg (q := q)
+  have sum : |alice (q := q) g P - dana (q := q) g P|
+      ≤ |alice (q := q) g P - middle (q := q) g P|
+        + |dana (q := q) g P - middle (q := q) g P| := by
+    rw [abs_sub_comm (dana _ _)]
+    exact abs_sub_le _ _ _
+  have := mul_le_mul_of_nonneg_left sum c
+  have := le_max_left ((1 - 1 / (q : ℚ))
+    * |alice (q := q) g P - middle (q := q) g P|)
+    ((1 - 1 / q) * |dana (q := q) g P - middle (q := q) g P|)
+  have := le_max_right ((1 - 1 / (q : ℚ))
+    * |alice (q := q) g P - middle (q := q) g P|)
+    ((1 - 1 / q) * |dana (q := q) g P - middle (q := q) g P|)
+  linarith
+@
+
+[[step₂]] and [[step₃]] run [[P]] once, and compute a few powers, so they are
+about as fast.
+That isn't checked.
+
+Steps 1 and 4 change the probabilities a little.
+Suppose that each changes them by at most [[δ]].
+Then a program whose advantage is [[|real - real'|]]] with the real proofs
+leaves at least that minus [[2 * δ]] for steps 2 and 3:
+
+<<two pseudonyms>>=
+open Elgamal in
+/-- The sum at the end of "Two pseudonyms". -/
+theorem four_steps [Fact q.Prime] (hg : Gen g q) (P : Joiner G R)
+    (real real' δ : ℚ) (step₁ : |real - alice (q := q) g P| ≤ δ)
+    (step₄ : |real' - dana (q := q) g P| ≤ δ) :
+    (1 - 1 / q) / 2 * (|real - real'| - 2 * δ)
+      ≤ max (ddhAdv g q (step₂ (q := q) g P))
+          (ddhAdv g q (step₃ (q := q) g P)) := by
+  refine le_trans ?_ (two_pseudonyms hg P)
+  have c := one_sub_inv_nonneg (q := q)
+  refine mul_le_mul_of_nonneg_left ?_ (by linarith)
+  have h₁ := abs_sub_le real (alice (q := q) g P) real'
+  have h₂ := abs_sub_le (alice (q := q) g P) (dana (q := q) g P) real'
+  rw [abs_sub_comm (dana _ _)] at h₂
+  linarith
+@
+
+\subsubsection{What was only read}
+\label{sec:lean-pseudonym-read}
+
+Two parts of the proof haven't been checked in Lean.
+\begin{description}
+  \item[The simulated proofs] In steps 1 and 4 the hash function's answers are
+    chosen afterwards, for three proofs.
+    One of them goes wrong only if the hash function already had an answer for
+    its first numbers.
+    At most \(Q_h\) digests have been asked for, and there are two other
+    proofs.
+    The first numbers are random, so the probability is at most
+    \((Q_h + 2)/q\) for each proof.
+    The theorem allows \(3 (Q_h + 3)/q\) for all three, which is a little
+    more.
+    That is the [[δ]] here.
+  \item[The guess] The new program chooses one of the \(Q_h\) digests before
+    it begins, and hopes that it is for the name of the second cinema.
+    The program that it runs has asked for that name before it gets any
+    pseudonym, and until then all answers are random powers other than 1.
+    So the guess is right with the probability \(1/Q_h\), whatever the
+    program has seen, and whichever of the pseudonyms it gets later.
+    That gives the factor \(1/Q_h\).
+\end{description}
+
+
+\subsection{What was checked, and how to run it}
+\label{sec:lean-zk-run}
+
+\paragraph{What was checked.}
+\Cref{thm:hvzk,thm:impersonation,thm:or,thm:nym}, and the lemma on rewinding
+in \cref{sec:rewind}, for every group with a prime number of elements and for
+all adversaries, also those that make random choices.
+Of \cref{thm:pseudonym} only a part: steps 2 and 3, for a program that gets no
+proofs and for two given names, and the sum at the end.
+
+\Cref{thm:pseudonym} uses the problem DDH from [[Elgamal.lean]], in the
+lecture \emph{Asymmetric cryptography}, and the check takes that file from
+there.
+
+\paragraph{What was not checked.}
+Time: that the program in \cref{thm:impersonation} takes about twice as long
+as the adversary.
+You can see in [[program]] that it runs the adversary twice.
+And that logarithms are hard to compute, or DDH hard to solve, which nobody
+has proved.
+
+\Cref{thm:nizk} hasn't been checked in Lean.
+The program in \cref{sec:check-nizk} tries it for one proof in a small group.
+Nor have the parts of \cref{thm:pseudonym} in
+\cref{sec:lean-pseudonym-read}.
+
+[[make check-proofs]] in the lecture's directory runs this program too.
+It calls the one that all lectures share, with the name of the file and with
+the answer that we expect.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Zk"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about groups or adversaries.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Zk.complete: propext, Classical.choice, Quot.sound
+Zk.guess_right: propext, Classical.choice, Quot.sound
+Zk.simulator: propext, Classical.choice, Quot.sound
+Zk.extract: propext, Classical.choice, Quot.sound
+Zk.rewinding: propext, Classical.choice, Quot.sound
+Zk.impersonation: propext, Classical.choice, Quot.sound
+Zk.loose: propext, Classical.choice, Quot.sound
+Zk.false_claim: propext, Classical.choice, Quot.sound
+Zk.key_comes_last: propext, Classical.choice, Quot.sound
+Zk.ballot_needs_log: propext, Classical.choice, Quot.sound
+Zk.or_complete: propext, Classical.choice, Quot.sound
+Zk.or_extract: propext, Classical.choice, Quot.sound
+Zk.or_simulator₀: propext, Classical.choice, Quot.sound
+Zk.or_simulator₁: propext, Classical.choice, Quot.sound
+Zk.nym_extract: propext, Classical.choice, Quot.sound
+Zk.nym_simulator: propext, Classical.choice, Quot.sound
+Zk.two_pseudonyms: propext, Classical.choice, Quot.sound
+Zk.four_steps: propext, Classical.choice, Quot.sound
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.
