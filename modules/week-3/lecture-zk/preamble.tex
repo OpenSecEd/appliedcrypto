@@ -1,25 +1,226 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[ibycus,swedish,british]{babel}
-\usepackage{xparse}
-\usepackage{url}
-\usepackage{graphicx}
-\usepackage{color}
-\usepackage{subfig}
-\usepackage{multicol}
+% Both languages of the course.  The main language is the edition: the
+% driver passes it, \PassOptionsToPackage{main=british}{babel} or
+% main=swedish, and didactic's onlyin blocks and \ensv follow it.
+% PROJECT: language-specific.
+\usepackage[british,english]{babel}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+% Table columns of text, set flush left.
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A figure or table never appears before its place in the text: many of
+% them answer the exercise that stands just before.
+\usepackage{flafter}
+
+\usepackage[
+  natbib,
+  style=verbose,
+  citestyle=verbose,
+  singletitle=false,
+  useprefix=true,
+  maxbibnames=99,
+]{biblatex}
+\addbibresource{ltnotes.bib}
+
+\usepackage[all]{foreign}
+\renewcommand{\foreignfullfont}{}
+\renewcommand{\foreignabbrfont}{}
+
+\usepackage{import}
+% beamer loads graphicx itself; memoir does not, and a deck with figures
+% needs it in both jobs.
+\usepackage{graphicx}
+
 \usepackage[strict]{csquotes}
-\usepackage{cleveref}
-\usepackage{amssymb,amsmath,amsthm}
-\usepackage{pdfpages}
+\usepackage[single]{acro}
+% PROJECT: language-specific.  An English deck declares acronyms plainly.
+% A deck in another language puts its own term first, the English term
+% once in parentheses at first use: acro prints "long (short)" on first
+% use, so the own-language word has to be the long form and the English
+% expansion has to ride along inside it.  A Swedish example:
+% \DeclareAcronym{IDE}{
+%   short = IDE,
+%   long  = {utvecklingsmiljö
+%            (\foreignlanguage{english}{integrated development
+%             environment})},
+% }
 
-\setbeamertemplate{bibliography item}[text]
-\usepackage[natbib,sorting=none,maxbibnames=99]{biblatex}
-\addbibresource{bibliography.bib}
-\addbibresource{crypto.bib}
-\addbibresource{mpc.bib}
-
-\usepackage{bibsp}
+\usepackage{subcaption}
 
 \usepackage{tikz}
-\usetikzlibrary{arrows}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usepackage{xparse}
+
+\let\email\texttt
+
+% minted v3+ (TeX Live 2024+) auto-detects the output directory; the old
+% [outputdir=...] package option is an error there.
+\usepackage{minted}
+\setminted{autogobble,fontsize=\footnotesize}
+
+% PythonTeX runs the example programs and embeds their real terminal
+% sessions (didactic's \runpython[transcript]), so the deck never
+% hand-copies its own output: pythontex runs from ltxobj (the outputdir),
+% and workingdir=.. moves it up to the deck directory so examples/...
+% resolves.  The two editions of a bilingual deck build in different
+% output directories (see the Makefile), since PythonTeX's files there
+% do not say which job made them.
+\usepackage[makestderr]{pythontex}
+\setpythontexoutputdir{.}
+\setpythontexworkingdir{..}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{thmtools,thm-restate}
+\usepackage[unq]{unique}
+
+\usepackage[binary-units,parse-numbers=false]{siunitx}
+
+\makeatletter
+\@ifclassloaded{beamer}
+  {\relax}
+  {\usepackage[colorlinks]{hyperref}}
+% A source inside a frame is cited with \autocite, as in the prose: the
+% slide prints the whole reference at its foot the first time, as the
+% notes do in the margin.  A slide has room for several of them only in
+% the smallest size, and the navigation symbols sit where the last line
+% of a long footnote ends and overprint it.
+\@ifclassloaded{beamer}{%
+  \setbeamerfont{footnote}{size=\tiny}%
+  \setbeamertemplate{navigation symbols}{}%
+}{}
+\makeatother
+% cleveref takes its language from its own options or the class
+% options, not from babel, and its names from the LAST language among
+% them: so the driver passes the languages, the edition's last, and
+% capitalise for English only.  Load it with none here.  (Without
+% capitalise, for Swedish typography, a sentence-initial reference is
+% \Cref.)
+\usepackage{cleveref}
+% Our own reference names, in an \AtBeginDocument hook registered after
+% cleveref's own (from the language option) so ours win.  cleveref's
+% Swedish names call the appendix type "Appendix", but memoir and babel
+% call it "Bilaga"; the prose refers back to numbered lines of a program
+% listing as lines ("rader"), not cleveref's "item"/"punkt".  \ensv picks
+% the edition's half, so a single-language deck needs no change here.
+% capitalise never reaches names set with \crefname, so the English
+% halves are capitalised by hand.  Each \ensv is a pair that
+% didactic-sync.py stamps; only that script writes the stamps.
+\AtBeginDocument{%
+  \crefname{appendix}%
+    {\ensv{Appendix}{bilaga}} % sync english=2d4b3e swedish=edf9eb
+    {\ensv{Appendices}{bilagor}} % sync english=c14d56 swedish=84e46d
+  \Crefname{appendix}%
+    {\ensv{Appendix}{Bilaga}} % sync english=2d4b3e swedish=2603a2
+    {\ensv{Appendices}{Bilagor}} % sync english=c14d56 swedish=9dc348
+  \crefname{enumi}%
+    {\ensv{Line}{rad}} % sync english=d7852c swedish=9a07c3
+    {\ensv{Lines}{raderna}} % sync english=3b26a5 swedish=10766e
+  \Crefname{enumi}%
+    {\ensv{Line}{Rad}} % sync english=d7852c swedish=aaa6ca
+    {\ensv{Lines}{Raderna}} % sync english=3b26a5 swedish=9490da
+  \crefname{footnote}%
+    {\ensv{Footnote}{fotnot}} % sync english=aa8885 swedish=4c81fc
+    {\ensv{Footnotes}{fotnoterna}} % sync english=ad6fb5 swedish=bad1f2
+  \Crefname{footnote}%
+    {\ensv{Footnote}{Fotnot}} % sync english=aa8885 swedish=a0b3e4
+    {\ensv{Footnotes}{Fotnoterna}} % sync english=ad6fb5 swedish=50cd70
+}
+
+\usepackage[marginparmargin=outer]{didactic}
+% didactic sets footnotes --- and, under the verbose citation style, every
+% \autocite --- as margin notes, and LaTeX allocates \marginpar boxes from
+% the same pool of eighteen boxes as floats.  A chapter with this many
+% margin references empties the pool and dies with "Too many unprocessed
+% floats" pages later, in a place that has nothing to do with the cause.
+\extrafloats{200}
+% memoir places a side caption with \rlap, so it takes part in no
+% collision avoidance at all and silently overprints an \ltnote that
+% happens to sit at the same height.  Aligning the caption with the BOTTOM
+% of the figure moves it below the notes, which anchor where they stand in
+% the body text.  (\setsidecappos is memoir's; beamer does not define it.)
+\ifdefined\setsidecappos\setsidecappos{b}\fi
+\ProvideSemanticEnv{lo}{Learning Objective}
+  [style=definition,numbered=yes]
+  {LO}{LO}
+  {Learning objective}{Learning objectives}
+\ProvideTranslation{british}{Learning Objective}{Learning Objective}
+\ProvideTranslation{british}{LO}{LO}
+\ProvideTranslation{british}{Learning objective}{Learning objective}
+\ProvideTranslation{british}{Learning objectives}{Learning objectives}
+% PROJECT: language-specific.
+\ProvideTranslation{swedish}{Learning Objective}{Lärandemål}
+\ProvideTranslation{swedish}{LO}{lm}
+\ProvideTranslation{swedish}{Learning objective}{Lärandemål}
+\ProvideTranslation{swedish}{Learning objectives}{Lärandemål}
+
+% Paper titles in the generated hit-list tables can carry Greek letters;
+% scholar's table export sets them in math mode itself, and this mapping
+% stays as a guard for the same characters typed anywhere else.
+\DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+
+% The figures are macros here and not in contents.nw, since the text
+% outside frames is skipped in the slides.
+\tikzset{
+  say/.style={-{Latex[length=1.8mm]}, thick},
+  who/.style={font=\small\bfseries},
+  does/.style={font=\scriptsize, align=left},
+  corridor/.style={line width=6mm, black!18, line cap=round,
+    line join=round},
+}
+% The cave: an entrance, a fork, two passages, and a door at the back.
+% #1 is drawn on top of it.
+\newcommand{\cave}[1]{%
+  \begin{tikzpicture}[font=\scriptsize, scale=0.8]
+    \draw[corridor] (0,-1.9) -- (0,-0.9);
+    \draw[corridor] (0,-0.9) .. controls (-2.4,-0.9) and (-2.4,1.5) ..
+      (0,1.5);
+    \draw[corridor] (0,-0.9) .. controls (2.4,-0.9) and (2.4,1.5) ..
+      (0,1.5);
+    \draw[line width=1.2mm, brown!70!black] (0,1.08) -- (0,1.92);
+    \node[above] at (0,1.95) {locked door};
+    \node[left] at (-2.2,0.3) {left};
+    \node[right] at (2.2,0.3) {right};
+    \node[right] at (0.35,-1.75) {entrance};
+    #1
+  \end{tikzpicture}%
+}
+\newcommand{\person}[2]{%
+  \node[circle, draw, thick, fill=white, inner sep=1.5pt] at (#1)
+    {\textbf{#2}};
+}
+% Three messages between Alice and Bob.  #1--#3: what is sent.
+% #4, #5: what Alice does before the first and the third message.
+% #6, #7: what Bob does before the second and after the third.
+\newcommand{\threemessages}[7]{%
+  \begin{tikzpicture}[font=\small]
+    \node[who] at (0,0.55) {Alice};
+    \node[who] at (5.2,0.55) {Bob};
+    \draw[black!50] (0,0.3) -- (0,-2.75);
+    \draw[black!50] (5.2,0.3) -- (5.2,-2.75);
+    \draw[say] (0,-0.35) -- node[above] {#1} (5.2,-0.35);
+    \draw[say] (5.2,-1.25) -- node[above] {#2} (0,-1.25);
+    \draw[say] (0,-2.15) -- node[above] {#3} (5.2,-2.15);
+    \node[does, anchor=east] at (-0.1,-0.35) {#4};
+    \node[does, anchor=east] at (-0.1,-2.15) {#5};
+    \node[does, anchor=west] at (5.3,-1.25) {#6};
+    \node[does, anchor=west] at (5.3,-2.35) {#7};
+  \end{tikzpicture}%
+}
+
+% didactic 2.19.3 (installed 29 December) makes the lists in yellow blocks
+% readable, so the list part of this fix is gone.  Left: the references in
+% the margin are links; hyperref's light green is hard to read in that size.
+\makeatletter
+\@ifclassloaded{beamer}{}{\hypersetup{citecolor=green!40!black}}
+\makeatother

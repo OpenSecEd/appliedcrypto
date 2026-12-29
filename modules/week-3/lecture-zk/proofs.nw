@@ -1,0 +1,487 @@
+% What a machine has checked of the lecture's proofs.  Woven into an
+% appendix of both editions of the notes.  "make check-proofs" runs the
+% programs.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+For a small group, a program can also go through all the cases.
+That checks one group, and not the argument.
+But if we had made a mistake in what we claim, it would probably be seen.
+
+
+\section{With and without Alice (\cref{thm:hvzk})}
+\label{sec:check-hvzk}
+
+With Alice there is one transcript for each $r$ and each $c$.
+Without her there is one for each $s$ and each $c$.
+We make them all, in the group of the lecture:
+
+<<[[every.py]]>>=
+from schnorr import G, P, Q, answer
+
+x = 345
+powers = [pow(G, e, P) for e in range(Q)]
+y = powers[x]
+
+back = [pow(y, -c, P) for c in range(Q)]
+pairs = [(e, c) for e in range(Q) for c in range(Q)]
+
+real = [(powers[r], c, answer(r, c, x)) for r, c in pairs]
+made = [(powers[s] * back[c] % P, c, s) for s, c in pairs]
+print("With Alice:   ", len(set(real)), "different of", len(real))
+print("Without Alice:", len(set(made)), "different of", len(made))
+print("The same ones:", set(real) == set(made))
+assert len(set(real)) == len(real) and set(real) == set(made)
+@
+
+\begin{example}[All transcripts]\label{ex:every-run}
+  The program makes a little more than a million transcripts of each kind:
+  \runpython[showcommand, chdir, timeout=300]{examples/every.py}
+\end{example}
+
+\paragraph{What was checked.}
+In the group with $q = 1019$, and for the key $x = 345$, every transcript
+comes exactly once with Alice and exactly once without her.
+Each $r$ and $c$ is equally likely, and so is each $s$ and $c$, so the two
+distributions are the same.
+
+\paragraph{What was not checked.}
+Other groups and other keys.
+The proof of \cref{thm:hvzk} holds for all of them.
+
+
+\section{Without Bob, and two pseudonyms
+  (\cref{thm:nizk,thm:pseudonym})}
+\label{sec:check-nizk}
+
+Both theorems are made in the random oracle model.
+We take one proof, and somebody who has already asked for the digests of some
+$t$ together with the message.
+The group has $p = 23$ and $q = 11$.
+The program adds up how often each transcript comes from Alice and from the
+simulator, and compares the largest possible advantage with the theorem's
+bound:
+
+<<[[model.py]]>>=
+from collections import Counter
+from itertools import product
+
+P, Q, G = 23, 11, 4
+E = range(Q)
+
+for x, known in product(E, repeat=2):
+    y = pow(G, x, P)
+    asked = {pow(G, e, P): (3 * e + 5) % Q for e in range(known)}
+    alice, simulator = Counter(), Counter()
+    for r, c in product(E, repeat=2):
+        t = pow(G, r, P)
+        c = asked.get(t, c)
+        alice[t, c, (r + c * x) % Q] += 1
+    for c, s in product(E, repeat=2):
+        simulator[pow(G, s, P) * pow(y, -c, P) % P, c, s] += 1
+    advantage = (alice - simulator).total()  # of Q * Q
+    assert advantage <= known * Q
+print("One proof, up to 10 digests before: within the bound")
+@
+
+Then the new program in step~2 of the proof of \cref{thm:pseudonym}.
+For each $a$ and $d$ except 0 and all $x$, what it hands over has to be right
+for two pseudonyms from one customer, and a random $w$ has to give every
+pseudonym at the second cinema equally often:
+
+<<[[model.py]]>>=
+
+for a, d in product(range(1, Q), repeat=2):
+    k1, k2 = pow(G, d, P), pow(G, a, P)
+    others = Counter(pow(k2, z, P) for z in E)
+    assert others == Counter(pow(G, e, P) for e in E)
+    for x in E:
+        assert pow(pow(G, x, P), d, P) == pow(k1, x, P)
+        assert pow(G, a * x, P) == pow(k2, x, P)
+print("Two pseudonyms: the problem is handed over right")
+@
+
+\begin{example}[In the model]\label{ex:model-run}
+  The program stops with an error if a case fails:
+  \runpython[showcommand, chdir, timeout=300]{examples/model.py}
+\end{example}
+
+\paragraph{What was checked.}
+In the group with $q = 11$, for every key: with $n$ digests asked before, one
+proof from Alice and one from the simulator can be told apart with an
+advantage of at most $n / q$.
+For two pseudonyms, the numbers that the new program makes have the
+distribution that the theorem needs.
+
+\paragraph{What was not checked.}
+Other groups, more than one proof, and a computed $r$.
+For the pseudonyms, only step~2 of the proof.
+Nor anything about a real hash function, or that DDH is hard.
+
+
+\section{One on the list (\cref{thm:nym})}
+\label{sec:check-nym}
+
+Here we run [[prove]] itself, from [[nym.py]].
+We give it a small group, and a random source that goes through everything
+that it can draw.
+Two more functions take the place of the hash functions, as in the random
+oracle model: one gives $k$, and the other goes through all the questions:
+
+<<[[onlist.py]]>>=
+from collections import Counter
+from itertools import product
+
+from nym import prove
+
+
+def real(x, mine, members, k, group, stuck=False):
+    """Count the transcripts that `prove` makes for each question."""
+    q = group[1]
+    found = Counter()
+    for asked, *drawn in product(range(q), repeat=2 * len(members)):
+        if stuck:
+            drawn[0] = 0
+        left = iter(drawn)
+
+        def draw(bound):
+            assert bound == q
+            return next(left)
+
+        _, proof = prove(
+            x,
+            mine,
+            members,
+            "a cinema",
+            draw=draw,
+            group=group,
+            hashes=(lambda name: k, lambda *parts: asked),
+        )
+        assert not list(left), "it draws less than we thought"
+        found[asked, *map(tuple, proof)] += 1
+    return found
+@
+
+The simulator gets no secret, only $k$, $b$ and the list:
+
+<<[[onlist.py]]>>=
+
+
+def simulated(b, members, k, group):
+    """Count the transcripts of the simulator for each question."""
+    p, q, g = group
+    n = len(members)
+    found = Counter()
+    for asked, *drawn in product(range(q), repeat=2 * n):
+        c, s = drawn[: n - 1], drawn[n - 1 :]
+        c.append((asked - sum(c)) % q)
+        t, u = [], []
+        for y, ci, si in zip(members, c, s):
+            t.append(pow(g, si, p) * pow(y, -ci, p) % p)
+            u.append(pow(k, si, p) * pow(b, -ci, p) % p)
+        found[asked, *map(tuple, (t, u, c, s))] += 1
+    return found
+@
+
+Now we compare them, for every member of some lists.
+The comparison should also be able to fail.
+So we try a random source that is stuck, and always gives 0 as the first
+$c_i$.
+Then a $c_i$ that isn't 0 would show which key is the prover's:
+
+<<[[onlist.py]]>>=
+
+
+for group, k, secrets in (
+    ((23, 11, 4), 8, (3, 8)),
+    ((23, 11, 4), 8, (0, 5)),
+    ((11, 5, 4), 5, (1, 2, 4)),
+):
+    p, q, g = group
+    members = [pow(g, x, p) for x in secrets]
+    for mine, x in enumerate(secrets):
+        made = simulated(pow(k, x, p), members, k, group)
+        assert real(x, mine, members, k, group) == made
+        assert real(x, mine, members, k, group, stuck=True) != made
+    print(f"q = {q}, {len(members)} keys: the same distribution")
+@
+
+The simulator must also do its work for a $b$ that belongs to nobody on the
+list, since \cref{thm:pseudonym} uses it for a random one.
+We try that with the last list:
+
+<<[[onlist.py]]>>=
+
+b = pow(k, 3, p)
+assert 3 not in secrets
+for asked, t, u, c, s in simulated(b, members, k, group):
+    assert sum(c) % q == asked
+    for y, ti, ui, ci, si in zip(members, t, u, c, s):
+        assert pow(g, si, p) == ti * pow(y, ci, p) % p
+        assert pow(k, si, p) == ui * pow(b, ci, p) % p
+print("The simulator's transcripts fit for nobody's b too")
+@
+
+\begin{example}[All proofs over a list]\label{ex:onlist-run}
+  The program stops with an error if a case fails:
+  \runpython[showcommand, chdir, timeout=300]{examples/onlist.py}
+\end{example}
+
+\paragraph{What was checked.}
+For two lists with two keys and $q = 11$, and one with three keys and $q = 5$,
+and for one $k$ in each group: when everything drawn is random, the transcripts
+of [[prove]] have the same distribution as the simulator's, for every question
+and whichever key is the prover's.
+
+\paragraph{What was not checked.}
+Longer lists, other groups and the special soundness.
+The proof of \cref{thm:nym} holds for them.
+Nor that the random source and the real hash functions are good.
+
+
+\section{Names into the group (\cref{sec:ballots})}
+\label{sec:check-names}
+
+Some names give a square that is 0 or 1 at the first try.
+We take many names, count those, and check that [[into_group]] gives a number
+in the group, and not 1, for all of them:
+
+<<[[names.py]]>>=
+from intogroup import into_group, square
+from schnorr import in_group
+
+names = [f"Cinema number {i}" for i in range(20000)]
+again = [name for name in names if square(name, 0) in (0, 1)]
+print("Names that needed a second digest:", len(again))
+assert all(in_group(into_group(name)) for name in names)
+assert all(into_group(name) != 1 for name in names)
+print("Every k is in the group, and not 1")
+@
+
+\begin{example}[Many names]\label{ex:names-run}
+  The program stops with an error if a case fails:
+  \runpython[showcommand, chdir]{examples/names.py}
+\end{example}
+
+\paragraph{What was checked.}
+For 20\,000 names, also those where the first square was 0 or 1.
+
+\paragraph{What was not checked.}
+That the numbers are spread evenly, and other groups.
+
+
+\section{A ballot in another place (\cref{sec:count})}
+\label{sec:check-rules}
+
+A ballot has the election's name and the voter's name in its digest, and $h$
+is made from the election's name.
+We make ballots for five voters in two elections, and try each for every
+other election and name.
+Then we do it again without one of the rules:
+
+<<[[rules.py]]>>=
+import random
+from itertools import product
+
+from ballot import both
+from intogroup import into_group
+from schnorr import G, P, Q
+from several import accepts_one, prove
+from sign import question
+
+ELECTIONS = ["Union 2027", "Union 2027, again"]
+PLACES = list(product(ELECTIONS, ["Alice", "Bob"]))
+PLACES += [("Union 2027", "Mallory")]
+
+
+def setup(election, name, rules):
+    """Return h, and the names that go into the digest."""
+    h = into_group(election if "h" in rules else "the same h")
+    parts = (election,) * ("election" in rules)
+    return h, parts + (name,) * ("name" in rules)
+
+
+def moved(rules):
+    """Return how many ballots are valid in another place."""
+    random.seed(2)
+    found = 0
+    for (election, name), m in product(PLACES, (0, 1)):
+        h, parts = setup(election, name, rules)
+        r = random.randrange(Q)
+        ballot = pow(G, m, P) * pow(h, r, P) % P
+
+        def ask(*t):
+            return question(*parts, ballot, t)
+
+        proof = prove(both(ballot), m, r, ask, h)
+        for place in PLACES:
+            there, parts_there = setup(*place, rules)
+            asked = question(*parts_there, ballot, tuple(proof[0]))
+            valid = accepts_one(both(ballot), asked, proof, there)
+            found += valid and place != (election, name)
+    return found
+
+
+RULES = {"name", "election", "h"}
+print("All rules:", moved(RULES))
+assert moved(RULES) == 0
+for left_out, moves in (
+    (["name"], True),
+    (["election"], False),
+    (["h"], False),
+    (["election", "h"], True),
+):
+    found = moved(RULES - set(left_out))
+    print("Without", " and ".join(left_out) + ":", found)
+    assert (found > 0) == moves
+@
+
+\begin{example}[Ballots that move]\label{ex:rules-run}
+  The program counts the ballots that are valid in another place, and stops
+  with an error if the rules don't work as we say:
+  \runpython[showcommand, chdir]{examples/rules.py}
+\end{example}
+
+\paragraph{What was checked.}
+For these ballots: with all the rules, none is valid in another place.
+Without the voter's name, copies are valid under other names.
+The election's name in the digest and $h$ from the election's name each stop
+a move to the other election alone, and without both a ballot moves.
+
+\paragraph{What was not checked.}
+Other ballots, and that the signer's name is the one in the digest, which the
+list of members checks.
+
+
+\section{Two answers, and one of two
+  (\cref{def:special,thm:or})}
+\label{sec:check-or}
+
+An or-proof has six numbers, and that is too many for the group of the
+lecture.
+So we take $p = 23$, where the powers of 4 take $q = 11$ values:
+
+<<[[small.py]]>>=
+from itertools import product
+
+from sign import question
+
+P, Q, G = 23, 11, 4
+LOG_H = 7
+H = pow(G, LOG_H, P)
+E = range(Q)
+
+
+def accepts(y, t, c, s):
+    return pow(G, s, P) == t * pow(y, c, P) % P
+
+
+def fit(y, c, s, base=G):
+    """Return the t that fits `c` and `s`."""
+    return pow(base, s, P) * pow(y, -c, P) % P
+@
+
+First the extraction in Schnorr's protocol.
+For every key, every first number and every two different questions, take all
+the answers that Bob accepts, and compute the secret from them:
+
+<<[[small.py]]>>=
+
+
+count = 0
+for x, r in product(E, repeat=2):
+    y, t = pow(G, x, P), pow(G, r, P)
+    pairs = product(E, repeat=2)
+    right = [(c, s) for c, s in pairs if accepts(y, t, c, s)]
+    for (c, s), (d, u) in product(right, repeat=2):
+        if c != d:
+            assert (s - u) * pow(c - d, -1, Q) % Q == x
+            count += 1
+print("Two accepted answers gave the secret in", count, "cases")
+@
+
+Then the or-proof.
+For every pair of secrets and every question, make all the transcripts of a
+prover who has $x_0$, and all those of a prover who has $x_1$.
+In the second, the two rounds change places:
+
+<<[[small.py]]>>=
+
+
+def transcripts(x, mine, y_other, c):
+    """Return all transcripts of a prover who has `x`."""
+    found = []
+    for r, c_other, s_other in product(E, repeat=3):
+        c_mine = (c - c_other) % Q
+        real = (pow(G, r, P), c_mine, (r + c_mine * x) % Q)
+        made = (fit(y_other, c_other, s_other), c_other, s_other)
+        found.append((real, made) if mine == 0 else (made, real))
+    return sorted(found)
+
+
+same = 0
+for x0, x1, c in product(E, repeat=3):
+    y0, y1 = pow(G, x0, P), pow(G, x1, P)
+    from_alice = transcripts(x0, 0, y1, c)
+    assert from_alice == transcripts(x1, 1, y0, c)
+    assert len(set(from_alice)) == Q**3
+    same += 1
+print("The two provers gave the same transcripts in", same, "cases")
+@
+
+Last a ballot, $C = g^m h^r$, with a non-interactive proof.
+Every ballot can be opened both as 0 and as 1.
+We make all the proofs that a voter with each vote can make, with a real hash
+function, and compare them:
+
+<<[[small.py]]>>=
+
+
+def ballot_proofs(ballot, r, vote):
+    """Return all proofs that open `ballot` as `vote`."""
+    ys = (ballot, ballot * pow(G, -1, P) % P)
+    found = []
+    for a, c_other, s_other in product(E, repeat=3):
+        t, c, s = [0, 0], [0, 0], [0, 0]
+        c[1 - vote], s[1 - vote] = c_other, s_other
+        t[1 - vote] = fit(ys[1 - vote], c_other, s_other, H)
+        t[vote] = pow(H, a, P)
+        c[vote] = (question(ballot, t) - c_other) % Q
+        s[vote] = (a + c[vote] * r) % Q
+        found.append((t, c, s))
+    return sorted(found)
+
+
+same = 0
+for r in E:
+    ballot = pow(H, r, P)
+    r_one = (r - pow(LOG_H, -1, Q)) % Q
+    assert ballot == G * pow(H, r_one, P) % P
+    as_zero = ballot_proofs(ballot, r, 0)
+    assert as_zero == ballot_proofs(ballot, r_one, 1)
+    same += 1
+print("The proofs for 0 and 1 were the same for", same, "ballots")
+@
+
+\begin{example}[All cases in a very small group]\label{ex:small-run}
+  The program stops with an error if a case fails:
+  \runpython[showcommand, chdir, timeout=300]{examples/small.py}
+\end{example}
+
+\paragraph{What was checked.}
+In the group with $q = 11$: any two accepted answers to different questions
+about the same $t$ give the secret, for all keys.
+In the or-proof, the two provers make the same $q^3$ transcripts, each once,
+for all pairs of keys and all questions.
+For each ballot, somebody who votes 0 and somebody who votes 1 make the same
+proofs, each equally often, with the hash function of the lecture.
+So these proofs don't tell the votes apart for anybody, whatever computer they
+have.
+That is what \cref{tab:proofyears} says about Pedersen's kind.
+
+\paragraph{What was not checked.}
+Other groups, and other hash functions.
+Nor did the program check that two accepted or-proofs give one of the
+secrets, only the extraction that the argument for it uses.

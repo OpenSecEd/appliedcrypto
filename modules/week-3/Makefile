@@ -21,14 +21,21 @@ QUIZZES += INL1Quiz-mpc.json
 QUIZZES += INL1Quiz-sidechannels.json
 
 SLIDES += ${COURSE_DIR}/zk-slides.pdf
+SLIDES += ${COURSE_DIR}/zk-notes.pdf
 
 include ../module.mk
 
-${COURSE_DIR}/zk-slides.pdf: lecture-zk/zkp-smc-slides.pdf
+${COURSE_DIR}/zk-slides.pdf: lecture-zk/slides.pdf
 	${LINK}
 
-lecture-zk/zkp-smc-slides.pdf::
-	${MAKE} -C lecture-zk zkp-smc-slides.pdf
+${COURSE_DIR}/zk-notes.pdf: lecture-zk/notes-student.pdf
+	${LINK}
+
+lecture-zk/slides.pdf::
+	${MAKE} -C lecture-zk slides.pdf
+
+lecture-zk/notes-student.pdf::
+	${MAKE} -C lecture-zk notes-student.pdf
 
 # Note: Canvas treats module/page selectors as regexes.
 .PHONY: pull-pages

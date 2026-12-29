@@ -1,0 +1,206 @@
+% The appendices that back what the lecture says about learners, and about
+% proofs in use.
+% The scholar sessions, not printed: tilkry-ca-gaps38 and tilkry-ca-topics
+% (learners); tilkry-deck-zkp-fs, -zcash and -signal (proofs in use).  Another,
+% tilkry-deck-zkp-ring (2015 records), was too wide to screen and isn't used.
+
+\chapter{How the claims are backed}
+\label{app:checking}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+The lecture makes three kinds of claims.
+
+Claims about how the protocols work, what they are called and what they rest
+on are settled by a textbook, by standards and by the papers that introduced
+them.
+Each is cited from a document that was opened and read, and the passage that
+supports it is quoted in the provenance block of its bibliography entry.
+For the two RFCs, the RFC Editor's pages were checked on 29 December 2026:
+no later RFC replaces or updates them.
+The drafts about credentials are work in progress, and were read in the
+versions of December 2026.
+What a quantum computer changes for commitments, proofs and credentials was
+searched for in both directions for the lecture about quantum computers, and
+is reported there.
+Such claims have no appendix of their own here.
+
+Claims about how proofs have failed when they were used say how the world is.
+They are backed in \cref{app:use}.
+
+That learners find something difficult is not claimed anywhere in the
+lecture, since we found no evidence of it.
+\Cref{app:learners} says what we searched for.
+
+That anonymity is never stronger than the weakest value shown is our own
+conclusion from the cases in \cref{sec:cards}, and not a result that we cite.
+
+All numbers in the examples come from the programs in this document, which
+were run when it was built.
+
+
+\chapter[What has gone wrong with proofs in use?][Proofs in use]{What has
+  gone wrong with zero-knowledge proofs in use?}
+\label{app:use}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+\Cref{sec:hashneeds} says that a voting system hashed too
+little,\autocite{Bernhard2012} \cref{sec:whochecks} that a messaging service
+needn't know who is in a group,\autocite{SignalGroups2019} and
+\cref{sec:used} that a payment system hides who pays
+whom.\autocite{Zerocash2014}
+We ask what speaks against relying on such proofs: attacks on the
+Fiat-Shamir transform, and studies of how anonymous the groups and the
+payments are in practice.
+
+\section{Method}
+
+Three searches were made on 29 December 2026 with the literature tool
+\texttt{scholar}, in titles and abstracts and without a limit on the number
+of results.
+All were counter-searches: they asked for attacks and for failures.
+\Cref{tab:use-queries} has the queries.
+An AI agent read all the titles, and the abstracts of about 15 records.
+Of the papers cited below, the ones on Helios, on Zerocash and on the use of
+Zcash were read in full text, in part, and the other three only as abstracts.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{R{0.33\linewidth}rrrrrr}
+    \toprule
+    Query & OpenAlex & Scopus & S2 & IACR & WoS & All \\
+    \midrule
+    Fiat-Shamir AND (attack OR attacks OR insecure OR insecurity OR false OR
+      counterexample OR pitfalls OR flaw) & 242 & 216 of 217 & 243 & 22 & 149
+      & 374 \\
+    \addlinespace
+    (Zcash OR Zerocash OR \enquote{shielded transactions}) AND (linkability OR
+      linkable OR deanonymization OR deanonymize OR traceability OR anonymity
+      OR \enquote{empirical analysis}) & 116 & 67 & 86 & 6 & 45 & 147 \\
+    \addlinespace
+    Signal AND (\enquote{private group} OR \enquote{private groups} OR
+      \enquote{group system} OR \enquote{keyed-verification} OR
+      \enquote{group messaging}) AND (metadata OR anonymity OR membership)
+      AND (attack OR attacks OR leak OR leakage OR weakness OR limitation OR
+      deanonymize) & 5 & 1 & 2 & 0 & 1 & 5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Records from five databases, and the number of different records.
+    S2 is Semantic Scholar, IACR the ePrint archive of the International
+    Association for Cryptologic Research, and WoS is Web of Science.}
+  \label{tab:use-queries}
+\end{table}
+
+\section{Results}
+
+\paragraph{Too little in the hash.}
+The paper on Helios showed attacks that build on a hash of the first message
+only.\autocite{Bernhard2012}
+In 2023, a survey of open programs for newer proof systems found the same
+mistake in 30 of them, and showed for one platform that money could have been
+created without limit.\autocite{Dao2023}
+We read this one only as an abstract.
+
+\paragraph{The hash function isn't random.}
+Protocols where the transform fails for every hash function have been known
+for long, but they were made for the purpose.
+In 2025 an attack was published on a widely studied protocol for checking
+large computations, which is also used in
+practice.\autocite{Khovratovich2025}
+This too was read only as an abstract.
+Among the 374 records we found no attack of this kind on Schnorr's
+signatures.
+What we did find against them concerns random numbers that leak and hardware
+that is disturbed.
+
+\paragraph{Payments that hide less than expected.}
+A study of Zcash in 2018 found that most of the payments didn't use the
+shielded part, and that the group one hides in could be made much smaller by
+looking at how people used it.\autocite{Kappos2018}
+The proofs weren't broken.
+
+\paragraph{Groups that hide less than expected.}
+A paper from 2025 describes an attack on group conversations in Signal, shown
+by theory and simulation, that links the members of a group from who receives
+messages.\autocite{Brigham2025}
+Here too, the proofs weren't broken.
+We read it only as an abstract.
+
+\section{Limitations}
+
+Only titles were read for most of the records, by an agent and not by the
+author.
+The study of Zcash is from 2018, and the system has changed since.
+
+\section{Conclusion}
+
+The proofs have failed where the hash got too little, and in one kind of
+protocol because of the transform itself.
+Anonymity has failed through what was shown beside the proofs.
+We found no published attack of either kind on Schnorr's signatures when the
+claim is hashed.
+
+\section{Future work}
+
+A newer study of how Zcash is used would tell whether the result of 2018
+still holds.
+
+
+\chapter[What is difficult to learn about zero-knowledge
+  proofs?][Learners]{What is difficult to learn about zero-knowledge proofs?}
+\label{app:learners}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+The lecture is built on aspects that we believe students have to
+notice, for example whom each property protects.
+We ask whether there are studies that say what is difficult.
+
+\section{Method}
+
+The searches were made on 23 December 2026 for the whole course, with the
+literature tool \texttt{scholar} and without a limit on the number of
+results, and they are reported in the course's overview of critical aspects.
+Two sessions concern this lecture.
+The first combined the concepts with words for misconceptions and
+understanding.
+For zero-knowledge proofs it gave 18 records from OpenAlex, 13 of 15 from
+Scopus, 8 from Web of Science, 1 from arXiv and 15 from Semantic Scholar.
+The second asked for the course's concepts together with students and
+teaching, whatever the result; it has 2615 records, of which the 245 best
+placed were screened.
+For the first session all 623 titles, on all the course's subjects, were
+read, and the abstracts of about 27 that could be about learners.
+A search by meaning for learners' difficulties with zero-knowledge proofs,
+commitments or multiparty computation completed them.
+The screening was done by an AI agent.
+
+\section{Results}
+
+We found no study of what learners find difficult about zero-knowledge
+proofs.
+The second session has tools, games and courses that teach them, but no
+study of what the learners understood.
+
+\section{Limitations}
+
+That we found nothing means that these queries gave nothing.
+They were in English, and in titles and abstracts.
+
+\section{Conclusion}
+
+We don't know what is difficult.
+The aspects in \cref{app:design} come from our own analysis of the subject,
+and the exercises that come before the explanations are there partly to test
+it.
+
+\section{Future work}
+
+The field lacks studies of how students understand zero knowledge.
+The answers to \cref{ex:whichlist,ex:oddquestion} could be a start.

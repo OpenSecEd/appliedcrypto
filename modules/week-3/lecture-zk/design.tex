@@ -1,0 +1,308 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains and defines.
+
+The first objective serves the course outcomes on terminology and on
+describing concepts and their security properties.
+The other four serve the latter outcome, and the one on identifying threats
+and suggesting countermeasures.
+The outcome on finding and using documentation isn't served here.
+
+One protocol goes through the whole lecture, with the same group and the
+same letters.
+What varies is who cheats, who chooses the question, and what is claimed.
+The quantum computer is a variation of the adversary's computer, and
+returns once the protocol is known, while the protocol and its goals stay
+the same.
+
+\paragraph{Level}
+The course is on Master's level.
+In the room the students meet exact definitions
+(\cref{def:game,def:zk,def:special}) and go through two proofs that together
+say that Schnorr's protocol is secure: the simulator in \cref{thm:hvzk}, and
+the extractor in \cref{thm:impersonation}.
+They compute what a number of questions and rounds gives
+(\cref{def:error}).
+They derive three attacks: on a random number that is used twice
+(\cref{ex:twice}), on a hash that leaves out the claim (\cref{ex:weak}), and
+by a verifier who deviates (\cref{ex:oddquestion}).
+They construct the or-proof (\cref{ex:oneoftwo}) and meet the argument for why
+it hides which secret the prover has (\cref{thm:or}).
+Last, they change a protocol so that no single person has to be trusted
+(\cref{ex:noboard}).
+
+In the notes they prove half of the or-proof's security (\cref{ex:orsound}),
+prove what repetition gives (\cref{ex:repeat}), construct another protocol and
+prove it (\cref{ex:same}), and ask how much a loose proof promises
+(\cref{ex:loose}).
+There they also meet two short proofs in the random oracle model: that the
+version without Bob leaks nothing (\cref{thm:nizk}), and that two pseudonyms
+can't be linked (\cref{thm:pseudonym}).
+A program is evidence for one case, and the text says so.
+
+\paragraph{Plausible mistakes}
+Each of these is a contrast.
+A protocol that looks right is attacked, the step where the argument fails is
+found, and one thing is changed so that the same attack fails.
+The programs stand in \cref{app:attacks}.
+\begin{description}
+  \item[In the room] \Cref{ex:twice} (whether $r$ is new), \cref{ex:weak}
+    (whether the claim is hashed) and \cref{ex:oddquestion} (whether the
+    question is fixed before $t$).
+    \Cref{ex:mask} is a wrong protocol too, but needs no program.
+  \item[As extra slides, after the summary] \Cref{ex:short} (the length of the
+    question), \cref{ex:rounds} (one digest for each round, or one for all),
+    \cref{ex:outside} (whether the ballot is checked to be in the group),
+    \cref{ex:copy} (whether the voter's name is hashed), \cref{ex:chosen} (who
+    has chosen $h$), \cref{ex:twocinemas} (who has chosen $k$), \cref{ex:same}
+    (whether two rounds share $r$ and $c$) and \cref{ex:second} (whether the
+    pseudonym is checked to be in the group).
+    In the notes, \cref{ex:linked} (whether the cinema sees $y$) follows
+    \cref{ex:same}.
+    They stand in the notes too, and aren't in the time plan.
+  \item[In the notes only] \Cref{ex:othercommit}, which is a commitment that
+    doesn't fit the check, \cref{ex:envelope}, where Bob chooses his question
+    first, and \cref{ex:between}, where a proof is passed on.
+\end{description}
+What is attacked is also repaired, and what we claim is about the repaired
+version: the signature in \cref{def:schnorr-signature}, the ballot in
+\cref{def:ballot} and the pseudonym in \cref{def:pseudonym}.
+
+\paragraph{Who checks}
+\Cref{ex:whochecks} names one system with one server that checks, one where
+everybody can check a public list, and one without any central server.
+What varies is the verifier, and with it whether the proof has to be
+non-interactive.
+
+What a commitment, a digital signature and a reduction are is left to the
+lectures before this one, and calculating with powers to the lecture
+\emph{Asymmetric cryptography}.
+The cave takes little time: it gives the three properties something to be
+about.
+
+\paragraph{The lecture and the labs}
+Nothing here depends on an optional lab.
+\begin{description}
+  \item[ProVerif] is mandatory, in week 6.
+    It searches for attacks on models of protocols.
+    \Cref{ex:between}, where Mallory passes on every message, is an attack of
+    the kind that such a model is about.
+  \item[Cryptopals] is optional.
+    Set 6 has attacks on RSA and DSA.
+    The lecture gives the reason why a random number that is used again
+    gives away the key, in \cref{ex:twice}, for Schnorr's protocol.
+  \item[Multiparty computation] is an optional lab and a lecture of its own.
+    \Cref{sec:mpc} only points to it.
+\end{description}
+
+\paragraph{Storage as a protocol with oneself}
+This isn't taken up here.
+A proof needs somebody else to convince: whoever reads it later, in
+\cref{sec:nobob}, isn't Alice herself.
+
+\paragraph{Studies}
+We found no studies of what is difficult to learn about zero-knowledge
+proofs (\cref{app:learners}).
+The aspects are therefore our own analysis of the subject.
+
+
+\section{Time}
+\label{sec:design-time}
+
+The time is two times 45 minutes, with a break after \cref{sec:twice}.
+\Cref{tab:design-time} has the plan.
+These are estimates that nobody has tried.
+
+\begin{table}
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Part & Minutes & Exercises \\
+    \midrule
+    \Cref{sec:open} & 2 & 1 \\
+    \Cref{sec:cave} & 6 & 1 \\
+    \Cref{sec:number} & 6 & 1 \\
+    \Cref{sec:question} & 5 & 1 \\
+    \Cref{sec:home} & 6 & 1 \\
+    \Cref{sec:twice} & 9 & 1 \\
+    Questions & 5 & \\
+    \midrule
+    \Cref{sec:nobob} & 11 & 3 \\
+    \Cref{sec:several} & 8 & 1 \\
+    \Cref{sec:years} & 4 & 1 \\
+    \Cref{sec:cards} & 4 & 1 \\
+    \Cref{sec:count} & 10 & 2 \\
+    Questions & 5 & \\
+    \bottomrule
+  \end{tabular}
+  \caption{The planned minutes, 39 before the break and 42 after, and the
+    exercises in the room among them.
+    The remaining nine minutes are a margin.
+    An exercise takes 2 to 3 minutes with its discussion, and the last two
+    take 5 each.
+    The parts that aren't listed stand in the notes only.}
+  \label{tab:design-time}
+\end{table}
+
+To fit the time, these stand in the notes only: the programs themselves
+(the slides show their runs), \cref{sec:othercommit}, the steps of the proof
+in \cref{sec:rewind}, \cref{sec:knowtrue}, \cref{sec:hashneeds},
+\cref{sec:login}, \cref{sec:same}, and all of \cref{sec:more}.
+Of \cref{ex:cave,ex:cheatcave,ex:orsound,ex:ballot,ex:pseudonym,ex:recorded}
+the answers are told in the room, and the questions stand in the notes.
+
+If the time gets short, tell \cref{ex:laterballot} with
+\cref{tab:proofyears}, and then \cref{ex:card} with \cref{tab:cards}.
+Don't skip \cref{ex:whichlist}, which is where the students see that nothing
+leaks.
+Don't shorten the two proofs, and don't skip \cref{ex:count,ex:noboard}: they
+are the only place where the aspects vary together.
+
+
+\section{What a proof shows (\cref{ZKLOProperties})}
+\label{sec:design-properties}
+
+\ZKLOProperties*
+
+\paragraph{Each property is about another cheater: nobody, the prover, or
+the verifier.}
+\emph{Offered:} a contrast in \cref{ex:cheatcave,tab:cheatcave}: the same
+cave, where first nobody cheats, then Alice and then Bob.
+The protocol with numbers generalizes it.
+\emph{Possible to learn:} yes.
+
+\paragraph{Nothing leaks: the verifier could have made the same record
+without the prover.}
+\emph{Offered:} a contrast in \cref{ex:whichlist}: two lists of numbers,
+one made with Alice and one without her.
+Bob's film in \cref{ex:film} is the same case without numbers.
+\emph{Possible to learn:} yes.
+That it holds only for a verifier who follows the protocol is offered later,
+in \cref{ex:oddquestion}.
+
+\paragraph{\enquote{Is true} and \enquote{knows why} are different
+claims.}
+\emph{Offered:} a contrast in \cref{ex:knowtrue}, in the notes only.
+\emph{Possible to learn:} from the notes.
+In the lecture it is only told.
+
+
+\section{Schnorr's protocol (\cref{ZKLOSchnorr})}
+\label{sec:design-schnorr}
+
+\ZKLOSchnorr*
+
+\paragraph{The order stops a cheating prover: she has to fix her first
+number before she knows the question.}
+\emph{Offered:} a contrast in \cref{ex:guess-run}: the same preparation,
+with fewer or more possible questions.
+The remark after \cref{def:error} adds the number of rounds, and
+\cref{ex:repeat} what happens
+when the questions aren't new.
+\emph{Possible to learn:} yes.
+That Bob, who may take the numbers in any order, can do what Mallory can't,
+comes in \cref{sec:home} and is the same contrast from the other side.
+
+\paragraph{Two answers with the same random number give the secret.}
+\emph{Offered:} a contrast in \cref{ex:twice}: the same first number, with
+one question and with two.
+The signatures in \cref{ex:twosignatures} generalize it.
+\emph{Possible to learn:} yes.
+That the same computation says what it means to know is the proof of
+\cref{thm:impersonation}, where the students find the step that computes the
+secret, and the rest is shown.
+
+\paragraph{That nobody can cheat is a statement about every adversary, and
+is proved by using one.}
+\emph{Offered:} Mallory's one method in \cref{ex:guess-run} against every
+method in \cref{thm:impersonation}.
+\emph{Possible to learn:} for those who follow a reduction.
+Only the saved state is new compared with the reduction in the lecture
+\emph{Asymmetric cryptography}.
+
+
+\section{Convincing others (\cref{ZKLOTransfer})}
+\label{sec:design-transfer}
+
+\ZKLOTransfer*
+
+\paragraph{Who chooses the question decides who can be convinced.}
+\emph{Offered:} a contrast in \cref{tab:whochooses}: Bob at random, Bob in
+another way, and a hash function, with the same Alice and the same
+secret.
+\emph{Possible to learn:} yes.
+What the hash function has to be given is offered in \cref{ex:weak}, where only
+that varies.
+That the model of the hash function matters is only told.
+
+\paragraph{How long the question has to be depends on whether the adversary
+needs somebody for each try.}
+\emph{Offered:} a contrast in \cref{ex:short}: the same 32~bits at a door
+and with a hash function.
+\emph{Possible to learn:} from the notes, or from the extra slides.
+
+
+\section{Proving without showing (\cref{ZKLOShow})}
+\label{sec:design-show}
+
+\ZKLOShow*
+
+\paragraph{One can prove \enquote{one of these} without showing which.}
+\emph{Offered:} a contrast in \cref{ex:several-run}: the same two public
+keys, where first Dana and then Alice is the prover.
+The ballot in \cref{ex:ballot-run} generalizes it to another claim, and
+ring and group signatures to more keys.
+\emph{Possible to learn:} yes.
+What separates a ring from a group signature is only told, side by side in
+\cref{def:ring}, which is enough to recognize them.
+
+\paragraph{Anonymity is never stronger than the weakest value shown.}
+\emph{Offered:} a contrast in \cref{tab:cards}: the same student at the same
+cinema, with a public key, with only a proof, and with a proof and a
+pseudonym.
+\emph{Possible to learn:} yes.
+How the proof about the card is built is only told.
+A smaller proof of the same kind is constructed in \cref{ex:same}, in the
+notes, and then made to hide the key in \cref{ex:nym-run}.
+What that proof shows, and what it costs, is told after it (\cref{thm:nym}).
+That the list is what Alice hides among is offered in \cref{ex:rigged}, where
+the cinema chooses it.
+
+
+\section{Proofs and later years (\cref{ZKLOYears})}
+\label{sec:design-years}
+
+\ZKLOYears*
+
+\paragraph{Cheating and hiding can rest on different things, and matter for
+different times.}
+\emph{Offered:} a contrast in \cref{ex:laterballot,tab:proofyears}: the same
+ballot in Pedersen's and in ElGamal's commitment, and a computer that can
+compute logarithms before and after the count.
+The student card in \cref{sec:cards} generalizes it.
+\emph{Possible to learn:} yes, for those who remember the two commitments
+from the lecture \emph{Applied hash functions}.
+
+
+\section{Fusion}
+
+\Cref{ex:count} returns to the election that the lecture began with.
+Who cheats, when, and with which computer vary at the same time, and the
+students have to find which part stops whom.
+In \cref{ex:noboard} they change the protocol themselves, and find that
+something else then has to be believed.
