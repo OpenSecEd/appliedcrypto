@@ -1,0 +1,2335 @@
+\mode*
+
+\section<article>{A letter}
+\label{sec:letter}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOAdversary}.
+
+  \textbf{Try first}: \cref{ex:paper} is the pre-test.
+  It doesn't say what one can do with a letter, so listen for whether
+  anybody mentions more than reading it.
+  Students in cybersecurity courses assume that encryption also prevents
+  manipulation and ensures availability
+  \parencite{Thompson2018Misconceptions}.
+
+  This section is for the notes; in the room, begin with the design.
+  \Cref{tab:paper} gives the four questions that \cref{tab:company}
+  asks again.
+}%
+In the introduction to the course, the tax agency sent Alice a letter
+through a digital postbox.
+Today you design that postbox.
+We begin with the same letter on paper.
+
+  \begin{exercise}[On paper]\label{ex:paper}
+    The tax agency sends Alice a letter in an envelope, with the ordinary
+    post.
+    Who could do something to that letter on its way to her, and what?
+    How would she notice?
+  \end{exercise}
+
+You probably thought of somebody who opens the envelope.
+But a letter can also be replaced, or thrown away, and whoever carries it
+sees that the tax agency has written to Alice without opening anything.
+\Cref{tab:paper} sorts the answers.
+
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.22\linewidth}R{0.31\linewidth}R{0.37\linewidth}@{}}
+      \toprule
+      What they do & Who can & How Alice notices \\
+      \midrule
+      Read it & whoever has the envelope in hand & the envelope is torn \\
+      \addlinespace[2pt]
+      Change it & the same, with a new envelope & only if she asks the
+        agency \\
+      \addlinespace[2pt]
+      Withhold it & the same & only if she expects a letter \\
+      \addlinespace[2pt]
+      Know that it was sent & whoever sees the envelope & not at all \\
+      \bottomrule
+    \end{tabular}
+    \caption{Four things that others can do with a letter on paper.}
+    \label{tab:paper}
+  \end{table}
+
+The paper letter protects itself badly, but it has one advantage.
+Somebody who wants to read a letter must get hold of that envelope, and
+somebody who wants to read everybody's letters must get hold of them all.
+In a digital postbox, the letters to millions of people lie in one place,
+for years.
+
+
+\section{Your design}
+\label{sec:sketch}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{PostboxLODesign,PostboxLOWeigh}.
+
+  Groups of three or four, 20 minutes.
+  After ten minutes, show the hint, \enquote{Point at the letter}.
+  The link to a shared document, with one page for each group, is given in
+  the course room; use a new document each year.
+
+  The exercise asks for a promise, and doesn't say against whom; it
+  doesn't ask about keys at all.
+  Let the groups find out that they have to decide.
+  A vague promise can stand for now, since the next group tries it.
+  Go round and listen.
+  \begin{description}
+    \item[\enquote{Everything uses TLS}] Ask who can read the letter on
+      the server tonight.
+    \item[\enquote{It's encrypted with the e-ID}] Ask what the company
+      gets when Alice logs in, and whether one can encrypt with that.
+    \item[\enquote{The same as Signal}] Ask where the key is, and how the
+      agency got it.
+    \item[One shared key] Ask how Alice got it, and how many such keys the
+      agency has to keep.
+    \item[A key from a password, or in the app] Ask who else can make it,
+      or has it.
+    \item[Encrypted with the agency's private key] Ask who can open it.
+    \item[Stuck on how to register] Let Alice be registered already.
+      It is one letter that they design for.
+    \item[Finished early] Ask what they would answer somebody who says
+      that the company reads the letters.
+  \end{description}
+}%
+A digital postbox has a few parts that you can't choose.
+
+\begin{frame}
+  \slidefont{\small}
+  \begin{block}{What is given}
+    \begin{itemize}
+      \item The \emph{tax agency} writes a letter to \emph{Alice}.
+        A \emph{postbox company} runs a server, and Alice has its app in her
+        phone.
+      \item Alice has an \emph{e-identification}, or e-ID, in the same
+        phone.
+        With it she can log in, show who she is, and sign a text.
+      \item The agency and the company have certificates, and all use TLS.
+    \end{itemize}
+  \end{block}
+  \begin{exercise}[One letter]\label{ex:design}
+    Design how one letter gets from the tax agency to Alice, so that she
+    can read it when it comes, and again a year later.
+    \begin{enumerate}
+      \item Write down one promise that it keeps: who can't do what?
+      \item Draw what is sent and what is stored.
+      \item Write it so that another group can attack it.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+TLS is the protocol behind https: it encrypts what two computers send to
+each other, and protects it against changes on the way.
+An e-identification can be an app in the phone, for logging in and for
+showing who one is.\autocite{PolisenSverigeID}
+Here we assume that Alice's can also sign a text, and that its issuer gives
+her a new one, if she loses it, when she shows who she is.
+The rest is yours to design.
+
+Do this before you read on, alone or with somebody else, and give it
+a quarter of an hour.
+Keep your drawing, since you will need it in every section that follows.
+
+\begin{frame}
+  \begin{block}{If you are stuck: point at the letter}
+    Point at each place where the letter is, from the agency's computer to
+    Alice's screen.
+    Who can read it there?
+    What would stop them?
+  \end{block}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast between design~A and design~B in
+  \cref{fig:designs}.
+  \textbf{What varies}: who has the key that opens the letter.
+  \textbf{What stays invariant}: the letter, the company, the phone, the
+  login and the signature.
+
+  Twelve minutes, with \cref{tab:keys} filled in for the groups' own
+  designs.
+  Begin with what the groups have drawn: choose one drawing that looks
+  like design~A and one that looks like design~B, and let the groups
+  explain them.
+  Then show \cref{fig:designs}, and ask each group which of the two theirs
+  is closest to.
+  Don't say that one of them is better.
+}%
+There are many answers.
+We show two.
+They differ in who can open the letter, and the rest follows from that.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \designways
+    \caption{Two designs for the same letter.
+      The letter is in the clear, readable without a key, in the grey
+      boxes.}
+    \label{fig:designs}
+  \end{figure}
+\end{frame}
+
+In both of them the agency signs the letter, and Alice's app checks the
+signature with the public key in the agency's certificate.
+What is signed is the letter together with the agency's name, Alice's name
+and the date.
+The app checks three things: that the certificate belongs to the sender
+named in the letter, that the signature is right, and that the letter is to
+Alice.
+Without her name, somebody else who got a letter from the agency could
+send it on to her with its valid signature, and it would look as if it
+was written to her.
+In both designs Alice logs in with her e-identification before she gets
+anything.
+
+\begin{description}
+\item[Design~A: the company has the key]
+  The agency sends the signed letter to the company over TLS.
+  There it comes out of the connection \emph{in the clear}: anybody who
+  gets hold of it can read it, without a key.
+  The company encrypts it with a key of its own before writing it to its
+  disks.
+  When Alice logs in, the company decrypts the letter and sends it to her
+  phone over TLS.
+\item[Design~B: only Alice's phone has the key]
+  When Alice registered, she logged in with her e-identification, and her
+  phone made a key pair for encryption and sent the public key to the
+  company.
+  In this tutorial, \enquote{Alice's private key} is always the private half
+  of that pair.
+  The second tutorial writes \(ek_A\) for the public half and \(dk_A\) for
+  the private one.
+  The company has a \emph{directory}, a list of who has which public key.
+  The agency gets Alice's public key from the directory.
+  It encrypts the signed letter with a new random key, and encrypts that
+  key with Alice's public key.
+  The company gets both, stores them, and can open neither.
+  When Alice logs in, her phone fetches them and opens first the key and
+  then the letter.
+\end{description}
+
+Design~B uses \emph{hybrid encryption}: a public-key method for a short
+key, and a cipher for the letter, as in the lecture \emph{Asymmetric
+cryptography}.
+The cipher is authenticated encryption, such as AES in GCM, which refuses
+to decrypt what somebody has changed.
+What is encrypted is the signature and the letter, and the signature is always
+equally long: 64~bytes with Ed25519.
+Why that matters is in \cref{ex:length}.
+In a real system you wouldn't put it together yourself.
+There is a published scheme for it, HPKE.\autocite{rfc9180}
+
+To encrypt from the sender to the receiver, and let the company in the
+middle store what it can't read, is called \emph{end-to-end encryption}.
+Many know it from chat apps.
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: a sketch can be checked when it says, for each
+  key, who makes it, who has it, and how others know whose it is.
+  \Cref{tab:keys} asks this of our own designs.
+  In a survey of 12 instructors, six named the mixing up of concepts, such
+  as signatures used to hide data, as a difficulty that students have
+  \parencite{Huang2026Dissertation}.
+
+  Give the groups four minutes to fill in the same table for their own
+  design; an empty cell is where the design isn't finished.
+}%
+How can another group check a design like this?
+A drawing with locks on it isn't enough.
+For every key they need to know who makes it, who has it, and how others
+know whose it is.
+\Cref{tab:keys} says it for our two designs.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.27\linewidth}R{0.19\linewidth}%
+        R{0.19\linewidth}R{0.23\linewidth}@{}}
+      \toprule
+      Key & Made by & Private half, or the key, is with &
+        How others know whose it is \\
+      \midrule
+      Both: the agency's key for signing & the agency & the agency &
+        its certificate \\
+      \addlinespace[2pt]
+      A: the key for the disks & the company & the company &
+        (nobody needs to) \\
+      \addlinespace[2pt]
+      B: the key of one letter & the agency & the agency, then Alice's
+        phone & (it comes with the letter) \\
+      \addlinespace[2pt]
+      B: Alice's key pair & Alice's phone & Alice's phone &
+        the company's directory, a list of public keys \\
+      \bottomrule
+    \end{tabular}
+    \caption{The keys of designs~A and~B.
+      The keys of TLS and of the e-identification are the same in both,
+      and are left out.}
+    \label{tab:keys}
+  \end{table}
+\end{frame}
+
+Now you can also see why each part is there.
+You begin with what you want, and that decides both the part and whose key
+it needs, as in \cref{tab:parts}.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.33\linewidth}R{0.31\linewidth}R{0.24\linewidth}@{}}
+    \toprule
+    What we want & Part & Whose key pair \\
+    \midrule
+    The company can't read what it stores & encryption & Alice's \\
+    \addlinespace[2pt]
+    Alice can check who wrote it, and that it's unchanged & signature &
+      the agency's \\
+    \addlinespace[2pt]
+    Nobody else can fetch it & login & Alice's, in the e-ID \\
+    \bottomrule
+  \end{tabular}
+  \caption{Three wishes for the same letter.}
+  \label{tab:parts}
+\end{table}
+
+The login doesn't replace the encryption.
+It proves something to the company, which then decides to hand over the
+letter.
+Whoever has the letter in the clear can hand it over without any login.
+In design~B, somebody who fetches the letter without logging in gets only a
+ciphertext.
+But there the login is needed for something else: to register a key.
+Whoever can log in as Alice can put a key of their own in the directory, and
+read every letter that comes after that.
+
+Perhaps you drew something else.
+One other design is common, and only the kind of key differs from design~B.
+
+\begin{exercise}[One secret key]\label{ex:others}
+The agency and Alice share one secret key, and the agency encrypts her
+letters with it.
+Who makes the key, who has it, and how does it get there?
+Compare with design~B.
+\end{exercise}
+
+\begin{solution}[What the key pair saves]
+The company can't read the letter, as in design~B.
+But the key has to reach Alice in some way that the company can't see,
+and once more for each authority that writes to her.
+The agency has to keep one secret for each reader, and whoever copies
+that list can read all its letters.
+With a key pair, as in design~B, the agency needs nothing secret to
+encrypt.
+\end{solution}
+
+\begin{exercise}[An old disk]\label{ex:disk}
+The postbox company uses design~A.
+A disk from its computer room breaks and is thrown away, and somebody
+finds it and repairs it.
+What can they read?
+What can somebody who works with the company's servers read?
+\end{exercise}
+
+\mode<article>{%
+\begin{solution}[The same disk, two readers]
+The finder reads nothing, as long as the key for the disks isn't on the
+same disk.
+That is what encryption of stored data is good for: thrown away disks,
+stolen disks, lost backups.
+The employee can read what the company's system can read, if their job
+gives them access to that system, since the system has the key.
+\enquote{The letters are encrypted when we store them} is true for both
+of them, and it protects against only one.
+\end{solution}
+}
+
+
+\section{Four adversaries}
+\label{sec:adversaries}
+
+\leavevmode\ltnote{%
+Relevant learning objectives:
+\cref{PostboxLOAdversary,PostboxLOWeigh}.
+
+\textbf{Variation pattern}: contrast, in
+\cref{tab:adversaries,tab:company}.
+\textbf{What varies}: first the adversary, then what one and the same
+adversary does.
+\textbf{What stays invariant}: the letter, and the two designs.
+
+Eight minutes, half of them in the groups.
+Design~A is close to the postbox in the introduction, so its column is
+soon told.
+Let the groups begin with the second and the fourth adversary.
+Two groups swap their papers, and each attacks the other's design.
+Ask afterwards whose promise survived, and whose was too vague to be
+attacked; \cref{ex:promise} goes on from there.
+If a group is stuck, ask them to point at the place in their drawing
+where this adversary stands.
+Listen for answers of the kind \enquote{it's encrypted}, and ask
+\enquote{with a key that who has?}
+In a study, 60 of 86 pupils aged 12 to 16 thought that end-to-end
+encryption also hides who sends and who receives
+\parencite{Schaewitz2022School}.
+}%
+Now somebody wants Alice's letters.
+In a group, swap papers with another one, and attack what you get.
+Alone, take your own.
+
+\begin{frame}
+\begin{exercise}[Who wants the letter?]\label{ex:adversaries}
+  Take design~B, and the one that you got from another group.
+  What can each of these do?
+  \begin{enumerate}
+    \item Mallory, who controls a network between the company and Alice.
+    \item Somebody at the postbox company who can use all its systems.
+    \item A thief who has Alice's phone, unlocked.
+    \item A court that orders the company to hand over her letters.
+  \end{enumerate}
+  Does the promise hold?
+\end{exercise}
+\end{frame}
+
+Begin with who can read the letters.
+\Cref{tab:adversaries} has our answers for design~B, and for design~A
+beside it.
+
+\begin{frame}
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.27\linewidth}R{0.29\linewidth}R{0.32\linewidth}@{}}
+    \toprule
+    Who & Design~A & Design~B \\
+    \midrule
+    Mallory, on the network & nothing & nothing \\
+    \addlinespace[2pt]
+    Somebody at the company & every letter & none that is stored \\
+    \addlinespace[2pt]
+    The thief with the phone & what the app shows & what the app shows \\
+    \addlinespace[2pt]
+    The court, from the company & every letter & none that is stored \\
+    \bottomrule
+  \end{tabular}
+  \caption{Which of Alice's letters each adversary can read.}
+  \label{tab:adversaries}
+\end{table}
+\end{frame}
+
+Against Mallory the two designs are equally good, since TLS protects both.
+Against the thief they are equally bad: the letters have to be in the
+clear somewhere, or Alice couldn't read them, and the thief stands right
+there.
+The designs differ where the company is the adversary, or can be made to
+act as one.
+
+The court isn't a criminal, but it is somebody who wants the letters
+against Alice's will, and the design decides what the company can give
+it.
+Since 18 August 2026, in a criminal investigation, a judicial authority in
+one EU country can order a provider in another to hand over data directly,
+and the provider has ten days to answer, or eight hours in an
+emergency.\autocite{EUEvidence}
+In design~B the company answers with ciphertexts.
+That doesn't make the letter impossible to get.
+The tax agency still has it, and Alice has it in her phone.
+An order to change something for the future, in the app or in the
+directory, is another matter, and \cref{sec:directory} shows why.
+
+Reading isn't the only thing that one can do with a letter.
+Take the company, and go through the four things in \cref{tab:paper}
+again, as in \cref{tab:company}.
+
+\begin{frame}
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.4\linewidth}cc@{}}
+    \toprule
+    Can the company \dots & Design~A & Design~B \\
+    \midrule
+    read a stored letter? & yes & no \\
+    change it unnoticed? & no & no \\
+    withhold it? & yes & yes \\
+    know who wrote to Alice, when, and how much? & yes & yes \\
+    \bottomrule
+  \end{tabular}
+  \caption{What the company can do in the two designs.}
+  \label{tab:company}
+\end{table}
+\end{frame}
+
+It can't change a letter unnoticed in either design, and that is because
+of the signature, not because of the encryption.
+It can withhold a letter in both, and no encryption helps against that.
+But a design can let Alice find out.
+We come back to that in \cref{sec:directory}.
+
+The last row is the same too.
+The company has to know whom a letter is for, and here it also knows whom
+it is from.
+A letter from a debt collector or a clinic says something about Alice
+without being opened.
+In \cref{sec:anonymous} we look at what it takes to hide that.
+
+There is one more thing that the tables don't show.
+The app in Alice's phone comes from the company, in both designs.
+In design~B a new version of the app could send the private key, or the
+letters, back to the company.
+So design~B doesn't free Alice from trusting the company.
+It changes what she has to trust it with: not that nobody there ever looks
+at what is stored, but that it doesn't give her a dishonest app.
+A dishonest app has to leave the company, and then somebody can examine it.
+What happens inside the company's own systems, nobody outside can see.
+
+What did you promise, and could the other group test it?
+
+\begin{exercise}[Three promises]\label{ex:promise}
+Three groups have drawn design~B, and each has written a promise.
+\begin{enumerate}
+  \item The letters are safe.
+  \item Nobody but Alice can read the letters.
+  \item Somebody who gets everything that the company stores can't read
+    the letters.
+\end{enumerate}
+Which of them can be tested?
+Which of them are true?
+\end{exercise}
+
+\mode<article>{%
+\begin{solution}[Who, with what, can't do what]
+The first can't be tested, since it says neither who nor what.
+The second can be tested, and it's false: the agency wrote the letter,
+and the thief with the unlocked phone reads it.
+The third says who tries, what they have, and what they can't do.
+An attack on it is something that one can look for.
+Whether it's true, and when, is what the next section is about.
+\end{solution}
+}
+
+
+\section{What did we promise?}
+\label{sec:directory}
+
+\leavevmode\ltnote{%
+Relevant learning objective: \cref{PostboxLOAdversary}.
+
+\textbf{Variation pattern}: contrast, between \cref{def:letter-game} and
+\cref{ex:directory}.
+\textbf{What varies}: who chooses the public key in the first step.
+\textbf{What stays invariant}: the rest of the game, the letters, the
+signature, and the phone.
+
+\textbf{Critical aspect}: whoever hands out the public keys can put
+themselves in the middle.
+None of 18 users in a study of https mentioned that the server is
+authenticated \parencite{Krombholz2019HTTPS}.
+
+Then the design is what varies: B falls and B+ stands, with the same
+company.
+
+Nine minutes, three for \cref{ex:vouch}, and one for design~B+.
+\Cref{ex:vouch} asks for the repair before the slide gives one; take the
+first two or three answers, and don't judge them.
+Then show the slide with design~B+ and say one sentence: Alice's phone makes a
+card for her key, and Alice signs it.
+The groups can read the rest while they look at the next question.
+The slide has less than \cref{def:bplus} in the notes.
+\Cref{tab:vouch} is in the notes only.
+If somebody asks what \enquote{a signature of a fixed length} is for, point at
+\cref{ex:length}.
+Let somebody say what each step of the game is in the drawing of
+design~B, before you change the first one.
+Take a show of hands on who notices, before you show
+\cref{ex:directory-run}.
+Its program is in \cref{app:attacks}.
+}%
+Our promise is that the company can't read what is stored in design~B.
+What exactly do we promise?
+We make it a game.
+It is the game with two messages from the lecture \emph{Ciphers}.
+What is new is that the adversary sees the public key, and may use the
+phone in any way that it likes.
+
+\begin{frame}
+\begin{definition}[The letter game]\label{def:letter-game}
+  The company plays against the agency and Alice's phone:
+  \begin{enumerate}
+    \item The public key of Alice's phone is put in the directory.
+      The company also gets the agency's public key.
+    \item The company chooses two letters of the same length, \(m_0\) and
+      \(m_1\).
+    \item A bit \(b\) is chosen.
+      The agency takes the key in the directory, signs and encrypts
+      \(m_b\), and gives the result to the company.
+    \item The company answers 0 or 1.
+  \end{enumerate}
+  At any time it may let the phone open other things than what it got in
+  step~3, and see the result.
+
+  \only<presentation>{The letters are \emph{secret from the company} if no
+    efficient company does noticeably better than guessing \(b\).}%
+  \only<article>{Its \emph{advantage} is
+    \(\bigl| \Pr[\text{it answers 1, if } b = 1]
+      - \Pr[\text{it answers 1, if } b = 0] \bigr|\).
+    The letters are \emph{secret from the company} if no efficient company
+    has more than a \emph{negligible} advantage, one so small that it
+    doesn't matter in practice.}
+\end{definition}
+\end{frame}
+
+\emph{Efficient} means that it computes no longer than somebody could
+afford.
+So the letters are secret if no such company does noticeably better than
+guessing which letter it was.
+Negligible has an exact meaning too: below \(1/n^c\) for every \(c\), once
+the key length \(n\) is large enough.
+For the keys of one fixed length that we use, it means that nobody can
+afford the computing that would give an advantage worth having.
+
+If the encryption is secure against chosen ciphertext attacks, then the
+letters in design~B are secret from the company in this game.
+But is it the right game?
+
+\begin{frame}
+\begin{exercise}[Another game]\label{ex:directory}
+  Who carries out each step of the game in design~B?
+
+  One of the steps is in the company's hands.
+  Change that step to its advantage, and find a company that always wins.
+  Do Alice or the agency notice?
+\end{exercise}
+\end{frame}
+
+The agency carries out the third step.
+But the directory is the company's, so the first step should be:
+\enquote{Alice's phone makes a key pair, and the company puts any public key
+that it likes in the directory}.
+
+The company makes a key pair of its own and puts that public key in the
+directory.
+In step~3 the agency encrypts with it, so the company opens the letter and
+sees which one it is.
+Its advantage is 1.
+Then it encrypts the letter with Alice's real key, and passes it on.
+
+Does anybody notice?
+We try it in a program that does what design~B does, with methods in use
+today.
+It is in \cref{app:attacks}.
+The agency sends the same signed letter twice, first with the right key in
+the directory and then with the company's.
+The second time, the company passes the letter on.
+
+\begin{frame}[fragile]
+\begin{example}[The same letter, two directories]\label{ex:directory-run}
+  Each line says what happens when somebody uses their private key on
+  what the agency sent.
+  \runpython[showcommand, chdir]{examples/directory.py}
+\end{example}
+\end{frame}
+
+With the wrong key in the directory the company reads the letter, and
+nobody notices.
+Alice gets her letter, and the signature is right, since the letter really
+is from the agency.
+A signature says who wrote something, and not who has read it.
+This is the man in the middle from the lecture \emph{Asymmetric
+cryptography}, and here the one in the middle is the one who was asked for
+the key.
+
+No part of design~B is broken.
+The encryption is as good as before, and so is the signature.
+What failed is a condition of the promise, so design~B protects against a
+company that looks at what it has, but not against one that lies about the
+keys.
+The fourth column of \cref{tab:keys} said so already: the agency knows
+whose key it is from the company's directory, and from nothing else.
+
+We could add to the promise that the right key has to be in the directory.
+But then the company keeps its attack, and only our promise is safe.
+We change the design instead.
+
+\begin{frame}
+\begin{exercise}[How would you stop this company?]\label{ex:vouch}
+  The company wins since the agency asks it which public key is Alice's.
+  How else could the agency find out?
+  Whom does it have to trust then?
+\end{exercise}
+\end{frame}
+
+There are at least three other ways, and \cref{tab:vouch} compares them.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.33\linewidth}R{0.24\linewidth}R{0.31\linewidth}@{}}
+    \toprule
+    How the agency knows & It has to trust & The catch \\
+    \midrule
+    The company says so & the company & it can give out a key of its
+      own \\
+    \addlinespace[2pt]
+    Alice compares a digest of the key with the agency & Alice's care &
+      few do it unasked \\
+    \addlinespace[2pt]
+    Alice signs the key with her e-ID & the issuer of the e-ID & did she
+      know what she signed, and is it still her key? \\
+    \addlinespace[2pt]
+    The directory is a public log & that somebody looks in it & it shows
+      a false key, but doesn't stop it \\
+    \bottomrule
+  \end{tabular}
+  \caption{Four answers to the question whose key it is.}
+  \label{tab:vouch}
+\end{table}
+
+\begin{description}
+\item[Comparing]
+  Alice's phone shows a digest of her public key, and she reads it to the
+  agency over the telephone.
+  If the company gave the agency another key, the digests differ.
+  It works if she does it, for each authority and for each new phone.
+  The agency must also know that it is Alice who calls.
+  In a laboratory study, only 2 of 12 pairs of people managed to compare
+  keys when they were told to make sure that they talked to the right
+  person, but not how.
+  Most did when they were told that there is something to
+  compare.\autocite{Vaziripour2017Alice}
+  \ifbool{ltnote}{\Cref{app:compare} has the studies that we found.}{}
+\item[The e-identification]
+  When Alice registers, she also signs her new key with it.
+  The agency checks the signature before it encrypts.
+  The company can't make such a signature, so it can't put in a key of its
+  own.
+  Now the agency trusts the issuer of the e-identification.
+  If the issuer gives an e-identification in Alice's name to somebody
+  else, that person can sign a key.
+\item[A public log]
+  The company puts every change of the directory in a hash tree, as in
+  the lecture \emph{Applied hash functions}, and publishes the root.
+  Then everybody can check that they see the same directory, and Alice's
+  phone can check that her line has the right key.
+  A false key can still be put there, but it leaves a trace that Alice's
+  phone finds.
+  This is called \emph{key transparency}.
+  WhatsApp announced it for its directory in 2023, and says that it is now
+  in use in its apps.\autocite{WhatsAppKT}
+\end{description}
+
+You don't have to choose only one.
+The signature stops a company that puts in its own key, and the log shows
+what a signature can't, for example a key that somebody signed with a false
+e-identification.
+
+We take both.
+The agency checks the signature before it sends anything, and the log is for
+what the signature lets through.
+What Alice signs is a \emph{card}, and the new design is
+\emph{design~B+}.
+In it, \str{post.example} is the name of the postbox, and
+\str{tax.example} that of the agency.
+
+\begin{frame}
+  \slidefont{\footnotesize}
+  \begin{definition}[Design~B+]\label{def:bplus}
+    As design~B, but the agency checks whose key it is, and numbers its
+    letters.
+    \only<presentation>{%
+      \begin{itemize}
+        \item Alice's phone makes a new key pair, \(ek_A\) and \(dk_A\), and a
+          \emph{card} for it:
+          \[
+            (\str{card}, \str{post.example}, \str{Alice}, ek_A,
+            \text{first day}, \text{last day}).
+          \]
+          The first day is today, never later.
+          Her e-ID signs the card before anybody else sees it.
+        \item Before each letter the agency checks the card: Alice's
+          signature, that her e-ID isn't blocked, the names, and the days.
+          If something is wrong, it sends nothing.
+        \item It puts the cards that it uses in a \emph{public log}: a list
+          that everybody can read, where nothing can be changed or left out
+          unseen.
+          Alice's phone looks there for cards that it didn't make.
+        \item It signs each letter with its number and day, with a signature
+          of a fixed length.
+          The phone tells Alice if a number is missing.
+      \end{itemize}}%
+    \only<article>{%
+      \begin{enumerate}
+        \item \emph{Registering.}
+          Alice's phone makes a key pair, \(ek_A\) and \(dk_A\), and a card:
+          \[
+            (\str{card}, \str{post.example}, \str{Alice}, ek_A,
+            \text{first day}, \text{last day}).
+          \]
+          The first day is the day when the phone makes the card.
+          The phone never makes a card for a later day, and it makes a new key
+          pair for each card.
+          It keeps the old private keys, for the old letters.
+          Her e-identification signs the card before anybody else sees it.
+          Then the company gets it, and keeps it in the directory.
+        \item \emph{Sending} letter number \(i\) on day~\(d\).
+          The agency gets the card, and asks four questions:
+          \begin{itemize}
+            \item Is the signature right, with the public key in the
+              certificate of Alice's e-identification?
+            \item Does the issuer say that the e-identification isn't blocked
+              today?
+            \item Does the card say \str{card}, \str{post.example} and
+              \str{Alice}?
+            \item Is \(d\) between the first day and the last day, and are
+              there at most \(T\)~days between them?
+          \end{itemize}
+          If an answer is no, it sends nothing, but the number~\(i\) is used.
+        \item Otherwise it puts the card in its \emph{public log}, if it isn't
+          there already.
+          That is a list that everybody can read, and at the end of each day
+          the agency signs the whole of it, with the day.
+
+          Then it signs the text
+          \[
+            (\str{letter}, \str{tax.example}, \str{Alice}, i, d, m)
+          \]
+          with a signature of a fixed length.
+          It encrypts the signature and the text with a new key, and that key
+          with the \(ek_A\) on the card.
+        \item \emph{Reading.}
+          The phone opens it, checks the agency's signature and the names, and
+          tells Alice if a number is missing.
+        \item \emph{Looking in the log.}
+          Each day, also when no letter comes, the phone reads the log of the
+          day before at the agency, and checks the signature and the day.
+          If there is a card for Alice that the phone didn't make, she has her
+          e-identification blocked.
+      \end{enumerate}
+      \(T\) is a number that the agency chooses, for example 90.}%
+  \end{definition}
+\end{frame}
+
+The company that won before has nothing to win with now.
+It can't sign a card for a key of its own, and \cref{sec:att-directory} has a
+program where it tries.
+The first word on the card and the name of the postbox say what the card is
+for.
+Without them, something that Alice has signed at another service, to log in for
+example, could be used as a card.
+
+\paragraph{Who makes the card.}
+It would be easier to let the company write the card, and Alice sign it.
+But then the company writes its own key on it.
+A shop that works with the company can do the same.
+It asks Alice to sign a text to log in, and the text is a card for
+\str{post.example} with the company's key.
+In \cref{ex:card-run} this works, and the company reads the letter.
+
+So in design~B+ Alice's own phone makes the card.
+But the agency can't see who made it.
+It gets a card and a signature, and a key that the company has made looks like
+any other public key.
+So no check of the card can stop this attack: if Alice's phone had made the
+same card, the agency should have sent the letter.
+Alice must not sign cards for others, and that is a condition of our promise.
+
+What a design can do is to let her find out.
+That is what the log is for: the agency uses no card without showing it there,
+and Alice's phone knows which cards it has made.
+It looks each day, so it notices a new card at most a day after the agency has
+used it.
+When she has had her e-identification blocked, the agency refuses the shop's
+card.
+It refuses her own card too, so she gets a new e-identification, and her phone
+makes a new card.
+What was sent before that, the company has read.
+
+The company would like to hide the card from her.
+If the phone got the log through the company, the company could leave out the
+card.
+So the phone reads the log at the agency, and the agency has signed the whole
+log, so that it is seen if something is missing.
+For a long log the phone can ask for Alice's part, if it gets a proof that
+nothing in that part is left out.
+The company can also withhold the letter that it has read, so the phone must
+look even if no letter comes.
+And every agency that uses the postbox has a log of its own, so the phone looks
+in all of them.
+
+\paragraph{When a card stops.}
+A phone can be stolen, and the right card is then a card for the thief.
+The question to the issuer and the two days are for that, and
+\cref{sec:oldkey} shows what the thief can do without them.
+
+So whom does the login protect now?
+Somebody who gets past the login, but can't sign as Alice, can fetch
+ciphertexts, and put things in the directory that the agency refuses.
+For the secrecy of the letters, the card has taken over the work of the login.
+
+We make the new promise exact in the same way, with a harder game.
+
+\begin{definition}[The card game]\label{def:card-game}
+  The company plays against the agency, Alice's phone and her
+  e-identification:
+  \begin{enumerate}
+    \item Alice's phone makes a key pair and a card, and Alice signs it.
+      The company gets the card, and the public keys for signatures of Alice
+      and of the agency.
+    \item The company chooses two letters of the same length, \(m_0\) and
+      \(m_1\), their number and day, and \emph{any card that it likes}.
+    \item A bit \(b\) is chosen.
+      The agency does with \(m_b\) and the card what design~B+ says, and the
+      company gets what it sends, if it sends anything.
+    \item The company answers 0 or 1.
+  \end{enumerate}
+  At any time it may let the phone open other things than what it got in
+  step~3, and see the result.
+  It may also have Alice sign any other text with her e-identification, except
+  a card for \str{post.example}: those she signs only for her own phone.
+\end{definition}
+
+The advantage is counted as before.
+In \cref{sec:outside} we prove that the company's advantage is no more than
+that of somebody who attacks the encryption, plus the chance that somebody
+forges a signature of Alice's e-identification.
+There is no condition on what is in the directory.
+The condition is instead on what Alice signs, and nothing is stolen in this
+game.
+
+\paragraph{A letter that never comes.}
+In all our designs the company can withhold a letter.
+In design~B+ it can also show the agency a wrong card, and then the letter is
+never sent.
+But both are noticed.
+This is a promise about design~B+, like the one about secrecy:
+
+\begin{theorem}[A gap is noticed]\label{thm:gap}
+  In design~B+ the agency gives its letters to Alice the numbers 1, 2, 3 and so
+  on, and a number is used also when the agency refuses the card.
+  If Alice's phone accepts a letter with the number \(i\) from the agency, then
+  it can tell which of the letters before it she hasn't got, unless somebody
+  has forged a signature of the agency.
+\end{theorem}
+\begin{proof}
+  The phone accepts only a text that the agency has signed, or a forged one.
+  If the agency has signed the number \(i\), it has had one letter for
+  Alice with each of the numbers from 1 to \(i - 1\).
+  So the numbers that the phone can't find belong to letters that she hasn't
+  got.
+\end{proof}
+
+If the agency counted only the letters that it sends, a wrong card would make a
+letter disappear without a gap.
+The \emph{last} letter can still be withheld, until the next one comes;
+\cref{sec:att-gap} has a program for these cases.
+The agency sends something only when it has a letter.
+So if the company says that there is nothing new, the phone sees the same thing
+when there is no letter as when there is one.
+The second tutorial goes on from there.
+
+Two things are outside both games.
+The two letters have the same length, so the length isn't hidden.
+And nothing is said about who writes to whom.
+The log even shows everybody that Alice has a card at the agency, but not when
+later letters come.
+
+A promise and its conditions belong together.
+Go through the promises of design~B+ in the same way.
+
+\begin{exercise}[What rests on what?]\label{ex:rests}
+  Design~B+ makes two promises.
+  The company can't read what it stores, and Alice sees if a letter isn't
+  from the agency or has been changed.
+
+  For each of them, what has to be true?
+  Take away one condition at a time.
+  Which promise falls, and which one still stands?
+\end{exercise}
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.46\linewidth}cc@{}}
+    \toprule
+    If this isn't true & can't read & sees a change \\
+    \midrule
+    The encryption is secure against chosen ciphertext attacks & falls &
+      stands \\
+    \addlinespace[2pt]
+    Signatures of Alice's e-ID can't be forged & falls & stands \\
+    \addlinespace[2pt]
+    The issuer gives an e-ID in her name to her only & falls & stands \\
+    \addlinespace[2pt]
+    Only Alice can use her e-ID (it has a PIN of its own) & falls &
+      stands \\
+    \addlinespace[2pt]
+    Alice's e-ID signs a card for \str{post.example} only when her own phone
+      has made it & falls & stands \\
+    \addlinespace[2pt]
+    Only Alice's phone has her private key & falls & stands \\
+    \addlinespace[2pt]
+    The agency's signatures can't be forged & stands & falls \\
+    \addlinespace[2pt]
+    The certificate has the agency's key, and only the agency has the
+      private one & stands & falls \\
+    \addlinespace[2pt]
+    The app does what it should & falls & falls \\
+    \bottomrule
+  \end{tabular}
+  \caption{The conditions behind two promises of design~B+.}
+  \label{tab:rests}
+\end{table}
+
+\Cref{tab:rests} has our answer.
+What the company writes in the directory isn't in the table.
+The two promises rest on different conditions, except for the app.
+So a design that keeps one of them says nothing about the other.
+
+Five of the rows are attacks that design~B+ doesn't stop.
+\begin{description}
+\item[The issuer]
+  An issuer that gives somebody else an e-identification in Alice's name lets
+  that person sign a card.
+  Somebody has to say who Alice is, and whoever says it can say it about
+  somebody else.
+\item[A card for somebody else]
+  A shop that works with the company has Alice sign a card.
+  The agency can't tell, but Alice's phone finds the card in the log, and
+  then she can have her e-identification blocked.
+\item[The app]
+  A dishonest app sends the letters to whoever made it.
+  Alice reads her letters with the app, so the app has them in the clear.
+\item[A stolen phone]
+  The thief has the private key, and the card for it is still right until its
+  last day, or until Alice has had her e-identification blocked.
+\item[A stolen e-identification]
+  A thief who can use that too can sign a new card for a key of their own,
+  until it is blocked.
+  \Cref{sec:oldkey} is about both thieves.
+\end{description}
+
+
+\section{A year with the postbox}
+\label{sec:life}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{PostboxLOLife,PostboxLOWeigh}.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:events}.
+  \textbf{What varies}: what happens to the phone, and the design.
+  \textbf{What stays invariant}: Alice, her letters, and the company.
+
+  \textbf{Critical aspect}: a lost key costs the letters, a stolen key
+  costs their secrecy.
+  It is the same phone, out of Alice's hands both times.
+  We found no study of this for encryption.
+  For signatures, 3 of 22 students thought that old ones can't be checked
+  when the private key is lost \parencite{Shittu2026CommitSigning}.
+
+  Six minutes, half of them in the groups.
+  Ask a group with design~B+ to start, and one with design~A to answer
+  them.
+  If a group says \enquote{she takes a backup}, ask who else can use it.
+}%
+From now on we compare design~A with design~B+.
+So far somebody has wanted to harm Alice.
+Now nobody does, and it's an ordinary year.
+
+\begin{frame}
+  \begin{exercise}[What happens to the letters?]\label{ex:events}
+    What happens in designs~A and~B+, and in yours?
+    \begin{enumerate}
+      \item Alice drops her phone in the sea.
+      \item Her phone is stolen while it is unlocked.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+In both cases we let Alice get her e-identification back, by showing who
+she is to its issuer.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.2\linewidth}R{0.31\linewidth}R{0.38\linewidth}@{}}
+      \toprule
+      Event & Design~A & Design~B+ \\
+      \midrule
+      Phone in the sea & she logs in on a new one & old letters are gone;
+        new ones work with a new key \\
+      \addlinespace[2pt]
+      Phone stolen & the thief reads until Alice's e-ID is blocked, and the
+        login is ended & the same, and the thief has the keys, also the old
+        ones \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same two events in the two designs.}
+    \label{tab:events}
+  \end{table}
+\end{frame}
+
+\Cref{tab:events} compares the designs.
+Here design~A does better in both rows.
+The company has the key, so it can help.
+What made it dangerous in \cref{sec:adversaries} makes it useful here.
+
+\begin{description}
+\item[The phone in the sea]
+  In design~B+ the company still has every ciphertext, and nobody has the
+  key.
+  Alice has her old e-identification blocked and gets a new one.
+  Her new phone makes a new key pair and a card for it, and from then on new
+  letters work.
+  The new phone can't know which of the old cards in the log were hers, but it
+  doesn't have to: none of them works any longer.
+  The old letters can't be opened, not even by her.
+  If she needs them, she has to ask everybody who has written to her.
+\item[The stolen phone]
+  The thief can read what the phone can open.
+  In both designs Alice calls the company, which ends the login.
+  She also calls the issuer of her e-identification, which blocks the old one
+  and gives her a new one.
+  In design~A that is needed if the thief can use the old one, since they can
+  log in again.
+  In design~B+ it is always needed: nothing else stops the old card before its
+  last day.
+  There she also needs a new key pair and a new card, since the thief may have
+  the private key, and the older ones that the phone has kept.
+  With them, everything that was encrypted to her can be opened, also letters
+  from years ago, if the thief ever gets hold of the ciphertexts.
+  They lie at the company.
+\end{description}
+
+Compare the two events.
+In both of them Alice no longer has her phone.
+When the key is \emph{lost}, nobody can read the letters.
+When it is \emph{stolen}, somebody else can.
+Against the first you want one more copy of the key, and against the
+second you want none.
+
+
+\section{The letter that Alice keeps}
+\label{sec:later}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{PostboxLOLife,PostboxLODesign}.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:twice}.
+  \textbf{What varies}: whether the letter comes from somebody else or from
+  oneself.
+  \textbf{What stays invariant}: the letter, the postbox, and that the
+  reader comes later and can't ask.
+
+  \textbf{Critical aspect}: who the parties of a protocol are, and when
+  they meet.
+  That these are critical is posited; we found no study of it.
+
+  Two minutes: tell it with \cref{tab:twice}, and \cref{ex:twice} is in the
+  notes only.
+  Always say the sentence above the table on the slide: storage is a protocol
+  with oneself.
+  Ask who has seen the letter before, the first time and the second time.
+  The second tutorial varies both who and when.
+}%
+You were asked for a letter that Alice can read when it comes, \emph{and
+again a year later}.
+Did your design do anything special for the second time?
+
+\begin{exercise}[Twice in the postbox]\label{ex:twice}
+  In your design, the letter lies at the company twice: until Alice has
+  read it, and then until she opens it again after a year.
+  For each time:
+  \begin{enumerate}
+    \item Who left it there, and for whom?
+    \item Can the reader ask the one who left it?
+    \item What can the reader have kept that shows a changed letter, or
+      an old list of letters?
+  \end{enumerate}
+\end{exercise}
+
+The first time, the agency left it for Alice.
+The second time Alice left it, for herself.
+To leave a letter in the postbox is to send it to yourself at a later
+time.
+
+\begin{frame}
+  \only<presentation>{To store a letter is a protocol with yourself: you
+    send it to a later you.\par}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.23\linewidth}R{0.31\linewidth}R{0.35\linewidth}@{}}
+      \toprule
+      & Until she has read it & Until she opens it again \\
+      \midrule
+      From, to & the agency, to Alice & Alice, to herself later \\
+      \addlinespace[2pt]
+      Can the reader ask? & no & no \\
+      \addlinespace[2pt]
+      How the key got there & the agency got her card & her phone kept the
+        private key \\
+      \addlinespace[2pt]
+      What shows a change & the agency's signature & the signature, or a
+        digest that she kept \\
+      \addlinespace[2pt]
+      What shows an old list & nothing, until the next letter comes & the
+        number of the last letter, if she kept it \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same letter in the postbox, twice.}
+    \label{tab:twice}
+  \end{table}
+\end{frame}
+
+\Cref{tab:twice} is about design~B+.
+Both times the reader comes later, and can't ask.
+What differs is what the reader brings.
+A letter from somebody else can surprise her: she has only the agency's
+certificate to check it with.
+When she wrote or read it herself, she can have kept something.
+A digest of the letter shows every change, even if all the keys have
+leaked since then.\autocite{PijnenburgPoettering2020}
+Bob can do that too, but only if the digest reaches him.
+
+\paragraph{An old list.}
+When Alice opens her postbox after a year, the company shows her a list of
+letters.
+What if it shows the list as it was in March?
+Every letter in it is encrypted with the right key and has a valid
+signature.
+Nothing in an old list shows that there is a newer one.
+
+She finds out only if she has kept something that the company can't change.
+The letters have numbers, so if the phone remembers the last number, it
+notices that a letter is missing that it has seen.
+It can also remember a digest of the whole list.
+But a new phone, after the sea, remembers nothing.
+Whatever it needs to know must reach it in another way, just like the key.
+
+\paragraph{Now or later, others or oneself.}
+The lecture \emph{Ciphers} asked two questions about a protocol: who reads,
+somebody else or oneself, and can the reader ask now, or do they come
+later?
+A stored letter is also a message in a protocol, from Alice to a later
+Alice.
+Who she is decides what she can have kept.
+When she comes decides what can be deleted.
+When two computers talk now, as in TLS, both can make new keys and delete
+them afterwards, so that a key that is stolen later opens nothing.
+A letter that Alice wants to read again needs a key that still exists:
+\textcquote{Schneier2010AtRest}{\textins*{a}ny encryption keys must exist
+as long as the encrypted data exists}.
+And whoever has everything that Alice has can read what she can read.
+The second tutorial on the postbox goes on from here.
+
+\paragraph{Somebody who waits.}
+Somebody may copy what the company stores today, and keep it until there is
+a large quantum computer, if there ever is one.
+Such a computer finds Alice's private key from the public one, as you saw in
+the lecture \emph{Asymmetric cryptography}, and then it opens the key of
+each letter in design~B+.
+This is \emph{harvest now, decrypt later}.\autocite[Section 2]{NISTIR8547}
+TLS has a key exchange that also uses a post-quantum method, a standard
+since August 2026,\autocite{RFC10024} but it protects what is sent, and not
+what is stored.
+So Alice's key pair has to be of a kind that withstands it too, and the
+lecture \emph{Quantum computers and post-quantum cryptography} shows such ones.
+
+
+\section{A way back in}
+\label{sec:back}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOLife}.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:back}.
+  \textbf{What varies}: who holds something that opens the locked copy.
+  \textbf{What stays invariant}: design~B+, and the phone in the sea.
+
+  \textbf{Critical aspect}: those who can help Alice when she has lost
+  everything can, together, also read.
+  Listen for \enquote{then nobody can help her}: two friends with a part of
+  what opens the lock can, and the company stays out.
+
+  Eight minutes, three of them for \cref{ex:back} in pairs.
+  If somebody gives Alice a paper or a code, she has lost that too.
+  If they ask one friend, ask what that friend can read.
+  Then prove \cref{thm:back} at the board, one sentence at a time, and let
+  the students say who the helpers are in each row of \cref{tab:back}.
+}%
+Many who choose design~B+ want to repair the first event.
+
+\begin{frame}
+  \begin{exercise}[After the sea]\label{ex:back}
+    Alice has lost everything: her phone is in the sea, and she has no paper
+    and no code.
+    Change design~B+ so that there is a way back to her old letters, and keep
+    the company out.
+
+    Who else can use the way that you have made?
+  \end{exercise}
+\end{frame}
+
+There has to be something outside the phone that opens the letters.
+We call this \emph{design~C}: design~B+, and a locked copy of Alice's
+private keys at the company.
+
+The phone makes a new key pair for each card, so it has to lock a new private
+key each time.
+But it must not keep what opens the lock.
+Otherwise a thief who has copied the phone once can open the later keys too,
+together with the company, and reads for much longer than \(T\)~days.
+\Cref{sec:att-lock} has a program for that.
+So the lock is a key pair of its own.
+The phone keeps the public half and locks each new private key with it, and
+the private half opens the lock.
+It is outside the phone, for example in two parts with two friends.
+If a code opens the lock instead, Alice types it at each new card, and the
+phone doesn't keep it.
+When the lock has been opened to help her, her new phone makes a new lock.
+
+\Cref{tab:back} varies what opens the lock, and who has it.
+
+\begin{frame}
+  \slidefont{\footnotesize}
+  \only<presentation>{\emph{Design~C}: design~B+, and a locked copy of Alice's
+    private keys at the company.
+    Her phone can lock it, but not open it.\par}
+  \begin{table}
+    \centering
+    \slidefont{\footnotesize}\notesfont{\small}
+    \begin{tabular}{@{}R{0.28\linewidth}R{0.29\linewidth}R{0.32\linewidth}@{}}
+      \toprule
+      What opens the lock & Who else can get in &
+        If Alice has lost everything \\
+      \midrule
+      Nothing (design~B+) & nobody & the letters are gone \\
+      \addlinespace[2pt]
+      A long random code on paper & whoever finds the paper & the letters
+        are gone \\
+      \addlinespace[2pt]
+      A short PIN & whoever may guess often enough & the letters are gone \\
+      \addlinespace[2pt]
+      Two friends together & the two friends, if they agree & she can come
+        back, while both have their parts \\
+      \addlinespace[2pt]
+      The company, when she shows who she is & the company, and whoever
+        fools it & she can always come back \\
+      \bottomrule
+    \end{tabular}
+    \caption{Ways back in after the phone is lost.
+      Only the last two work when Alice has nothing left.}
+    \label{tab:back}
+  \end{table}
+\end{frame}
+
+Only the last two rows let Alice back in when she has nothing left.
+In one of them two friends who know her face give her their parts, and the
+company stays out: that is an answer to \cref{ex:back}.
+In the other the company helps, and then it can read, as in design~A.
+Could a cleverer design do it with the company as the only helper, and still
+keep the company out?
+It can't, and we can prove more than that.
+Whoever helps, all the helpers together can read.
+
+A \emph{way back} is a program in several parts that talk to each other.
+One part is Alice's, and the others belong to her \emph{helpers}: the
+company, a friend, the issuer of her e-identification.
+Alice has lost everything secret.
+What she still has is known to a helper, like her name, or is only shown to a
+helper who checks it, like her face and her passport.
+A check that fails never helps anybody to the letter.
+
+\begin{frame}
+  \slidefont{\footnotesize}
+  \only<presentation>{\emph{Way back}: a program in several parts.
+    One part is Alice's; the others belong to her \emph{helpers}.
+    A check that fails gives nobody the letter.\par}
+  \begin{theorem}[Whoever can help can read]\label{thm:back}
+    Suppose that a way back gives Alice her letter with the probability
+    \(p\), although she has lost everything secret, and all that she still has
+    is known to a helper, or shown to a helper who checks it.
+    Then all her helpers together can read the letter with at least the
+    probability \(p\), without her.
+  \end{theorem}
+  \begin{proof}
+    The helpers go through the way back without Alice.
+    \begin{enumerate}
+      \item The helpers run their own parts, and Alice's part too.
+        They can, since what she knows, they know.
+      \item Where one of them checks that it really is Alice, they let the
+        check pass without her.
+        They can do that, since the check is their own.
+      \item Now every part gets the same input as when Alice is there and
+        passes the checks.
+        So they get the letter at least as often as she does.
+        \qedhere
+    \end{enumerate}
+  \end{proof}
+\end{frame}
+
+This is an old idea made exact.
+In 2012 Matthew Green proposed the \emph{mud puddle test}: lose your phone,
+forget your passwords, and \textcquote{Green2012MudPuddle}{try to get your
+cloud data back}.
+If it works, the one who runs the service can read your data too.
+
+The proof doesn't mention encryption, so no better encryption helps.
+This is a limit, and not a promise about one design: it holds for every design
+that is a way back in our sense.
+But each step has a condition, and each condition is something that a
+design can change.
+
+\begin{description}
+\item[Alice has nothing secret]
+  If she has a paper with a code, the helpers lack an input, and the first
+  step fails.
+  Then she must not lose the paper.
+\item[What she has is known or checked]
+  Suppose that her new phone computes a key from her face, and shows the face
+  to nobody.
+  Then the helpers lack an input again.
+  But that input is a secret too, one that she can't lose.
+  Whoever gets a good enough picture of it can do what the helpers can't.
+\item[The helpers can skip their own check]
+  A company can change its own program.
+  If the check is done by hardware that nobody at the company can change,
+  the hardware is a helper of its own, and one that doesn't take part in
+  any cheating.
+\item[The helpers together]
+  With two helpers who both are needed, neither can read alone.
+  Alice chooses two who wouldn't do it together.
+\end{description}
+
+If the company is the only helper, the theorem says that the company can
+read the letters.
+So a service that promises both, that it can't read your letters and that
+it always can let you back in on its own, has promised too much.
+Ask it what you must not lose, or who the other helper is.
+
+
+\section{What to take with you}
+\label{sec:summary}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{PostboxLOAdversary,PostboxLOWeigh}.
+
+  One minute for the summary, and one to give out \cref{ex:without}.
+  Say the second and the last point aloud: the second tutorial builds on
+  them.
+  It begins with the lists that the students bring, so don't go through the
+  answer here.
+}%
+You have attacked a design, and seen what a year does to it.
+
+\begin{frame}
+  \begin{block}{What to take with you}
+    \begin{itemize}
+      \item Whoever has the key can read.
+        Ask of every key: who made it, who has it, and how do others know
+        whose it is?
+      \item In design~A the company decides who may read.
+        In design~B+ the keys do, and the issuer of the e-ID says whose key
+        it is.
+      \item \enquote{Can't read} is a promise with conditions.
+        If the adversary decides over one of them, change the design.
+      \item A lost key costs the letters, and a stolen key their secrecy.
+        Those who can let Alice back in when she has lost everything can,
+        together, also read.
+      \item To store a letter is to send it to yourself at a later time.
+        The later Alice can't ask, and her key must last as long as the
+        letter.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+All our designs have the postbox company in the middle.
+Think about what it does there, and bring your list to the next tutorial on
+the postbox, which begins with it.
+
+\begin{frame}
+  \begin{exercise}[For next time]\label{ex:without}
+    What does the company do in design~B+, for Alice and for the agency?
+    Make a list.
+
+    Which of its tasks are left over if there is no company, and who does
+    them then?
+  \end{exercise}
+\end{frame}
+
+
+\mode<presentation>{\section{More attacks}}
+\section<article>{Where the signature goes}
+\label{sec:outside}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{PostboxLOAdversary,PostboxLODesign}.
+
+  \textbf{Variation pattern}: contrast, between \cref{ex:outside} and
+  \cref{thm:letter}.
+  \textbf{What varies}: whether the signature is outside or inside the
+  encryption.
+  \textbf{What stays invariant}: the game, the letters and both methods.
+
+  Not in the time plan: it has slides after the summary, for questions or a
+  group that is finished early.
+}%
+In design~B+ the signature is encrypted together with the letter.
+The next exercise has a proposal to change that; judge it before you use
+it.
+
+\begin{frame}
+  \begin{exercise}[A helpful signature]\label{ex:outside}
+    The company wants to throw away false letters before it stores them.
+    So somebody suggests: encrypt only the letter, and send the agency's
+    signature on the letter beside the ciphertext, where the company can
+    see it.
+
+    The encryption is as good as before.
+    Construct a company that wins the letter game, with the right key in
+    the directory.
+    When would that matter to Alice?
+  \end{exercise}
+\end{frame}
+
+The company has the agency's public key from the certificate, and it knows
+both letters, since it chose them.
+It checks the signature against \(m_0\).
+If it is right, the company answers 0, and otherwise 1.
+A signature on \(m_1\) that is right for \(m_0\) too would be a forgery, so
+the advantage is as good as 1.
+
+This isn't only a trick for a game.
+A letter from the tax agency is mostly a form, with a sum in it.
+The company tries every sum from 0 to a million kronor, and checks the
+signature a million times.
+A signature doesn't hide what it signs: it lets everybody test a guess.
+The same goes for a digest of the letter.
+
+\begin{frame}[fragile]
+  \begin{example}[Which sum?]\label{ex:guess-run}
+    The company sees no more than the signature, and tries every sum.
+    \runpython[showcommand, chdir]{examples/guess.py}
+  \end{example}
+\end{frame}
+
+The program, in \cref{sec:att-guess}, tries only two thousand sums, to be
+quick.
+
+If the company should be able to throw away false letters, let the agency
+sign what the company gets, the ciphertext, with a second signature.
+That one says nothing about the letter that the ciphertext doesn't
+say.
+It is the second line of \cref{ex:guess-run}: the same guessing finds
+nothing.
+
+With the signature inside, there is no such company, and it may even choose
+what the directory says.
+The next theorem is a promise about one design, B+, while \cref{thm:back} says
+what no design can do.
+
+\begin{theorem}[Design~B+ keeps letters secret]\label{thm:letter}
+  For every company that plays the card game (\cref{def:card-game}) against
+  design~B+ there are two adversaries that need about as much time as the
+  company does: Mallory, who attacks the public-key encryption with chosen
+  ciphertexts, and a forger, who attacks the signatures of Alice's
+  e-identification.
+  The company's advantage is at most Mallory's advantage plus the probability
+  that the forger succeeds.
+
+  Suppose that both methods are secure.
+  Suppose also that Alice's e-identification signs a card for
+  \str{post.example} only when her own phone has made it.
+  Then the letters are secret from the company, whatever it puts in the
+  directory.
+\end{theorem}
+\begin{proof}
+  Let \(F\) be the event that the agency accepts a card with another key than
+  the one that Alice's phone made.
+  Whether \(F\) happens is decided before the agency uses the bit \(b\), so
+  \(\Pr[F]\) is the same for \(b = 0\) and \(b = 1\).
+  Let \(p_b\) be the probability that the company answers 1 and \(F\)
+  doesn't happen, and \(q_b\) that it answers 1 and \(F\) happens.
+  The advantage of the company is
+  \[
+    \bigl| (p_1 + q_1) - (p_0 + q_0) \bigr|
+      \leq | p_1 - p_0 | + | q_1 - q_0 |
+      \leq | p_1 - p_0 | + \Pr[F],
+  \]
+  since \(q_0\) and \(q_1\) both lie between 0 and \(\Pr[F]\).
+  We take the two terms one at a time.
+
+  \emph{The forger.}
+  In the game that defines secure signatures, the forger gets a public key,
+  may have texts of their own choice signed, and wins with a signature on a
+  text that wasn't one of them.
+  They play the card game with the company, and let that public key be the one
+  of Alice's e-identification.
+  All other keys they make themselves, so they can do what the agency and the
+  phone do.
+  They have Alice's card signed, and the other texts that the company asks for,
+  of which none is a card for \str{post.example}.
+  If \(F\) happens, the company has handed over a signed card for
+  \str{post.example} with another key than the one on Alice's card.
+  Nobody asked for a signature on that text, so the forger wins with it.
+  The forger therefore succeeds with at least the probability \(\Pr[F]\).
+
+  \emph{Mallory.}
+  In her game she gets a public key, chooses two messages, gets one of them
+  encrypted, and may have other ciphertexts decrypted.
+  She plays the card game with the company, and is Alice, her phone and the
+  agency.
+  \begin{enumerate}
+    \item She lets the public key that she was given be the one that the phone
+      has made.
+      She makes the key pairs for signatures herself, so she can sign
+      Alice's card, and whatever else the company asks for.
+    \item The company chooses \(m_0\), \(m_1\) and a card, and she checks the
+      card as the agency does.
+      If it is wrong, the company gets nothing.
+      If it is right but has another key, then \(F\) has happened, and she
+      stops and answers 0.
+      Otherwise she signs both letters as the agency does, and gets \(s_0\)
+      and \(s_1\).
+      In design~B+ all signatures are equally long, and the two texts differ
+      only in \(m_0\) and \(m_1\), so what is to be encrypted is equally long
+      too.
+      She chooses these two as the messages in her own game.
+    \item She gets one of them encrypted, and gives the ciphertext to the
+      company.
+      That is what the agency would have sent for the same \(b\).
+    \item When the company wants the phone to open something, she has it
+      decrypted in her own game.
+      She may, since the company never asks for the ciphertext from step~3.
+  \end{enumerate}
+  If she hasn't stopped, she answers what the company answers.
+  For the company everything looks as in the card game until \(F\) happens, so
+  she answers 1 with the probability \(p_b\).
+  Her advantage is \(|p_1 - p_0|\).
+\end{proof}
+
+Look for where each part of design~B+ is used.
+The card is used for the forger: in design~B the company needs no forged
+signature to make \(F\) happen, it just writes its key in the directory.
+The word \str{card} and the name on the card are used there too: without the
+agency's check of them, a login or a card for another postbox that Alice has
+signed could make \(F\) happen without a forged signature.
+And if she signed any card that somebody shows her, \(F\) would happen as in
+\cref{ex:card-run}.
+The signature inside the encryption is used in Mallory's second and third
+steps: with the signature outside, she would have to show the company
+either \(s_0\) or \(s_1\), and she doesn't know which one.
+That the \emph{agency's} signature can't be forged isn't used at all.
+It is needed for the other promise, that Alice sees who wrote.
+
+The fixed length of the signature looks like a detail in the design.
+Is it needed?
+
+\begin{frame}
+  \begin{exercise}[One byte more]\label{ex:length}
+    Somebody changes how the agency signs: after some of the signatures there
+    is one more byte, always 0, that the phone throws away.
+    Which letters get it is decided by a hash of the letter.
+
+    Can the new signatures be forged?
+    Find a company that wins the letter game, with the signature inside the
+    encryption and the right key in the directory.
+    \only<article>{Which of Mallory's steps in the proof of \cref{thm:letter}
+      fails?}
+  \end{exercise}
+\end{frame}
+
+The new signatures are as hard to forge as the old ones, since without the
+extra byte they are the old ones.
+But encryption doesn't hide how long something is.
+The company chooses two letters of the same length, one that gets the extra
+byte and one that doesn't, and looks at the length of what it is given:
+
+\begin{frame}[fragile]
+  \begin{example}[The length tells]\label{ex:length-run}
+    The company plays the letter game a thousand times.
+    \runpython[showcommand, chdir]{examples/length.py}
+  \end{example}
+\end{frame}
+
+In the proof the second step fails.
+Mallory has to choose two messages of the same length in her own game, and
+\((s_0, m_0)\) and \((s_1, m_1)\) aren't.
+Ed25519 signatures always have 64~bytes.
+ECDSA signatures are often written in a form that varies in length: with the
+curve P-256 we made 5000 of them, and \cref{ex:lengths-run} shows how long they
+were.
+An agency that uses them has to fill up every signature to the same length,
+and then it follows design~B+ again.
+
+The proof treats the hybrid encryption as one method.
+That a good public-key method for the short key and a good authenticated
+cipher for the letter give a good whole has its own
+proof.\autocite[Exercises 11.9 and 12.5]{BonehShoup2023}
+The textbook also has a section on how to put signatures and encryption
+together, with more games than ours, and it examines what goes wrong when
+the names are left out.\autocite[Section 13.7]{BonehShoup2023}
+Mallory's half of our proof is half of a proof there, which also shows that
+nobody can forge a letter.
+It has a weaker condition, that the length depends only on what is
+signed.\autocite[Theorem 13.9]{BonehShoup2023}
+One byte more meets that condition, and still loses.
+In our game the length may depend only on the length of the letter.
+That everybody knows whose public key it is, is assumed there; the card and the
+forger are our answer to that.
+Our game has only one letter, and one card.
+With many letters the advantage grows at most with their number, as for
+public-key encryption itself.\autocite[Theorem 12.1]{BonehShoup2023}
+
+A machine has gone through both designs too.
+The program ProVerif asks a coarser question, but it tries every way to mix
+the messages; \cref{app:proofs} says what it found.
+
+
+\section<article>{Is it still her key?}
+\label{sec:oldkey}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{PostboxLOAdversary,PostboxLOLife}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:oldkey-run}.
+  \textbf{What varies}: the day of the letter, then who signs the card, and
+  then whether the agency asks the issuer.
+  \textbf{What stays invariant}: the key, the thief and the company.
+
+  Not in the time plan; it has slides after the summary.
+}%
+In design~B+ the agency asks the issuer whether Alice's e-identification is
+blocked.
+To see why, we take that question away.
+
+\begin{frame}
+  \begin{exercise}[After the theft]\label{ex:oldkey}
+    The agency encrypts to the key on a card that Alice has signed, until the
+    card's last day, 1~March.
+    It asks nobody whether the card still is right.
+    In February a thief takes her phone, with the private key in it.
+    Alice makes a new key pair, and signs a new card.
+
+    The company helps the thief.
+    What can they do, without a new signature from Alice?
+    For how long?
+  \end{exercise}
+\end{frame}
+
+The company goes on giving out the old card.
+Alice's signature on it is still right, since a signature doesn't stop being
+right when somebody changes her mind.
+So the agency encrypts to the key that the thief has, until the last day.
+Then the agency refuses the card, if its clock is right.
+
+It is worse if the thief can use Alice's e-identification too, because they
+have seen her PIN.
+Then they sign a card themselves, and choose its days.
+
+\begin{frame}[fragile]
+  \slidefont{\footnotesize}
+  \begin{example}[Two cards after a theft]\label{ex:oldkey-run}
+    The old card is Alice's own, and its last day is 1~March.
+    The other one the thief has signed with her e-ID.
+    \runpython[showcommand, chdir]{examples/oldkey.py}
+  \end{example}
+\end{frame}
+
+The thief signs in February 2027, and reads a letter in 2031.
+That no card may last longer than \(T\)~days doesn't help against this, since
+the thief can sign as many cards as they like on one day, each with a first day
+of its own.
+The agency can't see on which day a card was signed.
+
+Could the agency find out in another way, and refuse both cards at once?
+Not as long as it hears about Alice from the company only.
+A company that says nothing about the theft shows the agency exactly what
+it would see if nothing had been stolen, and then the agency should send the
+letter.
+So the news has to come another way.
+In design~B+ it comes from the issuer: when Alice has had her old
+e-identification blocked, all cards that it has signed stop at once, as in the
+last two cases of \cref{ex:oldkey-run}.
+Then her new one signs a new card.
+
+What is left is the time from the theft until Alice has done that.
+In that time the thief reads what comes, and no check by the agency can change
+it: she is the only one who knows that something has happened.
+If she doesn't notice at all, the days on the card help against a thief who has
+stolen or copied the private keys, and nothing more.
+The theft is then the moment of copying, and to copy them again later is a new
+theft.
+Her phone makes a new key pair for each card, and the card on its first day.
+So the cards for the keys that the thief has were made before the theft, and
+their last day is at most \(T\)~days after it.
+That is a bound: after \(T\)~days this thief reads no new letters.
+A phone that signs cards for later breaks it, and so does one that uses the
+same key again, as \cref{ex:presigned-run} shows.
+A small \(T\) leaves the thief less time, and Alice's phone needs a new
+signature from her more often.
+
+The question has a price too.
+The issuer is asked before each letter, so it learns when Alice gets one.
+
+
+\section<article>{A code, a PIN and two friends}
+\label{sec:codes}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOLife}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:codes}.
+  \textbf{What varies}: how many codes there are, and how long each guess
+  takes.
+  \textbf{What stays invariant}: somebody who has the locked copy and tries
+  every code.
+}%
+Some rows of \cref{tab:back} need numbers.
+A copy that is locked with a code can be attacked by guessing, and the
+company has the copy, so nobody counts its guesses.
+How long does it take to try them all?
+
+<<[[codes.py]]>>=
+codes = [
+    ("a PIN of 6 digits", 10**6),
+    ("8 random letters", 26**8),
+    ("28 random letters", 26**28),
+]
+units = [
+    ("years", 31_557_600),
+    ("days", 86400),
+    ("s", 1),
+]
+
+
+def nice(seconds):
+    """Say a time in the largest unit that fits."""
+    for name, size in units:
+        if seconds >= size or size == 1:
+            number = seconds / size
+            form = ",.0f" if number < 10**6 else ".0e"
+            return f"{number:{form}} {name}"
+
+
+for name, count in codes:
+    print(name)
+    print("  a second for each guess:", nice(count))
+    print("  a million a second:     ", nice(count / 10**6))
+assert nice(10**6) == "12 days"
+assert 2**131 < 26**28 < 2**132
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Trying every code]\label{ex:codes}
+    Here is one computer, with a slow password hash and with a fast hash.
+    \runpython[showcommand, chdir]{examples/codes.py}
+  \end{example}
+\end{frame}
+
+A slow password hash, from the lecture \emph{Applied hash functions},
+makes each guess take a second.
+That isn't enough to save the PIN: it is found in days, and with a
+thousand computers in minutes.
+The random code of 28 letters needs no slow hash.
+There are about \(2^{132}\) such codes, as many as there are keys of 132
+bits.
+
+There is a third way, and it is used for real.
+Somebody has to count the guesses, and that somebody shouldn't be the
+company's ordinary servers.
+For the passwords that people store with it, Apple keeps the copy in
+special hardware, which allows ten attempts and then destroys
+it.\autocite{AppleEscrow}
+WhatsApp does something similar for backups that are locked with a
+password, and as an alternative the user can keep a key of 64 digits,
+which WhatsApp never gets.\autocite{WhatsAppBackup}
+Signal has only the second: a recovery key of 64 characters, and
+\textcquote{SignalBackups}{\textins*{l}osing it means losing access to
+your backup permanently}.
+With the hardware Alice has to trust that it does what the company says.
+
+
+Alice can also split what opens the lock between two friends so that neither of
+them has anything.
+That is the private half of the lock's key pair, and not one of the private
+keys for her letters: there is a new one of those for each card.
+Her phone makes the lock and the two parts, and then it forgets the private
+half.
+One friend gets a random string, and the other gets the private half with that
+string added by exclusive or.
+It is a one-time pad: the first part is the pad, and the second is the
+ciphertext.
+
+<<[[split.py]]>>=
+import secrets
+
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+
+def xor(a, b):
+    """Return the exclusive or of two strings of the same length."""
+    return bytes(x ^ y for x, y in zip(a, b))
+
+
+lock = X25519PrivateKey.generate().private_bytes_raw()
+bob = secrets.token_bytes(len(lock))
+carol = xor(lock, bob)
+
+print("Opens the lock:", lock.hex())
+print("Bob's part:    ", bob.hex())
+print("Carol's part:  ", carol.hex())
+print("Both together: ", xor(bob, carol).hex())
+assert xor(bob, carol) == lock
+assert lock not in (bob, carol)
+@
+
+\begin{example}[A key in two parts]\label{ex:split}
+  Only both parts together open the lock.
+  \runpython[showcommand, chdir]{examples/split.py}
+\end{example}
+
+Each part alone is a random string, and says nothing about the
+key.\autocite[Theorem 2.2]{BonehShoup2023}
+But if one of the friends loses their part, nobody can open the lock.
+There are schemes where any two of five friends are enough, and one alone
+still learns nothing.\autocite[Section 22.1]{BonehShoup2023}
+
+
+\mode<presentation>{\section{More to discuss}}
+\section<article>{A new phone, and Bob}
+\label{sec:brother}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOLife}.
+
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: whether Bob gets Alice's key, or the letters are
+  encrypted to his own.
+  \textbf{What stays invariant}: Bob, his job, and the three months.
+
+  Listen for groups that hand over the phone or the login.
+  Ask what Bob can read, and what he can do in her name.
+}%
+Two more things happen in an ordinary year, and they aren't accidents.
+
+\begin{frame}
+  \begin{exercise}[Two more events]\label{ex:brother}
+    What happens in designs~A and~B+, and in yours?
+    \begin{enumerate}
+      \item Alice buys a new phone, and the old one still works.
+      \item She is ill for three months, and her brother Bob takes care of
+        her letters.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+In design~A the new phone is no problem: Alice logs in on it.
+In design~B+ the key has to move.
+The old phone can send the private keys to the new one, encrypted to a
+public key that the new phone has just made.
+How does the old phone know that it is the new phone's key?
+Alice has both in her hands, so the new one can show a code that the
+old one reads with its camera.
+
+The second event is harder.
+Alice wants somebody else to read her letters, but only for a while, and
+perhaps only some of them.
+
+In design~A this is a rule in the company's system: Bob logs in as Bob,
+and the system lets him read what comes to Alice until the end of April.
+In design~B+ a rule isn't enough, since the company can't let anybody read.
+There are two ways: Alice gives Bob her private keys, or the new letters are
+encrypted to Bob's key too.
+\Cref{tab:brother} compares them.
+
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.3\linewidth}R{0.28\linewidth}R{0.31\linewidth}@{}}
+      \toprule
+      & Bob gets Alice's private keys & New letters are encrypted to Bob's
+        key too \\
+      \midrule
+      Letters from before & he can open them & he can't \\
+      \addlinespace[2pt]
+      Letters during the three months & he can open them & he can open
+        them \\
+      \addlinespace[2pt]
+      Letters after & he can open them, until her next card & he
+        can't \\
+      \bottomrule
+    \end{tabular}
+    \caption{Two ways to let Bob in, in design~B+, if he can get the
+      ciphertexts.}
+    \label{tab:brother}
+  \end{table}
+
+The second way costs little.
+The letter itself is encrypted once, with the key of the letter, and only
+that short key is encrypted twice, once for Alice and once for Bob, as in
+\cref{ex:readers-run}.
+The directory has two cards for Alice during the three months, and the agency
+encrypts to every right card that it is shown.
+Alice's phone makes one with Bob's key too.
+That card is renewed like her own, each time with a new key from Bob's phone,
+and the last one ends no later than the three months.
+Without her signature the company could add itself in the same way, as in
+\cref{sec:directory}, and without the day it could keep Bob there.
+\Cref{thm:letter} is about one card, so it doesn't cover this.
+
+Neither of them can make Bob forget.
+What he has read or copied, he has.
+
+
+\section<article>{Which one do you choose?}
+\label{sec:choose}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOWeigh}.
+
+  \textbf{Variation pattern}: fusion.
+  The designs, the adversaries and the events vary together in
+  \cref{tab:choose}.
+
+  Not in the time plan; it has slides after the summary.
+  Take a vote on designs~A, B+ and~C, and ask one person for each design to
+  say against whom.
+  An answer without an adversary isn't finished.
+}%
+You have met adversaries, accidents and helpers.
+
+\begin{frame}
+  \begin{exercise}[Your choice]\label{ex:choose}
+    Which design would you choose for the letters from the tax agency, and
+    which for the letters from a clinic?
+    Against whom, and what do you give up?
+  \end{exercise}
+\end{frame}
+
+We have no right answer, but \cref{tab:choose} says what each of them gives
+up.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.13\linewidth}R{0.36\linewidth}R{0.39\linewidth}@{}}
+      \toprule
+      Design & Gives you & Gives up \\
+      \midrule
+      A & a way back after every accident, and easy help & the company, and
+        whoever can order it or fool it, can read everything \\
+      \addlinespace[2pt]
+      B+ & the company can't read what it stores & one accident costs all
+        the old letters \\
+      \addlinespace[2pt]
+      C & both, most of the time & somebody or something more to trust: a
+        paper, a friend, special hardware \\
+      \bottomrule
+    \end{tabular}
+    \caption{What designs~A, B+ and~C give, and what they give up.}
+    \label{tab:choose}
+  \end{table}
+\end{frame}
+
+For a demand from the tax agency, it may matter most that Alice can find it
+again, and then design~A or~C is better.
+For a letter from a clinic, it may matter most that nobody at the company
+can read it, and that no order can make the company show it.
+Then it is design~B+, or design~C with a way back that isn't the company.
+
+It also depends on the person.
+A person who hides from somebody powerful may prefer to lose the letters
+rather than have them read.
+A person who loses a phone every year may prefer the opposite.
+A service for everybody has both among its users, and one design for them
+all.
+
+
+\section<article>{Did the letter arrive?}
+\label{sec:receipt}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{PostboxLODesign,PostboxLOAdversary}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:receipt} and in
+  \cref{ex:judge-run}.
+  \textbf{What varies}: who signs, and then what the agency encrypted.
+  \textbf{What stays invariant}: the letter, the dispute about it, and the
+  receipt.
+
+  \Cref{ex:judge} and its answer have slides after the summary.
+}%
+The tax agency says that it sent Alice a demand on 2~February.
+Alice says that she never got one.
+The postbox company says that it has done nothing wrong.
+
+\begin{exercise}[Three stories]\label{ex:receipt}
+  What should each of the three have saved, so that a judge can find out
+  what happened?
+  Who has to sign it, and what exactly should be signed?
+  Is there something that the judge can't find out?
+\end{exercise}
+
+The agency's signature on the letter proves that the agency wrote it, and
+nothing about when it was sent.
+The agency needs something that \emph{the company} has signed: \enquote{I
+got this for Alice, at this time}.
+We call it a receipt.
+It doesn't need the letter in it.
+A digest of what the company got is enough, since the agency can show the
+same bytes to the judge.
+
+It should be a digest of the \emph{ciphertext}.
+In \cref{sec:outside} you saw that a signature lets everybody test a guess,
+and so does a digest of a letter with few possible contents.
+
+Is that enough for the judge?
+
+\begin{frame}
+  \begin{exercise}[What the judge sees]\label{ex:judge}
+    The company signs a receipt: the time, and a digest of the ciphertext
+    that it got for Alice.
+    The agency shows the judge the ciphertext and the receipt, and the
+    receipt is right.
+
+    Find an agency that has such a receipt, but never sent a letter that
+    Alice can read.
+    What more should the judge ask it for?
+  \end{exercise}
+\end{frame}
+
+The judge can't open the bytes, and neither could the company.
+The agency can have encrypted with somebody else's key, or sent random
+bytes, and the receipt looks the same.
+
+So the agency also has to save the signed letter and what it used to encrypt
+it: the key of the letter, and its other random choices.
+Then the judge can encrypt again, for Alice's public key, and compare.
+
+\begin{frame}[fragile]
+  \begin{example}[Encrypt again]\label{ex:judge-run}
+    Three agencies have a receipt.
+    The judge checks it, and then encrypts the letter again with the random
+    choices that the agency shows.
+    \runpython[showcommand, chdir]{examples/receipt.py}
+  \end{example}
+\end{frame}
+
+Now the judge knows for which public key it was done.
+Whose key that was, the card says, so the agency saves that too.
+
+The next step is harder.
+\enquote{Alice has got it} should be signed by Alice, or by her phone.
+But nothing forces her to sign.
+She can always read the letter first and then say that the phone broke.
+The judge can find out that the letter was delivered to the company, and,
+if the company is honest, that it was fetched.
+Whether Alice read it, no signature can tell.
+
+The real system has the first two of these.
+In the Swedish infrastructure, the sender signs the delivery, and the system
+that receives it adds a seal: the time when it was received, and whether
+the signatures were right, signed by the system.\autocite[Sections 4.13 to
+4.16]{DiggSOAP}
+
+
+\section<article>{Today's postboxes}
+\label{sec:today}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOWeigh}.
+
+  \textbf{Variation pattern}: generalization.
+  \textbf{What varies}: the service, its users and its country.
+  \textbf{What stays invariant}: the question who has the key.
+
+  Everything here was checked in December 2026.
+  Look at the two requirements in \cref{ex:requirement} again before you
+  use them another year; the version of 1~January 2027 has the same words in
+  them as the one before.
+  Don't let the exercise become a verdict on one company: the public
+  documents say what is required, and not how each company does it.
+}%
+How do the real ones do it?
+In December 2026 a private person in Sweden can choose between three
+digital postboxes for letters from authorities: Billo, Kivra and Min
+myndighetspost.\autocite{DiggPrivat}
+The last one is run by the state.
+In 2025, 114~million messages were sent to them, and 6.6~million private
+persons were connected.\autocite[Section 1.4.5]{DiggArsredovisning2025}
+
+The agency for digital government, Digg, decides what a postbox company has
+to do.
+From 1~January 2027 it is a part of a new agency,
+Digitaliseringsmyndigheten.\autocite{RegeringenDM}
+Its requirements\autocite{DiggSakerhet} are in Swedish, and there is a new
+version from the same day.
+Two of them are about our question, here in our translation.
+
+\begin{exercise}[Read a requirement]\label{ex:requirement}
+  Requirement K5.5 says that information about the postboxes and their
+  content, when it is stored, shall be protected against being seen and
+  changed, by strong encryption with keys that are handled as K5.4 says.
+  K5.4 says that access to the keys shall be limited to the roles and the
+  programs that can't do without it, and that the keys are never stored in
+  the clear.
+  For letters in the highest of three classes of protection, it says that
+  keys which the company handles on behalf of the holders of the postboxes
+  shall be protected by special hardware, or something equivalent, when they
+  aren't in use.
+
+  Which of the designs~A, B+ and~C fulfil this?
+  Against whom does it protect?
+\end{exercise}
+
+\begin{solution}[What the requirement asks for]
+  All three can fulfil it.
+  Design~A does if its key is in such hardware, or something equivalent, and
+  is used only by the programs that need it.
+  The requirement even expects that the company handles keys
+  \emph{on behalf of} the holders, which is design~A.
+  In design~B+ the letters are encrypted when they are stored, and the
+  company has no key to them at all.
+  In design~C it also has the locked copy, so what opens the lock must be
+  handled as the requirement says, if the company has it.
+
+  It protects against somebody who steals disks or backups, and against
+  employees who have no access to the programs that use the key.
+  It doesn't protect against the company as a whole, or against an order
+  from a court.
+  Nothing in the requirements asks for encryption from the sender all the
+  way to the reader.
+\end{solution}
+
+It has been suggested.
+In a report to the government in 2022, Digg proposed a new class of
+letters, encrypted from the sender to the receiver, each letter for
+itself.\autocite[Section 6.3.1.1]{DiggOversyn2022}
+The requirements that apply from 1~January 2027 have no such class.
+
+What do the companies say themselves?
+Kivra's privacy notice says that personal data of every category may be
+handed over to an authority, when the law demands it.\autocite{KivraNotice}
+We have found no description, by any of the three, of who can use the
+keys.
+You can ask your own postbox the questions in \cref{tab:keys}.
+
+\paragraph{A postbox for lawyers.}
+In Germany every lawyer has a special electronic postbox, called beA, for
+letters to and from the courts.
+There the letters are encrypted by the sender, with a new key for each
+letter, and that key is encrypted with the receiver's public key.
+So far it is design~B.
+But the receiver's private key isn't with the receiver.
+It is made in special hardware in the middle, which opens the letter's key
+and encrypts it again for the lawyer who logs in.
+Some lawyers went to court, and wanted the private keys to be with the
+lawyers only.
+In 2021 the highest court decided that they had no right to
+that.\autocite[Paragraphs 2, 3 and 19]{BGHbeA}
+
+Ask our question: who has the key?
+It is neither design~A nor design~B.
+The letter itself is never in the clear in the middle, but the key that
+opens it is, inside the hardware.
+Whoever can make the hardware do its work for the wrong person can read
+the letter.
+
+\paragraph{The login.}
+In all the designs, somebody who has Alice's e-identification gets far.
+In design~A they read everything.
+In design~B+ they can't read what is stored, but they can sign a card for a key
+of their own, and read what comes from then on, until the e-identification is
+blocked.
+So the postbox is never better than the e-identification.
+Swedish e-identifications are approved at different levels of assurance.
+The level depends on the technology and on how the issuer works, and one
+part of that is how it makes sure that the right person gets the
+e-identification.\autocite{DiggTillit}
+The highest is level~4, and since 1~December 2026 there is a Swedish one at
+that level.
+It is issued by the police together with an identity card, and only to
+somebody who comes in person.\autocite{PolisenSverigeID}
+
+
+\section<article>{A letter without a sender}
+\label{sec:anonymous}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{PostboxLOAdversary}.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:anonymous}.
+  \textbf{What varies}: from whom the sender is hidden.
+  \textbf{What stays invariant}: the nurse, the letter, and the postbox.
+
+  Many expect encryption to hide who writes to whom: see the note at the
+  start of \cref{sec:adversaries}.
+}%
+The last row in \cref{tab:company} was the same in both designs: the company
+knows who writes to whom.
+Now let the postbox work in the other direction as well.
+
+\begin{exercise}[The nurse]\label{ex:nurse}
+  A nurse wants to tell the health inspectorate that something is wrong at
+  a hospital.
+  The nurse is afraid of being found out.
+  From whom should the nurse be hidden: the inspectorate, the company, the
+  hospital, or somebody who watches the network?
+  What in design~B+ has to change for each of them?
+  How can the inspectorate know that it is a nurse who writes?
+\end{exercise}
+
+\Cref{tab:anonymous} has our answer.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.24\linewidth}R{0.31\linewidth}R{0.34\linewidth}@{}}
+    \toprule
+    Hidden from & What reveals the nurse & What has to change \\
+    \midrule
+    The inspectorate & the name and the signature in the letter & leave
+      them out \\
+    \addlinespace[2pt]
+    The company & the login, and the address in the network & no login to
+      send; send through others \\
+    \addlinespace[2pt]
+    Somebody who watches the network & that the nurse's computer connects to
+      the company & hide among others who do the same \\
+    \addlinespace[2pt]
+    The hospital & what the letter says & nothing that cryptography can
+      do \\
+    \bottomrule
+  \end{tabular}
+  \caption{To be hidden is always to be hidden from somebody.}
+  \label{tab:anonymous}
+\end{table}
+
+A signature is what the inspectorate would like to have, and what the nurse
+can't give.
+Without it, anybody can write that they are a nurse.
+The nurse would need to prove \enquote{I am one of the nurses}, and nothing
+more.
+That is what the lecture \emph{Zero-knowledge proofs} was about.
+
+One step has been taken in a real system.
+In 2018, Signal began to test messages where the sender's name is inside
+the encryption, so that the service sees only where a message is
+going.\autocite{SignalSealed}
+The receiver still learns who sent it.
+And the service still sees from which address in the network the message
+comes, unless somebody hides that too.

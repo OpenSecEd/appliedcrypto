@@ -1,0 +1,343 @@
+% What a machine has checked of designs B and B+.  Woven into an appendix of
+% both editions of the notes; tangled to examples/ and run by "make
+% check-proofs", which needs ProVerif.  The notes build without it.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{PostboxLOAdversary,PostboxLODesign}.
+
+  \textbf{Variation pattern}: contrast, in the answers in
+  \cref{sec:pv-directory}.
+  \textbf{What varies}: how the agency decides whether to use a key from
+  the directory, and last what Alice agrees to sign.
+  \textbf{What stays invariant}: the rest of the design, the company, and the
+  questions.
+}%
+\Cref{thm:letter} is proved by hand.
+The program ProVerif has gone through designs~B and~B+ too, with a company that
+may do anything with the messages.
+
+ProVerif lets an adversary see, stop, change and send every message, and
+start as many runs as they like, at the same time.\autocite{ProVerifManual}
+That is what the company can do in both designs, so the company is the
+adversary here.
+
+What they can't do is to break the cryptography.
+In the model it is \emph{perfect}: a signature that they haven't seen can't
+be made without the private key, not even with a tiny probability, and a
+ciphertext tells them nothing unless they have the key.
+In that way ProVerif's question is coarser than the one in our game.
+
+The answers are from version 2.05, and a program has compared them with what
+is printed here (\cref{sec:pv-run}).
+
+
+\section{Perfect cryptography}
+\label{sec:pv-crypto}
+
+First we say what there is.
+\texttt{c} is a channel, and it belongs to the adversary.
+A private key for signing has the type \texttt{skey}, and \texttt{pk}
+computes the public key from it.
+
+<<[[crypto.pvl]]>>=
+free c: channel.
+
+type skey.
+type pkey.
+fun pk(skey): pkey.
+fun sign(skey, bitstring): bitstring.
+reduc forall k: skey, m: bitstring; signed(sign(k, m)) = m.
+reduc forall k: skey, m: bitstring;
+  valid(pk(k), sign(k, m), m) = true.
+@
+
+Nothing says how a signature is computed, only what can be done with one.
+Anybody can read the text \texttt{m} that is signed, and \texttt{valid} is
+true for the right key, the right signature and the right text.
+There is no rule that makes a signature without \texttt{k}, and what has no
+rule is impossible.
+
+Encryption is described in the same way.
+\texttt{coins} are the random choices, so that the same letter gives another
+ciphertext the next time.
+
+<<[[crypto.pvl]]>>=
+type dkey.
+type ekey.
+type coins.
+fun ek(dkey): ekey.
+fun enc(ekey, bitstring, coins): bitstring.
+reduc forall d: dkey, m: bitstring, r: coins;
+  dec(d, enc(ek(d), m, r)) = m.
+@
+
+Last come some words that say what a signed text is for, and the postbox's
+name.
+
+<<[[crypto.pvl]]>>=
+type tag.
+const letter, card, login: tag [data].
+const post: bitstring [data].
+@
+
+
+\section{The two designs}
+\label{sec:pv-design}
+
+There is one secret letter, \texttt{diagnosis}.
+To say what we claim, we let the parties write in a diary, which nobody in
+the model can read: \texttt{Sent} when the agency has sent a letter, and
+\texttt{Accepted} when Alice's phone has shown one as right.
+
+<<[[design.pv]]>>=
+free diagnosis: bitstring [private].
+event Sent(pkey, pkey, bitstring).
+event Accepted(pkey, pkey, bitstring).
+@
+
+The agency gets something from the directory, and so from the company: a
+public key \texttt{e}, and perhaps a signature \texttt{s}.
+\texttt{keyok} decides whether it uses the key, and that is the only thing
+that differs between the three directories.
+Then it signs, encrypts and sends.
+Alice's public key for signatures takes the place of her name.
+
+<<[[design.pv]]>>=
+
+let agency(a: skey, reader: pkey, real: ekey, m: bitstring) =
+  in(c, (e: ekey, s: bitstring));
+  if keyok(reader, real, e, s) = true then
+  new r: coins;
+  event Sent(pk(a), reader, m);
+  out(c, enc(e, (m, sign(a, (letter, pk(a), reader, m))), r)).
+@
+
+The phone opens what the company gives it, and checks the signature.
+
+<<[[design.pv]]>>=
+
+let phone(id: skey, d: dkey, sender: pkey) =
+  in(c, x: bitstring);
+  let (m: bitstring, s: bitstring) = dec(d, x) in
+  if valid(sender, s, (letter, sender, pk(id), m)) = true then
+  event Accepted(sender, pk(id), m).
+@
+
+There are three questions.
+Can the company get the letter?
+If the phone accepts a letter, did the agency send it?
+And can the phone ever accept one?
+Without the last question, a model with a mistake in it, where nothing ever
+arrives, would look secure.
+
+<<[[design.pv]]>>=
+
+query attacker(diagnosis).
+query by: pkey, whom: pkey, text: bitstring;
+  event(Accepted(by, whom, text)) ==> event(Sent(by, whom, text)).
+query by: pkey, whom: pkey, text: bitstring;
+  event(Accepted(by, whom, text)).
+@
+
+Then everything is started.
+All public keys are given to the company, and so is Alice's signature on her
+card.
+The last three lines let the company have her sign other texts with the same
+key: a word, a name, and any two keys.
+\texttt{maysign} says which words and names she agrees to.
+The sign \texttt{!} means \enquote{as many as anybody likes}.
+
+<<[[design.pv]]>>=
+
+process
+  new a: skey; new id: skey; new d: dkey;
+  out(c, (pk(a), pk(id), ek(d)));
+  out(c, sign(id, (card, post, pk(id), ek(d))));
+  ( !agency(a, pk(id), ek(d), diagnosis)
+  | !phone(id, d, pk(a))
+  | !( in(c, (w: tag, x: bitstring, y: pkey, z: ekey));
+       if maysign(w, x) = true then
+       out(c, sign(id, (w, x, y, z))) ) )
+@
+
+In design~B+ she signs logins, and cards for other postboxes, but a card for
+\texttt{post} only when her own phone has made it.
+
+<<Alice signs no such card for others>>=
+letfun maysign(w: tag, x: bitstring) =
+  not(w = card && x = post).
+@
+
+
+\section{Three directories, and a shop}
+\label{sec:pv-directory}
+
+In the first one the condition of \cref{def:letter-game} holds: the agency
+uses only the key that really is Alice's.
+
+<<[[design-honest.pvl]]>>=
+<<Alice signs no such card for others>>
+letfun keyok(reader: pkey, real: ekey, e: ekey, s: bitstring) =
+  (e = real).
+<<[[design-honest.txt]]>>=
+RESULT not attacker(diagnosis[]) is true.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+ProVerif puts a \texttt{not} in the first and the last question.
+So the first line says that the company can't get the letter, and the last
+one that it isn't true that the phone never accepts anything.
+
+In the second one the agency uses whatever key the company gives it.
+That is design~B, as in \cref{ex:directory}.
+
+<<[[design-company.pvl]]>>=
+<<Alice signs no such card for others>>
+letfun keyok(reader: pkey, real: ekey, e: ekey, s: bitstring) =
+  true.
+<<[[design-company.txt]]>>=
+RESULT not attacker(diagnosis[]) is false.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+ProVerif finds the attack by itself.
+Only the first line has changed: the company gets the letter, but it still
+can't make Alice accept one that the agency hasn't sent.
+That is the difference between the two promises in \cref{tab:rests}.
+
+In the third one the agency asks for a card.
+That is design~B+.
+
+<<[[design-card.pvl]]>>=
+<<Alice signs no such card for others>>
+letfun keyok(reader: pkey, real: ekey, e: ekey, s: bitstring) =
+  valid(reader, s, (card, post, reader, e)).
+<<[[design-card.txt]]>>=
+RESULT not attacker(diagnosis[]) is true.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+The letter is secret again, although the company still runs the directory.
+The word and the name on the card are both needed.
+In the next model the agency takes any first word, and in the one after it any
+name.
+
+<<[[design-noword.pvl]]>>=
+<<Alice signs no such card for others>>
+letfun keyok(reader: pkey, real: ekey, e: ekey, s: bitstring) =
+  let (w: tag, =post, =reader, =e) = signed(s) in
+  valid(reader, s, (w, post, reader, e)) else false.
+<<[[design-noname.pvl]]>>=
+<<Alice signs no such card for others>>
+letfun keyok(reader: pkey, real: ekey, e: ekey, s: bitstring) =
+  let (=card, x: bitstring, =reader, =e) = signed(s) in
+  valid(reader, s, (card, x, reader, e)) else false.
+<<[[design-noword.txt]]>>=
+<<the company gets the letter>>
+<<[[design-noname.txt]]>>=
+<<the company gets the letter>>
+@
+
+Both give the answers of design~B: the company uses a login, or a card for
+another postbox, with its own key in it.
+
+<<the company gets the letter>>=
+RESULT not attacker(diagnosis[]) is false.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+In the last one the agency does the same, but Alice signs whatever she is asked
+to sign.
+That is the shop in \cref{sec:att-directory}.
+
+<<[[design-shop.pvl]]>>=
+letfun maysign(w: tag, x: bitstring) =
+  true.
+letfun keyok(reader: pkey, real: ekey, e: ekey, s: bitstring) =
+  valid(reader, s, (card, post, reader, e)).
+<<[[design-shop.txt]]>>=
+RESULT not attacker(diagnosis[]) is false.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+ProVerif finds that attack too.
+So the condition in \cref{thm:letter}, that she signs such a card only for her
+own phone, can't be left out.
+
+\paragraph{What was checked.}
+The agency may send the letter many times, the phone may open many things, and
+Alice may sign any login and any card for another postbox.
+Still the company can't get the letter in design~B+.
+This says less than \cref{thm:letter}: only that the company doesn't get the
+whole letter, and only for perfect cryptography.
+In return, no person has to check the steps.
+In all six cases, Alice accepts only what the agency has sent to her.
+
+\paragraph{What was not checked.}
+There are no probabilities in the model, and it doesn't say how secure a real
+cipher is; \cref{thm:letter} says what we need of it.
+Nor does it see how long a letter is, so the attack in \cref{ex:length}
+can't be found here.
+The phone shows the company nothing of what it has opened, while the company in
+\cref{def:card-game} may see that.
+Alice has one key and one e-identification, and nobody steals them.
+So the card has no days in the model, nothing is blocked, and there is no
+\cref{ex:oldkey}.
+There is no log either, since the model asks what the company can get, and not
+what Alice notices afterwards.
+The agency writes to nobody but Alice, and has only one letter.
+Letters have no numbers in the model, so it says nothing about
+\cref{thm:gap}, or about a letter that comes twice.
+
+
+\section{How to run it}
+\label{sec:pv-run}
+
+One program runs the six models.
+It gives ProVerif the cryptography, the rule for the directory and the
+design, in that order, and compares the \texttt{RESULT} lines with the
+printed ones.
+Where a line is broken doesn't matter: we broke the long ones.
+With ProVerif installed, \texttt{make check-proofs} runs the program, and
+says if an answer differs.
+It also runs the programs in \cref{app:attacks}.
+In \texttt{examples}, the command
+\texttt{proverif -lib crypto -lib design-company design.pv} shows the steps
+of the attack.
+
+<<[[proverif.py]]>>=
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+if not shutil.which("proverif"):
+    sys.exit("ProVerif isn't installed, so nothing was checked.")
+here = Path(__file__).parent
+variants = "honest", "company", "card", "noword", "noname", "shop"
+different = 0
+for name in [f"design-{variant}" for variant in variants]:
+    command = f"proverif -lib crypto -lib {name} design.pv".split()
+    run = subprocess.run(command, cwd=here, stdout=subprocess.PIPE)
+    lines = run.stdout.decode().splitlines()
+    results = [line for line in lines if line.startswith("RESULT")]
+    printed = (here / f"{name}.txt").read_text().split()
+    same = bool(results) and " ".join(results).split() == printed
+    print(f"{name:16}", "as printed" if same else "DIFFERENT")
+    different += not same
+sys.exit(1 if different else 0)
+@

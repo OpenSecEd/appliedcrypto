@@ -1,0 +1,190 @@
+% How the claims of the tutorial are backed, and the one claim that has a
+% search of its own.
+% Sessions: tilkry-deck-postbox-1-keycheck2 (29 December 2026).
+
+\chapter{How the claims are backed}
+\label{app:checking}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+The tutorial makes four kinds of claims.
+
+Claims about how the methods work are settled by a textbook and the
+standards.
+Each is cited from a document that was opened and read, and the passage that
+supports it is quoted in the provenance block of its bibliography entry.
+\Cref{thm:gap,thm:letter,thm:back} are proved in the text.
+One of the two steps in the proof of \cref{thm:letter}, Mallory's, is half of
+the proof of a theorem in the
+textbook;\autocite[Theorem 13.9]{BonehShoup2023} the card and the
+forger are our own.
+The idea of \cref{thm:back} is from a test that Matthew Green
+proposed.\autocite{Green2012MudPuddle}
+We found no theorem that says the same as \cref{thm:back}, but the search was
+small: one query to three databases and two on the web, on 29 December 2026,
+where only the first titles were read.
+
+Claims about today's services, about laws and about authorities say how the
+world was in December 2026.
+They are cited from those who run the service or make the decision, read on
+29 December 2026.
+What a company says about its own system we give as what it says, since we
+can't check it.
+Two sources that we wanted refused automatic reading: the EU's regulation
+on electronic evidence itself, where we cite the Commission's page instead,
+and Kivra's page with questions and answers.
+
+Claims about quantum computers were searched for in both directions for the
+lecture on quantum computers in week 5, which reports the searches.
+We cite the same sources for the same claims.
+
+Claims about what learners find difficult stand in the margin notes for the
+teacher.
+They were searched for on 23 December 2026 for the whole course, and the
+searches are reported in the course's overview of critical aspects.
+For the aspects about lost and stolen keys, about ways back in and about
+letters to a later reader, \cref{app:design} rests on our own reading of the
+subject.
+
+One claim is about how people behave: that few compare keys when it is left
+to them, in \cref{sec:directory}.
+It has the next appendix.
+
+
+\chapter[Do people compare keys when they need to?][Comparing keys]{Do
+  people compare keys when they need to?}
+\label{app:compare}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+If Alice and the agency compare a digest of her public key, a false key in
+the directory is found.
+\Cref{sec:directory} says that few people do this when it is left to
+them.\autocite{Vaziripour2017Alice}
+Is that so?
+And do those who try succeed?
+
+\section{Method}
+
+The search was made on 29 December 2026 with the literature tool
+\texttt{scholar}, in titles and abstracts and without a limit on the number
+of results.
+The same seven queries went to four databases, all of which answered.
+The queries name the subject, which is messaging, keys and users, and not
+what people do.
+A study that finds that people do compare keys would be found by the same
+words.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.5\linewidth}rrrr@{}}
+    \toprule
+    Words, in short & OpenAlex & Scopus & WoS & S2 \\
+    \midrule
+    Messaging or end-to-end encryption, and verifying keys & 46 & 35 & 23 &
+      53 \\
+    Key transparency or key directory, and messaging & 38 & 15 & 15 & 35 \\
+    Messaging, man in the middle or key change, and users & 87 & 24 & 15 &
+      81 \\
+    Key fingerprint, and users & 333 & 49 & 26 & 360 \\
+    \enquote{Authentication ceremony} & 26 & 21 & 12 & 25 \\
+    Secure messaging, and usability & 3924 & 54 & 38 & 3812 \\
+    End-to-end encryption or instant messaging, and usability & 2287 & 104 &
+      63 & 1862 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Records for each query and database.
+    WoS is Web of Science and S2 is Semantic Scholar, which gave
+    360 of about 447 in the fourth row.
+    In the last two rows OpenAlex and Semantic Scholar gave all but 3 to 30
+    of what they have.}
+  \label{tab:key-queries}
+\end{table}
+
+Together they gave 7869 records.
+Most come from the last two queries, since \enquote{secure messaging} is
+also what health care calls mail between patients and doctors.
+A program picked out the 239 records whose title or abstract has a word for
+verifying keys, a word for people and a word for messages or calls.
+We read all their titles, and the abstracts of the 23 that seemed to have
+studied people or the act of comparing.
+Of 5343 of the others we read the titles of 60, drawn at random, and none
+was about our question.
+Among the titles there that name both keys and people we found a few more
+studies of the same kind, without an abstract in the databases.
+The screening was done by an AI agent.
+Five studies were read in full text.
+
+Of the studies that we knew of before the search, such as those of
+Signal,\autocite{Schroeder2016Signal,Vaziripour2018Action} one didn't come
+back from the first six queries, since its abstract speaks of instant
+messaging.
+The seventh was added for that, and then all of them came back.
+
+\section{Results}
+
+\paragraph{Without instructions, few do it.}
+In a laboratory study, pairs of participants were told to make sure that
+they talked to the right person and that nobody else could read.
+In the first phase, with 12 pairs and three apps, 14\,\% of the attempts to
+compare keys succeeded, and most pairs used methods of their own, such as a
+video call.\autocite{Vaziripour2017Alice}
+In a later study, none of the 20 participants who used Signal as it was then
+compared the keys, although half of them believed that they had done the task
+safely.\autocite[Section 5.1]{Vaziripour2018Action}
+
+\paragraph{With instructions or a better app, most do.}
+This is the other side.
+In the second phase of the first study other participants were told that
+there is something to compare, and why it matters.
+Then 79\,\% succeeded.\autocite{Vaziripour2017Alice}
+In the later study an app that asked for the comparison, and made it easier,
+took 90\,\% of its users through it without any
+training.\autocite{Vaziripour2018Action}
+
+\paragraph{Those who try make mistakes.}
+Of 28 participants, 21 failed to compare the keys
+correctly.\autocite{Schroeder2016Signal}
+In another laboratory study, people compared codes with somebody in another
+room, and false codes were mixed in.
+They accepted 13\,\% of the false ones when the code was a picture, 26\,\%
+when it was read aloud and 40\,\% when it was a
+number.\autocite[Section 5.3]{Shirvanian2017Pitfalls}
+In the same room they accepted less than 3\,\%.
+
+\paragraph{When the app checks for them.}
+In interviews with 16 users of WhatsApp, about its key transparency, the
+participants had difficulty seeing what the check was good for, and some
+felt less secure after it.\autocite{Fischer2025Hardcore}
+
+\section{Limitations}
+
+These are small studies in laboratories, of messaging apps from 2016 to
+2018 and one from 2025.
+We found no measurement of how many compare keys in daily life.
+Several papers say that few do, without a number of their own.
+We found no study of a digital postbox, where one side is an authority with
+millions of letters.
+Of the 78 works that cite the first two studies, in OpenAlex, we read only
+the titles, and none of them says that people do compare keys when it is
+left to them.
+One is about the causes: a researcher who kept a diary for five months
+names forgetting and awkwardness, and not only apps that are hard to
+use.\autocite{FasslKrombholz2023}
+We have read only its abstract.
+
+\section{Conclusion}
+
+Mostly not, when nobody tells them to, in the studies that we found, and
+many who try make mistakes.
+It isn't that people can't: with an instruction or a better app, most
+succeed.
+
+\section{Future work}
+
+We should read the works that cite these studies, and the two on why people
+don't compare keys that we couldn't get in full text.
+The field lacks measurements from real use.

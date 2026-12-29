@@ -9,6 +9,7 @@ PAGES += lecture-rwc1.md
 QUIZZES += INL1Quiz-randomness.json
 
 SLIDES += ${COURSE_DIR}/digital-postbox-slides.pdf
+SLIDES += ${COURSE_DIR}/digital-postbox-notes.pdf
 
 ASSIGNMENTS += assignments/prep-impact-considerations.md
 ASSIGNMENTS += assignments/hac-ch4-public-key-parameters.md
@@ -18,6 +19,9 @@ ASSIGNMENTS += assignments/seminar-impact-considerations.md
 include ../module.mk
 
 ${COURSE_DIR}/digital-postbox-slides.pdf: tutorial-digital-postbox/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/digital-postbox-notes.pdf: tutorial-digital-postbox/notes-student.pdf
 	${LINK}
 
 # Note: Canvas treats module/page selectors as regexes.

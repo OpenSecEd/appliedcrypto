@@ -1,33 +1,50 @@
-\emph{Summary:}
-This tutorial uses digital postbox services (e.g., Kivra/eBoks) as a
-case study for designing a security-critical system.
-You sketch a design for registration, sending, and reading mail; you then
-analyze which security properties you need, what metadata is exposed to whom,
-and what requirements this implies on digital identity.
-The aim is a first (possibly incomplete) design that we revisit after the
-protocol lecture series.
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Adversary: CO2, CO4.  Design: CO1, CO2, CO3.  Life: CO4.  Weigh: CO4.
 
-\emph{Intended learning outcomes:}
-After this tutorial, you should be able to:
+\emph{Overview}
+Letters from authorities, banks and clinics arrive in an app on the phone.
+In this tutorial you design such a service, a digital postbox, from the
+parts that you know: ciphers, hash functions, signatures and certificates.
+You work in groups, and you keep your design through the whole tutorial.
+You state a promise that it keeps, another group attacks it, and we make
+exact what it means that somebody can't read a letter.
+Then you look at what happens to the letters when the phone is lost or
+stolen, and when Alice reads them again after a year.
+There is no right design.
+The notes show several, and what each of them gives up.
 
-\begin{itemize}
-  \item analyze a real-world service and identify its security goals and
-    assumptions;
-  \item apply basic cryptographic primitives (encryption, signatures, hash
-    functions, and message authentication codes) to sketch a solution to a
-    design problem;
-  \item reason about the difference between protecting content and protecting
-    metadata, and compare digital mail to physical mail;
-  \item describe key lifecycle and recovery questions (revocation, device
-    loss, delegation) that become critical in end-to-end protected systems;
-  \item formulate requirements on digital identity (binding, assurance,
-    authentication, recovery) for a public-facing service.
-\end{itemize}
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{PostboxLOAdversary}\label{PostboxLOAdversary}%
+  analyse, for a given design of a service, who can read, change or
+  withhold what, and state exactly what it means that somebody can't;
+\end{restatable}
+\begin{restatable}{lo}{PostboxLODesign}\label{PostboxLODesign}%
+  construct a design from parts that you know, state what it promises and
+  against whom, and write it down so that somebody else can attack it;
+\end{restatable}
+\begin{restatable}{lo}{PostboxLOLife}\label{PostboxLOLife}%
+  analyse what a design does when a key is lost or stolen, and when a
+  letter is read long after it was written, and prove a limit that holds for
+  all designs;
+\end{restatable}
+\begin{restatable}{lo}{PostboxLOWeigh}\label{PostboxLOWeigh}%
+  evaluate designs against a stated adversary, and argue for one of them.
+\end{restatable}
 
-\emph{Prerequisites:}
-Basic familiarity with the course notions of confidentiality and authenticity,
-and with encryption and digital signatures at a high level.
+\emph{Prerequisites}
+You know what an adversary is and what encryption protects, from the
+lecture \emph{Introduction to applied cryptography}.
+You have met authenticated encryption, hash functions, public-key
+encryption, signatures and certificates in the lectures of the first
+weeks, and games between an adversary and a scheme.
+We say again in a sentence what each of them does when we use it.
 
-\emph{Reading:}
-The official security requirements for Swedish digital postbox operators (DIGG):
-\url{https://www.digg.se/digitala-tjanster/digital-post/digital-post-for-dig-som-leverantor/allmanna-villkor/allmanna-villkor-fr.o.m.-16-januari-2023/bilaga-1-krav-pa-sakerhet-for-brevladeoperatorer}.
+\emph{Reading}
+The Swedish security requirements for those who run a digital
+postbox\autocite{DiggSakerhet} are a few pages long, and in Swedish.
+\Cref{sec:today} says in English what the most important ones ask for.

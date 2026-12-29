@@ -1,0 +1,362 @@
+% The design of the tutorial, written before its frames: per outcome the
+% critical aspects, what the tutorial offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the tutorial is designed}
+\label{app:design}
+
+This appendix is for whoever leads the tutorial.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+tutorial offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Here the background is the service: the same letter goes from the same
+agency through the same postbox company to the same person.
+Three things vary against it, one at a time.
+One is the design: where the letter is in the clear, and whom the agency
+believes about the key.
+The second is the adversary, and the third is what happens to Alice, her
+phone and her letters.
+
+The objectives serve the outcomes of the whole course:
+\cref{PostboxLOAdversary} the ones on concepts and on threats,
+\cref{PostboxLODesign} the ones on terminology, on concepts and on the
+use of documentation, and \cref{PostboxLOLife,PostboxLOWeigh} the one on
+threats and countermeasures.
+
+The time is two times 45 minutes, with a break after \cref{sec:sketch}.
+\Cref{tab:time} plans 82 of the 90 minutes.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.72\linewidth}r@{}}
+    \toprule
+    Part & Minutes \\
+    \midrule
+    Groups; what is given, and \cref{ex:design} on one slide & 4 \\
+    The groups design, with a hint after ten minutes & 20 \\
+    Two drawings, designs~A and~B, \cref{tab:keys} for the groups' own &
+      12 \\
+    Questions & 3 \\
+    \midrule
+    Attack another group's design, \cref{tab:adversaries,tab:company} &
+      9 \\
+    The letter game, \cref{ex:directory} and its result & 9 \\
+    \enquote{How would you stop this company?} (\cref{ex:vouch}) & 3 \\
+    Design~B+ (\cref{def:bplus}), one sentence and its slide & 1 \\
+    \Cref{ex:events} & 6 \\
+    \Cref{tab:twice}, told & 2 \\
+    \Cref{ex:back,thm:back}, with the proof & 8 \\
+    The summary, and \cref{ex:without} to take home & 2 \\
+    Questions & 3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The time plan: 39 minutes before the break, and 43 after it.
+    Nobody has tried it.}
+  \label{tab:time}
+\end{table}
+
+The slide for design~B+ has less than \cref{def:bplus} in the notes, and
+\cref{ex:twice} is in the notes only, so that both can be told quickly.
+If the time still gets short, take only one answer to \cref{ex:vouch}, and say
+only the sentence above \cref{tab:twice}: to store a letter is a protocol with
+yourself.
+Don't cut the groups' time or the proof.
+The slides after the summary aren't in the plan: \cref{ex:outside} with its
+attack, \cref{sec:oldkey}, the codes in \cref{sec:codes}, two more events in
+\cref{sec:brother}, the choice in \cref{sec:choose}, and \cref{ex:judge}.
+\Cref{sec:letter,sec:today,sec:anonymous} and the rest of
+\cref{sec:receipt} are in the notes only, and so are
+\cref{ex:others,ex:disk,ex:promise,ex:rests,ex:twice}.
+
+\paragraph{Level}
+The course is at Master's level.
+In the room, the groups state a promise and construct a design for it
+(\cref{ex:design}), attack another group's (\cref{ex:adversaries}), find
+the adversary that wins the game when one step is changed
+(\cref{ex:directory}), propose a repair (\cref{ex:vouch}), and follow
+the proof of a limit that holds for every design (\cref{thm:back}).
+In the notes there are a harder game (\cref{def:card-game}), the reduction
+with its two adversaries (\cref{thm:letter}), the claim about gaps
+(\cref{thm:gap}), an adversary that
+is constructed against a changed design (\cref{ex:outside}), and the
+question of which promise rests on which condition (\cref{ex:rests}).
+\Cref{app:proofs} has a model of designs~B and~B+ that ProVerif has checked.
+What encryption, a signature and a login are for is left to the
+prerequisite course and to the first weeks, and is recalled in a sentence
+each.
+
+\paragraph{The attacks}
+When a promise fails, the design is changed, and not only the promise.
+The design that failed stays, with its attack, and the theorem is about the one
+that was repaired.
+\Cref{ex:directory} is in the room, with its result: design~B falls when the
+company puts its own key in the directory.
+The students propose repairs, and then design~B+ is told from its slide.
+In \cref{sec:att-directory} the same company tries again.
+One of its tries still works, when Alice signs a card for somebody else.
+The text says why no check by the agency can stop that, and what the design
+does instead: the phone makes the card, and looks in a public log that the
+agency signs, so that the company can't hide the card.
+\Cref{sec:att-gap} has two ways to make a letter disappear, and both leave a
+gap.
+Four more attacks have slides after the summary, with their results.
+\Cref{ex:outside} has the signature outside the encryption, and
+\cref{ex:length} a signature whose length varies; design~B+ has neither.
+\Cref{ex:oldkey} takes one question away from design~B+: whether Alice's
+e-identification is blocked.
+Then a thief reads her letters, for years if they can use the
+e-identification too.
+With the question they read until she has had it blocked, and the text says why
+no design can do more.
+If she notices nothing, a thief who has only copied the keys reads for at most
+\(T\)~days, since her phone never signs a card for a later day, and makes a
+new key pair for each card.
+\Cref{ex:presigned-run} has the versions without these rules.
+\Cref{ex:lock-run} does the same for design~C: if the phone keeps what opens
+the lock, a thief who has copied it once reads the later letters too.
+\Cref{ex:judge} asks what a receipt doesn't say.
+The flaw that the room looks for is another one, in \cref{ex:back}: that only
+the company could help.
+A letter sent on to somebody else, when the signature leaves out her name,
+is one sentence here and an exercise in the second tutorial.
+
+\paragraph{The lecture and the labs}
+The tutorial has what needs a room: a design, an adversary, and a
+discussion between groups.
+No lab repeats it, and none has to come before it.
+\Cref{app:attacks} has the programs, so a student who wants to build
+design~B+ has somewhere to start.
+The lab with ProVerif, in week~6, can start from the model in
+\cref{app:proofs}, once the second tutorial has written down the messages of
+design~B+.
+
+
+\section{The designs, and what the second tutorial starts from}
+\label{sec:design-three}
+
+All of them have the same sender, the same company and the same phone, and
+in all of them the agency signs the letter.
+They differ in who has the key that opens it, and in how the agency knows whose
+key it is.
+
+\begin{description}
+\item[Design~A] The letter is encrypted on each stretch of its way, and
+  on the company's disks with a key that the company has.
+\item[Design~B] The letter is encrypted by the agency, and only Alice's
+  phone has the key that opens it.
+  The agency takes the key that the company's directory gives it.
+  This is the version that falls, in \cref{ex:directory}.
+\item[Design~B+] As design~B, but the agency uses a key only if it is on a card
+  that Alice has signed with her e-identification, and the e-identification
+  isn't blocked.
+  It shows the cards that it uses in a public log, and it numbers its letters.
+\item[Design~C] As design~B+, with a way back in for the day when Alice
+  has lost her phone: a locked copy of her private keys at the company.
+  The phone keeps only the public half of the lock.
+\end{description}
+
+The second tutorial on the postbox, in the lectures on protocols, starts
+from \emph{design~B+}.
+It takes the design apart into messages, and asks what each message must
+contain.
+These are the steps of design~B+; \cref{def:bplus} has them in short.
+
+\begin{enumerate}
+\item \emph{Registration.}
+  Alice's phone makes a key pair for encryption, \(ek_A\) and \(dk_A\).
+  It also makes a card: the word \str{card}, the name of the postbox, Alice's
+  name, \(ek_A\), the first day and the last day.
+  The first day is the day when the phone makes the card, never a later one.
+  Each card gets a new key pair, and the phone keeps the old private keys for
+  the old letters.
+  Alice signs the card with her e-identification, before anybody else has seen
+  it.
+  Alice logs in to the postbox company with her e-identification, and the
+  phone sends the card.
+  The company keeps it in its directory.
+\item \emph{Sending.}
+  The agency asks the directory for Alice's card.
+  It checks the signature with Alice's certificate, and asks the issuer whether
+  her e-identification is blocked.
+  It checks the word and the names, that today is between the two days, and
+  that there are at most \(T\)~days between them.
+  If anything is wrong, it sends nothing, but the number is used.
+  Otherwise it puts the card in its public log, once, and it signs the whole
+  log at the end of each day.
+  It signs the word \str{letter}, its own name, Alice's name, the number, the
+  day and the letter, with a signature of a fixed length.
+  It encrypts the signature and what is signed with a new random key for
+  authenticated encryption, and that key with \(ek_A\).
+  It sends both to the company.
+\item \emph{Storing.}
+  The company stores what it got, with the sender, the recipient and the
+  time.
+\item \emph{Reading.}
+  Alice logs in with her e-identification, and the phone fetches what is
+  stored.
+  It opens the key with \(dk_A\), opens the letter with the key, and checks
+  the signature with the public key in the agency's certificate, and the
+  names.
+  It tells Alice which numbers are missing.
+  Each day it also reads the log of the day before at the agency, and tells
+  her if there is a card for her that it didn't make.
+\end{enumerate}
+Every connection uses TLS, and the company shows a certificate.
+Five things are left open on purpose, and the second tutorial can take
+them up: how one card can stop working before its last day, when the
+e-identification that signed it isn't blocked, how the phone
+finds out that the \emph{last} letter is withheld, what it does with a letter
+that is delivered once more, what exactly the login proves and to whom, and
+what happens to old letters when the private key gets out.
+
+
+\section{Who can do what (\cref{PostboxLOAdversary})}
+\label{sec:design-adversary}
+
+\PostboxLOAdversary*
+
+\paragraph{Whoever has the key that opens the letter can read it, wherever
+the letter is stored.}
+\emph{Offered:} a contrast between designs~A and~B in
+\cref{tab:adversaries}: the same letter and the same company, and the key
+moves from the company to the phone.
+\Cref{sec:today} generalizes it to a postbox for lawyers.
+\emph{Possible to learn:} yes.
+
+\paragraph{Encryption on the company's disks stops somebody who takes a
+disk, and not the company.}
+\emph{Offered:} a contrast in \cref{sec:sketch}: the same encrypted disk,
+first with somebody who finds it and then with an employee.
+\emph{Possible to learn:} yes, if the groups' own designs are asked the
+question.
+
+\paragraph{To change a letter and to withhold it are other abilities than
+to read it.}
+\emph{Offered:} a contrast in \cref{tab:paper,tab:company}: the same
+adversary, one row for each ability.
+\emph{Possible to learn:} yes.
+That the company can withhold the letter in every design is a row that
+doesn't vary.
+That Alice notices it is what the numbers in design~B+ add (\cref{thm:gap}).
+
+\paragraph{That somebody can't read is a statement about a game, and it holds
+under the conditions that the game states.}
+\emph{Offered:} \cref{def:letter-game} states the game, and
+\cref{ex:directory} changes one line of it, so that design~B falls.
+Then the changed game stays, and the design varies: B+ stands
+(\cref{def:card-game,thm:letter}).
+\Cref{ex:outside} keeps the game and changes the design.
+\Cref{ex:promise}, in the notes, contrasts three promises about one design:
+one that can't be tested, one that is false, and one that says who, with
+what, can't do what.
+\Cref{ex:rests} takes away one condition at a time.
+\emph{Possible to learn:} yes, for students who have met such games in the
+earlier lectures.
+
+\paragraph{Whoever hands out the public keys can put themselves in the
+middle.}
+\emph{Offered:} a contrast in \cref{ex:directory}: the same program and
+letter, with one entry in the directory changed.
+Then the company is the same, and the agency asks for a card.
+\Cref{ex:card-run} keeps the agency and the company, and varies who made the
+card that Alice signs.
+\emph{Possible to learn:} yes.
+
+\paragraph{Who writes to whom, when and how much stays with the company.}
+\emph{Offered:} the row for this in \cref{tab:paper,tab:company}, which is
+the same in all the designs.
+\Cref{sec:anonymous}, in the notes, varies it.
+\emph{Possible to learn:} in the room it is only told; in the notes, yes.
+
+
+\section{A design that somebody can check (\cref{PostboxLODesign})}
+\label{sec:design-design}
+
+\PostboxLODesign*
+
+\paragraph{The goal decides which part to use, and the part says whose key
+is needed.}
+\emph{Offered:} \cref{ex:design} asks for the design, and
+\cref{tab:parts}, in the notes, contrasts three goals for the same
+letter.
+\Cref{ex:others} contrasts design~B with one secret key: only the kind of
+key varies.
+\emph{Possible to learn:} yes, since the students have met each part
+before and choose here.
+
+\paragraph{A sketch can be checked when it says who makes each key, who has
+it, and how others know whose it is.}
+\emph{Offered:} a contrast between the groups' own sketches and designs~A
+and~B, which answer the three questions for every key.
+\emph{Possible to learn:} yes, if a group's sketch is compared in the
+room.
+The exercise doesn't name the three questions; they are in the answer, and
+the groups then ask them of their own drawing.
+
+
+\section{When something happens (\cref{PostboxLOLife})}
+\label{sec:design-life}
+
+\PostboxLOLife*
+
+\paragraph{A lost key costs the letters, a stolen key costs their
+secrecy.}
+\emph{Offered:} a contrast in \cref{ex:events}: the same phone, in the sea
+and in a thief's hand.
+\emph{Possible to learn:} yes.
+
+\paragraph{Those who can help Alice when she has lost everything can,
+together, also read.}
+\emph{Offered:} a contrast in \cref{tab:back}: the same loss and five ways
+back, of which two work when she has nothing left, one with two friends and
+one with the company; and then the generalization, \cref{thm:back}, with
+its proof.
+\emph{Possible to learn:} yes.
+
+\paragraph{Somebody can be let in with the key, or with a key of their
+own.}
+\emph{Offered:} a contrast in \cref{sec:brother}: the same brother and the
+same three months, in two ways.
+\emph{Possible to learn:} yes, from the notes.
+
+\paragraph{A stored letter is a message to somebody who comes later, and
+who can't ask the sender.}
+This aspect belongs to the concept of protocol, which the lecture
+\emph{Ciphers} introduces: who the parties are, and when they meet, are
+dimensions of it.
+That it is critical is posited; we found no study that shows it.
+\emph{Offered:} a contrast in \cref{tab:twice}, and in \cref{ex:twice} in the
+students' own designs: the letter waits for Alice, and then she leaves it there
+for herself.
+\emph{Who} varies, and that the reader comes later is invariant.
+The second tutorial varies both.
+\emph{Possible to learn:} that the two differ, yes; what \emph{when}
+decides is only told here.
+
+
+\section{Which design (\cref{PostboxLOWeigh})}
+\label{sec:design-weigh}
+
+\PostboxLOWeigh*
+
+\paragraph{No design is best before the adversary is stated.}
+\emph{Offered:} the fusion in \cref{tab:adversaries,tab:events}: the
+designs, the adversaries and the events vary together, and no design wins
+every row.
+\Cref{ex:choose}, after the summary, asks for a choice.
+\emph{Possible to learn:} yes, if the groups argue for their own design
+against an adversary that they name.
+
+\paragraph{What the company is trusted for is several things, and they can
+be separated.}
+\emph{Offered:} \cref{ex:without} asks for a list of the company's tasks, to
+take home.
+The second tutorial begins with the lists, and takes the company away,
+which is the contrast.
+\emph{Possible to learn:} here it is only begun.
