@@ -1,0 +1,1221 @@
+% The programs behind the attacks in the tutorial, and the repairs with the
+% same attack run again.  Woven into an appendix of both editions of the
+% notes; tangled to examples/ and run by the deck's \runpython.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in each section.
+  \textbf{What varies}: one line, the one that has the mistake.
+  \textbf{What stays invariant}: the methods, and what the adversary
+  tries.
+
+  The results are shown in
+  \cref{sec:directory,sec:outside,sec:oldkey,sec:receipt}, except for
+  \cref{ex:card-run,ex:gap-run,ex:presigned-run,ex:lock-run,ex:lengths-run}.
+  This appendix is for those who want to run the attacks, or change them.
+}%
+Here are the programs that carry out seven attacks on design~B, on design~B+,
+or on something that is almost one of them.
+In each section somebody gets what they want.
+Then one thing is changed, and they try again.
+Each program stops with an error if the result isn't what the text says.
+
+The programs use the Python package [[cryptography]].
+They are made to be read: they show who can do what, and they aren't a
+postbox that you should use.
+
+
+\section{What the designs do with a letter}
+\label{sec:att-postbox}
+
+Several of the programs below sign and encrypt a letter in the same way, so we
+write that once, in a file of its own.
+
+<<[[postbox.py]]>>=
+"""What Alice, the agency and the phone do in design B+."""
+
+import os
+from datetime import date
+from hashlib import sha256
+
+from cryptography.exceptions import InvalidSignature, InvalidTag
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+    X25519PublicKey,
+)
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+
+<<sign a list of parts>>
+
+
+<<encrypt a short key to a public key>>
+
+
+<<encrypt a letter>>
+
+
+<<open a letter>>
+
+
+<<write a letter>>
+
+
+<<say what a private key opens>>
+
+
+<<the card>>
+
+
+<<the agency>>
+<<read the log>>
+@
+
+What is signed has several parts.
+Each part has its length in front, so that two different lists never give the
+same bytes.
+The signature and the text are put together in the same way.
+
+<<sign a list of parts>>=
+def pack(*parts):
+    """Join byte strings so that they can be taken apart again."""
+    return b"".join(len(p).to_bytes(4, "big") + p for p in parts)
+
+
+class Refused(Exception):
+    """Somebody got something that they don't use."""
+
+
+def unpack(data, number):
+    """Return this many parts, or fail with Refused."""
+    parts, rest = [], data
+    while rest:
+        end = 4 + int.from_bytes(rest[:4], "big")
+        parts.append(rest[4:end])
+        rest = rest[end:]
+    if len(parts) != number or pack(*parts) != data:
+        raise Refused("not the right parts")
+    return parts
+
+
+def signed(signer, *parts):
+    """Return a signature and the parts that it signs."""
+    text = pack(*parts)
+    return pack(signer.sign(text), text)
+
+
+def checked(content, public, number):
+    """Return the parts that are signed, or fail with Refused."""
+    signature, text = unpack(content, 2)
+    try:
+        public.verify(signature, text)
+    except InvalidSignature:
+        raise Refused("false signature") from None
+    return unpack(text, number)
+@
+
+An Ed25519 signature is always 64~bytes, so two letters of the same length
+give two contents of the same length.
+
+Whoever checks something either gets the parts, or refuses.
+Anybody can encrypt anything to Alice, so her phone must be able to refuse
+whatever it gets.
+
+The letter gets a new random key.
+First we need a way to encrypt that short key with a public key.
+The agency makes a new key pair, [[once]], does a Diffie-Hellman exchange
+with the reader's public key, and derives a key that locks the short one.
+
+<<encrypt a short key to a public key>>=
+def derive(shared, sent, public):
+    """Make a cipher key of the shared secret and what was sent."""
+    info = sent + public.public_bytes_raw()
+    return HKDF(SHA256(), 32, salt=None, info=info).derive(shared)
+
+
+def wrap(key, public, once):
+    """Encrypt `key` to whoever has the other half of `public`."""
+    sent = once.public_key().public_bytes_raw()
+    lock = derive(once.exchange(public), sent, public)
+    return sent + AESGCM(lock).encrypt(bytes(12), key, None)
+
+
+def unwrap(wrapped, private):
+    """Return the short key, or fail with InvalidTag."""
+    sent, box = wrapped[:32], wrapped[32:]
+    once = X25519PublicKey.from_public_bytes(sent)
+    mine = private.public_key()
+    lock = derive(private.exchange(once), sent, mine)
+    return AESGCM(lock).decrypt(bytes(12), box, None)
+@
+
+The two public keys are part of what the lock is derived from, so that it
+belongs to this letter and this reader.
+The nonce is always zero.
+That is allowed here, and only because each lock is used for one encryption:
+[[once]] is new every time.
+
+There can be several readers, and each gets a copy of the short key.
+A copy is always 80 bytes: a public key, the short key, and a tag.
+The letter itself is encrypted once.
+[[encrypt]] is given all the random choices, and [[seal]] makes them.
+
+<<encrypt a letter>>=
+def encrypt(content, readers, key, nonce, onces):
+    """Encrypt `content` to the readers, with given choices."""
+    pairs = zip(readers, onces, strict=True)
+    wraps = b"".join(wrap(key, *pair) for pair in pairs)
+    box = AESGCM(key).encrypt(nonce, content, wraps)
+    return wraps, nonce, box
+
+
+def choices(number):
+    """Make the random choices for this many readers."""
+    onces = [X25519PrivateKey.generate() for _ in range(number)]
+    return AESGCM.generate_key(256), os.urandom(12), onces
+
+
+def seal(content, *readers):
+    """Encrypt `content` to the holders of the private halves."""
+    return encrypt(content, readers, *choices(len(readers)))
+@
+
+The copies of the key are associated data of the letter.
+Otherwise somebody could change Bob's copy, and Alice's phone would still
+open the letter.
+That would be enough to win the letter game: the company may ask the phone
+to open everything except exactly what it was given.
+
+<<open a letter>>=
+def unseal(sealed, private):
+    """Return the content, or fail with Refused."""
+    wraps, nonce, box = sealed
+    for start in range(0, len(wraps), 80):
+        try:
+            key = unwrap(wraps[start : start + 80], private)
+            return AESGCM(key).decrypt(nonce, box, wraps)
+        except (InvalidTag, ValueError):
+            continue
+    raise Refused("can't open it")
+@
+
+This is what is encrypted.
+The programs put a number in it for design~B as well, since the number plays
+no part in the attacks on the key.
+
+<<write a letter>>=
+def letter(signer, number, day, words):
+    """Return the signed text of a letter to Alice."""
+    names = b"tax.example", b"Alice"
+    parts = b"%d" % number, written(day), words
+    return signed(signer, b"letter", *names, *parts)
+
+
+def written(day):
+    """Return a day as it is written in a text."""
+    return day.isoformat().encode()
+@
+
+Somebody with a private key tries to open what was sent.
+If that works, they check what Alice's app checks: the signature, and that it
+is a letter from the agency to Alice.
+
+<<say what a private key opens>>=
+def read(sealed, private, signer):
+    """Return the number and the words, or fail with Refused."""
+    parts = checked(unseal(sealed, private), signer, 6)
+    if parts[:3] != [b"letter", b"tax.example", b"Alice"]:
+        raise Refused("not from the agency to Alice")
+    return int(parts[3]), parts[5].decode()
+
+
+def attempt(sealed, private, signer):
+    """Say what happens when `private` is used on `sealed`."""
+    try:
+        words = read(sealed, private, signer)[1]
+    except Refused as why:
+        return f"reads nothing: {why}"
+    return f"reads '{words}'\n          signature right"
+@
+
+The card is what design~B+ adds.
+[[eid]] is Alice's private key for signatures.
+The certificate is what the agency has from the issuer: the public half, and
+if the e-identification is blocked.
+
+<<the card>>=
+def card(eid, public, first, last):
+    """Return a signed card for a public key, between two days."""
+    key = public.public_bytes_raw()
+    parts = b"Alice", key, written(first), written(last)
+    return signed(eid, b"card", b"post.example", *parts)
+
+
+class Certificate:
+    """What the issuer says about Alice's e-identification."""
+
+    def __init__(self, eid):
+        self.key = eid.public_key()
+        self.blocked = False
+
+
+LONGEST = 90  # days that a card may last
+
+
+def key_on(card, certificate, today):
+    """Return the public key on the card, or fail with Refused."""
+    parts = checked(card, certificate.key, 6)
+    if certificate.blocked:
+        raise Refused("the e-ID is blocked")
+    if parts[:3] != [b"card", b"post.example", b"Alice"]:
+        raise Refused("not a card for Alice's postbox")
+    try:
+        public = X25519PublicKey.from_public_bytes(parts[3])
+        first = date.fromisoformat(parts[4].decode())
+        last = date.fromisoformat(parts[5].decode())
+    except ValueError:
+        raise Refused("not a key and two days") from None
+    if not first <= today <= last:
+        raise Refused("the card isn't for today")
+    if (last - first).days > LONGEST:
+        raise Refused("the card lasts too long")
+    return public
+@
+
+So this is the agency in design~B+.
+It takes the next number \emph{before} it checks the card.
+If it counted only what it sends, the company could show a bad card, and
+Alice would see no gap.
+A card is put in the log once, so the log doesn't show when later letters come.
+
+<<the agency>>=
+class Agency:
+    """Sends letters to Alice, and never uses a number twice."""
+
+    def __init__(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.number = 0
+        self.log = []
+
+    def send(self, card, certificate, today, words):
+        """Check the card, log it, sign, and encrypt to its key."""
+        self.number += 1
+        public = key_on(card, certificate, today)
+        if card not in self.log:
+            self.log.append(card)
+        content = letter(self.key, self.number, today, words)
+        return seal(content, public)
+
+    <<show the log>>
+@
+
+The agency signs the whole log, with the day.
+Whoever leaves out a card, or shows the log of another day, can't show a
+signature that fits.
+Here we sign a digest of a list, and the phone reads all of it.
+With a hash tree, as in the lecture \emph{Applied hash functions}, the agency
+would sign the root.
+
+<<show the log>>=
+def signed_log(self, today):
+    """Return a signature on the whole log, and the log."""
+    parts = b"tax.example", written(today), digest(self.log)
+    return signed(self.key, b"log", *parts), list(self.log)
+<<read the log>>=
+
+
+def digest(cards):
+    """Return a digest of a list of cards."""
+    return sha256(pack(*cards)).digest()
+
+
+def read_log(shown, signer, day):
+    """Return all cards in the log, or fail with Refused."""
+    signature, cards = shown
+    right = [b"log", b"tax.example", written(day), digest(cards)]
+    if checked(signature, signer, 4) != right:
+        raise Refused("not the whole log of that day")
+    return cards
+@
+
+Now Bob can help Alice, as in \cref{sec:brother}.
+
+<<[[readers.py]]>>=
+"""One letter for two readers."""
+
+from datetime import date
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import attempt, letter, seal
+
+agency = Ed25519PrivateKey.generate()
+alice = X25519PrivateKey.generate()
+bob = X25519PrivateKey.generate()
+company = X25519PrivateKey.generate()
+
+content = letter(agency, 1, date(2027, 2, 2), b"You owe 1200 kr.")
+sealed = seal(content, alice.public_key(), bob.public_key())
+signer = agency.public_key()
+print("Alice  ", attempt(sealed, alice, signer))
+print("Bob    ", attempt(sealed, bob, signer))
+print("company", attempt(sealed, company, signer))
+assert "1200" in attempt(sealed, alice, signer)
+assert "1200" in attempt(sealed, bob, signer)
+assert "1200" not in attempt(sealed, company, signer)
+
+wraps, _, box = sealed
+print(f"the letter: {len(box)} bytes")
+print(f"two copies of its key: {len(wraps)} bytes")
+@
+
+Anybody can send Alice's phone something strange.
+It refuses a copy that is cut short, a public key of only zeros, a nonce of
+the wrong length, and a content that isn't a signed letter.
+
+<<[[readers.py]]>>=
+
+for strange in (
+    (wraps[:50], b"", box),
+    (bytes(32) + wraps[32:80], b"", box),
+    (wraps, b"", box),
+    seal(b"hello", alice.public_key()),
+):
+    assert "reads nothing" in attempt(strange, alice, signer)
+@
+
+\begin{example}[Two copies of the key]\label{ex:readers-run}
+  Alice and Bob can both open the letter, each with their own private key.
+  \runpython[showcommand, chdir]{examples/readers.py}
+\end{example}
+
+
+\section{A false key in the directory (\cref{ex:directory})}
+\label{sec:att-directory}
+
+The agency signs the letter once.
+Then it encrypts the letter with the key that the directory gives it.
+
+<<[[directory.py]]>>=
+"""The same letter, with two different keys in the directory."""
+
+from datetime import date
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import attempt, letter, seal, unseal
+
+agency = Ed25519PrivateKey.generate()
+signer = agency.public_key()
+alice = X25519PrivateKey.generate()
+company = X25519PrivateKey.generate()
+
+content = letter(agency, 1, date(2027, 2, 2), b"You owe 1200 kr.")
+
+print("Alice's key in the directory")
+sealed = seal(content, alice.public_key())
+print("  company", attempt(sealed, company, signer))
+print("  Alice  ", attempt(sealed, alice, signer))
+assert "1200" not in attempt(sealed, company, signer)
+@
+
+In the second case the company has put its own key there.
+It opens the letter, and encrypts the same content again, now with Alice's
+real key.
+Everything that it needs for that is public.
+
+<<[[directory.py]]>>=
+
+print("The company's key in the directory")
+sealed = seal(content, company.public_key())
+print("  company", attempt(sealed, company, signer))
+passed_on = seal(unseal(sealed, company), alice.public_key())
+print("  Alice  ", attempt(passed_on, alice, signer))
+assert "1200" in attempt(sealed, company, signer)
+assert "1200" in attempt(passed_on, alice, signer)
+@
+
+\Cref{ex:directory-run} shows the result: the company reads the letter, and
+Alice sees nothing wrong.
+
+\paragraph{The repair.}
+Now the agency does what design~B+ says.
+The company tries every kind of card that it can make by itself: one that it
+signs, Alice's own card with another key put in, and something else that Alice
+has signed.
+For the last one she logs in at a shop that works with the company, and what
+the shop asks her to sign has the company's key in it.
+
+<<[[card.py]]>>=
+"""The company tries to get its own key past the agency."""
+
+from datetime import date
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import Agency, Certificate, Refused
+from postbox import attempt, card, read_log, signed
+
+agency = Agency()
+eid = Ed25519PrivateKey.generate()
+certificate = Certificate(eid)
+alice = X25519PrivateKey.generate()
+company = X25519PrivateKey.generate()
+first, last = date(2027, 1, 10), date(2027, 4, 1)
+day, words = date(2027, 2, 2), b"You owe 1200 kr."
+
+
+def show(name, shown):
+    """Send a letter, and tell if the company can read it."""
+    print(name)
+    try:
+        sealed = agency.send(shown, certificate, day, words)
+    except Refused as why:
+        print("  agency  sends nothing:", why)
+        return False
+    signer = agency.key.public_key()
+    result = attempt(sealed, company, signer)
+    print("  company", result)
+    print("  Alice  ", attempt(sealed, alice, signer))
+    return "1200" in result
+
+
+own = company.public_key()
+key = own.public_bytes_raw()
+right = card(eid, alice.public_key(), first, last)
+changed = right.replace(alice.public_key().public_bytes_raw(), key)
+false = card(Ed25519PrivateKey.generate(), own, first, last)
+days = b"2027-01-10", b"2027-04-01"
+login = signed(eid, b"login", b"shop.example", b"Alice", key, *days)
+
+assert not show("Alice's card", right)
+assert not show("A card that the company has signed", false)
+assert not show("Alice's card, with the company's key", changed)
+assert not show("A login that Alice has signed", login)
+
+agency.send(right, certificate, day, b"One more letter")
+assert agency.log == [right]
+@
+
+Then the shop gets bolder.
+What it asks Alice to sign isn't a login, but a card for the postbox, with the
+company's key on it.
+
+<<[[card.py]]>>=
+
+login = card(eid, own, first, last)
+assert show("A card that Alice signed as a login", login)
+@
+
+Now that card is in the agency's log.
+If Alice's phone gets the log from the company, the company leaves out the
+card, or shows a log from before.
+So the phone checks the agency's signature on the whole log, and the day.
+
+<<[[card.py]]>>=
+
+
+def look(name, shown):
+    """Return the cards in a log that Alice's phone didn't make."""
+    print(name)
+    try:
+        cards = read_log(shown, agency.key.public_key(), day)
+    except Refused as why:
+        print("  phone   refuses it:", why)
+        return None
+    unknown = [c for c in cards if c != right]
+    print("  phone   cards that it didn't make:", len(unknown))
+    return unknown
+
+
+signature, cards = agency.signed_log(day)
+assert look("The log without the card", (signature, [right])) is None
+before = agency.signed_log(first)
+assert look("The log of another day", before) is None
+assert look("The agency's log", (signature, cards)) == [login]
+@
+
+Alice has her e-identification blocked.
+That stops the company's card, but also her own.
+So she gets a new e-identification, and her phone makes a new card.
+
+<<[[card.py]]>>=
+
+certificate.blocked = True
+assert not show("The company's card, with a blocked e-ID", login)
+assert not show("Alice's card, with a blocked e-ID", right)
+
+eid = Ed25519PrivateKey.generate()
+certificate = Certificate(eid)
+assert not show("The company's card, with a new e-ID", login)
+right = card(eid, alice.public_key(), day, last)
+assert not show("A new card, with a new e-ID", right)
+assert agency.log[-1] == right
+@
+
+\begin{example}[The same company, against design~B+]\label{ex:card-run}
+  Three false cards are refused, and a fourth isn't, until Alice has had her
+  e-identification blocked.
+  \runpython[showcommand, chdir]{examples/card.py}
+\end{example}
+
+The agency can't tell the shop's card from one that Alice's phone has made.
+It is a right card, with a right signature.
+If the company gets hold of Alice's own card before she has signed it, it can
+change the key there, with the same result.
+So the card has to be made in her phone, and be signed before anybody else
+sees it.
+What is left is that Alice signs a card because somebody else asked her to.
+Then her phone finds it in the log, when it looks there the next time.
+
+
+\section{A letter that is missing (\cref{thm:gap})}
+\label{sec:att-gap}
+
+The agency has three letters for Alice.
+First the company withholds one of them.
+Then it does something smarter: when the agency has the second letter, it shows
+a false card, so that the letter is never sent.
+
+<<[[gap.py]]>>=
+"""The company makes a letter disappear."""
+
+from datetime import date
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import Agency, Certificate, Refused, card, read
+
+eid = Ed25519PrivateKey.generate()
+certificate = Certificate(eid)
+alice = X25519PrivateKey.generate()
+first, last = date(2027, 1, 10), date(2027, 4, 1)
+day = date(2027, 2, 2)
+right = card(eid, alice.public_key(), first, last)
+other = Ed25519PrivateKey.generate()
+false = card(other, alice.public_key(), first, last)
+
+
+def missing(cards, withheld=None):
+    """Return the numbers that Alice's phone misses."""
+    agency, got = Agency(), set()
+    for shown in cards:
+        try:
+            sealed = agency.send(shown, certificate, day, b"Hello")
+        except Refused:
+            continue
+        number, _ = read(sealed, alice, agency.key.public_key())
+        if number != withheld:
+            got.add(number)
+    return set(range(1, max(got) + 1)) - got
+
+
+second = missing([right] * 3, withheld=2)
+unsent = missing([right, false, right])
+last = missing([right] * 3, withheld=3)
+print("The company withholds letter 2")
+print("  missing:", second)
+print("The company shows a false card for it")
+print("  missing:", unsent)
+print("The company withholds letter 3")
+print("  missing:", last or "none")
+assert second == unsent == {2} and not last
+@
+
+\begin{example}[Three letters, one missing]\label{ex:gap-run}
+  A gap is noticed, but not that the last letter is withheld.
+  \runpython[showcommand, chdir]{examples/gap.py}
+\end{example}
+
+
+\section{An old card (\cref{ex:oldkey})}
+\label{sec:att-oldkey}
+
+Here is design~B+, but the agency doesn't ask the issuer anything.
+Alice's phone made the card in January, and then the phone was stolen.
+
+<<[[oldkey.py]]>>=
+"""A stolen phone, and cards that are signed with Alice's e-ID."""
+
+from datetime import date
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import Agency, Certificate, Refused
+from postbox import attempt, card, key_on, signed
+
+eid = Ed25519PrivateKey.generate()
+certificate = Certificate(eid)
+stolen = X25519PrivateKey.generate()
+words = b"You owe 1200 kr."
+
+
+def show(name, shown, today):
+    """Send a letter, and tell if the thief can read it."""
+    print(f"{name}, {today}")
+    agency = Agency()
+    try:
+        sealed = agency.send(shown, certificate, today, words)
+    except Refused as why:
+        print(f"  agency  sends nothing: {why}")
+        return False
+    result = attempt(sealed, stolen, agency.key.public_key())
+    print(f"  thief   {result}")
+    return "1200" in result
+
+
+days = date(2027, 1, 1), date(2027, 3, 1)
+old = card(eid, stolen.public_key(), *days)
+assert show("The old card", old, date(2027, 2, 20))
+assert not show("The old card", old, date(2027, 3, 2))
+@
+
+Now the thief knows the PIN of the e-identification too.
+It is still February, but the first day on the new card is in 2031.
+Last, the agency asks the issuer, and Alice has had her e-identification
+blocked.
+
+<<[[oldkey.py]]>>=
+
+days = date(2031, 1, 1), date(2031, 3, 1)
+later = card(eid, stolen.public_key(), *days)
+assert show("A card for later", later, date(2031, 2, 2))
+
+certificate.blocked = True
+print("The agency asks if the e-ID is blocked")
+assert not show("The old card", old, date(2027, 2, 20))
+assert not show("A card for later", later, date(2031, 2, 2))
+@
+
+\Cref{ex:oldkey-run} shows the result.
+
+The agency's question about the days is needed too.
+It uses a card of 90 days, but not one of 91, not one whose first day is
+tomorrow, and not one where the days aren't days.
+
+<<[[oldkey.py]]>>=
+
+certificate.blocked = False
+today = date(2027, 2, 20)
+
+
+def used(shown):
+    """Tell if the agency uses this card today."""
+    try:
+        key_on(shown, certificate, today)
+    except Refused:
+        return False
+    return True
+
+
+public = stolen.public_key()
+assert used(card(eid, public, today, date(2027, 5, 21)))
+assert not used(card(eid, public, today, date(2027, 5, 22)))
+tomorrow = date(2027, 2, 21)
+assert not used(card(eid, public, tomorrow, date(2027, 3, 1)))
+names = b"card", b"post.example", b"Alice"
+key = public.public_bytes_raw()
+strange = signed(eid, *names, key, b"now", b"ever")
+assert not used(strange)
+@
+
+\paragraph{A key that somebody has copied.}
+The phone has two rules of its own.
+It never signs a card for a later day, and it makes a new key pair for each
+card.
+The agency can't check that, so what is it good for?
+
+Here are three honest phones.
+All use cards of 90 days.
+On 20~February somebody copies the private keys that are in the phone, and
+Alice doesn't notice.
+The first phone wanted to save her work, and had her sign the cards for the
+whole year on 1~January.
+The second one makes each card on its first day, but always for the same key.
+The third one follows both rules.
+
+<<[[presigned.py]]>>=
+"""Three phones whose keys are copied; one follows both rules."""
+
+from datetime import date, timedelta
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import LONGEST, Agency, Certificate, Refused, card, read
+
+eid = Ed25519PrivateKey.generate()
+certificate = Certificate(eid)
+theft = date(2027, 2, 20)
+year = [date(2027, 1, 1) + timedelta(n) for n in range(365)]
+length = timedelta(LONGEST)
+starts = year[:: LONGEST + 1]
+
+
+def phone(ahead, new_keys):
+    """Return the cards of the year, and the keys that are copied."""
+    cards, copied = [], []
+    for first in starts:
+        made = starts[0] if ahead else first
+        if new_keys or not cards:
+            key = X25519PrivateKey.generate()
+            if made <= theft:
+                copied.append(key)
+        public, last = key.public_key(), first + length
+        cards.append(card(eid, public, first, last))
+    return cards, copied
+
+
+def reads(shown, key, today):
+    """Tell if this key opens a letter that is sent today."""
+    agency = Agency()
+    try:
+        sealed = agency.send(shown, certificate, today, b"Hello")
+        letter = read(sealed, key, agency.key.public_key())
+    except Refused:
+        return False
+    return letter == (1, "Hello")
+
+
+def days_left(cards, copied):
+    """Return how many days after the theft the thief can read."""
+    pairs = [(c, k) for c in cards for k in copied]
+    days = [d for d in year if any(reads(c, k, d) for c, k in pairs)]
+    return (max(days) - theft).days
+
+
+ahead = days_left(*phone(ahead=True, new_keys=True))
+same = days_left(*phone(ahead=False, new_keys=False))
+both = days_left(*phone(ahead=False, new_keys=True))
+print("The thief reads for so many days after the theft:")
+print("  cards for the whole year:", ahead)
+print("  the same key every time: ", same)
+print("  both rules:              ", both)
+assert min(ahead, same) > LONGEST
+assert 0 < both <= LONGEST
+@
+
+\begin{example}[Three phones]\label{ex:presigned-run}
+  The company gives the agency whichever card is right on that day.
+  \runpython[showcommand, chdir]{examples/presigned.py}
+\end{example}
+
+The thief has only keys that the phone had made before the theft.
+A phone that follows both rules made the cards for them before the theft too,
+and each card on its first day.
+So the last day of those cards is at most 90~days after the theft.
+
+
+\section{A lock that the phone can open (\cref{ex:back})}
+\label{sec:att-lock}
+
+In design~C there is a locked copy of Alice's private keys at the company.
+Her phone makes a new key pair for each card, and locks each new private key.
+Somebody copies everything in the phone on 20~February, and works with the
+company.
+
+The first phone has one key that both locks and opens, and keeps it.
+The second one keeps only the public half of a key pair.
+[[wrap]] and [[unwrap]] are from \cref{sec:att-postbox}, where they lock the
+key of a letter.
+
+<<[[lock.py]]>>=
+"""A thief and the locked copy of Alice's keys, in design C."""
+
+import os
+from datetime import date, timedelta
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from postbox import LONGEST, Agency, Certificate, Refused
+from postbox import card, read, unwrap, wrap
+
+theft = date(2027, 2, 20)
+length, new_year = timedelta(LONGEST), date(2027, 1, 1)
+starts = [new_year + n * timedelta(LONGEST + 1) for n in range(4)]
+
+
+def lock_one(private, key):
+    """Lock a private key with a key that also opens the lock."""
+    nonce = os.urandom(12)
+    return nonce + AESGCM(key).encrypt(nonce, private, None)
+
+
+def open_one(copy, key):
+    """Open what `lock_one` has locked, or fail with InvalidTag."""
+    return AESGCM(key).decrypt(copy[:12], copy[12:], None)
+
+
+def lock_pair(private, public):
+    """Lock a private key with the public half of the lock."""
+    return wrap(private, public, X25519PrivateKey.generate())
+
+
+def year(lock, half):
+    """Return the stolen keys, the copies and the letters."""
+    eid, agency = Ed25519PrivateKey.generate(), Agency()
+    in_phone, copies, letters = [], [], []
+    for first in starts:
+        key = X25519PrivateKey.generate()
+        if first <= theft:
+            in_phone.append(key)
+        copies.append(lock(key.private_bytes_raw(), half))
+        own = card(eid, key.public_key(), first, first + length)
+        sealed = agency.send(own, Certificate(eid), first, b"Hello")
+        letters.append((sealed, agency.key.public_key()))
+    return in_phone, copies, letters
+
+
+def opened(copies, unlock, key):
+    """Return the private keys in the copies that this key opens."""
+    keys = []
+    for copy in copies:
+        try:
+            raw = unlock(copy, key)
+        except InvalidTag:
+            continue
+        keys.append(X25519PrivateKey.from_private_bytes(raw))
+    return keys
+
+
+def reads(sealed, key, signer):
+    """Tell if this private key opens the letter."""
+    try:
+        read(sealed, key, signer)
+    except Refused:
+        return False
+    return True
+
+
+def count(letters, keys):
+    """Return how many of the letters these private keys open."""
+    return sum(any(reads(s, k, a) for k in keys) for s, a in letters)
+@
+
+There is one letter for each of the four cards of the year.
+The thief has the first private key from the phone, and tries to open the
+copies with everything that was in it.
+
+<<[[lock.py]]>>=
+
+
+print("The phone keeps a key that opens the lock")
+key = AESGCM.generate_key(256)
+in_phone, copies, letters = year(lock_one, key)
+found = in_phone + opened(copies, open_one, key)
+print("  the thief reads letters:  ", count(letters, found))
+assert count(letters, found) == 4
+
+print("The phone keeps the public half of the lock")
+half = X25519PrivateKey.generate()
+public = half.public_key()
+in_phone, copies, letters = year(lock_pair, public)
+found = in_phone + opened(copies, unwrap, in_phone[0])
+found += opened(copies, open_one, public.public_bytes_raw())
+print("  the thief reads letters:  ", count(letters, found))
+assert count(letters, found) == 1
+
+found = opened(copies, unwrap, half)
+print("  the friends help Alice to:", count(letters, found))
+assert count(letters, found) == 4
+@
+
+\begin{example}[Two locks]\label{ex:lock-run}
+  Alice gets four letters in the year, and only the first one before the theft.
+  \runpython[showcommand, chdir]{examples/lock.py}
+\end{example}
+
+With the public half the thief gets no more than in design~B+.
+The friends have the private half together, and with it Alice gets all her
+letters back.
+
+
+\section{A signature that one can see (\cref{ex:outside})}
+\label{sec:att-guess}
+
+The company knows what the agency's letters look like, except for the sum.
+It has the signature and the agency's public key, so it can test one sum
+after the other.
+
+<<[[guess.py]]>>=
+"""Find the sum in a letter from a signature that one can see."""
+
+import os
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+SUMS = range(2000)
+
+
+def letter(kronor):
+    """Return the agency's form with the sum filled in."""
+    return f"To Alice, 2 Feb: you owe {kronor} kr.".encode()
+
+
+def guess(signature, public):
+    """Return the sum that the signature is right for, if any."""
+    for kronor in SUMS:
+        try:
+            public.verify(signature, letter(kronor))
+        except InvalidSignature:
+            continue
+        return f"the sum is {kronor} kr"
+    return "no sum fits"
+@
+
+The ciphertext isn't needed for the attack, only for the repair.
+There the visible signature is on the ciphertext instead:
+
+<<[[guess.py]]>>=
+
+
+agency = Ed25519PrivateKey.generate()
+public = agency.public_key()
+key, nonce = AESGCM.generate_key(256), os.urandom(12)
+box = AESGCM(key).encrypt(nonce, letter(1200), None)
+
+on_letter = guess(agency.sign(letter(1200)), public)
+print("Signature on the letter:    ", on_letter)
+assert on_letter == "the sum is 1200 kr"
+on_ciphertext = guess(agency.sign(nonce + box), public)
+print("Signature on the ciphertext:", on_ciphertext)
+assert on_ciphertext == "no sum fits"
+@
+
+\Cref{ex:guess-run} shows the result.
+The company can check the second signature too, so it can still throw away
+what doesn't come from the agency.
+But no guess of the letter fits it, since what is signed can't be made
+from the letter without the key.
+
+
+\section{One byte more (\cref{ex:length})}
+\label{sec:att-length}
+
+Here the signature is inside the encryption, as in our designs, and the key in
+the directory is Alice's.
+But the signatures aren't equally long.
+
+<<[[length.py]]>>=
+"""Win the letter game when signatures differ in length."""
+
+import secrets
+from hashlib import sha256
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import seal
+
+agency = Ed25519PrivateKey.generate()
+alice = X25519PrivateKey.generate().public_key()
+ROUNDS = 1000
+
+
+def extra(letter):
+    """Return the byte that some letters get."""
+    return b"\0" * (sha256(letter).digest()[0] % 2)
+
+
+def varying(letter):
+    """Sign with 64 or 65 bytes."""
+    return agency.sign(letter) + extra(letter)
+
+
+def filled(letter):
+    """Sign with 65 bytes, always."""
+    return agency.sign(letter) + b"\0"
+@
+
+The company chooses its two letters so that only the second gets the extra
+byte, which it can compute, since it knows the hash function.
+The three parts of what it is given are the encrypted key, a nonce and the
+encrypted letter, and only the last one varies in length.
+
+<<[[length.py]]>>=
+
+
+def play(sign, letters):
+    """Play the letter game, and tell if the company is right."""
+    b = secrets.randbelow(2)
+    _, _, box = seal(sign(letters[b]) + letters[b], alice)
+    _, _, short = seal(bytes(64) + letters[0], alice)
+    return (len(box) > len(short)) == b
+
+
+form = "To Alice, 2 Feb: you owe {} kr."
+forms = [form.format(n).encode() for n in range(1000, 1100)]
+m0 = next(m for m in forms if not extra(m))
+m1 = next(m for m in forms if extra(m))
+wins = sum(play(varying, (m0, m1)) for _ in range(ROUNDS))
+print(f"64 or 65 bytes:  the company is right {wins} of 1000 times")
+assert wins == ROUNDS
+wins = sum(play(filled, (m0, m1)) for _ in range(ROUNDS))
+print(f"always 65 bytes: the company is right {wins} of 1000 times")
+assert 400 < wins < 600
+@
+
+In the second case one thing is changed: every signature gets the extra byte.
+Then the company sees the same length every time, always gives the same
+answer, and is right about half of the time, as if it had guessed.
+
+The extra byte is made up, but there are real signatures that vary in length.
+Here is ECDSA with the curve P-256, in the form that the package gives.
+
+<<[[lengths.py]]>>=
+"""Count how long signatures are."""
+
+from collections import Counter
+
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519
+from cryptography.hazmat.primitives.hashes import SHA256
+
+ecdsa = ec.generate_private_key(ec.SECP256R1())
+eddsa = ed25519.Ed25519PrivateKey.generate()
+texts = [b"letter %d" % i for i in range(5000)]
+method = ec.ECDSA(SHA256())
+varying = Counter(len(ecdsa.sign(t, method)) for t in texts)
+fixed = Counter(len(eddsa.sign(t)) for t in texts)
+for name, lengths in ("ECDSA", varying), ("Ed25519", fixed):
+    print(name)
+    for length, times in sorted(lengths.items()):
+        print(f"  {length} bytes: {times:4} times")
+assert len(varying) > 1 and list(fixed) == [64]
+@
+
+\begin{example}[Two methods, 5000 signatures each]\label{ex:lengths-run}
+  Only one of them has signatures of one length.
+  \runpython[showcommand, chdir]{examples/lengths.py}
+\end{example}
+
+
+\section{A receipt for nothing (\cref{ex:judge})}
+\label{sec:att-receipt}
+
+The company signs a digest of what it got.
+It can't open it, so it can't say more than that.
+
+<<[[receipt.py]]>>=
+"""Three agencies with a receipt, and a judge."""
+
+import os
+from datetime import date
+from hashlib import sha256
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+)
+
+from postbox import choices, encrypt, letter
+
+agency = Ed25519PrivateKey.generate()
+company = Ed25519PrivateKey.generate()
+alice = X25519PrivateKey.generate().public_key()
+nobody = X25519PrivateKey.generate().public_key()
+
+
+def received(sealed):
+    """Return the text of the receipt."""
+    wraps, nonce, box = sealed
+    digest = sha256(wraps + nonce + box).digest()
+    return b"I got this for Alice, 2 Feb: " + digest
+
+
+def receipt_right(sealed, receipt):
+    """Check the company's signature."""
+    try:
+        company.public_key().verify(receipt, received(sealed))
+    except InvalidSignature:
+        return False
+    return True
+@
+
+The first agency is honest.
+The second encrypts with a key that isn't Alice's, and the third sends random
+bytes of the right length.
+Each of them shows the judge the signed letter and some random choices.
+
+<<[[receipt.py]]>>=
+
+
+content = letter(agency, 1, date(2027, 2, 2), b"You owe 1200 kr.")
+first, second, third = choices(1), choices(1), choices(1)
+honest = encrypt(content, [alice], *first)
+wrong = encrypt(content, [nobody], *second)
+noise = tuple(os.urandom(len(part)) for part in honest)
+
+print("              receipt   encrypted again")
+for name, sealed, shown in (
+    ("Alice's key", honest, first),
+    ("another key", wrong, second),
+    ("random bytes", noise, third),
+):
+    assert receipt_right(sealed, company.sign(received(sealed)))
+    same = encrypt(content, [alice], *shown) == sealed
+    answer = "the same" if same else "not the same"
+    print(f"{name:14}right     {answer}")
+    assert same == (name == "Alice's key")
+@
+
+\Cref{ex:judge-run} shows the result.
+The receipt is right all three times.
+The repair is the last column.
+If the judge gets the same bytes, then they are a right encryption of this
+letter for Alice's key, so her phone can open them.
+For random bytes there are almost surely no such choices, since only a tiny
+part of all byte strings have a right tag.

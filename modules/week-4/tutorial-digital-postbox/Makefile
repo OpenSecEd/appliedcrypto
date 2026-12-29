@@ -1,57 +1,145 @@
+# The unsuffixed PDFs are the course's main language.  A bilingual deck
+# also has drivers for the other edition, notes-sv.tex and slides-sv.tex,
+# and builds their PDFs too; a single-language deck deletes those two
+# drivers, and the list below drops their PDFs by itself.
+PDFS=		notes.pdf slides.pdf notes-student.pdf
+PDFS+=		$(patsubst %.tex,%.pdf,$(wildcard notes-sv.tex slides-sv.tex))
+
 .PHONY: all
-all: slides.pdf notes.pdf
+all: ${PDFS}
 
 LATEXFLAGS+=	-shell-escape
+# The example programs' terminal sessions are run and embedded with
+# PythonTeX (didactic's \runpython[transcript]), so code and output cannot
+# drift apart.
+TEX_PYTHONTEX=	yes
+# The two jobs of an edition share an output directory, so the second
+# job would otherwise reuse the first job's PythonTeX cache.
+PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 
-# didactic pulls in pythontex; enable the corresponding build rules.
-TEX_PYTHONTEX=1
+# The deck is a literate program: contents.nw is the single source.
+# contents.tex is woven from it and the example programs are tangled from
+# it (the examples/ directory is all generated files).  noweb.mk provides
+# the weave (tominted, which finds its bundled Pygments lexer itself) and
+# the tangle rules.
 
-# latexmk with -use-make asks make for these PythonTeX marker files.
-ltxobj/pythontex-files-slides/slides.pytxmcr: ltxobj/slides.pytxcode
-	cd ltxobj && ${PYTHONTEX} ${PYTHONTEXFLAGS} slides
+# noweb.mk knows tangle rules only for some suffixes; declare any others
+# this deck uses before including it.  (default_tangling gives each of
+# them empty NOTANGLEFLAGS, which is what a teaching example wants.)
+# autolang infers the minted lexer from the chunk name.
+# NOWEB_SUFFIXES+=	.s .js .lean
 
-ltxobj/pythontex-files-notes/notes.pytxmcr: ltxobj/notes.pytxcode
-	cd ltxobj && ${PYTHONTEX} ${PYTHONTEXFLAGS} notes
-
-pythontex-files-slides/slides.pytxmcr: ltxobj/pythontex-files-slides/slides.pytxmcr
-	${MKDIR} pythontex-files-slides
-	-${LN} ../$< $@
-
-pythontex-files-notes/notes.pytxmcr: ltxobj/pythontex-files-notes/notes.pytxmcr
-	${MKDIR} pythontex-files-notes
-	-${LN} ../$< $@
-
-# latexmk sometimes requests these beamer aux files via make. They are created
-# by XeLaTeX in ltxobj/ during the normal build; provide no-op targets to avoid
-# noisy "No rule to make target" errors.
-.PHONY: slides.nav slides.toc
-slides.nav slides.toc:
-	@:
+# Teaching examples must match the slides byte for byte: no #line
+# directives in the tangled sources.  Add one line per compiled language
+# the deck shows.
+# NOTANGLEFLAGS.c=
+# NOTANGLEFLAGS.cpp=
+# NOTANGLEFLAGS.hs=
 
 SRC+=		preamble.tex
 SRC+=		abstract.tex contents.tex
+SRC+=		design.tex
+SRC+=		search-appendices.tex
+# The appendices \input the generated hit-list tables; a regenerated table
+# must trigger a rebuild even when no .tex source changed.
+SRC+=		$(wildcard literature-search/*-full.tex)
+SRC+=		ltnotes.bib
 
-DEPENDS+=	lex-eidas.pdf
+# One line per tangled example program.  Recaps re-display these files
+# with \inputminted, so they must be built before the PDFs.
+EXAMPLES+=	examples/codes.py
+EXAMPLES+=	examples/split.py
 
-notes.pdf: notes.tex
-notes.pdf: ${SRC}
-notes.pdf: slides.pdf
+# Attacks and checked proofs: two optional appendices, literate programs of
+# their own (references/proofs-and-attacks.md in the didactic-decks skill).
+# List every file that each of them tangles.
+ATTACKS+=	examples/postbox.py
+ATTACKS+=	examples/readers.py
+ATTACKS+=	examples/directory.py
+ATTACKS+=	examples/card.py
+ATTACKS+=	examples/gap.py
+ATTACKS+=	examples/guess.py
+ATTACKS+=	examples/oldkey.py
+ATTACKS+=	examples/presigned.py
+ATTACKS+=	examples/lock.py
+ATTACKS+=	examples/length.py
+ATTACKS+=	examples/lengths.py
+ATTACKS+=	examples/receipt.py
+# The models are for ProVerif: design-Y.pvl is a variant of design.pv, and
+# design-Y.txt is the answer that the notes print.
+PROOFS+=	examples/crypto.pvl examples/design.pv
+PROOFS+=	$(foreach v,honest company card noword noname shop,\
+		examples/design-$v.pvl examples/design-$v.txt)
+PROOFS+=	examples/proverif.py
+APPENDICES=	$(wildcard attacks.nw proofs.nw)
+SRC+=		${APPENDICES:.nw=.tex}
+EXAMPLES+=	${ATTACKS} ${PROOFS}
 
-slides.pdf: slides.tex
-slides.pdf: ${SRC}
+${ATTACKS}: attacks.nw
+${PROOFS}: proofs.nw
+${ATTACKS} ${PROOFS}:
+	@mkdir -p ${@D}
+	@notangle -R"[[${@F}]]" $< > $@ && test -s $@ || { ${RM} $@; \
+	  echo "$@: a chunk is missing or empty in $<"; exit 1; }
+	$(if $(filter %.py,$@),${NOWEB_PYCODEFMT})
 
-lex-eidas.pdf:
-	curl -o $@ https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32014R0910&from=EN
+# Runs all the Python programs in EXAMPLES, also those in ATTACKS and PROOFS;
+# each must exit non-zero if what it shows or checks doesn't hold.  Another
+# tool is run by such a program.
+.PHONY: check-proofs
+check-proofs: ${EXAMPLES}
+	@for f in ${APPENDICES}; do noroots $$f; done | tr -d '<>[]' | \
+	while read -r p; do case " $(notdir ${ATTACKS} ${PROOFS}) " in \
+	  *" $$p "*) ;; *) echo "$$p: not listed in ATTACKS or PROOFS"; exit 1;; \
+	  esac; done
+	@test -z "$(wildcard proofs.nw)" || \
+	  test -n "$(filter %.py,${PROOFS})" || \
+	  { echo "proofs.nw: no Python program runs the checks"; exit 1; }
+	@for p in $(filter %.py,${EXAMPLES}); do \
+	  echo "== $$p"; python3 $$p || exit 1; done
+# end
+
+contents.tex: contents.nw
+
+# The generic %.py: %.nw pattern does not match across the examples/
+# directory boundary, so spell out one rule per suffix.
+examples/%.py: contents.nw
+	@mkdir -p ${@D}
+	${NOTANGLE.py}
+
+.PHONY: examples
+examples: ${EXAMPLES}
+
+# Each driver sets its edition and inputs the shared body.
+notes.pdf notes-sv.pdf notes-student.pdf: notes-body.tex
+slides.pdf slides-sv.pdf: slides-body.tex
+
+# PythonTeX writes its outputs (pythontex_data.pkl, py_*.stdout) into the
+# output directory under names that do not say which job made them, and
+# the two editions run different programs under the same instance
+# numbers.  In one shared ltxobj, a job that latexmk rebuilds without
+# rerunning PythonTeX prints the other edition's transcripts, without an
+# error.  So each edition has its own output directory; the two jobs of
+# one edition share it, as the two jobs of a single-language deck do.
+# Exported, because latexmk -use-make asks a new make for
+# ltxobj-sv/X.pytxmcr and .bbl; without the variable in its environment
+# that make knows only ltxobj/ rules, and PythonTeX never runs for the
+# -sv jobs (empty transcripts, exit 0).
+notes-sv.pdf slides-sv.pdf: export TEX_OUTDIR=ltxobj-sv
+notes-student.pdf: export TEX_OUTDIR=ltxobj-student
+
+${PDFS}: ${SRC} ${EXAMPLES}
 
 
 .PHONY: clean
 clean:
-	${RM} notes.pdf slides.pdf
+	${RM} notes.pdf slides.pdf notes-student.pdf
+	${RM} -R ltxobj-student
+	${RM} contents.tex attacks.tex proofs.tex
+	${RM} ${EXAMPLES}
 
-.PHONY: distclean
-distclean:
-	${RM} lex-eidas.pdf
 
-
+# PROJECT: adjust the relative path to the shared makefiles submodule.
 INCLUDE_MAKEFILES=../../../makefiles
 include ${INCLUDE_MAKEFILES}/tex.mk
+include ${INCLUDE_MAKEFILES}/noweb.mk

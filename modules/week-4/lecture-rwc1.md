@@ -10,27 +10,14 @@ modules:
 ---
 ### Content
 
-We will talk about some real-world protocols that apply cryptography.
+An authority wants to send you a letter that nobody else can read, not even
+the company that delivers it. In groups you design a digital postbox for
+that, attack it, and work out what happens when a phone is stolen or lost.
+We return to one of the designs in week 6.
 
-### Tutorial: Digital Postbox
-
-We use Swedish digital postbox services (e.g. Min myndighetspost, Kivra,
-eBoks, Digimail) as a case study for designing a secure system using
-cryptography.
-
-You will work in groups to design a secure digital postbox system. You
-will
-
-- analyze security requirements (confidentiality, authenticity, access
-  control),
-- examine what data vs metadata is exposed to whom,
-- design a secure protocol for message delivery and access, and
-- discuss potential vulnerabilities and mitigations.
-
-This is a first design attempt. We return to this exercise in Week 6
-after the lecture-series on protocol design.
-
-[digital-postbox-slides.pdf](https://people.kth.se/~dbosk/tilkry/digital-postbox-slides.pdf)
+- [Slides](https://people.kth.se/~dbosk/tilkry/digital-postbox-slides.pdf)
+- [Lecture notes](https://people.kth.se/~dbosk/tilkry/digital-postbox-notes.pdf),
+  which can be read on their own
 
 ### Additional resources
 
