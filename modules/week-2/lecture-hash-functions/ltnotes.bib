@@ -1,0 +1,1458 @@
+% === provenance: BonehShoup2023 ===
+% CLAIM: Definitions and theorems used in the lecture: a hash function is a
+%   keyless function with a fixed-length digest; a 16-bit digest can't be
+%   collision resistant; the birthday attack and its bound; one-wayness and
+%   second-preimage resistance as games with a random input; collision
+%   resistance gives second-preimage resistance without condition, and
+%   one-wayness only for a compressing function (Exercise 8.23); SHA-1 is
+%   believed second-preimage resistant; the Merkle-Damgard theorem; the key
+%   in front is broken by extension; HMAC is the most deployed MAC; the
+%   sponge; the random-oracle heuristic; message integrity needs a key; the
+%   MAC attack game; a PRF is a MAC; replay and sequence numbers; MACs are
+%   non-binding; encrypt-then-MAC gives authenticated encryption if the keys
+%   are independent and the tag covers everything, and GCM is made so; two
+%   equal tags give a forgery when the inner states are equal; two keys can be
+%   made from one with a PRF; a login where a number is answered with its tag
+%   is secure; private set intersection; negligible; a second preimage of a
+%   very long message for a Merkle-Damgard function.
+% FOUND-VIA: known item, not a search: the textbook by Boneh and Shoup,
+%   version 0.6 of January 2023,
+%   https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf
+% FOUND-VIA (here): the same version, read in its text on 29 December 2026
+%   for this lecture; the entry as in the deck of the lecture Introduction
+%   to applied cryptography.
+% PICKED: the course book, free to read, which states all the points as
+%   definitions and theorems.
+% QUOTE (Section 8.3): "hash functions that output 16-bit digests cannot be
+%   collision resistant"
+% QUOTE (Section 8.3, passage 2): "if after 2^80 evaluations of H a collision should be
+%   found with probability at most 2^-80 then the digest size must be at
+%   least 240 bits."
+% QUOTE (Section 8.11.1): "We say that H is one-way if given t := H(m) as
+%   input, for a random m ∈ M, it is difficult"
+% QUOTE (Section 8.11.1, passage 2): "In fact, the implication on the left holds with
+%   no restriction on s."
+% QUOTE (Section 8.11.1, passage 3): "SHA1 is believed to be 2nd-preimage resistant
+%   even though SHA1 is not collision resistant."
+% QUOTE (Section 8.11.1, passage 4): "it may be difficult to find a 2nd-preimage for a
+%   random file, but it may be quite easy to find a 2nd-preimage for a
+%   specific file on disk."
+% QUOTE (Exercise 8.23): "OWadv[A, H] <= 2 SPRadv[B, H] + (1/s)."
+% QUOTE (Section 8.4, Theorem 8.3): "Then the Merkle-Damgard hash function
+%   HMD derived from h, defined over ({0, 1}<=L , X ), is collision
+%   resistant."
+% QUOTE (Section 8.7): "Prepend the key: Fpre (k, M ) := H(k k M ). This is
+%   completely insecure, because of the following extension attack"
+% QUOTE (Section 8.7, passage 2): "HMAC is the most widely deployed MAC on the
+%   Internet."
+% QUOTE (Section 8.7, passage 3): "can be carried out entirely offline, that is,
+%   without the need to interact with any users of the system."
+% QUOTE (Section 8.8): "In particular, the construction Fpre is secure when H
+%   is instantiated with a sponge hash."
+% QUOTE (Section 8.10.2): "Merkle-Damgard hashes should not be used directly
+%   as general purpose random oracles."
+% QUOTE (Chapter 6, introduction): "requires that the sending party has a
+%   secret key unknown to the adversary."
+% QUOTE (Chapter 6, introduction, passage 2): "the adversary has enough information to
+%   compute tags for arbitrary messages of its choice"
+% QUOTE (Chapter 6, introduction, passage 3): "the message itself need not be secret."
+% QUOTE (Section 6.1): "MAC systems that satisfy Definition 6.2 are said to
+%   be existentially unforgeable under a chosen message attack."
+% QUOTE (Section 6.3, Theorem 6.2): "Let F be a secure PRF defined over (K,
+%   X , Y), where |Y| is super-poly. Then the deterministic MAC system I
+%   derived from F is a secure MAC."
+% QUOTE (Section 6.1, Attack Game 6.1 and Definition 6.2): "the only way for A
+%   to win Attack Game 6.1 is to"
+% QUOTE (Section 6.1, Example 6.2): "The standard defense against this is to
+%   include the program name in the executable file."
+% QUOTE (Section 6.2, Theorem 6.1): "If I is a secure MAC system, then it is
+%   also secure in the presence of verification queries."
+% QUOTE (Section 8.2, Theorem 8.1): "Suppose the MAC system I is a secure MAC
+%   and the hash function H is collision"
+% QUOTE (Definition 2.5): "is called negligible if for all"
+% QUOTE (Section 6.5): "will also be a valid tag for"
+% QUOTE (Section 8.8.1): "directly tampered with or seen by an attacker."
+% QUOTE (Section 8.10.1): "we can even use a hash-based PRF, like HMAC"
+% QUOTE (Exercise 8.16): "breaking 2nd-preimage resistance can be done much
+%   faster, taking only about"
+% QUOTE (Section 12.9): "This problem is called private set intersection:"
+% QUOTE (Section 18.6.1, Theorem 18.6): "Suppose I is a secure MAC system, and
+%   that the size of the message space"
+% QUOTE (Section 8.6, Table 8.1): "Merkle-Damgård collision resistant hash
+%   functions"
+% QUOTE (Section 8.7.2): "one needs to assume that htop remains a PRF under a
+%   related key attack"
+% QUOTE (Section 8.11.1, Definition 8.6): "the challenger chooses m ∈ M at
+%   random and sends t := H(m) to A;"
+% QUOTE (Chapter 9, introduction): "Developers are encouraged to use an
+%   authenticated encryption mode provided by the underlying cryptographic
+%   library and to not implement it themselves."
+% QUOTE (Section 9.4.1, Theorem 9.2): "AE-secure assuming E is CPA-secure and
+%   I is a secure MAC system."
+% QUOTE (Section 9.5, Theorem 9.4): "is a nonce-based AEAD cipher assuming E is
+%   CPA-secure and I is a secure MAC system."
+% QUOTE (Section 9.4.1): "the attacker cannot come up with a new tag"
+% QUOTE (Section 9.7, passage 2): "it uses a single key k and uses"
+% QUOTE (Section 9.7, passage 3): "are guaranteed to be distinct from the inputs
+%   used to derive the GHASH key and pad."
+% QUOTE (Section 9.7, passage 4): "follows from the security of the underlying
+%   block cipher as a PRF."
+% QUOTE (Section 9.4.1.1): "An early edition of the ISO 19772 standard for
+%   authenticated encryption made precisely this mistake"
+% QUOTE (Section 9.4.1.1, passage 2): "a faulty encrypt-then-MAC where the HMAC
+%   was not applied to the encryption IV"
+% QUOTE (Section 9.4.1.1, passage 3): "no plaintext data should be output before
+%   the integrity tag over the entire message is verified."
+% QUOTE (Exercise 9.8): "Both CPA security and ciphertext integrity can be
+%   defeated."
+% QUOTE (Section 9.7): "GCM is an encrypt-then-MAC cipher combining a
+%   CPA-secure cipher and a secure MAC."
+% QUOTE (Section 9.8): "TLS uses the 64-bit write sequence number to reject
+%   such replicated packets."
+% QUOTE (Chapter 13, introduction): "Bob cannot use the tag to convince a
+%   judge that the message is from Alice since Bob could have just as easily
+%   generated the tag himself using the MAC key."
+% VERIFIED: full-text (the cited sections); applies because these are
+%   definitions and theorems.
+% COUNTER: RogawayShrimpton2004 read for the implication from
+%   collision resistance to one-wayness -- agrees with Exercise 8.23; no
+%   counter-search on the other theorems.
+% DATE: 2026-12-29
+@book{BonehShoup2023,
+  author       = {Boneh, Dan and Shoup, Victor},
+  title        = {A Graduate Course in Applied Cryptography},
+  edition      = {Version 0.6},
+  year         = {2023},
+  url          = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
+
+% === provenance: SP80038D ===
+% CLAIM: NIST recommends nonces (IVs) of 96 bits for GCM; for other lengths,
+%   the length of the IV goes into the computation of the first counter block.
+% FOUND-VIA: known item, not a search:
+%   https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
+% PICKED: the standard that defines GCM.
+% QUOTE (Section 5.2.1.1): "it is recommended that implementations restrict
+%   support to the length of 96 bits, to promote interoperability, efficiency,
+%   and simplicity of design."
+% QUOTE (Section 7.1): "followed by the 64-bit representation of
+%   the length of the IV, and the GHASH function is applied to the resulting
+%   string"
+% VERIFIED: full-text of Sections 5.2.1.1 and 7.1, on 2026-12-29.
+% COUNTER: none found, searched: the document's page at csrc.nist.gov on
+%   2026-12-29 -- in force; NIST decided in 2024 to revise it, no new version.
+% DATE: 2026-12-29
+@techreport{SP80038D,
+  author      = {Dworkin, Morris},
+  title       = {Recommendation for Block Cipher Modes of Operation: {Galois/Counter Mode} ({GCM}) and {GMAC}},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-38D},
+  year        = {2007},
+  doi         = {10.6028/NIST.SP.800-38D}
+}
+
+% === provenance: FIPS180-4 ===
+% CLAIM: SHA-256 gives 256-bit digests of messages shorter than 2^64 bits,
+%   in 512-bit blocks; the standard's name for the output is message
+%   digest; its padding; its hash value of eight 32-bit words; SHA-224,
+%   SHA-384 and SHA-512/t give out only a part of the last state.
+% FOUND-VIA: known item, the standard,
+%   https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf, read
+%   2026-12-29; the CSRC page says that NIST has decided to revise it, and no
+%   FIPS 180-5 was published as of that date (its draft page answered 404).
+% PICKED: the standard itself.
+% QUOTE (Section 6.3): "obtained by truncating the final hash value"
+% QUOTE (Section 1): "All of the algorithms are iterative, one-way hash
+%   functions that can process a message to produce a condensed
+%   representation called a message digest."
+% QUOTE (Section 1, Figure 1): "SHA-256 < 264 512 32 256"
+% QUOTE (Section 5.1.1): "Append the bit “1” to the end of the"
+% QUOTE (Section 6.2): "a hash value of eight 32-bit words."
+% VERIFIED: full-text.
+% COUNTER: https://csrc.nist.gov/pubs/fips/180-4/upd1/final for its status
+%   -- current; NIST has decided to revise it, no FIPS 180-5 published.
+% DATE: 2026-12-29
+@techreport{FIPS180-4,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {Secure Hash Standard ({SHS})},
+  type         = {Federal Information Processing Standard},
+  number       = {180-4},
+  institution  = {National Institute of Standards and Technology},
+  year         = {2015},
+  month        = aug,
+  doi          = {10.6028/NIST.FIPS.180-4},
+  url          = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf},
+}
+
+% === provenance: FIPS202 ===
+% CLAIM: SHA-3, standardized in August 2015, supplements SHA-2.
+% FOUND-VIA: known item, https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf,
+%   read 2026-12-29.
+% PICKED: the standard itself.
+% QUOTE (Section 1): "This Standard specifies a new family of functions that
+%   supplement SHA-1 and the SHA-2 family"
+% VERIFIED: full-text.
+% COUNTER: no counter-search made -- the standard itself.
+% DATE: 2026-12-29
+@techreport{FIPS202,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {{SHA-3} Standard: Permutation-Based Hash and Extendable-Output Functions},
+  type         = {Federal Information Processing Standard},
+  number       = {202},
+  institution  = {National Institute of Standards and Technology},
+  year         = {2015},
+  month        = aug,
+  doi          = {10.6028/NIST.FIPS.202},
+  url          = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf},
+}
+
+% === provenance: FIPS198-1 ===
+% CLAIM: HMAC is standardized in FIPS 198-1 of July 2008.
+% FOUND-VIA: known item, https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.198-1.pdf,
+%   read 2026-12-29.
+% PICKED: the standard itself.
+% QUOTE (Section 4): "MAC(text) = HMAC(K, text) = H((K0 ⊕ opad )|| H((K0 ⊕
+%   ipad) || text))"
+% VERIFIED: full-text.
+% COUNTER: https://csrc.nist.gov/pubs/fips/198-1/final for its status --
+%   NIST plans to withdraw it (see NISTFIPS198Status).
+% DATE: 2026-12-29
+@techreport{FIPS198-1,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {The Keyed-Hash Message Authentication Code ({HMAC})},
+  type         = {Federal Information Processing Standard},
+  number       = {198-1},
+  institution  = {National Institute of Standards and Technology},
+  year         = {2008},
+  month        = jul,
+  doi          = {10.6028/NIST.FIPS.198-1},
+  url          = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.198-1.pdf},
+}
+
+% === provenance: NISTFIPS198Status ===
+% CLAIM: In 2025 NIST announced the plan to withdraw FIPS 198-1 and move its
+%   content to SP 800-224, which is still a draft (initial public draft of
+%   June 2024) as of December 2026.
+% FOUND-VIA: known item, the CSRC pages
+%   https://csrc.nist.gov/pubs/fips/198-1/final and
+%   https://csrc.nist.gov/pubs/sp/800/224/ipd, read 2026-12-29 (the page
+%   .../224/final did not exist).
+% PICKED: the publisher's own status page.
+% QUOTE (planning note, 06/23/2025): "A Federal Register Notice solicits
+%   feedback by July 23, 2025, on NIST's plans to withdraw this FIPS and
+%   moving its content to a new NIST Special Publication, SP 800-224."
+% VERIFIED: full-text (the web pages).
+% COUNTER: https://csrc.nist.gov/pubs/sp/800/224/final -- no final
+%   publication; the draft of 2024 is the latest.
+% DATE: 2026-12-29
+@online{NISTFIPS198Status,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {{FIPS} 198-1, The Keyed-Hash Message Authentication Code ({HMAC}): planning note},
+  year         = {2025},
+  url          = {https://csrc.nist.gov/pubs/fips/198-1/final},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: NISTHashFunctions ===
+% CLAIM: NIST deprecated SHA-1 in 2011 and disallowed it for digital
+%   signatures at the end of 2013.
+% FOUND-VIA: known item, https://csrc.nist.gov/projects/hash-functions,
+%   read 2026-12-29.
+% PICKED: the standards body itself; corrects the old slides, which said
+%   that SHA-1 was withdrawn in 2010.
+% QUOTE (Approved Algorithms): "NIST deprecated the use of SHA-1 in 2011 and
+%   disallowed its use for digital signatures at the end of 2013"
+% VERIFIED: full-text (the web page).
+% COUNTER: Stevens2017SHAttered read for the same date -- agrees:
+%   'officially deprecated by NIST in 2011'.
+% DATE: 2026-12-29
+@online{NISTHashFunctions,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {Hash Functions},
+  organization = {Computer Security Resource Center},
+  url          = {https://csrc.nist.gov/projects/hash-functions},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: NISTHashPolicy ===
+% CLAIM: Under NIST's policy of 15 December 2022, SHA-1 may still be used for
+%   HMAC, among other things, and validated modules with SHA-1 move to the
+%   historical list after 31 December 2030.
+% FOUND-VIA: known item,
+%   https://csrc.nist.gov/projects/hash-functions/nist-policy-on-hash-functions,
+%   read 2026-12-29.
+% PICKED: the policy itself.
+% QUOTE (policy): "Federal agencies may use SHA-1 for the following
+%   applications: verifying old digital signatures and time stamps,
+%   generating and verifying hash-based message authentication codes
+%   (HMACs)"
+% QUOTE (policy, passage 2): "After 12/31/2030, any FIPS 140 validated cryptographic
+%   module that has SHA-1 as an approved algorithm will be moved to the
+%   historical list."
+% VERIFIED: full-text (the web page).
+% COUNTER: no counter-search made -- the policy itself.
+% DATE: 2026-12-29
+@online{NISTHashPolicy,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {{NIST} Policy on Hash Functions},
+  date         = {2022-12-15},
+  url          = {https://csrc.nist.gov/projects/hash-functions/nist-policy-on-hash-functions},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: NISTRetiresSHA1 ===
+% CLAIM: In December 2022 NIST announced that SHA-1 should be phased out by
+%   31 December 2030, and should no longer be used where collisions are a
+%   critical threat.
+% FOUND-VIA: known item,
+%   https://www.nist.gov/news-events/news/2022/12/nist-retires-sha-1-cryptographic-algorithm,
+%   read 2026-12-29.
+% PICKED: the announcement itself.
+% QUOTE (news release): "SHA-1 should be phased out by Dec. 31, 2030"
+% QUOTE (news release, passage 2): "agencies should stop using SHA-1 in situations
+%   where collision attacks are a critical threat"
+% VERIFIED: full-text (the web page).
+% COUNTER: no counter-search made -- the announcement itself.
+% DATE: 2026-12-29
+@online{NISTRetiresSHA1,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {{NIST} Retires {SHA-1} Cryptographic Algorithm},
+  date         = {2022-12-15},
+  url          = {https://www.nist.gov/news-events/news/2022/12/nist-retires-sha-1-cryptographic-algorithm},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: rfc2104 ===
+% CLAIM: The definition of HMAC with ipad 0x36 and opad 0x5C; its security
+%   rests on properties of the compression function with a secret IV; the
+%   strongest known attack is a birthday attack that needs about 2^64 tags
+%   under one key for a 128-bit digest, unlike an offline collision search,
+%   which is parallel and needs no key.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc2104.txt, read
+%   2026-12-29; rfc-editor.org lists it as updated by RFC 6151 and not
+%   obsoleted.
+% PICKED: the specification by HMAC's designers.
+% QUOTE (Section 2): "ipad = the byte 0x36 repeated B times"
+% QUOTE (Section 5): "We recommend that the output length t be not less than
+%   half the length of the hash output (to match the birthday attack bound)
+%   and not less than 80 bits"
+% QUOTE (Section 6): "the attacker needs to acquire the correct message
+%   authentication tags computed (with the _same_ secret key K!) on about
+%   2**64 known plaintexts."
+% QUOTE (Section 6, passage 2): "regular collision attacks on cryptographic hash
+%   functions where no secret key is involved and where 2**64 off-line
+%   parallelizable (!) operations suffice to find collisions."
+% VERIFIED: full-text.
+% COUNTER: https://www.rfc-editor.org/rfc/rfc2104.json for documents that
+%   replace or update it -- obsoleted by none; updated by RFC6151, which was
+%   read; Bellare2015HMAC also read: no practical attack on HMAC.
+% DATE: 2026-12-29
+@techreport{rfc2104,
+  author       = {Krawczyk, Hugo and Bellare, Mihir and Canetti, Ran},
+  title        = {{HMAC}: Keyed-Hashing for Message Authentication},
+  type         = {RFC},
+  number       = {2104},
+  institution  = {RFC Editor},
+  year         = {1997},
+  month        = feb,
+  doi          = {10.17487/RFC2104},
+  url          = {https://www.rfc-editor.org/rfc/rfc2104},
+}
+
+% === provenance: rfc6151 ===
+% CLAIM: MD5 is no longer acceptable where collision resistance is needed;
+%   HMAC-MD5 is not urgent to replace, but new designs should not use it;
+%   collisions take seconds (a 2007 report); the best preimage attack takes
+%   2^123.4.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc6151.txt, read
+%   2026-12-29; not obsoleted.
+% PICKED: the IETF's own statement on MD5.
+% QUOTE (Section 2): "MD5 is no longer acceptable where collision resistance
+%   is required such as digital signatures."
+% QUOTE (Section 2, passage 2): "It is not urgent to stop using MD5 in other ways, such
+%   as HMAC-MD5; however, since MD5 must not be used for digital signatures,
+%   new protocol designs should not employ HMAC-MD5."
+% QUOTE (Section 2.1): "[STEV2007] claims that it takes 10 seconds or less on
+%   a 2.6Ghz Pentium4 to find collisions."
+% QUOTE (Section 2.2): "the complexity 2^123.4 is still pretty high."
+% VERIFIED: full-text.
+% COUNTER: https://www.rfc-editor.org/rfc/rfc6151.json for documents that
+%   replace or update it -- obsoleted by none, updated by none.
+% DATE: 2026-12-29
+@techreport{rfc6151,
+  author       = {Turner, Sean and Chen, Lily},
+  title        = {Updated Security Considerations for the {MD5} Message-Digest and the {HMAC-MD5} Algorithms},
+  type         = {RFC},
+  number       = {6151},
+  institution  = {RFC Editor},
+  year         = {2011},
+  month        = mar,
+  doi          = {10.17487/RFC6151},
+  url          = {https://www.rfc-editor.org/rfc/rfc6151},
+}
+
+% === provenance: Hagen2021Contacts ===
+% CLAIM: Contact discovery that sends hashed telephone numbers protects
+%   nothing: the digests of mobile numbers worldwide can be reversed in 0.1 ms
+%   per hash with a lookup database or 57 ms by brute force; some messaging
+%   apps, Signal among them, have used such protocols; private set
+%   intersection can be used instead.
+% FOUND-VIA: known item, retrieved by DOI 10.14722/ndss.2021.23159 and read
+%   in the authors' copy,
+%   https://www.ndss-symposium.org/wp-content/uploads/ndss2021_1C-3_23159_paper.pdf,
+%   2026-12-29.
+% PICKED: a peer-reviewed measurement at NDSS, the closest match to the
+%   example of the lecture.
+% QUOTE (Abstract): "we show that currently deployed hashing-based contact
+%   discovery protocols are severely broken"
+% QUOTE (Section I): "that their hashes can be reversed in just 0.1 ms
+%   amortized time per hash using a lookup database or 57 ms when
+%   brute-forcing."
+% QUOTE (Section I, passage 2): "some mobile messaging applications (including Signal)
+%   implement a hashing-based contact discovery protocol"
+% QUOTE (Section VII-A): "PSI protocols can be used for mobile private contact"
+% QUOTE (Section I, passage 3): "Unfortunately, they are currently not
+%   efficient enough for mobile applications with billions of users"
+% VERIFIED: full-text; they measured with SHA-1.
+% COUNTER: no counter-search made -- the lecture's own program
+%   shows the same for one series of numbers.
+% DATE: 2026-12-29
+@inproceedings{Hagen2021Contacts,
+  author       = {Hagen, Christoph and Weinert, Christian and Sendner, Christoph and Dmitrienko, Alexandra and Schneider, Thomas},
+  title        = {All the Numbers are {US}: Large-scale Abuse of Contact Discovery in Mobile Messengers},
+  booktitle    = {Proceedings 2021 Network and Distributed System Security Symposium},
+  publisher    = {Internet Society},
+  year         = {2021},
+  doi          = {10.14722/ndss.2021.23159},
+  url          = {https://www.ndss-symposium.org/wp-content/uploads/ndss2021_1C-3_23159_paper.pdf},
+}
+
+% === provenance: PTS2026Fiction ===
+% CLAIM: The Swedish regulator sets aside 070-1740605 to 070-1740699 for use
+%   in books and films; 070-1740635 is its own example.
+% FOUND-VIA: known item, https://www.pts.se/internet-och-telefoni/telefonnummer-och-adressering/telefonnummer-till-bocker-och-filmer/,
+%   read 2026-12-29.
+% PICKED: the regulator itself; using a reserved number keeps the example
+%   from naming anybody's number.
+% QUOTE (web page): "Mobilnummer i serien 070-1740605 - 1740699 (till exempel
+%   070-1740635)"
+% VERIFIED: full-text (the web page).
+% COUNTER: no counter-search made -- the regulator's own page.
+% DATE: 2026-12-29
+@online{PTS2026Fiction,
+  author       = {{Post- och telestyrelsen}},
+  title        = {Telefonnummer att använda i böcker och filmer},
+  langid       = {swedish},
+  url          = {https://www.pts.se/internet-och-telefoni/telefonnummer-och-adressering/telefonnummer-till-bocker-och-filmer/},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: PTS2026Numbering ===
+% CLAIM: Swedish mobile telephone services use the series 070, 072, 073, 076
+%   and 079, and from 1 October 2026 also 078 A.
+% FOUND-VIA: known item, the regulator's compiled numbering plan,
+%   https://www.pts.se/contentassets/c67be6d4f65a456d9ed86a2542505b7b/nrplansammanstallning-2026-05-18.pdf,
+%   read 2026-12-29.
+% PICKED: the numbering plan itself, status 2026-05-18.
+% QUOTE (Section 4.8.5): "070-, 072,- 073- 076- och 079-serien används för
+%   mobiltelefonitjänster."
+% QUOTE (Section 4.8.5, passage 2): "Från den 1 oktober 2026 används även 078 A, där
+%   A=0–2 och 4–9, för mobiltelefonitjänster."
+% VERIFIED: full-text.
+% COUNTER: no counter-search made -- the regulator's own plan;
+%   its guidance of 2025-09-01 was read too and agrees.
+% DATE: 2026-12-29
+@online{PTS2026Numbering,
+  author       = {{Post- och telestyrelsen}},
+  title        = {Svenska telefoninummerplanen},
+  subtitle     = {Status 2026-05-18},
+  date         = {2026-05-18},
+  langid       = {swedish},
+  url          = {https://www.pts.se/contentassets/c67be6d4f65a456d9ed86a2542505b7b/nrplansammanstallning-2026-05-18.pdf},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: Stevens2026HashClash ===
+% CLAIM: The two texts of md5pair.py are an identical-prefix collision for
+%   MD5 given as the example in the documentation of HashClash.
+% FOUND-VIA: known item,
+%   https://raw.githubusercontent.com/cr-marcstevens/hashclash/master/README.md,
+%   read 2026-12-29; the program's run confirms the equal MD5 digests.
+% PICKED: the author's own tool and example.
+% QUOTE (README, "Create you own text identical-prefix collision"):
+%   "md5("TEXTCOLLBYfGiJUETHQ4hAcKSMd5zYpgqf1YRDhkmxHkhPWptrkoyz28wnI9V0aHeAuaKnak")"
+% VERIFIED: full-text, and run.
+% COUNTER: the program md5pair.py run on 2026-12-29 -- the two texts
+%   have the same MD5 digest and different SHA-256 digests.
+% DATE: 2026-12-29
+@online{Stevens2026HashClash,
+  author       = {Stevens, Marc},
+  title        = {{HashClash}},
+  url          = {https://github.com/cr-marcstevens/hashclash},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: Stevens2017SHAttered ===
+% CLAIM: The first collision for full SHA-1, published in 2017, two PDF
+%   documents; the work was equivalent to 2^63.1 compressions; SHA-1 was
+%   deprecated by NIST in 2011.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/978-3-319-63688-7_19 and
+%   read in the authors' copy https://shattered.io/static/shattered.pdf,
+%   2026-12-29.
+% PICKED: the primary source of the first SHA-1 collision.
+% QUOTE (Abstract): "In total the computational effort spent is equivalent to
+%   2^63.1 SHA-1 compressions and took approximately 6 500 CPU years and 100
+%   GPU years."
+% QUOTE (Abstract, passage 2): "officially deprecated by NIST in 2011"
+% VERIFIED: full-text.
+% COUNTER: Leurent2020Shambles read for the same claim -- agrees that
+%   the first practical SHA-1 collision was the one of 2017.
+% DATE: 2026-12-29
+@inproceedings{Stevens2017SHAttered,
+  author       = {Stevens, Marc and Bursztein, Elie and Karpman, Pierre and Albertini, Ange and Markov, Yarik},
+  title        = {The First Collision for Full {SHA-1}},
+  booktitle    = {Advances in Cryptology -- {CRYPTO} 2017},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {10401},
+  pages        = {570--596},
+  publisher    = {Springer},
+  year         = {2017},
+  doi          = {10.1007/978-3-319-63688-7_19},
+  url          = {https://shattered.io/static/shattered.pdf},
+}
+
+% === provenance: Leurent2020Shambles ===
+% CLAIM: The first practical chosen-prefix collision for SHA-1, at an
+%   estimated US$ 45k with rented GPUs, used to make two PGP keys with
+%   colliding certificates; the definition of a chosen-prefix collision.
+% FOUND-VIA: known item, the USENIX Security 2020 paper,
+%   https://www.usenix.org/system/files/sec20-leurent.pdf, read 2026-12-29
+%   (sha-mbles.github.io/Shambles.pdf answered 404).
+% PICKED: the primary source.
+% QUOTE (Abstract): "US$ 11k for a collision, and US$ 45k for a chosen-prefix
+%   collision"
+% QUOTE (Abstract, passage 2): "We exemplify our cryptanalysis by creating a pair of
+%   PGP/GnuPG keys with different identities, but colliding SHA-1
+%   certificates."
+% QUOTE (Abstract, passage 3): "This more powerful attack allows to build colliding
+%   messages with two arbitrary prefixes"
+% VERIFIED: full-text.
+% COUNTER: no counter-search made -- a primary report of an attack
+%   that was carried out.
+% DATE: 2026-12-29
+@inproceedings{Leurent2020Shambles,
+  author       = {Leurent, Gaëtan and Peyrin, Thomas},
+  title        = {{SHA-1} is a Shambles: First Chosen-Prefix Collision on {SHA-1} and Application to the {PGP} Web of Trust},
+  booktitle    = {29th {USENIX} Security Symposium},
+  pages        = {1839--1856},
+  publisher    = {{USENIX} Association},
+  year         = {2020},
+  url          = {https://www.usenix.org/system/files/sec20-leurent.pdf},
+}
+
+% === provenance: Stevens2012ChosenPrefix ===
+% CLAIM: Chosen-prefix collisions for MD5 at about 2^39 compressions: for any
+%   two prefixes, suffixes that make the two collide; used for two MD5
+%   certificates, one signed by a commercial CA as a website certificate,
+%   the other a rogue CA certificate.
+% FOUND-VIA: known item, retrieved by DOI 10.1504/IJACT.2012.048084 and
+%   read in the authors' copy
+%   https://documents.epfl.ch/users/l/le/lenstra/public/papers/lat.pdf,
+%   2026-12-29.
+% PICKED: the journal version of the attack and its applications.
+% QUOTE (Abstract): "for any two chosen message prefixes P and P', suffixes S
+%   and S' can be constructed such that the concatenated values P║S and
+%   P'║S' collide under MD5."
+% QUOTE (Abstract, passage 2): "one of which was signed by a commercial Certification
+%   Authority (CA) as a legitimate website certificate, while the other one
+%   is a certificate for a rogue CA that is entirely under our control"
+% VERIFIED: full-text.
+% COUNTER: Stevens2013Counter read for the same claim -- agrees on
+%   the rogue CA of 2008.
+% DATE: 2026-12-29
+@article{Stevens2012ChosenPrefix,
+  author       = {Stevens, Marc and Lenstra, Arjen K. and de Weger, Benne},
+  title        = {Chosen-prefix collisions for {MD5} and applications},
+  journaltitle = {International Journal of Applied Cryptography},
+  volume       = {2},
+  number       = {4},
+  pages        = {322--359},
+  year         = {2012},
+  doi          = {10.1504/IJACT.2012.048084},
+  url          = {https://documents.epfl.ch/users/l/le/lenstra/public/papers/lat.pdf},
+}
+
+% === provenance: Stevens2013Counter ===
+% CLAIM: Flame, discovered in May 2012, passed itself off as a signed
+%   Windows Update by a chosen-prefix collision on MD5.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/978-3-642-40041-4_8 and
+%   read in the author's copy https://marc-stevens.nl/research/papers/C13-S.pdf,
+%   2026-12-29.
+% PICKED: the analysis of Flame's collision by the author of the attack.
+% QUOTE (Section 1.2): "which spread itself locally by impersonating as a
+%   properly, but illegitimately, signed Windows Update security patch."
+% QUOTE (Section 1.2, passage 2): "using a chosen-prefix collision attack, the MD5-based
+%   signature is valid for both certificates."
+% VERIFIED: full-text.
+% COUNTER: no counter-search made -- a primary analysis of the
+%   malware by the author of the attack.
+% DATE: 2026-12-29
+@inproceedings{Stevens2013Counter,
+  author       = {Stevens, Marc},
+  title        = {Counter-Cryptanalysis},
+  booktitle    = {Advances in Cryptology -- {CRYPTO} 2013},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {8042},
+  pages        = {129--146},
+  publisher    = {Springer},
+  year         = {2013},
+  doi          = {10.1007/978-3-642-40041-4_8},
+  url          = {https://marc-stevens.nl/research/papers/C13-S.pdf},
+}
+
+% === provenance: RogawayShrimpton2004 ===
+% CLAIM: Collision resistance implies second-preimage resistance without
+%   condition; the implication to preimage resistance holds only for hash
+%   functions that compress substantially.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/978-3-540-25937-4_24 and
+%   read in the full version https://web.cs.ucdavis.edu/~rogaway/papers/relates.pdf,
+%   2026-12-29 (ePrint 2004/035 refused automated access).
+% PICKED: the paper that works out all the implications; it also corrects
+%   the textbook claim that the old slides repeated.
+% QUOTE (Section 5): "we have demonstrated a “real” implication for hash
+%   functions that are substantially compressing (e.g., if the hash function
+%   maps 256 bits to 128 bits) while we have given a non-result if the hash
+%   function is length-preserving, length-increasing, or it compresses just
+%   a little."
+% QUOTE (Figure 3): "0n if M =0m or M =1m"
+% VERIFIED: full-text; Theorem 7 gives the term 2^(n-m), and the function H4 of
+%   Figure 3, with one collision that everybody knows, is second-preimage
+%   resistant and not collision resistant.  The deck's own proof of the
+%   implication gives the same term.
+% COUNTER: BonehShoup2023 Exercise 8.23 read for the same claim --
+%   gives the same condition with a bound; nothing contradicting found.
+% DATE: 2026-12-29
+@inproceedings{RogawayShrimpton2004,
+  author       = {Rogaway, Phillip and Shrimpton, Thomas},
+  title        = {Cryptographic Hash-Function Basics: Definitions, Implications, and Separations for Preimage Resistance, Second-Preimage Resistance, and Collision Resistance},
+  booktitle    = {Fast Software Encryption},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {3017},
+  pages        = {371--388},
+  publisher    = {Springer},
+  year         = {2004},
+  doi          = {10.1007/978-3-540-25937-4_24},
+  url          = {https://web.cs.ucdavis.edu/~rogaway/papers/relates.pdf},
+}
+
+% === provenance: Bellare2015HMAC ===
+% CLAIM: HMAC is a PRF under the sole assumption that its compression
+%   function is a PRF; collision resistance is not needed.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/s00145-014-9185-x, read
+%   2026-12-29.
+% PICKED: the proof that HMAC's security doesn't rest on collision
+%   resistance, by one of its designers.
+% QUOTE (Abstract): "This paper proves that HMAC is a PRF under the sole
+%   assumption that the compression function is a PRF."
+% VERIFIED: full-text.
+% COUNTER: RFC 6151 Section 2.3 read for attacks on HMAC-MD5 -- none
+%   practical; the claim stands.
+% DATE: 2026-12-29
+@article{Bellare2015HMAC,
+  author       = {Bellare, Mihir},
+  title        = {New Proofs for {NMAC} and {HMAC}: Security without Collision Resistance},
+  journaltitle = {Journal of Cryptology},
+  volume       = {28},
+  number       = {4},
+  pages        = {844--878},
+  year         = {2015},
+  doi          = {10.1007/s00145-014-9185-x},
+}
+
+% === provenance: SignalX3DH ===
+% CLAIM: Signal's X3DH is designed to give no publishable proof of what Alice
+%   and Bob said, or that they communicated.
+% FOUND-VIA: known item, https://signal.org/docs/specifications/x3dh/x3dh.pdf,
+%   revision 1 of 2016-11-04, read 2026-12-29.
+% PICKED: the specification itself.
+% QUOTE (Section 4.4): "X3DH doesn’t give either Alice or Bob a publishable
+%   cryptographic proof of the contents of their communication or the fact
+%   that they communicated."
+% VERIFIED: full-text.
+% COUNTER: the same specification, Section 4.4 read in full -- it
+%   qualifies the property for a third party with compromised keys.
+% DATE: 2026-12-29
+@online{SignalX3DH,
+  author       = {Marlinspike, Moxie and Perrin, Trevor},
+  title        = {The {X3DH} Key Agreement Protocol},
+  version      = {Revision 1},
+  date         = {2016-11-04},
+  url          = {https://signal.org/docs/specifications/x3dh/x3dh.pdf},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: SignalDoubleRatchet ===
+% CLAIM: Signal's Double Ratchet recommends encrypting each message with AES
+%   in CBC mode and authenticating it with HMAC under a key derived from the
+%   shared chain.
+% FOUND-VIA: known item, https://signal.org/docs/specifications/doubleratchet/,
+%   revision 4 of 2025-11-04, read 2026-12-29.
+% PICKED: the specification itself.
+% QUOTE (Section 7.2): "HMAC is calculated using the authentication key and
+%   the same hash function as above"
+% VERIFIED: full-text (the web page).
+% COUNTER: no counter-search made -- the specification itself.
+% DATE: 2026-12-29
+@online{SignalDoubleRatchet,
+  author       = {Perrin, Trevor and Marlinspike, Moxie and Schmidt, Rolfe},
+  title        = {The Double Ratchet Algorithm},
+  version      = {Revision 4},
+  date         = {2025-11-04},
+  url          = {https://signal.org/docs/specifications/doubleratchet/},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: PythonSecrets ===
+% CLAIM: Python's secrets module is meant for cryptographic randomness, and
+%   random is not.
+% FOUND-VIA: known item, https://docs.python.org/3/library/secrets.html and
+%   https://docs.python.org/3/library/random.html, read 2026-12-29.
+% PICKED: the language's own documentation.
+% QUOTE (secrets): "secrets should be used in preference to the default
+%   pseudo-random number generator in the random module, which is designed
+%   for modelling and simulation, not security or cryptography."
+% VERIFIED: full-text (the web pages).
+% COUNTER: no counter-search made -- the documentation itself; the
+%   page on random warns in the same way.
+% DATE: 2026-12-29
+@online{PythonSecrets,
+  author       = {{Python Software Foundation}},
+  title        = {secrets --- Generate secure random numbers for managing secrets},
+  url          = {https://docs.python.org/3/library/secrets.html},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: PythonHash ===
+% CLAIM: Python's built-in hash is used to compare dictionary keys quickly.
+% FOUND-VIA: known item, https://docs.python.org/3/library/functions.html,
+%   read 2026-12-29.
+% PICKED: the language's own documentation.
+% QUOTE (hash): "They are used to quickly compare dictionary keys during a
+%   dictionary lookup."
+% VERIFIED: full-text (the web page).
+% COUNTER: no counter-search made -- the documentation itself.
+% DATE: 2026-12-29
+@online{PythonHash,
+  author       = {{Python Software Foundation}},
+  title        = {Built-in Functions: hash},
+  url          = {https://docs.python.org/3/library/functions.html#hash},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: PythonHMAC ===
+% CLAIM: Python's hmac.compare_digest compares in a way designed to prevent
+%   timing analysis.
+% FOUND-VIA: known item, https://docs.python.org/3/library/hmac.html, read
+%   2026-12-29.
+% PICKED: the language's own documentation.
+% QUOTE (compare_digest): "This function uses an approach designed to prevent
+%   timing analysis by avoiding content-based short circuiting behaviour"
+% VERIFIED: full-text (the web page).
+% COUNTER: no counter-search made -- the documentation itself.
+% DATE: 2026-12-29
+@online{PythonHMAC,
+  author       = {{Python Software Foundation}},
+  title        = {hmac --- Keyed-Hashing for Message Authentication},
+  url          = {https://docs.python.org/3/library/hmac.html},
+  urldate      = {2026-12-29},
+}
+
+% === provenance: Li2024SHA256 ===
+% CLAIM: The first practical collision for SHA-256 reduced to 31 of its 64
+%   steps, found in 1.2 hours with 64 threads.
+% FOUND-VIA: scholar search '("SHA-256" OR "SHA256" OR "SHA-2") AND
+%   ("collision attack" OR "collision attacks" OR "practical collision" OR
+%   "semi-free-start")' -l 0 -n tilkry-deck-hash-sha256 -p s2 -p openalex -p
+%   dblp -p wos -p scopus -p ieee -p arxiv -p iacr --in title-abstract,
+%   2026-12-29.
+% PICKED: the best practical result on step-reduced SHA-256 in the
+%   peer-reviewed literature of the search; see app:sha256.
+% QUOTE (Abstract): "which allows us to find the first practical colliding
+%   message pair for 31-step SHA-256 in only 1.2 h with 64 threads and
+%   negligible memory."
+% VERIFIED: abstract only, as corroboration: Li2026NewRecords reports the
+%   same practical collision for 31 steps; the full text is closed and was
+%   not obtained (scholar pdf fetch: no open copy, 2026-12-29).
+% COUNTER: scholar search, queries 2 and 3 of the session
+%   tilkry-deck-hash-sha256 (app:sha256) -- no practical collision for more
+%   steps in peer-reviewed work; unreviewed 2026 preprints claim more.
+% DATE: 2026-12-29
+@inproceedings{Li2024SHA256,
+  author       = {Li, Yingxin and Liu, Fukang and Wang, Gaoli and Dong, Xiaoyang and Sun, Siwei},
+  title        = {The First Practical Collision for 31-Step {SHA-256}},
+  booktitle    = {Advances in Cryptology -- {ASIACRYPT} 2024},
+  series       = {Lecture Notes in Computer Science},
+  pages        = {237--266},
+  publisher    = {Springer},
+  year         = {2024},
+  doi          = {10.1007/978-981-96-0941-3_8},
+}
+
+% === provenance: Guo2026DualSync ===
+% CLAIM: The first preimage attacks on 46- and 47-step SHA-256.
+% FOUND-VIA: scholar search '("SHA-256" OR "SHA256" OR "SHA-2") AND
+%   (preimage OR "second-preimage" OR "pre-image")' -l 0 -n
+%   tilkry-deck-hash-sha256 on the same providers, 2026-12-29.
+% PICKED: the record for preimages in the search; see app:sha256.
+% QUOTE (Abstract): "As a result, we obtain the first preimage attacks on 46-
+%   and 47-step SHA-256, extending the previous record of 45 steps by two
+%   steps."
+% VERIFIED: abstract.
+% COUNTER: scholar search, queries 1 and 3 of the session
+%   tilkry-deck-hash-sha256 (app:sha256) -- no preimage attack on more steps.
+% DATE: 2026-12-29
+@inproceedings{Guo2026DualSync,
+  author       = {Guo, Jian and Li, Haoran and Liu, Meicheng and Wang, Shichang and Zhang, Tianyu},
+  title        = {Dual-Syncopation Meet-in-the-Middle Attacks: New Results on {SHA-2} and {MD5}},
+  booktitle    = {Advances in Cryptology -- {EUROCRYPT} 2026},
+  series       = {Lecture Notes in Computer Science},
+  pages        = {121--151},
+  publisher    = {Springer},
+  year         = {2026},
+  doi          = {10.1007/978-3-032-25333-0_5},
+}
+
+% === provenance: Thompson2018Misconceptions ===
+% CLAIM: Students who had taken at least one cybersecurity course assumed that
+%   encryption also prevents manipulation, conflated hashing with encryption,
+%   and judged measures without considering what the adversary can do or wants
+%   (25 think-aloud interviews analysed at three US institutions; a list of
+%   kinds, not of how common they are).
+% FOUND-VIA: scholar search '(cybersecurity OR "cyber security" OR "computer
+%   security" OR "information security" OR "network security") AND
+%   (misconception OR misconceptions OR "concept inventory" OR "concept
+%   inventories" OR "threshold concept" OR "threshold concepts" OR "conceptual
+%   understanding") AND (student OR students OR learner OR learners OR
+%   education)' -l 0 -n tilkry-ca-students --group support, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full
+%   text: accepted manuscript at NSF PAR (record 10110287), found with a web
+%   search for the title.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026, for
+%   the same claim.
+% PICKED: The only interview study found that maps misconceptions of students
+%   after a cybersecurity course; the concept inventories build on it.
+% QUOTE (Findings, Theme 1): "Many students overgeneralize and form
+%   misconceptions by assuming that encryption achieves additional properties
+%   beyond confidentiality: preventing manipulation, protecting against theft,
+%   and ensuring availability."
+% QUOTE (Findings, Theme 2): "students conflated many different concepts such
+%   as integrity and availability, hashing and encryption, authorization and
+%   authentication, authentication and passwords, risk and threat, and
+%   certificate authority and certificate of authenticity."
+% QUOTE (Findings, Theme 4): "students do not adequately consider the range of
+%   possible motives or capabilities of their adversaries before proposing and
+%   justifying security measures."
+% VERIFIED: full-text (accepted manuscript); applies because the population is
+%   students in cybersecurity courses and the themes are reported as findings.
+% COUNTER: scholar search '(cryptography OR cryptology OR encryption) AND
+%   (student OR students) AND (assessment OR exam OR examination OR "learning
+%   outcomes" OR "learning gains" OR "pre-test" OR "post-test" OR
+%   performance)' -l 0 -n tilkry-ca-students --group counter, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. --
+%   among the screened records it returned teaching tools and course reports
+%   with gains, none that tested and rejected this difficulty.
+%   YoungKrishnamurthi2021Adversarial and Jensen2025Mindset qualify the
+%   adversary theme and are cited beside it.
+% FOUND-VIA (here, 2): copied, with its provenance, from the deck of the
+%   lecture Introduction to applied cryptography
+%   (modules/week-1/lecture-intro/ltnotes.bib, branch intro-deck), 2026-12-29.
+% DATE: 2026-12-23
+@article{Thompson2018Misconceptions,
+  author       = {Thompson, Julia D. and Herman, Geoffrey L. and Scheponik, Travis and Oliva, Linda and Sherman, Alan and Golaszewski, Ennis and Phatak, Dhananjay and Patsourakos, Kostantinos},
+  title        = {Student Misconceptions about Cybersecurity Concepts: Analysis of Think-Aloud Interviews},
+  journal      = {Journal of Cybersecurity Education, Research and Practice},
+  volume       = {2018},
+  number       = {1},
+  year         = {2018},
+  doi          = {10.62915/2472-2707.1030},
+}
+
+% === provenance: rfc4949 ===
+% CLAIM: The meanings of packet, encryption, cipher text, decrypt, key,
+%   confidentiality, integrity, availability, freshness, traffic analysis,
+%   link encryption and end-to-end encryption.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc4949.txt
+% PICKED: the glossary written for the internet standards; an informational
+%   document, so it records usage and doesn't decide it.
+% QUOTE (packet): "A block of data that is carried from a source to a
+%   destination through a communication channel or, more generally, across a
+%   network."
+% QUOTE (decrypt): "Cryptographically restore cipher text to the plaintext
+%   form it had before encryption."
+% QUOTE (cipher): "A cryptographic algorithm for encryption and decryption."
+% QUOTE (in the clear): "Not encrypted."
+% QUOTE (data confidentiality): "The property that data is not disclosed to
+%   system entities unless they have been authorized to know the data."
+% QUOTE (data integrity): "The property that data has not been changed,
+%   destroyed, or lost in an unauthorized or accidental manner."
+% QUOTE (fresh): "Recently generated; not replayed from some earlier
+%   interaction of the protocol."
+% QUOTE (traffic analysis): "Gaining knowledge of information by inference
+%   from observable characteristics of a data flow, even if the information is
+%   not directly available (e.g., when the data is encrypted)."
+% QUOTE (link encryption): "Stepwise (link-by-link) protection of data that
+%   flows between two points in a network"
+% QUOTE (end-to-end encryption): "encrypting data when it leaves its source,
+%   keeping it encrypted while it passes through any intermediate computers
+%   (such as routers), and decrypting it only when it arrives at the intended
+%   final destination."
+% VERIFIED: full-text, the passages quoted, read at rfc-editor.org on 29
+%   December 2026; applies because the document states it.
+% COUNTER: none found, searched: https://www.rfc-editor.org/rfc/rfc4949.json
+%   for documents that replace or update it -- obsoleted by none; updated by none (updates listed, not read).
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Introduction to applied cryptography
+%   (modules/week-1/lecture-intro/ltnotes.bib, branch intro-deck), 2026-12-29.
+% QUOTE (data integrity, passage 2): "The property that data has not been changed,
+%   destroyed, or lost in an unauthorized or accidental manner."
+% QUOTE (public-key certificate): "a digitally signed data structure that
+%   attests to the ownership of a public key."
+% DATE: 2026-12-29
+@techreport{rfc4949,
+  author      = {Shirey, R.},
+  title       = {{Internet} Security Glossary, Version 2},
+  type        = {RFC},
+  number      = {4949},
+  institution = {RFC Editor},
+  year        = {2007},
+  doi         = {10.17487/RFC4949},
+  url         = {https://www.rfc-editor.org/rfc/rfc4949.txt}
+}
+
+% === provenance: Marton2015 ===
+% FOUND-VIA (here): copied from the deck introllm/security/
+%   ltnotes.bib, 2026-12-24, with its provenance; cited for pp. 45-47.
+% CLAIM: Contrast must be experienced simultaneously (instances
+%   juxtaposed), not reconstructed from memory, for the varying aspect to
+%   be discerned.
+% FOUND-VIA: inherited from modules/files/slides/ltnotes.bib (branch
+%   notes-on-files) where it backs the same variation-pattern notes.
+% FOUND-VIA (an earlier deck): backed in Algoritmiskt tänkande
+%   (modules/computational-thinking/slides/ltnotes.bib); entry and
+%   provenance copied verbatim from that deck.  The entry originally
+%   came from this deck's own bib, without provenance; the provenance
+%   block was written for the model deck and is now carried back here.
+% FOUND-VIA (here, 2026-11-27): backed in the intropy deck on files
+%   (modules/files/slides/ltnotes.bib); entry and provenance copied
+%   verbatim.  Used in design.tex for the same claims and pages,
+%   not re-read for this deck.
+% FOUND-VIA (here, 2026-12-29): copied, with its provenance, from the background chapter
+%   on quantum computers (modules/week-5/background-quantum/ltnotes.bib) on 29
+%   December 2026; cited for pp. 45-47, not read again.
+% PICKED: the primary book-length statement of variation theory's
+%   necessary conditions, used course-wide in ltnotes.
+% QUOTE (pp. 45--47): "if you cannot see the greenness of any of three
+%   green, though otherwise different, things, you cannot see what they
+%   have in common, either" (p. 46); of two teachers juxtaposing objects,
+%   "[o]ne is betting on induction, the other on contrast. The latter
+%   wins" (p. 47); discernment comes from "the simultaneous experience of
+%   things that differ in color but are the same otherwise" (p. 46).
+% VERIFIED: full-text, on 2026-09-04 for an earlier deck and not again
+%   for this lecture, which cites the same pages for the same claims:
+%   re-read in a digital copy of the book;
+%   the three pp. 45--47 quotes stand on printed pp. 46 ("if you cannot
+%   see the greenness ..."; "the simultaneous experience of things that
+%   differ in color but are the same otherwise") and 47 ("[o]ne is betting
+%   on induction, the other on contrast. The latter wins"), read off the
+%   running heads.  The same page (46) adds that which arrangement counts
+%   as contrast depends on the object of learning -- "we have to see this
+%   question from the point of view of what is to be learned".  Where a
+%   deck cites p. 13, that sentence is confirmed too ("the more clearly
+%   the teacher tells the students what is to be done, the less chance
+%   the students get to make the necessary distinctions"), framed by
+%   Brousseau's didactic contract and stated for teacher and students
+%   alike.
+% COUNTER: scholar search '"variation theory" learning contrast
+%   generalisation critique' and '"variation theory" learning criticism
+%   limitations' -n variation-theory-counter -l 0 -p openalex -p wos
+%   -p scopus -p s2 (2026-11-27, through the KTH tunnel) -- 408 unique
+%   records, NOT screened: design.tex attributes its method of analysis
+%   to this book and does not claim that the method is better than
+%   another, so no claim in the notes rests on the outcome.  One s2 cell
+%   failed (rate limited); the log is
+%   literature-search/variation-theory-counter.log.
+% FOUND-VIA (here, 2): copied, with its provenance, from the deck of the
+%   lecture Introduction to applied cryptography
+%   (modules/week-1/lecture-intro/ltnotes.bib, branch intro-deck), 2026-12-29.
+% DATE: 2026-07-20
+% HISTORY (model deck): pp. 45--47 quotes as recorded in the variation-theory skill
+%   (verified there against the book); Routledge lists the print year as
+%   2014, the 2015 year is kept for key-consistency with the files deck's
+%   ltnotes.bib.
+% HISTORY (files deck): not re-read; this deck cites the source for the same
+%   claim (contrast before generalisation, experienced simultaneously)
+%   at the same pages, and adds no new use of it.  The ltnotes that
+%   earlier cited MartonPang2006 for the simultaneity of a contrast now
+%   cite this entry, since that article could not be obtained in full
+%   text (see MartonPang2006).
+@book{Marton2015,
+  author    = {Marton, Ference},
+  title     = {Necessary Conditions of Learning},
+  publisher = {Routledge},
+  address   = {London},
+  year      = {2015},
+  isbn      = {978-0-415-739139}
+}
+
+% === provenance: Grover1996 ===
+% CLAIM: A quantum computer finds a marked item among N with on the order of
+%   the square root of N steps.
+% FOUND-VIA: known item, the original paper; Crossref 10.1145/237814.237866;
+%   read as arXiv quant-ph/9605043 (scholar pdf fetch --text)
+% PICKED: the primary source of the algorithm.
+% QUOTE (Summary): "The algorithm is within a small constant factor of the fastest
+%   possible quantum mechanical algorithm."
+% QUOTE (Summary, first sentences): "By properly adjusting the phases of various operations,
+%   successful computations reinforce each other while others interfere
+%   randomly."
+% VERIFIED: full-text; arXiv version of the STOC paper read.
+% COUNTER: none found, searched: (Grover OR "quadratic speedup" OR "quadratic
+%   speedups" OR "quadratic speed-up") AND ("fault-tolerant" OR "error correction"
+%   OR ...) AND (practical OR ...) (session tilkry-pq-grover) -- the works found
+%   question the practical gain, not the algorithm.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{Grover1996,
+  author    = {Grover, Lov K.},
+  title     = {A fast quantum mechanical algorithm for database search},
+  booktitle = {Proceedings of the Twenty-Eighth Annual ACM Symposium on
+               Theory of Computing (STOC '96)},
+  pages     = {212--219},
+  year      = {1996},
+  publisher = {ACM},
+  doi       = {10.1145/237814.237866},
+  eprint    = {quant-ph/9605043},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Zalka1999 ===
+% CLAIM: Grover's algorithm is exactly optimal, and it cannot be parallelised
+%   better than by dividing the search space between independent machines.
+% FOUND-VIA: known item, named in NIST's FAQ (NISTPQCFAQ) for the limit on
+%   parallel search; Crossref 10.1103/PhysRevA.60.2746; read as arXiv
+%   quant-ph/9711070
+% PICKED: the primary proof; the later cost estimates all build on it.
+% QUOTE (Abstract): "I also show that unfortunately quantum searching cannot be
+%   parallelized better than by assigning different parts of the search space to
+%   independent quantum computers."
+% QUOTE (Sec. 1): "for any number of oracle lookups Grover's algorithm is exactly
+%   (and not only asymptotically) optimal."
+% VERIFIED: full-text; arXiv version read, not the journal's.
+% COUNTER: scholar search '(Grover OR "quantum search" OR "quantum searching") AND
+%   (parallel OR ... OR MAXDEPTH) AND (key OR cipher OR ...)' (session
+%   tilkry-pq-grover) -- with many targets, parallel search does better
+%   (BanegasBernstein2018); for one target nothing found.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@article{Zalka1999,
+  author  = {Zalka, Christof},
+  title   = {Grover's quantum searching algorithm is optimal},
+  journal = {Physical Review A},
+  volume  = {60},
+  number  = {4},
+  pages   = {2746--2751},
+  year    = {1999},
+  doi     = {10.1103/PhysRevA.60.2746},
+  eprint  = {quant-ph/9711070},
+  eprinttype = {arxiv},
+}
+
+% === provenance: AmyEtAl2017 ===
+% CLAIM: A quantum preimage attack on SHA-256 costs about 2^166 logical-qubit-cycles
+%   when error correction is counted, though it makes about 2^128 queries.
+% FOUND-VIA: scholar search 'quantum AND ("SHA-2" OR "SHA-256" OR "SHA-3" OR SHA2 OR
+%   SHA256 OR SHA3) AND (attack OR attacks OR cost OR costs OR resources OR resource
+%   OR security)' -p openalex --in title-abstract -l 0 (session tilkry-pq-hash);
+%   read as arXiv 1603.09383
+% PICKED: counts error correction, and SHA-256 itself.
+% QUOTE (Abstract): "our results suggest that executing these attacks may be as much as
+%   275 billion times more expensive than one would expect from the simple query
+%   analysis."
+% VERIFIED: full-text; the exponents 153.8, 12.6 and 166.4 read in the PDF.
+% COUNTER: scholar search as in FOUND-VIA, which is the counter-query C2 -- newer
+%   circuits are cheaper (Quantum Implementation and Analysis of SHA-2 and SHA-3,
+%   10.1109/tetc.2025.3546648, abstract read); none found that comes near 2^128 in
+%   total cost.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{AmyEtAl2017,
+  author    = {Amy, Matthew and Di Matteo, Olivia and Gheorghiu, Vlad and Mosca,
+               Michele and Parent, Alex and Schanck, John},
+  title     = {Estimating the Cost of Generic Quantum Pre-image Attacks on {SHA-2} and
+               {SHA-3}},
+  booktitle = {Selected Areas in Cryptography -- SAC 2016},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {317--337},
+  year      = {2017},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-69453-5_18},
+  eprint    = {1603.09383},
+  eprinttype = {arxiv},
+}
+
+% === provenance: BHT1998 ===
+% CLAIM: A quantum algorithm finds a collision in a hash function with on the order
+%   of the cube root of the number of outputs in evaluations, 2^(n/3) for n bits.
+% FOUND-VIA: known item, the original paper of the algorithm; Crossref
+%   10.1007/BFb0054319; read as arXiv quant-ph/9705002
+% PICKED: the primary source.
+% QUOTE (Abstract): "Assuming the function is given by a black box, this is more
+%   efficient than the best possible classical algorithm, even allowing
+%   probabilism."
+% VERIFIED: full-text; the arXiv version "Quantum Algorithm for the Collision Problem"
+%   read, an earlier form of the LATIN'98 paper. The bound is O((N/r)^(1/3)).
+% COUNTER: see Bernstein2009
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{BHT1998,
+  author    = {Brassard, Gilles and Høyer, Peter and Tapp, Alain},
+  title     = {Quantum cryptanalysis of hash and claw-free functions},
+  booktitle = {LATIN'98: Theoretical Informatics},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {163--169},
+  year      = {1998},
+  publisher = {Springer},
+  doi       = {10.1007/BFb0054319},
+  eprint    = {quant-ph/9705002},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Bernstein2009 ===
+% CLAIM: Counted in hardware times time, the BHT algorithm is worse than the
+%   classical parallel collision search.
+% FOUND-VIA: scholar search 'quantum AND (collision OR collisions OR "claw finding"
+%   OR "element distinctness") AND (memory OR qRAM OR QRAM OR hardware OR
+%   "time-space" OR parallel) AND (search OR finding OR algorithm)' -p openalex
+%   --in title-abstract -l 0 (session tilkry-pq-hash)
+% PICKED: the standard criticism of the 2^(n/3) figure.
+% QUOTE (Abstract): "it has fundamentally worse price-performance ratio than the
+%   classical van Oorschot–Wiener hash-collision circuits, even under optimistic
+%   assumptions regarding the speed of quantum computers."
+% QUOTE (Sec. 1): "Quantum computers win for sufficiently large factorizations, and for
+%   sufficiently large preimage searches, but they do not win for collision
+%   searches."
+% VERIFIED: full-text; the author's copy of 23 August 2009 read. A workshop paper.
+% COUNTER: scholar search as in FOUND-VIA, which is the counter-query C1 --
+%   ChaillouxNayaSchrottenloher2017 gives a small speed-up in time with few qubits;
+%   DingEtAl2026 proves that a fast one needs exponential memory; both cited.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{Bernstein2009,
+  author    = {Bernstein, Daniel J.},
+  title     = {Cost analysis of hash collisions: Will quantum computers make
+               {SHARCS} obsolete?},
+  booktitle = {SHARCS'09: Special-purpose Hardware for Attacking Cryptographic
+               Systems},
+  year      = {2009},
+  url       = {https://cr.yp.to/hash/collisioncost-20090823.pdf},
+  urldate   = {2026-12-23},
+}
+
+% === provenance: NCSCUKNextSteps ===
+% CLAIM: The UK's NCSC says that symmetric algorithms with at least 128-bit keys
+%   can continue to be used.
+% FOUND-VIA: known item, white paper of the UK's National Cyber Security Centre;
+%   retrieved from ncsc.gov.uk, 2026-12-23
+% PICKED: official guidance of a national agency.
+% QUOTE (web page): "existing symmetric algorithms with at least 128-bit keys (such
+%   as AES) can continue to be used."
+% QUOTE (web page, next sentence): "The security of hash functions such as SHA-256 is
+%   also not significantly affected, and secure hash functions can also continue to be
+%   used."
+% VERIFIED: full-text; version 2.0 of 14 August 2024.
+% COUNTER: in the deck of the lecture Quantum computers, see its entry
+%   NISTPQCFAQ -- the claim stands there.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@online{NCSCUKNextSteps,
+  author  = {{National Cyber Security Centre}},
+  title   = {Next steps in preparing for post-quantum cryptography},
+  version = {2.0},
+  date    = {2024-08-14},
+  url     = {https://www.ncsc.gov.uk/paper/next-steps-in-preparing-for-post-quantum-cryptography},
+  urldate = {2026-12-23},
+}
+
+% === provenance: SongYun2017 ===
+% CLAIM: HMAC and NMAC are proved secure also against an adversary who asks in
+%   superposition, unlike CBC-MAC.
+% FOUND-VIA: scholar search 'quantum AND (HMAC OR NMAC OR "message authentication code"
+%   OR "message authentication codes")' -p openalex --in title-abstract -l 0 (session
+%   tilkry-pq-hash)
+% PICKED: the first proof for HMAC, with the contrast to CBC-MAC stated.
+% QUOTE (Abstract): "In contrast, many blockcipherbased PRFs including CBC-MAC were
+%   recently broken by quantum superposition attacks."
+% VERIFIED: abstract only. The proof is for a fixed input length and assumes that the
+%   compression function is a quantum-secure pseudorandom function.
+% COUNTER: scholar search as in FOUND-VIA -- no attack on HMAC better than the 2^(n/3)
+%   queries of HosoyamadaIwata2021 found.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{SongYun2017,
+  author    = {Song, Fang and Yun, Aaram},
+  title     = {Quantum Security of {NMAC} and Related Constructions: {PRF} Domain
+               Extension Against Quantum Attacks},
+  booktitle = {Advances in Cryptology -- CRYPTO 2017},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {283--309},
+  year      = {2017},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-63715-0_10},
+}
+
+% === provenance: HosoyamadaIwata2021 ===
+% CLAIM: Distinguishing HMAC with n-bit output from a random function takes on the
+%   order of 2^(n/3) superposition queries, and that is tight in the quantum random
+%   oracle model.
+% FOUND-VIA: scholar search, query S2 of the session tilkry-pq-hash (see SongYun2017)
+% PICKED: the tight bound, closing the gap left by SongYun2017.
+% QUOTE (Abstract): "This paper settles the problem of closing the gap."
+% VERIFIED: abstract only; the bound Theta(2^(n/3)) is in the abstract.
+% COUNTER: see SongYun2017
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@inproceedings{HosoyamadaIwata2021,
+  author    = {Hosoyamada, Akinori and Iwata, Tetsu},
+  title     = {On Tight Quantum Security of {HMAC} and {NMAC} in the Quantum Random
+               Oracle Model},
+  booktitle = {Advances in Cryptology -- CRYPTO 2021},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {585--615},
+  year      = {2021},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-84242-0_21},
+}
+
+% === provenance: Mendel2013LocalCollisions ===
+% CLAIM: A practical collision for 28 steps of SHA-256, a collision for 31
+%   steps at about 2^65.5, and a semi-free-start collision for 38 steps.
+% FOUND-VIA: scholar search '("SHA-256" OR "SHA256" OR "SHA-2") AND
+%   ("collision attack" OR "collision attacks" OR "practical collision" OR
+%   "semi-free-start")' -l 0 -n tilkry-deck-hash-sha256 -p s2 -p openalex -p
+%   dblp -p wos -p scopus -p ieee -p arxiv -p iacr --in title-abstract,
+%   2026-12-29; also known beforehand, used as a test of the queries.
+% PICKED: the long-standing record that the later papers start from.
+% QUOTE (Abstract): "We present a collision attack on 28 steps of the hash
+%   function with practical complexity."
+% QUOTE (Abstract, passage 2): "To test the limits of our techniques we present a
+%   semi-free-start collision for 38 steps."
+% VERIFIED: abstract.
+% COUNTER: scholar search, queries 2 and 3 of the session
+%   tilkry-deck-hash-sha256 -- later attacks reach further, none the full
+%   function.
+% DATE: 2026-12-29
+@inproceedings{Mendel2013LocalCollisions,
+  author       = {Mendel, Florian and Nad, Tomislav and Schläffer, Martin},
+  title        = {Improving Local Collisions: New Attacks on Reduced {SHA-256}},
+  booktitle    = {Advances in Cryptology -- {EUROCRYPT} 2013},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {7881},
+  pages        = {262--278},
+  publisher    = {Springer},
+  year         = {2013},
+  doi          = {10.1007/978-3-642-38348-9_16},
+}
+
+% === provenance: Li2026NewRecords ===
+% CLAIM: A semi-free-start collision attack on 39-step SHA-256.
+% FOUND-VIA: scholar search, query 1 of the session tilkry-deck-hash-sha256
+%   (see Mendel2013LocalCollisions), 2026-12-29.
+% PICKED: the journal version, peer reviewed, with the most steps for a
+%   semi-free-start collision in the search.
+% QUOTE (Abstract): "As a result, we successfully mount the first practical
+%   collision attack on 31-step SHA-256 and semi-free-start (SFS) collision
+%   attack on 39-step SHA-256, respectively."
+% VERIFIED: abstract.
+% COUNTER: scholar search, queries 2 and 3 of the session
+%   tilkry-deck-hash-sha256 -- unreviewed 2026 preprints claim more steps
+%   for semi-free-start collisions; left out.
+% DATE: 2026-12-29
+@article{Li2026NewRecords,
+  author       = {Li, Yingxin and Liu, Fukang and Wang, Gaoli and Qian, Haifeng and Dong, Xiaoyang and Sun, Siwei and Shi, Danping},
+  title        = {New Records in Collision Attacks on {SHA-2}},
+  journaltitle = {Journal of Cryptology},
+  volume       = {39},
+  number       = {4},
+  eid          = {27},
+  year         = {2026},
+  doi          = {10.1007/s00145-026-09582-9},
+}
+
+% === provenance: ZhouEtAl2025 ===
+% CLAIM: A quantum collision attack of 2025 reaches 39 of SHA-256's 64 steps.
+% FOUND-VIA: scholar search, query C2 of the session tilkry-pq-hash (see AmyEtAl2017)
+% PICKED: the attack that reaches the most steps of SHA-256 among those found.
+% QUOTE (Abstract): "Using a quantum approach, our method targets 39-round SHA-256"
+% VERIFIED: abstract only; the publisher answers with a bot check. It needs a quantum
+%   computer of at least a certain size, and builds on a classical semi-free-start collision.
+% COUNTER: scholar search, query C2 of the session tilkry-pq-hash -- no attack on the
+%   full 64 steps found.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the
+%   lecture Quantum computers and post-quantum cryptography
+%   (modules/week-5/lecture-quantum/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-23
+@article{ZhouEtAl2025,
+  author  = {Zhou, Bao-Min and Sun, Hong-Wei and Zhang, Xue and Zhang, Ke-Jia and Zhang,
+             Long},
+  title   = {Quantum collision attacks on reduced {SHA-256}},
+  journal = {Quantum Information Processing},
+  volume  = {25},
+  number  = {1},
+  eid     = {2},
+  year    = {2025},
+  doi     = {10.1007/s11128-025-05024-w},
+}
+
+% === provenance: IPFSCid ===
+% CLAIM: A CID holds a hash, SHA-256 by default, and a format; for files cut into
+%   blocks it isn't the hash of the file.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/content-addressing/ (source on GitHub)
+% PICKED: the project's own documentation.
+% QUOTE (What is a CID?): "IPFS uses the `sha-256` hashing algorithm by default"
+% QUOTE (CIDs are not file hashes): "SHA file hashes won't match CIDs"
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: same page, "When CID hash equals file hash" -- equal for a small file
+%   stored raw in one block; hence "normally" in the case file.
+% DATE: 2026-12-29
+@online{IPFSCid,
+  author  = {{IPFS}},
+  title   = {Content Identifiers ({CIDs})},
+  url     = {https://docs.ipfs.tech/concepts/content-addressing/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPFSPrivacy ===
+% CLAIM: IPFS doesn't encrypt content; who has the CID can read; who offers and
+%   asks for which CID is public.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/privacy-and-encryption/ (read in its
+%   source, github.com/ipfs/ipfs-docs)
+% PICKED: the project's own documentation.
+% QUOTE (Encryption): "anyone can download and view that data if they have the CID"
+% QUOTE (Encryption, last paragraph): "IPFS uses transport-encryption but not content encryption."
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: scholar search "IPFS privacy content identifiers monitoring requests"
+%   -n tilkry-folder-ipfs -- agrees; Wu2024 found secret files stored in the open.
+% DATE: 2026-12-29
+@online{IPFSPrivacy,
+  author  = {{IPFS}},
+  title   = {Privacy and encryption},
+  url     = {https://docs.ipfs.tech/concepts/privacy-and-encryption/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPFSPersistence ===
+% CLAIM: Nodes delete data that they don't need unless it is pinned; IPFS doesn't
+%   promise that content stays available.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/persistence/ (source on GitHub)
+% PICKED: the project's own documentation.
+% QUOTE (Long-term storage): "it doesn't guarantee that any content is persistently available"
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: scholar search "IPFS content availability deletion persistence" -n
+%   tilkry-folder-ipfs -- see Cholez2024 for making content unavailable.
+% DATE: 2026-12-29
+@online{IPFSPersistence,
+  author  = {{IPFS}},
+  title   = {Persistence, permanence, and pinning},
+  url     = {https://docs.ipfs.tech/concepts/persistence/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: SiRiUS2003 ===
+% CLAIM: A rollback attack misleads users into using old data; a hash tree over
+%   the owner's files, signed and renewed by the owner, is a defence.
+% FOUND-VIA: known item, cited by Cryptree2006; https://www.ndss-symposium.org/wp-content/uploads/2017/09/SiRiUS-Securing-Remote-Untrusted-Storage-Eu-Jin-Goh.pdf
+% PICKED: defines the attack for exactly this setting.
+% QUOTE (section 3.3): "A rollback attack involves misleading users into accessing stale data."
+% QUOTE (section 3.3, second paragraph): "SiRiUS uses a hash tree [21] to guarantee freshness."
+% VERIFIED: full-text; sections 3.3, 5.3 and 6.4 read. Its own limit: file data
+%   with several writers can still be rolled back in the basic system.
+% COUNTER: scholar search "fork consistency untrusted storage rollback" -n
+%   tilkry-folder-fork -- SUNDR2004 states what stays undetectable.
+% DATE: 2026-12-29
+@inproceedings{SiRiUS2003,
+  author    = {Goh, Eu-Jin and Shacham, Hovav and Modadugu, Nagendra and Boneh, Dan},
+  title     = {{SiRiUS}: Securing Remote Untrusted Storage},
+  booktitle = {Network and Distributed System Security Symposium (NDSS)},
+  year      = {2003},
+  url       = {https://www.ndss-symposium.org/wp-content/uploads/2017/09/SiRiUS-Securing-Remote-Untrusted-Storage-Eu-Jin-Goh.pdf},
+}
+
+% === provenance: KatzLindell2015 ===
+% CLAIM: Encrypting a file for oneself is communication of one party with itself
+%   over time, with the disk as the channel.
+% FOUND-VIA: known item, a standard textbook; read in the teacher's own copy of
+%   the second edition.
+% PICKED: a widely used textbook that says it in plain words.
+% QUOTE (Section 1.2, p. 5): "the same party communicating with itself over time."
+% QUOTE (Section 1.2, p. 6): "The hard drive here serves as the communication channel on which an attacker might eavesdrop"
+% QUOTE (Section 1.2, p. 6, on the key): "still needs a secure and reliable way to remember/store the key for use at a later point in time."
+% VERIFIED: full-text of Section 1.2, on 2026-12-29.  It doesn't call this a
+%   protocol, and the lecture says that this is our wider use of the word.
+% COUNTER: read HAC, Definition 1.55, and rfc4949, protocol, for the usual
+%   definitions -- both ask for two or more entities, and the lecture quotes
+%   them.
+% FOUND-VIA (here): copied, with its provenance, from the deck of the lecture
+%   Ciphers (modules/week-1/lecture-ciphers/ltnotes.bib), 2026-12-29.
+% DATE: 2026-12-29
+@book{KatzLindell2015,
+  author    = {Katz, Jonathan and Lindell, Yehuda},
+  title     = {Introduction to Modern Cryptography},
+  edition   = {2},
+  publisher = {Chapman and Hall/CRC},
+  year      = {2014},
+  doi       = {10.1201/b17668}
+}
+
+% === provenance: Schneier2010AtRest ===
+% CLAIM: A stored message is communication with oneself through time, but its key
+%   has to exist as long as the data does, while the key for a call doesn't.
+% FOUND-VIA: known item, named in the course's own notes on the word protocol:
+%   https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html
+% FOUND-VIA (here): the entry as in the deck of the lecture Ciphers; the text
+%   opened again for this lecture on 29 December 2026.
+% PICKED: has both the likeness and the objection, by the same author.
+% QUOTE (third paragraph, quoting the author's book Applied Cryptography): "a stored message is a way for someone to communicate with himself through time."
+% QUOTE (fifth paragraph): "Any encryption keys must exist as long as the encrypted data exists. And storing those keys becomes as important as storing the unencrypted data was."
+% QUOTE (fifth paragraph, last sentence): "it just makes them much smaller."
+% QUOTE (fourth paragraph): "Encryption keys can be ephemeral"
+% VERIFIED: full-text of the essay, on 2026-12-29.  The book was not opened: its
+%   sentence is quoted here from the essay, by the same author.  Written in
+%   2006, and posted on the blog on 30 June 2010.
+% COUNTER: read KatzLindell2015, Section 1.2 -- it has the likeness, and also
+%   says that the key must be remembered or stored; no contradiction.
+% DATE: 2026-12-29
+@online{Schneier2010AtRest,
+  author  = {Schneier, Bruce},
+  title   = {Data at Rest vs. Data in Motion},
+  date    = {2010-06-30},
+  url     = {https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html},
+  urldate = {2026-12-29}
+}

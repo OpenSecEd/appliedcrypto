@@ -1,0 +1,281 @@
+% What a machine has checked of the lecture's proofs.  Woven into the
+% appendix of both editions of the notes; the programs are tangled to
+% examples/ and run by "make check-proofs".
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+Some of the statements hold for every hash function, also for tiny ones.
+There a program can go through all the cases, all hash functions and all
+adversaries, and that is a good way to notice a bound that is wrong by a
+little.
+It is no proof for larger sets.
+
+[[assert]] stops the program with an error if what follows it is false.
+[[make check-proofs]] in the lecture's directory runs the three programs,
+and fails if one of them stops in that way.
+We ran them with Python 3.14.4; they need nothing but the standard library.
+
+
+\section{How the properties relate (\cref{thm:keep,thm:compress})}
+\label{sec:check-relate}
+
+The messages are the numbers $0, 1, \dots$, and so are the digests.
+A hash function is then a tuple: the digest of message \(m\) is \(H[m]\).
+An adversary that draws no random numbers is a tuple too.
+In the one-way game it has one answer for each digest, and in the
+second-preimage game one for each message.
+The advantage is the number of messages for which the answer wins, divided
+by the number of messages:
+
+<<[[relate.py]]>>=
+from fractions import Fraction
+from itertools import product
+
+
+def one_way(H, A):
+    won = sum(H[A[H[m]]] == H[m] for m in range(len(H)))
+    return Fraction(won, len(H))
+
+
+def second_preimage(H, A):
+    won = sum(A[m] != m and H[A[m]] == H[m] for m in range(len(H)))
+    return Fraction(won, len(H))
+
+
+def functions(inputs, outputs):
+    return product(range(outputs), repeat=inputs)
+@
+
+\Cref{thm:compress} builds \(B\) from \(A\): compute the digest, and pass on
+the answer.
+We count the cases where the two sides of the bound are equal as well:
+
+<<[[relate.py]]>>=
+cases = equal = 0
+for M, T in ((3, 2), (4, 2), (3, 3), (4, 3), (5, 3)):
+    for H in functions(M, T):
+        for A in functions(T, M):
+            B = tuple(A[H[m]] for m in range(M))
+            bound = second_preimage(H, B) + Fraction(T, M)
+            assert one_way(H, A) <= bound
+            cases += 1
+            equal += one_way(H, A) == bound
+print("when one-wayness follows:", cases, "cases")
+print("with equality:", equal)
+@
+
+For \cref{thm:keep}, let message 0 be \enquote{stop} and message 1 be
+\enquote{walk}.
+A message for \(G\) is a message for \(H\) and a bit, and we write
+\(2m + b\) for the message \(m\) followed by the bit \(b\).
+To take away the last bit is then to divide by two and drop the remainder.
+
+<<[[relate.py]]>>=
+STOP, WALK = 0, 1
+M, T = 4, 2
+cases = 0
+for H in functions(M, T):
+    G = tuple(H[m // 2] for m in range(2 * M))
+    F = tuple(H[STOP] if m == WALK else H[m] for m in range(M))
+    for A in functions(T, 2 * M):
+        assert one_way(G, A) == one_way(H, tuple(a // 2 for a in A))
+        cases += 1
+    for A in functions(T, M):
+        B = tuple(STOP if a == WALK else a for a in A)
+        assert one_way(F, A) <= one_way(H, B) + Fraction(1, M)
+        cases += 1
+    for A in functions(M, M):
+        B = tuple(STOP if a == WALK else a for a in A)
+        bound = second_preimage(H, B) + Fraction(2, M)
+        assert second_preimage(F, A) <= bound
+        cases += 1
+print("what the altered functions keep:", cases, "cases")
+@
+
+\begin{example}[All small functions]
+  No case breaks a bound:
+  \runpython[showcommand, chdir, timeout=300]{examples/relate.py}
+\end{example}
+
+\paragraph{What was checked.}
+The bound of \cref{thm:compress}, for all hash functions and all adversaries
+of the five sizes in the program, the largest with five messages and three
+digests.
+The three parts of \cref{thm:keep}, for all hash functions from four
+messages to two digests and all adversaries.
+In some cases the two sides of the first bound are equal, so the term
+\(|T|/|M|\) can't be made smaller for all functions.
+
+\paragraph{What was not checked.}
+Larger sets, and adversaries that draw random numbers.
+For them the average argument in the proof is needed.
+Nor does the program say anything about how much work \(B\) does.
+
+
+\section{The birthday bound (\cref{thm:birthday})}
+\label{sec:check-birthday}
+
+Let there be \(N\) digests.
+The program first computes the exact probabilities in two ways for small
+numbers.
+It goes through all ways to give \(q\) messages digests and counts, and it
+multiplies probabilities as in the proof.
+For one target, the target's digest may be fixed as 0.
+
+<<[[birthday.py]]>>=
+from decimal import Decimal, getcontext
+from fractions import Fraction
+from itertools import product
+
+getcontext().prec = 60
+
+
+def all_different(q, N):
+    p = Fraction(1)
+    for i in range(q):
+        p *= max(0, 1 - Fraction(i, N))
+    return p
+
+
+for N, q in product(range(1, 6), range(1, 7)):
+    ways = list(product(range(N), repeat=q))
+    different = sum(len(set(way)) == q for way in ways)
+    assert Fraction(different, len(ways)) == all_different(q, N)
+    hit = sum(0 in way for way in ways)
+    assert Fraction(hit, len(ways)) <= Fraction(q, N)
+print("the counts agree")
+@
+
+Then it compares the exact probability of a pair with the two bounds, for
+digests of one to ten bits and all \(q\) up to twice the number of digests.
+The upper bound is compared as a fraction, without rounding.
+The lower bound has an exponential function in it, so it is computed with 60
+digits.
+
+<<[[birthday.py]]>>=
+cases = 0
+for n in range(1, 11):
+    N = 2**n
+    different = Fraction(1)
+    for q in range(1, 2 * N + 1):
+        pairs = Fraction(q * (q - 1), 2 * N)
+        assert 1 - different <= pairs
+        exact = Decimal(different.numerator) / different.denominator
+        power = Decimal(pairs.numerator) / pairs.denominator
+        assert exact <= (-power).exp()
+        cases += 1
+        different *= max(0, 1 - Fraction(q, N))
+print("the bounds hold in", cases, "cases")
+@
+
+\begin{example}[Both bounds]
+  The program finds no exception:
+  \runpython[showcommand, chdir, timeout=300]{examples/birthday.py}
+\end{example}
+
+\paragraph{What was checked.}
+The bound for one target, for up to five digests and six messages.
+Both bounds for a pair, for digests of one to ten bits.
+
+\paragraph{What was not checked.}
+Longer digests; there one has to rely on the proof.
+The program also takes for granted what the theorem assumes, that each
+message gets a random digest, independently of the others.
+
+
+\section{A collision in the compression function (\cref{thm:md})}
+\label{sec:check-chain}
+
+The proof of \cref{thm:md} is a search: walk backwards until the inputs are
+different.
+Here it is as a program, for hash functions with a state of one bit and
+blocks of two bits.
+The last block is the length of the message, so messages have at most three
+bits:
+
+<<[[chain.py]]>>=
+from itertools import combinations, product
+
+
+def blocks(m, length):
+    padded = m + "1"
+    padded += "0" * (len(padded) % 2)
+    if length:
+        padded += f"{len(m):02b}"
+    return [padded[i : i + 2] for i in range(0, len(padded), 2)]
+
+
+def steps(h, start, m, length):
+    """Return the inputs to h in each step, and the digest."""
+    inputs, state = [], start
+    for block in blocks(m, length):
+        inputs.append((state, block))
+        state = h[state, block]
+    return inputs, state
+
+
+def walk_back(first, second):
+    """Return the last step with different inputs, if any."""
+    for one, two in zip(reversed(first), reversed(second)):
+        if one != two:
+            return one, two
+    return None
+@
+
+There are $2^8$ such compression functions, two start states and 15
+messages.
+For every pair of messages with the same digest, the walk must end with a
+collision of \(h\).
+With [[length=False]] the program leaves out the block with the length, as in
+\cref{ex:no-length}, and counts how often the walk finds nothing:
+
+<<[[chain.py]]>>=
+INPUTS = list(product((0, 1), ("00", "01", "10", "11")))
+MESSAGES = []
+for n in range(4):
+    MESSAGES += ["".join(bits) for bits in product("01", repeat=n)]
+
+
+def search(length):
+    collisions = nothing = 0
+    for outputs in product((0, 1), repeat=len(INPUTS)):
+        h = dict(zip(INPUTS, outputs))
+        for start in (0, 1):
+            for m1, m2 in combinations(MESSAGES, 2):
+                first, digest1 = steps(h, start, m1, length)
+                second, digest2 = steps(h, start, m2, length)
+                if digest1 != digest2:
+                    continue
+                collisions += 1
+                pair = walk_back(first, second)
+                if pair is None:
+                    nothing += 1
+                else:
+                    assert h[pair[0]] == h[pair[1]]
+    return collisions, nothing
+
+
+for length in (True, False):
+    collisions, nothing = search(length)
+    print(f"length: {length}, collisions: {collisions},", end=" ")
+    print(f"missed: {nothing}")
+    assert (nothing == 0) == length
+@
+
+\begin{example}[Walking backwards]
+  With the length in the padding, the walk never fails:
+  \runpython[showcommand, chdir, timeout=300]{examples/chain.py}
+\end{example}
+
+\paragraph{What was checked.}
+That the search in the proof turns every collision of the hash function into
+one of its compression function, for all compression functions, start states
+and messages of these sizes.
+Also that it fails for some of them if the length is left out.
+
+\paragraph{What was not checked.}
+Larger states, blocks and messages.
+The proof doesn't depend on the sizes, and that is seen by reading it, not by
+running the program.

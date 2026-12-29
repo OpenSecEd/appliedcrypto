@@ -1,16 +1,62 @@
-\emph{Summary:}
-One-way functions is a core building block in modern cryptography.
-This session covers the basic property, hash functions and \acp{MAC}.
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Choose: CO1, CO4.  Property: CO2, CO4.  Work: CO2, CO3.  Prove: CO1, CO2.
 
-\emph{Intended learning outcomes:}
-You should be able
-\begin{itemize}
-  \item to \emph{analyze} a problem to determine if its solution requires a 
-    one-way function.
-\end{itemize}
+\emph{Overview}
+How can you notice that somebody has changed a file that you can't keep
+an eye on?
+This lecture is about two tools for that, hash functions and message
+authentication codes.
+First we ask what a hash function must make hard, and for whom.
+We say it exactly, with games that an adversary tries to win, and then we
+prove which of the promises follow from which others.
+We derive how long a digest has to be, also when the adversary has a
+quantum computer.
+In the second half we build: a hash function for long files from one for
+short blocks, an address that lets us fetch a file from somebody whom we
+don't trust, and a message authentication code from a hash function.
+Some of the constructions are wrong, and you will find out how.
+How hash functions are used for passwords, logs and block chains is left
+to the lecture \emph{Applied hash functions}.
 
-\emph{Reading:}
-The content is covered by the following literature:
-\begin{itemize}
-  \item \citetitle{EOCS}~\cite{EOCS}.
-\end{itemize}
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{HashLOChoose}\label{HashLOChoose}%
+  evaluate whether encryption, a hash function or a message
+  authentication code gives a stated security goal, and say what the
+  mechanism doesn't give, for a message that is sent and for a file that
+  is stored;
+\end{restatable}
+\begin{restatable}{lo}{HashLOProperty}\label{HashLOProperty}%
+  analyse which property of a hash function an application relies on,
+  from what the adversary is given and what the adversary may choose;
+\end{restatable}
+\begin{restatable}{lo}{HashLOWork}\label{HashLOWork}%
+  derive the work of the attacks that work against every hash function,
+  and evaluate whether a digest or a tag is long enough, also against
+  quantum computers;
+\end{restatable}
+\begin{restatable}{lo}{HashLOProve}\label{HashLOProve}%
+  state the security of a hash function and of a message authentication
+  code as a game, and prove by a reduction that a construction is as
+  secure as its parts, or construct an adversary that breaks it.
+\end{restatable}
+
+\emph{Prerequisites}
+You have met hash functions and message authentication codes in an
+introduction to computer security.
+You know what an adversary's advantage in a game is, and what a reduction
+is, from the lecture \emph{Ciphers}; we repeat both in a sentence when we
+need them.
+You can read short programs in Python, and you can calculate with
+probabilities.
+
+\emph{Reading}
+The textbook by \textcite{BonehShoup2023} is free to read.
+Its chapter~8 is about hash functions and chapter~6 about message
+authentication codes; we refer to its sections where you can read more.
+For the terms we follow the internet's own security
+glossary.\autocite{rfc4949}
