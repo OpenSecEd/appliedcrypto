@@ -10,7 +10,7 @@ One of them is about something so small that a program can also go through
 all the cases.
 
 
-\section{The cipher for one answer (\cref{prop:coin})}
+\section{The cipher with one coin (\cref{prop:coin})}
 
 The cipher is \cref{tab:coin}, written down once more:
 
@@ -28,8 +28,8 @@ CIPHER = {
 OTHER = {"A": "B", "B": "A"}
 
 
-def decrypt(key, letter):
-    return next(m for m in ANSWERS if CIPHER[key, m] == letter)
+def decrypt(key, sent):
+    return next(m for m in ANSWERS if CIPHER[key, m] == sent)
 @
 
 First the secrecy.
@@ -37,8 +37,9 @@ Mallory chooses two messages, equal or not.
 A strategy without random choices is a table with two entries: what she says
 when she gets A, and what she says when she gets B.
 The program goes through all messages and all such strategies, and counts how
-many of the four equally likely cases she gets right (the key, and the coin
-that decides which message is encrypted):
+many of the four equally likely cases she gets right (the two keys, and our
+two choices of which message to encrypt).
+[[assert]] stops the program with an error if what follows it is false:
 
 <<[[coin.py]]>>=
 chances = set()
@@ -46,26 +47,35 @@ for messages in product(ANSWERS, repeat=2):
     for guess_a, guess_b in product((0, 1), repeat=2):
         guess = {"A": guess_a, "B": guess_b}
         right = 0
-        for key, coin in product(("heads", "tails"), (0, 1)):
-            right += guess[CIPHER[key, messages[coin]]] == coin
+        for key, choice in product(("heads", "tails"), (0, 1)):
+            right += guess[CIPHER[key, messages[choice]]] == choice
         chances.add(Fraction(right, 4))
 print("chances of being right:", *chances)
+assert chances == {Fraction(1, 2)}
 @
 
-Then the integrity: for each key and each answer, replace the letter by the
-other one, and decrypt.
+Then the integrity: for each key and each answer, replace the character by
+the other one, and decrypt.
 
 <<[[coin.py]]>>=
-turned = True
-for (key, message), letter in CIPHER.items():
-    turned = turned and decrypt(key, OTHER[letter]) != message
+turned = all(
+    decrypt(key, OTHER[sent]) != message
+    for (key, message), sent in CIPHER.items()
+)
 print("the answer is always turned round:", turned)
+assert turned
 @
 
 \begin{example}[All cases]
   The program finds only one value for the chance:
   \runpython[showcommand, chdir]{examples/coin.py}
 \end{example}
+
+\paragraph{How to run it.}
+[[make check-proofs]] in the lecture's directory runs the program, and fails
+if one of the two statements is false.
+We ran it with Python 3.14.4.
+It needs nothing but the standard library.
 
 \paragraph{What was checked.}
 In all $4 \cdot 4$ combinations of messages and strategies the chance is

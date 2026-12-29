@@ -160,20 +160,11 @@
 \ProvideTranslation{swedish}{Learning objective}{Lärandemål}
 \ProvideTranslation{swedish}{Learning objectives}{Lärandemål}
 
-% The numbers and bullets of a list in a yellow block (an exercise) are white on
-% yellow by default, which can't be read: black there.
+% didactic 2.19.3 (installed 29 December) makes the lists in yellow blocks
+% readable, so the list part of this fix is gone.  Left: the references in
+% the margin are links; hyperref's light green is hard to read in that size.
 \makeatletter
-\@ifclassloaded{beamer}{%
-  \AtBeginEnvironment{yellowblock}{%
-    \setbeamercolor{item projected}{fg=black}%
-    \setbeamercolor{subitem projected}{fg=black}%
-    \setbeamercolor{itemize item}{fg=black}%
-    \setbeamercolor{itemize subitem}{fg=black}}%
-}{%
-  % The references in the margin are links; hyperref's light green is hard
-  % to read in that size.
-  \hypersetup{citecolor=green!40!black}%
-}
+\@ifclassloaded{beamer}{}{\hypersetup{citecolor=green!40!black}}
 \makeatother
 
 % Paper titles in the generated hit-list tables can carry Greek letters;
@@ -215,7 +206,8 @@
     \node[draw, align=center, minimum height=1cm, text width=2cm]
       (from) {\begin{tabular}{@{}c@{}}From\\ \texttt{192.0.2.44}\end{tabular}};
     \node[draw, align=center, minimum height=1cm, text width=2.2cm,
-      right=-0.4pt of from] (to) {\begin{tabular}{@{}c@{}}To\\ \texttt{198.51.100.7}\end{tabular}};
+      right=-0.4pt of from] (to)
+      {\begin{tabular}{@{}c@{}}To\\ \texttt{198.51.100.7}\end{tabular}};
     \node[draw, fill=black!20, align=center, minimum height=1cm,
       text width=4cm, right=-0.4pt of to] (body)
       {\texttt{8f 02 c1 5e 77 d4 \dots}};
@@ -224,16 +216,18 @@
       ([yshift=-3mm]body.south east);
   \end{tikzpicture}%
 }
-% The same chat encrypted link by link and end to end.
-\newcommand{\chatways}{%
+% The same chat encrypted link by link and end to end.  The argument is the
+% distance between the two, less on a slide, where the question stands
+% under the figure.
+\newcommand{\chatways}[1][2.5]{%
   \begin{tikzpicture}[font=\scriptsize]
-    \foreach \y/\name in {0/link, -2.5/end} {
+    \foreach \y/\name in {0/link, -#1/end} {
       \node[end] (a\name) at (0,\y) {Alice's phone};
       \node[stop] (s\name) at (4.2,\y) {The server};
       \node[end] (b\name) at (8.4,\y) {Bob's phone};
     }
     \node[anchor=west] at (-0.95,0.95) {\textbf{Link by link}};
-    \node[anchor=west] at (-0.95,-1.55) {\textbf{End to end}};
+    \node[anchor=west] at (-0.95,0.95-#1) {\textbf{End to end}};
     \draw[way, blue!70!black] (alink) -- node[above] {key K} (slink);
     \draw[way, orange!80!black] (slink) -- node[above] {key L} (blink);
     \draw[way, green!45!black] (aend) -- node[above] {key M} (send);

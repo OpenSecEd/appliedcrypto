@@ -53,8 +53,10 @@
 % cref type; its localised name is set with the other cref names in
 % preamble.tex.
 \crefalias{chapter}{appendix}
-% What a machine has checked of the proofs is for the students too.
-\input{proofs.tex}
+% For the students too: the attacks' programs, and what a machine has
+% checked of the proofs.
+\IfFileExists{attacks.nw}{\input{attacks.tex}}{}
+\IfFileExists{proofs.nw}{\input{proofs.tex}}{}
 % The design appendix is for the teacher: it analyses the deck the margin
 % notes annotate, so it is printed only when those are (\ltnoteoff drops
 % both from a student edition).

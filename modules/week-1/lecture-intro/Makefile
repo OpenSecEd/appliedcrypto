@@ -37,7 +37,7 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 # NOTANGLEFLAGS.hs=
 
 SRC+=		preamble.tex
-SRC+=		abstract.tex contents.tex proofs.tex
+SRC+=		abstract.tex contents.tex
 SRC+=		design.tex
 SRC+=		search-appendices.tex
 # The appendices \input the generated hit-list tables; a regenerated table
@@ -49,28 +49,14 @@ SRC+=		ltnotes.bib
 # with \inputminted, so they must be built before the PDFs.
 EXAMPLES+=	examples/checksum.py
 EXAMPLES+=	examples/packets.py
-EXAMPLES+=	examples/amounts.py
-EXAMPLES+=	examples/newlogin.py
-EXAMPLES+=	examples/codewords.py
-EXAMPLES+=	examples/coin.py
 
 contents.tex: contents.nw
-proofs.tex: proofs.nw
 
 # The generic %.py: %.nw pattern does not match across the examples/
 # directory boundary, so spell out one rule per suffix.
 examples/%.py: contents.nw
 	@mkdir -p ${@D}
 	${NOTANGLE.py}
-
-# The program that checks a proof stands in the appendix, proofs.nw.
-examples/coin.py: proofs.nw
-	@mkdir -p ${@D}
-	${NOTANGLE.py}
-
-.PHONY: check-proofs
-check-proofs: examples/coin.py
-	python3 examples/coin.py
 
 .PHONY: examples
 examples: ${EXAMPLES}
@@ -93,6 +79,43 @@ slides.pdf slides-sv.pdf: slides-body.tex
 notes-sv.pdf slides-sv.pdf: export TEX_OUTDIR=ltxobj-sv
 notes-student.pdf: export TEX_OUTDIR=ltxobj-student
 
+# Attacks and checked proofs: two optional appendices, literate programs of
+# their own (references/proofs-and-attacks.md in the didactic-decks skill).
+# List every file that each of them tangles.
+ATTACKS+=	examples/noise.py
+ATTACKS+=	examples/amounts.py
+ATTACKS+=	examples/twoservers.py
+ATTACKS+=	examples/newlogin.py
+ATTACKS+=	examples/late.py
+ATTACKS+=	examples/codewords.py
+PROOFS+=	examples/coin.py
+APPENDICES=	$(wildcard attacks.nw proofs.nw)
+SRC+=		${APPENDICES:.nw=.tex}
+EXAMPLES+=	${ATTACKS} ${PROOFS}
+
+${ATTACKS}: attacks.nw
+${PROOFS}: proofs.nw
+${ATTACKS} ${PROOFS}:
+	@mkdir -p ${@D}
+	@notangle -R"[[${@F}]]" $< > $@ && test -s $@ || { ${RM} $@; \
+	  echo "$@: a chunk is missing or empty in $<"; exit 1; }
+	$(if $(filter %.py,$@),${NOWEB_PYCODEFMT})
+
+# Runs the Python programs in PROOFS; each must exit non-zero if what it
+# checks doesn't hold.  Another tool is run by such a program.
+.PHONY: check-proofs
+check-proofs: ${ATTACKS} ${PROOFS}
+	@for f in ${APPENDICES}; do noroots $$f; done | tr -d '<>[]' | \
+	while read -r p; do case " $(notdir ${ATTACKS} ${PROOFS}) " in \
+	  *" $$p "*) ;; *) echo "$$p: not listed in ATTACKS or PROOFS"; exit 1;; \
+	  esac; done
+	@test -z "$(wildcard proofs.nw)" || \
+	  test -n "$(filter %.py,${PROOFS})" || \
+	  { echo "proofs.nw: no Python program runs the checks"; exit 1; }
+	@for p in $(filter %.py,${PROOFS}); do \
+	  echo "== $$p"; python3 $$p || exit 1; done
+# end
+
 ${PDFS}: ${SRC} ${EXAMPLES}
 
 
@@ -100,7 +123,7 @@ ${PDFS}: ${SRC} ${EXAMPLES}
 clean:
 	${RM} notes.pdf slides.pdf notes-student.pdf
 	${RM} -R ltxobj-student
-	${RM} contents.tex proofs.tex
+	${RM} contents.tex attacks.tex proofs.tex
 	${RM} ${EXAMPLES}
 
 

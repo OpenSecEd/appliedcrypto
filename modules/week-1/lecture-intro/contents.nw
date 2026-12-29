@@ -101,16 +101,18 @@ on who is there.
 
   \textbf{Try first}: \cref{ex:recipe} asks for a drawing, and doesn't
   say that there are several networks.
-  Collect the stops on the board before showing \cref{fig:path}.
+  Collect the stops on the board, and what each of them could do, before
+  showing \cref{fig:path}.
 }%
 Start with something that nobody would call sensitive.
 
 \begin{frame}
   \begin{exercise}[A recipe]\label{ex:recipe}
-    You sit at home with your laptop and open a recipe at
-    \texttt{http://recipes.example}.
+    You sit at home with your laptop, on a wireless network without a
+    password, and open a recipe at \texttt{http://recipes.example}.
     Draw the way of the recipe from the site to your screen.
     Who runs each part of the way?
+    What could they do with the recipe, if they wanted to?
   \end{exercise}
 \end{frame}
 
@@ -121,6 +123,7 @@ from a source to a destination.\autocite{rfc4949}
 A packet is passed from one router to the next, through one network
 after the other, until it reaches the
 destination.\autocite[Section 2.3]{rfc791}
+The rules for this are called IP, short for \emph{Internet Protocol}.
 \Cref{fig:path} shows a way that the recipe could take.
 
 \begin{frame}
@@ -140,13 +143,20 @@ the rest of the internet, runs the next one.
 The site has a provider too, and its own network.
 You chose one or two of them, and others chose the rest.
 
+\mode<presentation>{%
 \begin{frame}
-  \begin{exercise}[At each stop]\label{ex:stops}
-    Go through the stops in \cref{fig:path}, one at a time.
-    What could whoever runs that network do with the recipe, if they
-    wanted to?
-  \end{exercise}
+  \begin{block}{How the recipe travels}
+    \begin{itemize}
+      \item It is cut into \emph{packets}, blocks of data.
+      \item Computers called \emph{routers} connect the networks. Each
+        passes the packet on to the next, by rules that are called
+        IP.\autocite[Section 2.3]{rfc791}
+      \item Every router holds the whole packet for a moment. It can read
+        it, change it, or not send it on.\autocite[Section 3.5]{rfc3552}
+    \end{itemize}
+  \end{block}
 \end{frame}
+}
 
 Every router on the way holds the whole packet for a moment, and then
 sends it on.
@@ -169,17 +179,16 @@ Normally they just pass it on, but nothing in the network makes them.
   is the first sign that encryption isn't the answer to everything,
   which \cref{sec:goals} picks up.
 
-  \Cref{ex:wifi}, in the notes only, varies another protection, on the
-  same page and the same way, and there \textbf{what varies} is who is
-  kept out.
-  In the room, tell the remark that follows it.
+  \Cref{ex:wifi} varies another protection, on the same page and the same
+  way, and there \textbf{what varies} is who is kept out.
+  It isn't in the time plan; its slides come after the summary.
 }%
 Now change one thing.
 
 \begin{frame}
-  \begin{exercise}[One letter more]\label{ex:https}
-    The address of the page now begins with \texttt{https://}.
-    Which of your answers\only<article>{ to \cref{ex:stops}} change?
+  \begin{exercise}[One character more]\label{ex:https}
+    Now the page has an address with \texttt{https://} instead.
+    Which of your answers\only<article>{ to \cref{ex:recipe}} change?
   \end{exercise}
 \end{frame}
 
@@ -218,30 +227,36 @@ network.
 But nothing that your laptop and the site do can force a network to pass
 a packet on.
 
-\begin{exercise}[A password on the wireless network]\label{ex:wifi}
-  The address begins with \texttt{http://} again, but now your wireless
-  network at home asks for a password.
-  Which of your answers to \cref{ex:stops} change, and for whom?
-\end{exercise}
-
-\begin{frame}
+\mode<all>{%
+\newcommand{\exwifi}{%
+  \begin{exercise}[A password on the wireless network]\label{ex:wifi}
+    The address begins with \texttt{http://} again, but now your wireless
+    network at home asks for a password.
+    Which of your answers\only<article>{ to \cref{ex:recipe}} change?
+    Is there anybody who could read the recipe before, and can't now?
+  \end{exercise}}
+\newcommand{\onestep}{%
   \begin{remark}[One step of the way]
     The password of a wireless network protects one step of the way: the
     radio link between your laptop and the wireless network's own
     equipment.
     The rest of the way is as before.
-  \end{remark}
-\end{frame}
+  \end{remark}}
+}
+
+\exwifi
+
+\onestep
 
 An early standard for this, now broken, shows the idea: the members of
 the wireless network share a key, and each packet is encrypted with it
 while it is in the air.\autocite[Section 9.10]{BonehShoup2023}
 The next network on the way doesn't have that key, so the protection is
 taken off before the packet goes there.
-So none of your answers changes: whoever runs a network on the way can do
-what they could before.
-The password keeps out somebody who wasn't on the list, your neighbours,
-who can receive the radio signals.
+So nothing changes for those who run the networks: whoever runs a network
+on the way can do what they could before.
+The password keeps out somebody else, whom you may have forgotten in your
+drawing: your neighbours, who can receive the radio signals.
 
 The same goes for other messages.
 An e-mail passes the networks of the sender's and the recipient's
@@ -301,27 +316,26 @@ like the one in \cref{fig:path}.
 Unless something is added to protect them, each is usually sent in
 \textcquote[Section 2.1]{rfc3833}{a single unsigned, unencrypted UDP
 packet}.
-UDP is a simple way to send single packets, and \emph{unsigned} means
-that nothing in the answer shows who wrote it.
+UDP, the \emph{User Datagram Protocol}, is a simple way to send single
+packets, and \emph{unsigned} means that nothing in the answer shows who
+wrote it.
 How something can be signed is a subject for the lecture
 \emph{Asymmetric cryptography}.
 
 We call somebody who interferes with messages Mallory.
 Alice and Bob are the ones who want to talk to each other.
 
-\begin{frame}
-  \begin{exercise}[Three answers]\label{ex:answers}
-    You open \texttt{http://recipes.example}, and your laptop asks for
-    its address.
-    What do you see on the screen, if the answer is
-    \begin{enumerate}
-      \item right?
-      \item old: the site has moved since?
-      \item written by Mallory, who is on the way and wants you to visit
-        her computer instead?
-    \end{enumerate}
-  \end{exercise}
-\end{frame}
+\begin{exercise}[Three answers]\label{ex:answers}
+  You open \texttt{http://recipes.example}, and your laptop asks for
+  its address.
+  What do you see on the screen, if the answer is
+  \begin{enumerate}
+    \item right?
+    \item old: the site has moved since?
+    \item written by Mallory, who is on the way and wants you to visit
+      her computer instead?
+  \end{enumerate}
+\end{exercise}
 
 \leavevmode\ltnote{%
   \textbf{Variation pattern}: contrast, in
@@ -332,10 +346,14 @@ Alice and Bob are the ones who want to talk to each other.
 
   The old answer stands between the other two for a reason: a wrong
   answer needs no attacker.
-  The last column is what the students should predict; listen for whether
-  anybody expects a warning.
+  \Cref{ex:answers} is in the notes only.
+  In the room, tell the three cases from the table, say who Mallory is, and
+  ask only for the last cell: what do you see?
 }%
 \begin{frame}
+  \only<presentation>{%
+    The laptop asks a server, often the internet provider's.
+    Mallory is somebody who interferes on the way.\par}
   \begin{table}
     \centering
     \small
@@ -350,7 +368,9 @@ Alice and Bob are the ones who want to talk to each other.
     \end{tabular}
     \caption{Three answers to the same question: which address does
       \texttt{recipes.example} have?
-      The browser shows the same name in all three cases.}
+      The browser shows the same name in all three
+      cases.\only<presentation>{ How the laptop can recognize the right
+      computer is a question for a later lecture.}}
     \label{tab:answers}
   \end{table}
 \end{frame}
@@ -368,12 +388,10 @@ like.\autocite[Section 2.4]{rfc3833}
 It is like a phone book that somebody else has printed: you dial the
 number that it says, and can only hope that the right person answers.
 
-\begin{frame}
-  \begin{question}[Left open]\label{q:whose}
-    How can your laptop know that the computer that answers really is
-    \texttt{recipes.example}?
-  \end{question}
-\end{frame}
+\begin{question}[Left open]\label{q:whose}
+  How can your laptop know that the computer that answers really is
+  \texttt{recipes.example}?
+\end{question}
 
 With \texttt{https://} your laptop does check
 this,\autocite[Section 4.2.2]{rfc9110} and there is also an extension of
@@ -475,6 +493,14 @@ cannot necessarily receive datagrams intended for other hosts}.
   \end{itemize}
 \end{remark}
 
+The second point depends on where Mallory is.
+When two computers start to talk over TCP, which we come to in
+\cref{sec:tcp}, each picks a number, and the other has to confirm
+it.\autocite[Section 3.4.1]{rfc9293}
+So whoever wants to forge an address in such a conversation has to see the
+answers too.
+Somebody on the way does, and somebody elsewhere normally doesn't.
+
 Internet providers have been asked to stop such packets where they enter
 the internet.\autocite{rfc2827}
 That makes the attack harder, but it is a favour that Mallory's provider
@@ -540,8 +566,9 @@ What if a packet doesn't arrive?
 The network makes no promise: packets may arrive
 \textcquote[Section 1.1.3]{rfc1122}{damaged, duplicated, out of order, or
 not at all}.
-A program that doesn't want to deal with that can use TCP, a set of
-rules for the two computers at the ends.
+A program that doesn't want to deal with that can use TCP, the
+\emph{Transmission Control Protocol}, a set of rules for the two computers
+at the ends.
 Here is the idea, when Alice sends Bob a message in three packets.
 
 \begin{frame}
@@ -662,6 +689,9 @@ Only what happens on the way differs, and here is what Bob does.
   \begin{example}[What Bob does]\label{ex:packets-run}
     The program prints one line for each case:
     \runpython[showcommand, chdir]{examples/packets.py}
+    \only<presentation>{TCP detects and repairs accidents. It has no
+      protection against somebody who changes packets on
+      purpose.\autocite[Section 7]{rfc9293}}
   \end{example}
 \end{frame}
 
@@ -681,13 +711,11 @@ In cases 5 and 6 she writes the same word.
 All that differs is whether she takes the trouble to correct the checksum,
 and noise doesn't try.
 
-\begin{frame}
-  \begin{remark}[Accidents and adversaries]
-    TCP is made to detect and repair accidents.
-    It has no protection against somebody who changes packets on
-    purpose.
-  \end{remark}
-\end{frame}
+\begin{remark}[Accidents and adversaries]
+  TCP is made to detect and repair accidents.
+  It has no protection against somebody who changes packets on
+  purpose.
+\end{remark}
 
 The standard says so itself: in TCP
 \textcquote[Section 7]{rfc9293}{there are no built-in cryptographic
@@ -711,6 +739,7 @@ Is it enough that Mallory can't compute the checksum?
   can't replace it.
   The text goes over the network.
   Can Mallory change the amount without Bob noticing?
+  (Swedish money is counted in \emph{kronor}, written kr.)
 \end{exercise}
 
 The checksum adds the bytes in pairs, and a sum doesn't depend on the
@@ -720,18 +749,12 @@ In \texttt{Pay 1025 kr} the pairs are \texttt{Pa}, \texttt{y\textvisiblespace},
 \texttt{25} change places.
 We compare with an amount that she hasn't chosen as carefully:
 
-<<[[amounts.py]]>>=
-from checksum import checksum
-
-for text in ("Pay 1025 kr", "Pay 2510 kr", "Pay 1026 kr"):
-    print(text, "has the checksum", checksum(1, text))
-@
-
-\begin{example}[Three amounts]
+\begin{example}[Three amounts]\label{ex:amounts}
   The first two have the same checksum:
   \runpython[showcommand, chdir]{examples/amounts.py}
 \end{example}
 
+The program is in \cref{sec:attack-amounts}.
 So a checksum lacks two things.
 There is no secret in it, and it is easy to find another text with the same
 checksum.
@@ -745,7 +768,7 @@ what is lost, repeated or comes in the wrong order:
 \textcquote{rfc768}{delivery and duplicate protection are not
 guaranteed}.
 
-The P in IP, TCP and UDP stands for the same word.
+IP, TCP and UDP all end in the same word, \emph{protocol}.
 
 \begin{frame}
   \begin{definition}[Protocol]\label{def:protocol}
@@ -775,6 +798,9 @@ to know what it promises, and against what.
   \emph{Ciphers} widens it to one person at two times.
   So don't make a point of the number here.
 }%
+\mode<article>{\newcommand{\udprow}{%
+  UDP & hardly more than IP & arrival, or only once \\ \addlinespace}}
+\mode<presentation>{\newcommand{\udprow}{}}
 \begin{frame}
   \begin{table}
     \centering
@@ -786,9 +812,9 @@ to know what it promises, and against what.
       IP  & to try to deliver
           & arrival, order, unchanged content, true sender \\
       \addlinespace
-      UDP & hardly more than IP & arrival, or only once \\
-      \addlinespace
-      TCP & everything arrives, in order; repairs accidents
+      \udprow
+      TCP & everything arrives, in order; repairs the accidents that it
+            notices
           & anything against changes on purpose \\
       \addlinespace
       TLS & only the ends can read, and they notice changes; also against
@@ -796,8 +822,10 @@ to know what it promises, and against what.
           & arrival; to hide how much is sent \\
       \bottomrule
     \end{tabular}
-    \caption{What four protocols promise, and what they don't.
-      UDP sends single packets, and TLS is the protocol behind https.
+    \caption{What \only<article>{four}\only<presentation>{three} protocols
+      promise, and what they don't.
+      \only<article>{UDP sends single packets, and }TLS is the protocol
+      behind https.
       The promise of TCP holds as long as there is a connection.}
     \label{tab:promises}
   \end{table}
@@ -811,6 +839,15 @@ byte-stream service} on top of it, and TLS needs such a service from
 below.\autocite[Section 1]{rfc9846}
 So each protocol can use what the one under it promises, and has to add the
 rest itself.
+
+Two of the promises are weaker than they look.
+TCP can only repair what its checksum notices, and noise can happen to
+change a text so that the sum stays the same.
+We flipped two bits in the text of Alice's first packet, in all 9180 ways,
+and 184 of them went unnoticed (\cref{sec:attack-noise}).
+And TLS has a mode where the browser sends its first data before the site
+has answered; for those data the promises are
+weaker.\autocite[Section 2.3]{rfc9846}
 
 
 \subsection{Describing an adversary}
@@ -883,7 +920,8 @@ protocol; what she can do does.
       \item what they may do;
       \item what they know beforehand;
       \item how much they can compute;
-      \item what has to happen for us to say that they have won.
+      \item what has to happen for us to say that they have won, and how
+        often is too often.
     \end{enumerate}
   \end{definition}
 \end{frame}
@@ -893,6 +931,7 @@ The first four follow the guidelines for internet standards, which ask for
 terms of information, computing capability, and control of the system}.
 The fifth is ours to choose: it is the security goal, and
 \cref{sec:goals} is about how to state it.
+It needs a limit, since almost everything can be guessed with some luck.
 
 Which model should we choose?
 The third row of \cref{tab:places} has a name of its own.
@@ -904,6 +943,8 @@ The third row of \cref{tab:places} has a name of its own.
     They know how the system works.
     They control neither the computers at the ends nor the secrets there.
   \end{definition}
+  \only<presentation>{A system that withstands this adversary also
+    withstands everybody who can do less.}
 \end{frame}
 
 In other words, the adversary \emph{is} the network.
@@ -924,25 +965,29 @@ system.\autocite[199]{DolevYao1983}
 Why is it safe to assume so much?
 Most of those who listen can't do half of it.
 
-\begin{frame}
-  \begin{theorem}[A weaker adversary]\label{prop:weaker}
-    Take two adversary models with the same way of winning, where
-    the second allows nothing that the first doesn't.
-    A system that withstands every adversary in the first model also
-    withstands every adversary in the second.
-  \end{theorem}
-  \begin{proof}
-    Suppose that somebody in the second model wins.
-    All that they saw, did, knew and computed is allowed in the first model
-    too.
-    So they are an adversary there as well, and they win.
-    But the system withstands everybody in the first model.
-  \end{proof}
-\end{frame}
+\leavevmode\ltnote{%
+  \Cref{prop:weaker} and its proof are in the notes only.
+  In the room, say the sentence on the slide with \cref{def:network}.
+}%
+\begin{theorem}[A weaker adversary]\label{prop:weaker}
+  Take two adversary models with the same way of winning and the same limit
+  for how often is too often, where the second allows nothing that the first
+  doesn't.
+  A system that withstands every adversary in the first model also
+  withstands every adversary in the second.
+\end{theorem}
+\begin{proof}
+  Suppose that somebody in the second model wins too often.
+  All that they saw, did, knew and computed is allowed in the first model
+  too, so they are an adversary there as well.
+  The way of winning is the same and so is the limit, so they win too often
+  there.
+  But the system withstands everybody in the first model.
+\end{proof}
 
 It doesn't work the other way round.
-A checksum withstands noise, which can't compute, and falls to Mallory, who
-can.
+A checksum notices most of what noise does, and falls to Mallory, who
+computes a new one.
 So it is a mistake to assume too little, while assuming too much only costs
 us work: we may give up a system that would have been good enough.
 
@@ -1075,21 +1120,31 @@ We return to passwords in the lecture \emph{Hash functions}.
   \textbf{Variation pattern}: contrast, in \cref{ex:choir,ex:better,ex:new}.
   \textbf{What varies}: what Alice's computer sends (the password, something
   computed from it, something computed from it and from something new).
-  \textbf{What stays invariant}: the password, the server, and Eve.
+  \textbf{What stays invariant}: the password, the server, and what the
+  adversary has recorded.
+  She is called Eve in \cref{ex:choir}, where she only listens, and Mallory
+  from \cref{ex:better} on, where she sends.
+  Ask \cref{ex:new} before the break, and collect the answers after it.
 
   \textbf{Try first}: \cref{ex:better} asks if a conclusion follows, and
   doesn't say that an assumption is missing.
 }%
 Let us go back to the left column of \cref{tab:choir}, and try to repair it.
+Whoever wants to log in as Alice has to send something, and then they aren't
+like Eve any more, who only listens.
+So from here on we give the role to Mallory.
+She can listen too.
 
 \begin{frame}
   \begin{exercise}[A better login?]\label{ex:better}
-    The choir changes how one logs in.
+    The choir changes how one logs in, still at an address with
+    \texttt{http://}.
     Alice's computer scrambles her password, in a way that nobody can undo,
     and sends only the result.
     The server has stored the same result, and compares.
 
-    The choir says: \enquote{Eve never sees the password.
+    Mallory listens when Alice logs in.
+    The choir says: \enquote{Mallory never sees the password.
     So she can't log in as Alice.}
     Does that follow?
   \end{exercise}
@@ -1097,7 +1152,7 @@ Let us go back to the left column of \cref{tab:choir}, and try to repair it.
 
 It takes for granted that one needs the password to log in.
 Look at the server's rule: one needs what the server compares with, and
-that is just what Eve has copied.
+that is just what Mallory has copied.
 A handbook of cryptography gives a way of working that finds such mistakes:
 \textcquote[35]{HAC}{identify all assumptions in the protocol or mechanism
 design}, and for each of them ask what happens to the goal if it doesn't
@@ -1108,28 +1163,38 @@ computation on Alice's side.
 
 \begin{frame}
   \begin{theorem}[An old login]\label{prop:login}
-    Eve has recorded a login that the server accepted.
+    Mallory has recorded a login that the server accepted.
     Suppose that
     \begin{enumerate}
-      \item the server makes no random choices;
-      \item nothing that the server knows has changed since then.
+      \item the server's decision uses no random choices;
+      \item when Mallory begins, everything else that the decision uses is
+        the same as it was when Alice began.
     \end{enumerate}
-    Then the server accepts Eve, if she sends the same messages again.
+    Then the server accepts Mallory, if she sends the same messages again.
   \end{theorem}
   \begin{proof}
-    What the server knows is the same, by assumption 2.
+    What the server goes by is the same at the start, by assumption 2.
     There are no random choices that could differ, by assumption 1.
-    What it receives is the same, since Eve sends what Alice sent.
-    So its view is the same as when it accepted, and it accepts.
+    What it receives is the same, since Mallory sends what Alice sent.
+    So all that it decides by is the same as when it accepted, and it
+    accepts.
   \end{proof}
 \end{frame}
 
+This is the argument from equal views in \cref{sec:sender}, with one
+difference.
+A server has a clock and may keep a log, so its whole view is never the same
+twice.
+What counts is the part that its decision uses.
+
 If several messages go back and forth, take them one at a time.
-As long as the server's view has been the same, it answers in the same way,
-so Eve's next recorded message is the right one to send.
+As long as all that the server goes by has been the same, it answers in the
+same way, so Mallory's next recorded message is the right one to send.
 The sender address is a part of what the server receives.
-If its rule uses the address, Eve has to copy that too, and we saw in
-\cref{sec:sender} that she can write any address she likes.
+If its rule uses the address, Mallory has to write that too, and be where
+she can see the answers.
+She was on the way when she recorded the login, and can be there again;
+somebody elsewhere can't do it, as we saw in \cref{sec:sender}.
 
 The theorem says nothing about how Alice's messages are computed, so it
 holds for every way to compute them.
@@ -1138,7 +1203,7 @@ go.
 
 \begin{frame}
   \begin{exercise}[Giving up an assumption]\label{ex:new}
-    Suggest a login where Eve's copy is worth nothing.
+    Suggest a login where Mallory's copy is worth nothing.
     Which of the assumptions\only<article>{ of \cref{prop:login}} have you
     given up?
   \end{exercise}
@@ -1165,7 +1230,9 @@ There are three ways.\autocite[Section 10.3.1]{HAC}
       \bottomrule
     \end{tabular}
     \caption{Three ways to make a recorded login useless.
-      The first gives up assumption 1, and the other two assumption 2.}
+      The first gives up assumption 1, and the other two assumption 2: what
+      the decision uses, the time or the count, isn't the same when Mallory
+      begins as when Alice began.}
     \label{tab:new}
   \end{table}
 \end{frame}
@@ -1177,7 +1244,7 @@ It also matters \emph{how} the answer is computed.
 \emph{Hash functions} does it properly.
 Passwords that people have chosen can still be guessed.
 
-We have now withstood Eve, who listens.
+We have now withstood somebody who listens and later sends a copy.
 What about the network adversary?
 They can let Alice log in, and then send their own messages on the same
 connection.
@@ -1198,23 +1265,29 @@ comes after it.
   was that technical people can learn how the protocol
   works \parencite{AbuSalma2018Mental}.
 
-  \Cref{ex:eve} is in the notes only, since much of it is known from the
-  earlier course.
-  In the room, start with \cref{ex:fob}.
+  \Cref{ex:eve} isn't in the time plan, since much of it is known from the
+  earlier course; its slide comes after the summary.
+  In the room, start with \cref{ex:fob}, and let its three questions take
+  the time that they need.
 }%
 A cipher has two parts: a method, which says how to encrypt and decrypt,
 and a key, which goes into the method.
 
-\begin{exercise}[What Eve knows]\label{ex:eve}
-  Alice sends Bob an encrypted message.
-  Eve has copied it.
-  In which of these cases should Alice worry?
-  \begin{enumerate}
-    \item Eve knows nothing more.
-    \item Eve has read exactly how the method works.
-    \item Eve has got hold of the key.
-  \end{enumerate}
-\end{exercise}
+\mode<all>{%
+\newcommand{\exeve}{%
+  \begin{exercise}[What Eve knows]\label{ex:eve}
+    Alice sends Bob an encrypted message.
+    Eve has copied it.
+    In which of these cases should Alice worry?
+    \begin{enumerate}
+      \item Eve knows nothing more.
+      \item Eve has read exactly how the method works.
+      \item Eve has got hold of the key.
+    \end{enumerate}
+  \end{exercise}}
+}
+
+\exeve
 
 In the third case Eve can do what Bob does: put the key into the method
 and decrypt.
@@ -1233,8 +1306,8 @@ inconvenience the correspondents}.
     A manufacturer sells a million cars.
     All of them are unlocked by radio with the same method, and each car
     has its own random key.
-    A thief buys one car, takes its key fob apart and learns exactly how
-    it works.
+    A thief buys one car, takes its key fob (the small remote control)
+    apart and learns exactly how it works.
     \begin{enumerate}
       \item Which cars can the thief open?
       \item What if the cars had no keys of their own, and the manufacturer
@@ -1378,7 +1451,8 @@ We give Alice and her bank a good cipher, and give Mallory the network.
 This is roughly what cryptographers mean by a secure cipher when the
 adversary only sees a ciphertext,\autocite[Section 2.2]{BonehShoup2023}
 and we will be more exact in \cref{sec:letter}.
-Mallory knows what the order says, since she has sold something to Alice.
+Mallory knows what the order says, since she has sold something to Alice
+for 100 kronor (kr).
 
 \begin{frame}
   \begin{exercise}[Mallory on the network]\label{ex:order}
@@ -1477,9 +1551,9 @@ For each goal we also want to be able to tell when it has been broken.
         \emph{Broken} if the bank accepts what Alice never sent.
       \item[Availability] The system can be used when it is needed.
         \emph{Broken} if what Alice sends doesn't arrive in time.
-      \item[Freshness] The message is new, and not an old one sent again.
-        \emph{Broken} if the bank accepts a message more times than Alice
-        sent it.
+      \item[Freshness] The message isn't an old one sent again.
+        \emph{Broken} if the bank accepts a message that Alice did send, but
+        more times than she sent it.
     \end{description}
   \end{definition}
 \end{frame}
@@ -1488,9 +1562,8 @@ The definitions follow the glossary.\autocite{rfc4949}
 The tests for integrity and freshness compare what one side has accepted
 with what the other has sent.
 This is how goals for protocols are often stated: whenever the bank
-accepts, Alice has sent exactly this, and to each time that the bank
-accepts there belongs a time of its own when Alice
-sent.\autocite[Definition 2.4]{Lowe1997}
+accepts, Alice has sent exactly this, and the bank never accepts a message
+more times than Alice sent it.\autocite[Definition 2.4]{Lowe1997}
 You will meet more goals, but these four go a long way.
 When somebody says that a system is \enquote{secure}, ask which of them
 they mean.
@@ -1501,6 +1574,9 @@ they mean.
   \textbf{What stays invariant}: what Alice sent.
   Case 5 breaks none of the four, and shows that a goal that nobody has
   stated isn't protected.
+  \Cref{ex:late} varies when the bank accepts, and what it accepts stays
+  invariant.
+  \Cref{ex:banks} then varies the bank's rule, with and without a time limit.
 }%
 \begin{exercise}[What the bank accepted]\label{ex:runs}
   One day Alice sends three orders, in this order: 100 kr to Mallory,
@@ -1521,8 +1597,9 @@ sent.
 In the second freshness is broken, since the bank has accepted 30 kr to Bob
 twice and Alice sent it once.
 In the third one of the orders is missing, which breaks availability.
-In the fourth the bank has accepted an order that Alice never sent, so
-integrity is broken, and one of her own is missing too.
+In the fourth the bank has accepted an order that Alice never sent, which
+breaks integrity, and one of her own is missing, which breaks availability.
+Freshness isn't broken: the order for 1000 kr isn't a copy of anything.
 In the fifth none of our four goals is broken.
 If the order between the messages matters, that is a fifth goal, and it has
 to be stated before anybody can protect it.
@@ -1532,14 +1609,47 @@ What Mallory has read leaves no trace in what the bank accepts, so
 confidentiality needs a test of another kind.
 We find one in \cref{sec:letter}.
 
+\begin{exercise}[A week later]\label{ex:late}
+  Mallory stops one of Alice's orders, keeps it for a week, and then lets it
+  through.
+  The bank accepts it, once.
+  Which goal is broken?
+\end{exercise}
+
+As long as the order was missing, availability was broken.
+But look at the moment when the bank accepts it.
+Alice did send it, and she sent it once, so neither the test of integrity
+nor the test of freshness finds anything wrong.
+The four tests don't notice that the bank acts on an order that is a week
+old.
+If that matters, and with money it does, we have to state it as a goal of its
+own, with a limit: the bank accepts nothing that was sent more than, say, an
+hour ago.
+The program in \cref{sec:attack-late} plays a bank that remembers what it has
+accepted, and one that also has such a limit:
+
+\begin{example}[Two banks]\label{ex:banks}
+  Mallory sends a copy at once, or the order itself a week late:
+  \runpython[showcommand, chdir]{examples/late.py}
+\end{example}
+
+The paper that we took the tests from adds such a limit in the same way, and
+says that the designer
+\textcquote[Section 2.5]{Lowe1997}{should make clear what degree of
+recentness is guaranteed}.
+The word \emph{fresh} is often used for both: the glossary has
+\textcquote[\enquote{fresh}]{rfc4949}{\textins*{r}ecently generated; not
+replayed}.
+
 \begin{exercise}[Two other messages]\label{ex:record}
-  Do the same with
+  Let Mallory listen, change, stop and send again, as in \cref{ex:order},
+  but with other messages:
   \begin{enumerate}
     \item a patient's blood group, sent from a laboratory to a
       hospital;
     \item the message \enquote{Now I'm home} in a chat.
   \end{enumerate}
-  Which of the four attacks would be the worst for each?
+  Which of the four would be the worst for each?
 \end{exercise}
 
 For the blood group a change could be the worst, since the patient may get
@@ -1549,15 +1659,19 @@ could be the worst.
 There is no answer that is right for all messages, which is why we have
 to ask.
 
-\begin{frame}
+\mode<all>{%
+\newcommand{\changeread}{%
   \begin{remark}[Changing can also be a way of reading]
     An adversary who may change ciphertexts can sometimes get to know the
     content too, with the help of somebody who has the key.
-  \end{remark}
-\end{frame}
+  \end{remark}}
+}
+
+\changeread
 
 \leavevmode\ltnote{%
-  This is only told, in one case, and that is accepted: to discern it, the
+  This isn't in the time plan; the remark has a slide after the summary.
+  It is only told, in one case, and that is accepted: to discern it, the
   students need attacks with chosen ciphertexts, which come with
   authenticated encryption.
 }%
@@ -1586,6 +1700,8 @@ uses.\autocite[Section 9.8]{BonehShoup2023}
   prevents manipulation \parencite{Thompson2018Misconceptions}.
 
   \textbf{Variation pattern}: contrast, in \cref{ex:letter}.
+  The title of \cref{prop:coin} says nothing of what it proves, so that the
+  exercise isn't answered by the line after it.
   \textbf{What varies}: the goal.
   \textbf{What stays invariant}: the cipher and the adversary.
   The cipher is as good as a cipher can be, so that nobody can blame it.
@@ -1613,22 +1729,23 @@ ciphertext \emph{helps} her.
 We therefore let her know everything but one thing.
 
 \begin{frame}
-  \begin{definition}[A test of secrecy]\label{def:secrecy}
+  \begin{definition}[A test of secrecy, first version]\label{def:secrecy}
     Mallory knows how the cipher works, and plays this game:
     \begin{enumerate}
       \item She chooses two messages.
-      \item We choose a new random key and toss a fair coin.
-        The coin decides which of her messages we encrypt.
-        She gets the ciphertext.
+      \item We choose a new random key, and one of her two messages at
+        random, each with the chance $1/2$.
+        She gets that message encrypted.
       \item She says which message it was.
     \end{enumerate}
     The cipher \emph{hides} messages if no Mallory is right noticeably
-    more often than half of the times.
+    more often than half of the
+    times.\only<presentation>{\autocite[Section 2.2.5]{BonehShoup2023}}
   \end{definition}
 \end{frame}
 
-This is a first version of the definition in the
-textbook.\autocite[Section 2.2.5]{BonehShoup2023}
+It comes from the textbook.\autocite[Section 2.2.5]{BonehShoup2023}
+We call it a first version, since we will change one thing in it later.
 Half of the times is what she gets by guessing, without looking at the
 ciphertext.
 She may choose the messages herself, so if she can't win, then the
@@ -1647,45 +1764,58 @@ The cipher that we need now is so small that we can do without these words.
 Now we need a cipher that passes the test.
 We take the smallest one that there is.
 
+\mode<all>{%
+\newcommand{\coincipher}{%
+  \begin{tabular}{lcc}
+    \toprule
+    The coin & \enquote{approve} is sent as
+      & \enquote{refuse} is sent as \\
+    \midrule
+    heads & A & B \\
+    tails & B & A \\
+    \bottomrule
+  \end{tabular}}
+}
 \begin{frame}
-  \begin{example}[One letter]\label{ex:coin}
+  \begin{example}[A cipher with one coin]\label{ex:coin}
     The bank asks Alice to approve a payment.
     She will answer \enquote{approve} or \enquote{refuse}, and nothing else.
 
     When they last met, Alice and the bank tossed a fair coin, and told
     nobody how it fell.
     That is their key.
-    She sends one letter, and they use the coin only for this
+    She sends one character, A or B, and they use the coin only for this
     answer.
   \end{example}
-  \begin{table}
-    \centering
-    \begin{tabular}{lcc}
-      \toprule
-      The coin & \enquote{approve} is sent as
-        & \enquote{refuse} is sent as \\
-      \midrule
-      heads & A & B \\
-      tails & B & A \\
-      \bottomrule
-    \end{tabular}
-    \caption{A cipher for one answer, with one coin as its key.}
-    \label{tab:coin}
-  \end{table}
 \end{frame}
 
+\mode<article>{%
+\begin{table}
+  \centering
+  \coincipher
+  \caption{A cipher for one answer, with one coin as its key.}
+  \label{tab:coin}
+\end{table}
+}
+
 \begin{frame}
-  \begin{exercise}[Letter by letter]\label{ex:letter}
+  \only<presentation>{%
+    \begin{center}
+      \coincipher
+    \end{center}}
+  \begin{exercise}[Four goals]\label{ex:letter}
     Mallory knows the table\only<article>{ (\cref{tab:coin})}, but not how
     the coin fell.
-    She is the network, and the letter passes her.
-    Which of our four goals does the cipher give?
-    Give a reason for each answer.
+    She is the network, and what Alice sends passes her.
+    For each of our four goals, give an attack, or an argument that there is
+    none.
   \end{exercise}
 \end{frame}
 
+Write down your four answers before you read on.
+
 \begin{frame}
-  \begin{theorem}[Secrecy without integrity]\label{prop:coin}
+  \begin{theorem}[The cipher with one coin]\label{prop:coin}
     However Mallory computes, and for however long, she is right in the test
     of secrecy with a chance of exactly $1/2$.
     Still, she can always make the bank read the opposite of what Alice
@@ -1697,8 +1827,8 @@ We take the smallest one that there is.
 \begin{frame}
   \begin{proof}
     \emph{Secrecy.}
-    Whatever Alice answers, the letter is A with the chance $1/2$ and B with
-    the chance $1/2$.
+    Whatever Alice answers, the character is A with the chance $1/2$ and B
+    with the chance $1/2$.
     So Mallory's view is as likely for one answer as for the other.
 
     \emph{Integrity.}
@@ -1712,31 +1842,36 @@ We take the smallest one that there is.
 \mode<article>{%
 \begin{proof}
   First the secrecy.
+  Fix the two messages that Mallory chose, and call them the first and the
+  second.
   \begin{enumerate}
     \item Take any of the two answers.
       By \cref{tab:coin} it is sent as A for one side of the coin and as B
       for the other.
       The coin is fair, and it was tossed without regard to the answer, so
-      the letter is A with the chance $1/2$ and B with the chance $1/2$.
+      the character is A with the chance $1/2$ and B with the chance $1/2$.
       This holds for both answers.
-    \item What Mallory says depends only on her view: the letter, what she
+    \item What Mallory says depends only on her view: the character, what she
       knew beforehand, and her own random choices.
       Nothing that she knew has to do with the coin.
       Let $a$ be the chance that she says \enquote{the first message} when
       she gets A, and $b$ the chance that she says it when she gets B.
       By step 1, the chance that she says it is
       $q = \frac{1}{2} a + \frac{1}{2} b$, whichever message was encrypted.
-    \item The first message is encrypted with the chance $1/2$, and then
-      she is right with the chance $q$.
-      Otherwise the second one is encrypted, and then she is right when she
-      doesn't say \enquote{the first message}, with the chance $1 - q$.
+    \item Which message we encrypt is our choice, and has nothing to do with
+      the coin.
+      We choose the first with the chance $1/2$, and then she is right with
+      the chance $q$.
+      Otherwise we choose the second, and then she is right when she doesn't
+      say \enquote{the first message}, with the chance $1 - q$.
       Together that is
       \[
         \frac{1}{2} q + \frac{1}{2} (1 - q) = \frac{1}{2} .
       \]
   \end{enumerate}
-  Nothing was said about how Mallory finds $a$ and $b$, so the result holds
-  however much she computes.
+  Nothing was said about how Mallory finds $a$ and $b$, or about which
+  messages she chose, so the result holds for every choice and however much
+  she computes.
 
   Then the integrity.
   Mallory sends B if she gets A, and A if she gets B.
@@ -1744,7 +1879,7 @@ We take the smallest one that there is.
   and reads \enquote{refuse}.
   The three other cases, \enquote{refuse} with heads and both answers with
   tails, go the same way.
-  The bank accepts, since both letters are possible, and it has accepted
+  The bank accepts, since both characters are possible, and it has accepted
   something that Alice never sent.
 \end{proof}
 }
@@ -1761,15 +1896,17 @@ integrity about what the bank does with one that she has \emph{made}.
 The handbook has a payment as its example too, and ends it in the same way:
 the \textcquote[Example 1.59]{HAC}{assumption that encryption provides data
 integrity is incorrect}.
-Availability and freshness fall as before: she can stop the letter, and she
-can send it again.
+Availability falls as before: she can stop what Alice sends.
+The cipher gives no freshness either, but here a copy does no harm: the bank
+expects one answer, and accepts one.
+That rule belongs to the protocol, not to the cipher.
 
 It is worth asking which assumption was used where.
 That the coin is fair, and that Mallory knows nothing about it, was used in
 the first half only.
 So was that it is used for one answer.
 If Alice used the same coin again tomorrow, Mallory would see whether the
-two letters are equal, and then she knows whether the two answers are.
+two characters are equal, and then she knows whether the two answers are.
 
 \leavevmode\ltnote{%
   \Cref{ex:codes} is in the notes only, and is the exercise to recommend
@@ -1778,7 +1915,7 @@ two letters are equal, and then she knows whether the two answers are.
   \textbf{What varies}: the cipher.
   \textbf{What stays invariant}: the answer, Mallory and the goals.
 }%
-\begin{exercise}[Two code words]\label{ex:codes}
+\begin{exercise}[Repair the cipher]\label{ex:codes}
   Change the cipher so that Mallory can't make the bank accept the wrong
   answer, except with a very small chance, and so that she still learns
   nothing about the answer.
@@ -1825,6 +1962,8 @@ gives the other.
 This cipher has a price.
 The secret is much longer than the answer, and both have to have it
 beforehand.
+A film is a very long message, and with a coin for each yes or no in it the
+key would be as long as the film.
 A cipher that people can use for a film has to manage with a short key, and
 then somebody with unlimited time can try all keys.
 What we can say instead, and about whom, is where the lecture
@@ -1858,21 +1997,18 @@ What does she get?
 
 The provider has to be able to deliver the packet, so the address that it
 goes to can't be hidden from the provider.
-The sender's address is there so that the other side can
-answer.
+The sender's address is there so that the other side can answer.
 \Cref{fig:packet} shows the packet as the provider sees it.
 
-\begin{frame}
-  \begin{figure}
-    \centering
-    \chatpacket
-    \caption{An encrypted chat message in a packet, as somebody on the way
-      sees it.
-      The addresses are in the clear.
-      When the packet passes and how long it is can be measured.}
-    \label{fig:packet}
-  \end{figure}
-\end{frame}
+\begin{figure}
+  \centering
+  \chatpacket
+  \caption{An encrypted chat message in a packet, as somebody on the way
+    sees it.
+    The addresses are in the clear.
+    When the packet passes and how long it is can be measured.}
+  \label{fig:packet}
+\end{figure}
 
 \begin{frame}
   \begin{table}
@@ -1884,7 +2020,7 @@ answer.
       the content   & yes & it is encrypted \\
       the addresses & no  & needed for delivery and answer \\
       the time      & no  & the packet passes when it passes \\
-      the size      & no, roughly & longer message, longer ciphertext \\
+      the size      & no, roughly & it can be measured \\
       \bottomrule
     \end{tabular}
     \caption{What encryption hides of a message on its way, and what it
@@ -1912,21 +2048,51 @@ None of the last three rows in \cref{tab:metadata} is a flaw in the
 cipher.
 But one of them is a problem for our test.
 
-\begin{frame}
-  \begin{exercise}[A letter and a novel]\label{ex:novel}
+\mode<all>{%
+\newcommand{\exnovel}{%
+  \begin{exercise}[Every time]\label{ex:novel}
     Take any cipher where a longer message gives a longer ciphertext.
     How can Mallory win the test of
     secrecy\only<article>{ in \cref{def:secrecy}} every time?
     What would you change in the test?
-  \end{exercise}
-\end{frame}
+  \end{exercise}}
+\newcommand{\defsecrecy}{%
+  \begin{definition}[A test of secrecy]\label{def:secrecy2}
+    Mallory knows how the cipher works, and plays this game:
+    \begin{enumerate}
+      \item She chooses two messages \emph{of the same length}.
+      \item We choose a new random key, and one of her two messages at
+        random, each with the chance $1/2$.
+        She gets that message encrypted.
+      \item She says which message it was.
+    \end{enumerate}
+    The cipher \emph{hides} messages if no Mallory is right noticeably
+    more often than half of the times.
+  \end{definition}}
+}
 
-She chooses the message \enquote{I} and a whole novel, and looks at how
+\leavevmode\ltnote{%
+  \textbf{Try first}: \cref{ex:novel} asks the students to break a definition
+  of ours and to repair it.
+  \textbf{What varies} between \cref{def:secrecy,def:secrecy2}: one step of
+  the game.
+  \textbf{What stays invariant}: everything else.
+  Neither is in the time plan; their slides come after the summary.
+}%
+\exnovel
+
+She chooses a message of one word and a whole novel, and looks at how
 long the ciphertext is.
 So hardly any cipher that we would like to use passes the test as it
 stands.
 The textbook changes one thing: the two messages that she chooses must be
 \textcquote[Section 2.2.2]{BonehShoup2023}{of the same length}.
+
+\defsecrecy
+
+In the cipher with one coin, both answers are sent as one character.
+There the messages are the two answers and not the words, so we count them
+as equally long, and \cref{prop:coin} holds for this test too.
 Now we can say exactly what a secure cipher hides from somebody who sees
 one ciphertext: everything about the message except its
 length.\autocite[Remark 2.1]{BonehShoup2023}
@@ -1975,26 +2141,25 @@ Suppose that the chat service has a server, and that all messages go
 through it.
 Here are two ways to encrypt it.
 
-\begin{frame}
-  \begin{figure}
-    \centering
-    \chatways
-    \caption{Two ways to encrypt the same chat.
-      The colours and letters show with which key the message is encrypted
-      on each stretch, and who has it.}
-    \label{fig:chats}
-  \end{figure}
-\end{frame}
+\mode<article>{%
+\begin{figure}
+  \centering
+  \chatways
+  \caption{Two ways to encrypt the same chat.
+    The colours and letters show with which key the message is encrypted
+    on each stretch, and who has it.}
+  \label{fig:chats}
+\end{figure}
+}
 
 \begin{frame}
+  \only<presentation>{\centering\chatways[2.15]\par}
   \begin{exercise}[Two chats]\label{ex:chats}
-    Both chats in \cref{fig:chats} are \enquote{encrypted}.
-    In which of them can the message be read by
-    \begin{enumerate}
-      \item an internet provider that listens on the way?
-      \item somebody who controls the server?
-      \item a program that has taken control of Bob's phone?
-    \end{enumerate}
+    Both chats\only<article>{ in \cref{fig:chats}} are \enquote{encrypted}.
+    In which of them can the message be read by an internet provider that
+    listens on the way?
+    By somebody who controls the server?
+    By a program that has taken control of Bob's phone?
   \end{exercise}
 \end{frame}
 
@@ -2018,8 +2183,8 @@ the server has to know who writes to whom.
       a program that controls Bob's phone? & yes & yes \\
       \bottomrule
     \end{tabular}
-    \caption{Who can read the message in the two chats of
-      \cref{fig:chats}.}
+    \caption{Who can read the message in the two
+      chats\only<article>{ of \cref{fig:chats}}.}
     \label{tab:chats}
   \end{table}
 \end{frame}
@@ -2061,6 +2226,8 @@ Programs that somebody has put there to do harm are called
         destination.
     \end{description}
   \end{definition}
+  \only<presentation>{There are chats without a server in between, such as
+    Briar.\autocite{BriarHow}}
 \end{frame}
 
 The definition follows the glossary.\autocite{rfc4949}
@@ -2076,7 +2243,8 @@ said against whom.
 In both chats there is a server that everything goes through.
 Does there have to be one?
 
-\begin{frame}
+\mode<all>{%
+\newcommand{\exnoserver}{%
   \begin{exercise}[Without the server]\label{ex:noserver}
     Alice's and Bob's phones send their messages directly to each other
     instead.
@@ -2085,19 +2253,8 @@ Does there have to be one?
       \item Who does that now?
       \item Which of it can cryptography do?
     \end{enumerate}
-  \end{exercise}
-\end{frame}
-
-\leavevmode\ltnote{%
-  \textbf{Variation pattern}: contrast, in \cref{ex:noserver,tab:noserver}.
-  \textbf{What varies}: whether there is a server.
-  \textbf{What stays invariant}: the two phones, and what they want.
-
-  The question returns in many lectures of the course: what do we trust the
-  one in the middle for, and which part of it can cryptography do instead?
-  Leave this exercise to the notes if the time is short.
-}%
-\begin{frame}
+  \end{exercise}}
+\newcommand{\tabnoserver}{%
   \begin{table}
     \centering
     \small
@@ -2122,8 +2279,24 @@ Does there have to be one?
     \caption{What a chat server does, and what happens to each task when it
       is gone.}
     \label{tab:noserver}
-  \end{table}
-\end{frame}
+  \end{table}}
+}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:noserver,tab:noserver}.
+  \textbf{What varies}: whether there is a server.
+  \textbf{What stays invariant}: the two phones, and what they want.
+
+  The question returns in many lectures of the course: what do we trust the
+  one in the middle for, and which part of it can cryptography do instead?
+  It isn't in the time plan.
+  In the room, say one sentence about Briar, which stands on the slide with
+  \cref{def:e2e}; the slides with the exercise and its table come after the
+  summary.
+}%
+\exnoserver
+
+\tabnoserver
 
 There are such systems.
 Briar is a messaging app that
@@ -2131,8 +2304,9 @@ Briar is a messaging app that
 Two people who meet can add each other by scanning a code on each other's
 screens, and a message to somebody who isn't there is delivered when both
 are online.\autocite{BriarManual}
-For those who are online at different times there is a separate program,
-Briar Mailbox.\autocite{BriarHow}
+For those who are online at different times there is
+\textcquote{BriarMailbox}{a helper app}, Briar Mailbox, that one can run on a
+spare phone.
 To hide from the networks who talks with whom, it sends over the internet
 through Tor, a network of computers that others run for the
 purpose.\autocite{BriarHow}
@@ -2281,12 +2455,15 @@ of \cref{def:adversary}.
       part of what is sent by Bluetooth and Wi-Fi \\
     \addlinespace
     Does & blocks, delays, replays and modifies what is sent on the internet
-      and in telephone networks; runs any number of devices with Briar;
-      controls the devices of users who can't keep them secure \\
+      and in telephone networks, and to a limited extent what is sent by
+      Bluetooth and Wi-Fi; runs any number of devices with Briar; controls
+      the devices of users who can't keep them secure; can to a limited
+      extent persuade users to trust the adversary's agents \\
     \addlinespace
     Knows & (nothing is said) \\
     \addlinespace
-    Computes & can't break \enquote{standard cryptographic primitives} \\
+    Computes & can't break \enquote{standard cryptographic primitives},
+      ciphers and other basic building blocks \\
     \addlinespace
     Wins & learns who talks with whom, reads or changes messages, or
       stops them \\
@@ -2308,19 +2485,17 @@ works.
 \subsection{What comes next}
 \label{sec:next}
 
-\begin{frame}
-  \begin{block}{Three systems that we will return to}
-    Each has a question that we can't answer yet:
-    \begin{description}
-      \item[The digital postbox] Who can read a letter, and how does Alice
-        know that it is from the tax agency?
-      \item[A chat] What if somebody records everything today, and gets
-        hold of a key much later?
-      \item[An election over the internet] How can everybody check the
-        result, when nobody may know how anybody voted?
-    \end{description}
-  \end{block}
-\end{frame}
+\begin{block}{Three systems that we will return to}
+  Each has a question that we can't answer yet:
+  \begin{description}
+    \item[The digital postbox] Who can read a letter, and how does Alice
+      know that it is from the tax agency?
+    \item[A chat] What if somebody records everything today, and gets
+      hold of a key much later?
+    \item[An election over the internet] How can everybody check the
+      result, when nobody may know how anybody voted?
+  \end{description}
+\end{block}
 
 These three follow us through the course.
 The last question sounds impossible to answer.
@@ -2350,24 +2525,108 @@ here, and see how a cipher works and how it can fail.
 Take its quiz first, before you read anything about it.
 
 
+\mode<presentation>{%
+\section{More exercises}
+\begin{frame}
+  \exwifi
+\end{frame}
+\begin{frame}
+  \onestep
+\end{frame}
+\begin{frame}
+  \exeve
+\end{frame}
+\begin{frame}
+  \changeread
+\end{frame}
+\begin{frame}
+  \exnovel
+\end{frame}
+\begin{frame}
+  \defsecrecy
+\end{frame}
+\begin{frame}
+  \exnoserver
+\end{frame}
+\begin{frame}
+  \tabnoserver
+\end{frame}
+}
+
+
 \section{More attacks}
 \label{sec:more}
 
 \leavevmode\ltnote{%
-  This section is not in the time plan.
-  Show it if there is time left, or if somebody asks.
+  This section is not in the time plan, and neither are the slides before
+  it, with exercises that stand in their places in the notes.
+  Show some of them if there is time left, or if somebody asks.
 
-  Both exercises take a solution of ours and change \emph{one} thing, in a
-  way that somebody could well suggest.
-  \textbf{What varies}: how the reply is built from the number and the
-  password (\cref{ex:apart}), and how the second code word is chosen
+  The three exercises take a theorem or a solution of ours and change
+  \emph{one} thing, in a way that somebody could well suggest.
+  \textbf{What varies}: the moment that the server is compared with
+  (\cref{ex:since}), how the reply is built from the number and the password
+  (\cref{ex:apart}), and how the second code word is chosen
   (\cref{ex:saving}).
   \textbf{What stays invariant}: everything else, and what the adversary
   wants.
 }%
-Here are two suggestions that look right.
-Both are wrong, so don't copy them.
-Each comes from a solution that we have met, with one small change.
+Here are a theorem and two suggestions that look right.
+All three are wrong, so don't copy them.
+Each differs in one small thing from something that we have met.
+The programs that carry out the attacks are explained in
+\cref{app:attacks}.
+
+
+\subsection{A first version of a theorem}
+\label{sec:more-theorem}
+
+\begin{frame}
+  \begin{exercise}[A first version]\label{ex:since}
+    Here is a theorem that we first wrote\only<article>{ instead of
+    \cref{prop:login}}. It is wrong.
+    \begin{quote}
+      A server has accepted a login.
+      It makes no random choices, and nothing that it knows has changed
+      since then.
+      Then it accepts a copy of that login.
+
+      \emph{Proof.}
+      What the server knows is the same, there are no random choices, and
+      what it receives is the same.
+      So its view is the same as when it accepted, and it accepts.
+    \end{quote}
+    A server that counts its logins fulfils both assumptions, and refuses
+    the copy.
+    Where is the flaw?
+  \end{exercise}
+\end{frame}
+
+The program in \cref{sec:attack-count} plays two servers.
+One compares, as the choir's does.
+The other counts the logins that it has accepted, and the reply is computed
+from the password and the count, the third row of \cref{tab:new}.
+Nothing else happens between Alice's login and Mallory's copy.
+
+\begin{frame}
+  \begin{example}[Two servers]\label{ex:twoservers}
+    Alice logs in, and then Mallory sends the same thing:
+    \runpython[showcommand, chdir]{examples/twoservers.py}
+  \end{example}
+\end{frame}
+
+The flaw is in the first step of the proof.
+The theorem says that nothing has changed since the login \emph{was}
+accepted.
+The proof needs that nothing has changed since \emph{before} it.
+Between the two lies the login itself, and it can change the server: the one
+that counts knew 0 when Alice began, and 1 when she had finished.
+Both assumptions hold for it, and still its view isn't the same.
+
+The repair in \cref{prop:login} is to compare with another moment, when
+Alice began.
+The server that counts doesn't fulfil that assumption, as the second line of
+its output says, so the theorem says nothing about it any more.
 
 
 \subsection{A new number in the login}
@@ -2387,57 +2646,16 @@ Each comes from a solution that we have met, with one small change.
   \end{exercise}
 \end{frame}
 
-\Cref{prop:login} says that Eve gets in if nothing is new.
+\Cref{prop:login} says that Mallory gets in if nothing is new.
 It doesn't say that she is kept out if something is.
-We let a program play both logins, the choir's and the one in
-\cref{tab:new}.
-The scrambling is done by a function from Python's library, of a kind that
-we study in the lecture \emph{Hash functions}:
-
-<<[[newlogin.py]]>>=
-import hashlib
-import secrets
-
-
-def scramble(text):
-    return hashlib.sha256(text.encode()).hexdigest()
-
-
-STORED = scramble("Alice's password")
-@
-
-The two logins differ in one line, how the reply is made:
-
-<<[[newlogin.py]]>>=
-def side_by_side(number):
-    return number, STORED
-
-
-def mixed(number):
-    return scramble(number + STORED)
-@
-
-Eve has recorded one reply, and is now sent another number.
-If the reply has two parts, she keeps the old password and puts the new
-number beside it:
-
-<<[[newlogin.py]]>>=
-def eve(number, recorded):
-    if isinstance(recorded, tuple):
-        return number, recorded[1]
-    return recorded
-
-
-for answer in (side_by_side, mixed):
-    recorded = answer(secrets.token_hex(16))
-    number = secrets.token_hex(16)
-    accepted = eve(number, recorded) == answer(number)
-    print(answer.__name__, "accepts Eve:", accepted)
-@
+The program in \cref{sec:attack-apart} plays both logins, the choir's and
+the one in \cref{tab:new}, where the number and the password are mixed
+before they are scrambled.
+Mallory has recorded one reply, and is now sent another number.
 
 \begin{frame}
   \begin{example}[Two replies]\label{ex:replies}
-    Eve has recorded one login.
+    Mallory has recorded one login.
     The number stands beside the scrambled password, or is mixed with it:
     \runpython[showcommand, chdir]{examples/newlogin.py}
     The reply is new, but the part that needs the password isn't.
@@ -2479,48 +2697,15 @@ The suggestion saves half of the key in our solution to \cref{ex:codes}.
 Mallory doesn't have to guess anything.
 She has seen one of the two strings, and she knows how the other is made
 from it.
-A program lets her try against both ways to choose the strings:
-
-<<[[codewords.py]]>>=
-import secrets
-
-
-def flip(word):
-    return word ^ 1
-
-
-def saving():
-    approve = secrets.randbits(128)
-    return approve, flip(approve)
-@
-
-This is how our solution chooses them, both at random and not equal:
-
-<<[[codewords.py]]>>=
-def separate():
-    approve = refuse = secrets.randbits(128)
-    while refuse == approve:
-        refuse = secrets.randbits(128)
-    return approve, refuse
-@
-
-In both cases Mallory changes the last bit of what she sees.
-We let Alice approve; if she refuses, it goes the same way:
-
-<<[[codewords.py]]>>=
-for choose in (saving, separate):
-    forged = 0
-    for _ in range(1000):
-        approve, refuse = choose()
-        forged += flip(approve) == refuse
-    print(choose.__name__, "forged", forged, "of 1000")
-@
+The program in \cref{sec:attack-codes} lets her try against both ways to
+choose the strings: the second made from the first, and both at random.
 
 \begin{frame}
   \begin{example}[A thousand answers]\label{ex:thousand}
     Mallory changes the last bit of the string that Alice sends:
     \runpython[showcommand, chdir]{examples/codewords.py}
-    Each string is random, but the two depend on each other.
+    Each string is random, but in the first case the second depends on the
+    first.
   \end{example}
 \end{frame}
 
