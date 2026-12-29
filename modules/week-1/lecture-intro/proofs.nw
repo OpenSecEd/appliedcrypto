@@ -1,0 +1,81 @@
+% What a machine has checked of the lecture's proofs.  Woven into the
+% appendix of both editions of the notes; the program is tangled to
+% examples/coin.py and run by "make check-proofs".
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+One of them is about something so small that a program can also go through
+all the cases.
+
+
+\section{The cipher for one answer (\cref{prop:coin})}
+
+The cipher is \cref{tab:coin}, written down once more:
+
+<<[[coin.py]]>>=
+from fractions import Fraction
+from itertools import product
+
+ANSWERS = ("approve", "refuse")
+CIPHER = {
+    ("heads", "approve"): "A",
+    ("heads", "refuse"): "B",
+    ("tails", "approve"): "B",
+    ("tails", "refuse"): "A",
+}
+OTHER = {"A": "B", "B": "A"}
+
+
+def decrypt(key, letter):
+    return next(m for m in ANSWERS if CIPHER[key, m] == letter)
+@
+
+First the secrecy.
+Mallory chooses two messages, equal or not.
+A strategy without random choices is a table with two entries: what she says
+when she gets A, and what she says when she gets B.
+The program goes through all messages and all such strategies, and counts how
+many of the four equally likely cases she gets right (the key, and the coin
+that decides which message is encrypted):
+
+<<[[coin.py]]>>=
+chances = set()
+for messages in product(ANSWERS, repeat=2):
+    for guess_a, guess_b in product((0, 1), repeat=2):
+        guess = {"A": guess_a, "B": guess_b}
+        right = 0
+        for key, coin in product(("heads", "tails"), (0, 1)):
+            right += guess[CIPHER[key, messages[coin]]] == coin
+        chances.add(Fraction(right, 4))
+print("chances of being right:", *chances)
+@
+
+Then the integrity: for each key and each answer, replace the letter by the
+other one, and decrypt.
+
+<<[[coin.py]]>>=
+turned = True
+for (key, message), letter in CIPHER.items():
+    turned = turned and decrypt(key, OTHER[letter]) != message
+print("the answer is always turned round:", turned)
+@
+
+\begin{example}[All cases]
+  The program finds only one value for the chance:
+  \runpython[showcommand, chdir]{examples/coin.py}
+\end{example}
+
+\paragraph{What was checked.}
+In all $4 \cdot 4$ combinations of messages and strategies the chance is
+exactly $1/2$, and in all four combinations of key and answer the bank reads
+the other answer.
+
+\paragraph{What was not checked.}
+Mallory may also make random choices.
+Then she picks one of the four strategies at random, and the average of
+chances that are all $1/2$ is $1/2$; that step is ours, not the program's.
+Nor does the program know that the coin is fair and that Mallory knows
+nothing about it: that is assumed when we count the four cases as equally
+likely.

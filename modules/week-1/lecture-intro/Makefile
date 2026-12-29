@@ -37,7 +37,7 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 # NOTANGLEFLAGS.hs=
 
 SRC+=		preamble.tex
-SRC+=		abstract.tex contents.tex
+SRC+=		abstract.tex contents.tex proofs.tex
 SRC+=		design.tex
 SRC+=		search-appendices.tex
 # The appendices \input the generated hit-list tables; a regenerated table
@@ -50,14 +50,27 @@ SRC+=		ltnotes.bib
 EXAMPLES+=	examples/checksum.py
 EXAMPLES+=	examples/packets.py
 EXAMPLES+=	examples/amounts.py
+EXAMPLES+=	examples/newlogin.py
+EXAMPLES+=	examples/codewords.py
+EXAMPLES+=	examples/coin.py
 
 contents.tex: contents.nw
+proofs.tex: proofs.nw
 
 # The generic %.py: %.nw pattern does not match across the examples/
 # directory boundary, so spell out one rule per suffix.
 examples/%.py: contents.nw
 	@mkdir -p ${@D}
 	${NOTANGLE.py}
+
+# The program that checks a proof stands in the appendix, proofs.nw.
+examples/coin.py: proofs.nw
+	@mkdir -p ${@D}
+	${NOTANGLE.py}
+
+.PHONY: check-proofs
+check-proofs: examples/coin.py
+	python3 examples/coin.py
 
 .PHONY: examples
 examples: ${EXAMPLES}
@@ -87,7 +100,7 @@ ${PDFS}: ${SRC} ${EXAMPLES}
 clean:
 	${RM} notes.pdf slides.pdf notes-student.pdf
 	${RM} -R ltxobj-student
-	${RM} contents.tex
+	${RM} contents.tex proofs.tex
 	${RM} ${EXAMPLES}
 
 

@@ -49,6 +49,8 @@ the room.
 \Cref{tab:time} has the plan for two times 45 minutes.
 The break comes when \cref{ex:better} has been asked and not yet answered,
 so that the students can think about it.
+The room has 22 exercises, and the plan gives each two to three minutes
+with its discussion, and the short ones less.
 These are estimates that nobody has tried.
 
 \begin{table}
@@ -57,19 +59,19 @@ These are estimates that nobody has tried.
     \toprule
     Part & Minutes \\
     \midrule
-    \Cref{sec:open}, with the answers to \cref{ex:pharmacy} & 9 \\
+    \Cref{sec:open}, with the answers to \cref{ex:pharmacy} & 8 \\
     \Cref{sec:path,sec:names} & 13 \\
     \Cref{sec:sender,sec:tcp} & 12 \\
     \Cref{sec:model} & 7 \\
     \Cref{sec:login}, to \cref{ex:better} & 4 \\
     \emph{Break} & \\
-    \Cref{sec:login}, the rest & 6 \\
-    \Cref{sec:key} & 2 \\
-    \Cref{sec:mallory} & 8 \\
+    \Cref{sec:login}, the rest & 5 \\
+    \Cref{sec:key} & 3 \\
+    \Cref{sec:mallory} & 6 \\
     \Cref{sec:letter} & 10 \\
     \Cref{sec:metadata} & 4 \\
     \Cref{sec:endtoend} & 5 \\
-    \Cref{sec:postbox} & 5 \\
+    \Cref{sec:postbox} & 8 \\
     Questions & 5 \\
     \bottomrule
   \end{tabular}
@@ -78,34 +80,59 @@ These are estimates that nobody has tried.
 \end{table}
 
 What stands outside the frames is in the notes only:
-\cref{ex:bank,ex:record,ex:notice}, the program in \cref{sec:tcp} with
+\cref{ex:wifi,ex:bank,ex:eve,ex:record,ex:notice}, the program in
+\cref{sec:tcp} with
 \cref{ex:same-sum}, \cref{ex:follows} on Kerckhoffs' principle,
 \cref{ex:runs} on the goals, \cref{ex:codes}, and Briar's adversary model
 in \cref{sec:claim}.
 They are practice on what the room has met, or need more time to think than
 the room has.
 \Cref{ex:codes} is the one to recommend for after the lecture.
-If the time gets short, tell \cref{ex:wifi} instead of asking it, then
-\cref{ex:answers}, and leave \cref{ex:noserver} to the notes.
+If the time gets short, tell \cref{ex:answers} instead of asking it, and
+leave \cref{ex:noserver} to the notes.
 Protect \cref{sec:letter} and \cref{ex:claim}.
+The slides of \cref{sec:more} come after the summary and are not counted.
+
+\paragraph{Attacks on our own solutions.}
+\Cref{sec:more} has two contrasts where one thing varies.
+In \cref{ex:apart} it is how the reply is made from the number and the
+password, side by side or mixed.
+It answers a false converse of \cref{prop:login}: that something is new is
+necessary, not sufficient.
+In \cref{ex:saving} it is how the second code word is chosen, from the first
+one or at random.
+It shows what one assumption in the solution of \cref{ex:codes} is for, and
+that the secrecy stands when the integrity falls.
+\Cref{ex:same-sum} is of the same kind, and stands in the notes where the
+checksum does.
 
 \paragraph{The lecture and the labs.}
-The mandatory lab on formal methods gives a tool, ProVerif, a protocol and
-lets it search for attacks.
+Which labs count for what stands on the course's grading page only, and
+neither the slides nor the notes repeat it.
+The lab on formal methods gives a tool, ProVerif, a protocol and lets it
+search for attacks.
 The attacker there is built in, with \textcquote[Chapter
 3]{ProVerifManual}{\enquote{Dolev-Yao} capabilities}: the network
 adversary of \cref{def:network}.
 What the lecture has to give before that lab is why this adversary is
 chosen, and that a goal is something one can test.
+The lab on authenticated encryption builds on the difference between
+secrecy, integrity and freshness, which \cref{tab:goals} and
+\cref{prop:coin} give; what it needs about ciphers comes with the lectures
+on ciphers and on hash functions.
 Implementing and attacking ciphers needs a computer and more time, and
 belongs with the later lectures and their labs.
 
 \paragraph{Protocols.}
-\Cref{def:protocol} gives the word its meaning, with networks.
+\Cref{def:protocol} gives the word its usual meaning, two or more who take
+part, with networks as the example.
 In all examples here the parties are two, and both are there: who they are
 and when they meet stays invariant, so a student can't discern from this
 lecture that these are aspects of a protocol.
-That is left to the lecture \emph{Ciphers}, where they vary.
+That is left to the lecture \emph{Ciphers}, which varies them and widens
+the definition to one person at two times.
+That these two aspects are critical is posited; we have found no study of
+it so far.
 
 
 \section{The way of a message (\cref{IntroLOPath})}
@@ -116,7 +143,8 @@ That is left to the lecture \emph{Ciphers}, where they vary.
 \paragraph{A message passes networks that others run.}
 \emph{Offered:} a contrast in \cref{tab:http-https}: the same page and the
 same way, without and with protection.
-\Cref{ex:wifi} asks the same question about another protection, the
+\Cref{ex:wifi}, in the notes, asks the same question about another
+protection, the
 password of a wireless network, which covers one step of the way.
 E-mail and the mobile network generalize it, in the text.
 \emph{Possible to learn:} yes for who can read and change.
@@ -174,7 +202,8 @@ That this aspect is critical is our own assumption; the search for the
 whole course found no study of what learners believe about replay.
 
 \paragraph{The key is the secret, not the method.}
-\emph{Offered:} a contrast in \cref{ex:eve}: the adversary knows nothing,
+\emph{Offered:} a contrast in \cref{ex:eve}, in the notes: the adversary
+knows nothing,
 the method, or the key.
 \Cref{ex:fob} generalizes it and asks for the reason, and AES, a
 published standard, is a second case in the text.

@@ -68,8 +68,12 @@ can do what to a message, and what stops them?
   \end{block}
 \end{frame}
 
+The lectures say what a system should withstand, and why.
+In the labs you build such systems and attack them yourself.
 Everything else about the course, such as assignments, grades and dates,
 is in Canvas under \emph{Course overview}.
+Which labs there are, and how they count, is on the page \emph{Grading
+criteria}.
 
 
 \section{The way of a message}
@@ -165,8 +169,10 @@ Normally they just pass it on, but nothing in the network makes them.
   is the first sign that encryption isn't the answer to everything,
   which \cref{sec:goals} picks up.
 
-  \Cref{ex:wifi} varies another protection, on the same page and the same
-  way, and there \textbf{what varies} is who is kept out.
+  \Cref{ex:wifi}, in the notes only, varies another protection, on the
+  same page and the same way, and there \textbf{what varies} is who is
+  kept out.
+  In the room, tell the remark that follows it.
 }%
 Now change one thing.
 
@@ -212,14 +218,11 @@ network.
 But nothing that your laptop and the site do can force a network to pass
 a packet on.
 
-\begin{frame}
-  \begin{exercise}[A password on the wireless network]\label{ex:wifi}
-    The address begins with \texttt{http://} again, but now your wireless
-    network at home asks for a password.
-    Which of your answers\only<article>{ to \cref{ex:stops}} change, and
-    for whom?
-  \end{exercise}
-\end{frame}
+\begin{exercise}[A password on the wireless network]\label{ex:wifi}
+  The address begins with \texttt{http://} again, but now your wireless
+  network at home asks for a password.
+  Which of your answers to \cref{ex:stops} change, and for whom?
+\end{exercise}
 
 \begin{frame}
   \begin{remark}[One step of the way]
@@ -746,17 +749,21 @@ The P in IP, TCP and UDP stands for the same word.
 
 \begin{frame}
   \begin{definition}[Protocol]\label{def:protocol}
-    A \emph{protocol} is a set of rules for those who take part: what each
-    of them sends, when, and what they do with what they get.
+    A \emph{protocol} is a set of rules for two or more who take part:
+    what each of them sends, when, and what they do with what they get.
   \end{definition}
 \end{frame}
 
-This is the glossary's meaning, in other
-words.\autocite[\enquote{protocol}]{rfc4949}
+This is the usual meaning.
+The glossary has steps that are performed by
+\textcquote[\enquote{protocol}]{rfc4949}{two or more system entities},
+and a handbook of cryptography asks for \textcquote[Definition
+1.55]{HAC}{two or more entities} too.
+Who they are, and if they have to be there at the same time, is a question
+for the lecture \emph{Ciphers}.
 We don't have to know all the rules of a protocol to use it, but we do have
 to know what it promises, and against what.
 \Cref{tab:promises} collects that for the protocols that we have met.
-TLS is the protocol behind https.
 
 \leavevmode\ltnote{%
   \textbf{Variation pattern}: contrast, in \cref{tab:promises}.
@@ -764,8 +771,9 @@ TLS is the protocol behind https.
   \textbf{What stays invariant}: the network that carries the packets.
 
   In all four, two parties are there at the same time.
-  That who they are and when they meet can vary too is left to the lecture
-  \emph{Ciphers}, so don't say that a protocol needs two who are there.
+  \Cref{def:protocol} is the usual definition, and the lecture
+  \emph{Ciphers} widens it to one person at two times.
+  So don't make a point of the number here.
 }%
 \begin{frame}
   \begin{table}
@@ -789,6 +797,7 @@ TLS is the protocol behind https.
       \bottomrule
     \end{tabular}
     \caption{What four protocols promise, and what they don't.
+      UDP sends single packets, and TLS is the protocol behind https.
       The promise of TCP holds as long as there is a connection.}
     \label{tab:promises}
   \end{table}
@@ -1163,10 +1172,10 @@ There are three ways.\autocite[Section 10.3.1]{HAC}
 
 The first way is called \emph{challenge-response}: the random number is the
 challenge.\autocite[Section 10.3]{HAC}
-In each of the three, the answer has to be computed in such a way that old
-answers don't help to find the next one.
-How that is done is a question for the lecture \emph{Hash functions}, and
-passwords that people have chosen can still be guessed.
+It also matters \emph{how} the answer is computed.
+\Cref{sec:more-login} has a suggestion to judge, and the lecture
+\emph{Hash functions} does it properly.
+Passwords that people have chosen can still be guessed.
 
 We have now withstood Eve, who listens.
 What about the network adversary?
@@ -1189,24 +1198,23 @@ comes after it.
   was that technical people can learn how the protocol
   works \parencite{AbuSalma2018Mental}.
 
-  If all hands go up for the third row at once, go straight to
-  \cref{ex:fob}.
+  \Cref{ex:eve} is in the notes only, since much of it is known from the
+  earlier course.
+  In the room, start with \cref{ex:fob}.
 }%
 A cipher has two parts: a method, which says how to encrypt and decrypt,
 and a key, which goes into the method.
 
-\begin{frame}
-  \begin{exercise}[What Eve knows]\label{ex:eve}
-    Alice sends Bob an encrypted message.
-    Eve has copied it.
-    In which of these cases should Alice worry?
-    \begin{enumerate}
-      \item Eve knows nothing more.
-      \item Eve has read exactly how the method works.
-      \item Eve has got hold of the key.
-    \end{enumerate}
-  \end{exercise}
-\end{frame}
+\begin{exercise}[What Eve knows]\label{ex:eve}
+  Alice sends Bob an encrypted message.
+  Eve has copied it.
+  In which of these cases should Alice worry?
+  \begin{enumerate}
+    \item Eve knows nothing more.
+    \item Eve has read exactly how the method works.
+    \item Eve has got hold of the key.
+  \end{enumerate}
+\end{exercise}
 
 In the third case Eve can do what Bob does: put the key into the method
 and decrypt.
@@ -1628,6 +1636,13 @@ ciphertext doesn't help anybody to tell any two messages apart, whatever
 they knew beforehand.
 \enquote{No Mallory} means nobody within the adversary model, so here we
 also have to say how much she can compute.
+For the ciphers that are used in practice we say it like this: no efficient
+adversary does noticeably better than guessing in the game.
+What is not noticeable is called \emph{negligible}: so small that it
+doesn't matter in practice.
+Exactly, it is below $1/n^c$ for every $c$, once the key length $n$ is large
+enough.\autocite[Definition 2.5]{BonehShoup2023}
+The cipher that we need now is so small that we can do without these words.
 
 Now we need a cipher that passes the test.
 We take the smallest one that there is.
@@ -1733,6 +1748,9 @@ We take the smallest one that there is.
   something that Alice never sent.
 \end{proof}
 }
+
+The cipher is so small that a program can go through all the cases too, and
+\cref{app:proofs} has one.
 
 She doesn't learn whether she has turned a yes into a no or a no into a
 yes, and she doesn't need to.
@@ -2330,3 +2348,187 @@ The last question sounds impossible to answer.
 In the next lecture, \emph{Ciphers}, we open the box that we kept closed
 here, and see how a cipher works and how it can fail.
 Take its quiz first, before you read anything about it.
+
+
+\section{More attacks}
+\label{sec:more}
+
+\leavevmode\ltnote{%
+  This section is not in the time plan.
+  Show it if there is time left, or if somebody asks.
+
+  Both exercises take a solution of ours and change \emph{one} thing, in a
+  way that somebody could well suggest.
+  \textbf{What varies}: how the reply is built from the number and the
+  password (\cref{ex:apart}), and how the second code word is chosen
+  (\cref{ex:saving}).
+  \textbf{What stays invariant}: everything else, and what the adversary
+  wants.
+}%
+Here are two suggestions that look right.
+Both are wrong, so don't copy them.
+Each comes from a solution that we have met, with one small change.
+
+
+\subsection{A new number in the login}
+\label{sec:more-login}
+
+\begin{frame}
+  \begin{exercise}[A number beside the password]\label{ex:apart}
+    The choir repairs its login.
+    The server sends a new random number each time.
+    Alice's computer replies with two things: the number, and her scrambled
+    password.
+    The server checks both.
+
+    The choir says: \enquote{Every login is new now, so an old one is worth
+    nothing.}
+    Find the flaw.
+  \end{exercise}
+\end{frame}
+
+\Cref{prop:login} says that Eve gets in if nothing is new.
+It doesn't say that she is kept out if something is.
+We let a program play both logins, the choir's and the one in
+\cref{tab:new}.
+The scrambling is done by a function from Python's library, of a kind that
+we study in the lecture \emph{Hash functions}:
+
+<<[[newlogin.py]]>>=
+import hashlib
+import secrets
+
+
+def scramble(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+STORED = scramble("Alice's password")
+@
+
+The two logins differ in one line, how the reply is made:
+
+<<[[newlogin.py]]>>=
+def side_by_side(number):
+    return number, STORED
+
+
+def mixed(number):
+    return scramble(number + STORED)
+@
+
+Eve has recorded one reply, and is now sent another number.
+If the reply has two parts, she keeps the old password and puts the new
+number beside it:
+
+<<[[newlogin.py]]>>=
+def eve(number, recorded):
+    if isinstance(recorded, tuple):
+        return number, recorded[1]
+    return recorded
+
+
+for answer in (side_by_side, mixed):
+    recorded = answer(secrets.token_hex(16))
+    number = secrets.token_hex(16)
+    accepted = eve(number, recorded) == answer(number)
+    print(answer.__name__, "accepts Eve:", accepted)
+@
+
+\begin{frame}
+  \begin{example}[Two replies]\label{ex:replies}
+    Eve has recorded one login.
+    The number stands beside the scrambled password, or is mixed with it:
+    \runpython[showcommand, chdir]{examples/newlogin.py}
+    The reply is new, but the part that needs the password isn't.
+  \end{example}
+\end{frame}
+
+Everybody can see the number, so everybody can write the first part of the
+choir's reply.
+The second part is the same each time, and \cref{prop:login} is about that
+part.
+So look at what only Alice can compute, and ask if \emph{that} is new.
+
+The program shows that this attack fails against the second login.
+It doesn't show that every attack does.
+Somebody who has recorded a number and a reply can still guess passwords
+until one fits, and somebody who has copied what the server stores needs no
+password at all.
+
+
+\subsection{A shorter key for the code words}
+\label{sec:more-codes}
+
+\begin{frame}
+  \begin{exercise}[One string is enough?]\label{ex:saving}
+    Alice and the bank want a cipher for one answer that Mallory can't
+    change.
+    They agree on one random string of 128 bits.
+    \enquote{Approve} is sent as the string, and \enquote{refuse} as the
+    string with its last bit changed.
+    The bank accepts nothing else.
+
+    They say: \enquote{Nobody can guess 128 bits.}
+    Find the flaw.
+    What about the secrecy?
+  \end{exercise}
+\end{frame}
+
+The suggestion saves half of the key in our solution to \cref{ex:codes}.
+Mallory doesn't have to guess anything.
+She has seen one of the two strings, and she knows how the other is made
+from it.
+A program lets her try against both ways to choose the strings:
+
+<<[[codewords.py]]>>=
+import secrets
+
+
+def flip(word):
+    return word ^ 1
+
+
+def saving():
+    approve = secrets.randbits(128)
+    return approve, flip(approve)
+@
+
+This is how our solution chooses them, both at random and not equal:
+
+<<[[codewords.py]]>>=
+def separate():
+    approve = refuse = secrets.randbits(128)
+    while refuse == approve:
+        refuse = secrets.randbits(128)
+    return approve, refuse
+@
+
+In both cases Mallory changes the last bit of what she sees.
+We let Alice approve; if she refuses, it goes the same way:
+
+<<[[codewords.py]]>>=
+for choose in (saving, separate):
+    forged = 0
+    for _ in range(1000):
+        approve, refuse = choose()
+        forged += flip(approve) == refuse
+    print(choose.__name__, "forged", forged, "of 1000")
+@
+
+\begin{frame}
+  \begin{example}[A thousand answers]\label{ex:thousand}
+    Mallory changes the last bit of the string that Alice sends:
+    \runpython[showcommand, chdir]{examples/codewords.py}
+    Each string is random, but the two depend on each other.
+  \end{example}
+\end{frame}
+
+Go back to the proof, and look for the sentence that isn't true any more.
+The part about secrecy still holds: whatever the answer is, its string is
+equally likely to be any of the $2^{128}$ strings.
+The part about integrity said that the other string, given the one that she
+has seen, is equally likely to be any that remains.
+Now only one is possible.
+So the proof needs that the two strings are chosen independently, apart
+from being different, and here we see what that assumption was for.
