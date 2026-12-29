@@ -476,8 +476,43 @@ Internet providers have been asked to stop such packets where they enter
 the internet.\autocite{rfc2827}
 That makes the attack harder, but it is a favour that Mallory's provider
 does you, not something that the printer can check.
-The rule for the printer has to be another one: an address says where to
-send an answer, and doesn't prove who asked.
+An address says where to send an answer, and doesn't prove who asked.
+
+\leavevmode\ltnote{%
+  \Cref{def:view} is the tool for all the proofs in this lecture, met here
+  on a case that needs no cryptography.
+  It comes back for the login (\cref{prop:login}), for the message that is
+  stopped (\cref{sec:mallory}) and for secrecy (\cref{prop:coin}), where
+  equal views are what we \emph{want}.
+}%
+Could a cleverer rule save the printer, if the packet is all that it
+has?
+No, and the reason is so useful that we give it a name.
+
+\begin{frame}
+  \begin{definition}[View]\label{def:view}
+    The \emph{view} of somebody is everything that they can go by: what
+    they knew beforehand, what they have received, and the random choices
+    that they have made themselves.
+  \end{definition}
+  \begin{remark}[Equal views]
+    What somebody does depends only on their view.
+    If the view is the same in two situations, they do the same in both,
+    whatever rule they follow.
+  \end{remark}
+\end{frame}
+
+The word is used like this in proofs about
+ciphers.\autocite[162]{BonehShoup2023}
+It gives us a way to show that \emph{no} rule works, without going through
+the rules one by one.
+Find two situations where the view is the same, but where the right thing
+to do isn't.
+Here they are the two columns of \cref{tab:printer}: the printer should
+print in one of them and not in the other, and its view is the same in
+both.
+The only way out is to change the view: something has to reach the printer
+that Mallory couldn't have sent.
 
 
 \subsection{TCP and the network}
@@ -503,7 +538,7 @@ The network makes no promise: packets may arrive
 \textcquote[Section 1.1.3]{rfc1122}{damaged, duplicated, out of order, or
 not at all}.
 A program that doesn't want to deal with that can use TCP, a set of
-rules that the two computers at the ends follow.
+rules for the two computers at the ends.
 Here is the idea, when Alice sends Bob a message in three packets.
 
 \begin{frame}
@@ -561,7 +596,7 @@ and the sum is inverted.\autocite[Section 3.1]{rfc9293}
 You can skip the details; what matters is that nothing secret goes into
 it.
 
-<<[[packets.py]]>>=
+<<[[checksum.py]]>>=
 def checksum(number, text):
     data = f"{number}:{text}".encode()
     data += b"\0" * (len(data) % 2)
@@ -574,6 +609,8 @@ def checksum(number, text):
 Alice puts the number, the text and the checksum in each packet:
 
 <<[[packets.py]]>>=
+from checksum import checksum
+
 def packet(number, text):
     return number, text, checksum(number, text)
 
@@ -657,6 +694,46 @@ compute, because it depends on something that she doesn't know.
 We will build that in the lecture \emph{Hash functions}, and it is
 called a message authentication code.
 
+Is it enough that Mallory can't compute the checksum?
+
+\leavevmode\ltnote{%
+  \Cref{ex:same-sum} is in the notes only.
+  It separates two things that a checksum lacks: a secret, and that
+  another text with the same checksum is hard to find.
+  The lecture \emph{Hash functions} needs both.
+}%
+\begin{exercise}[The same checksum]\label{ex:same-sum}
+  Alice sends the packet with number 1 and the text \texttt{Pay 1025 kr}.
+  This time she reads out the checksum to Bob on the phone, so Mallory
+  can't replace it.
+  The text goes over the network.
+  Can Mallory change the amount without Bob noticing?
+\end{exercise}
+
+The checksum adds the bytes in pairs, and a sum doesn't depend on the
+order of its terms.
+In \texttt{Pay 1025 kr} the pairs are \texttt{Pa}, \texttt{y\textvisiblespace},
+\texttt{10}, \texttt{25}, and so on, so Mallory can let \texttt{10} and
+\texttt{25} change places.
+We compare with an amount that she hasn't chosen as carefully:
+
+<<[[amounts.py]]>>=
+from checksum import checksum
+
+for text in ("Pay 1025 kr", "Pay 2510 kr", "Pay 1026 kr"):
+    print(text, "has the checksum", checksum(1, text))
+@
+
+\begin{example}[Three amounts]
+  The first two have the same checksum:
+  \runpython[showcommand, chdir]{examples/amounts.py}
+\end{example}
+
+So a checksum lacks two things.
+There is no secret in it, and it is easy to find another text with the same
+checksum.
+We will need both.
+
 Not everybody wants TCP.
 In a phone call, a word that arrives two seconds late can be worse than
 a word that is missing.
@@ -665,13 +742,210 @@ what is lost, repeated or comes in the wrong order:
 \textcquote{rfc768}{delivery and duplicate protection are not
 guaranteed}.
 
+The P in IP, TCP and UDP stands for the same word.
+
+\begin{frame}
+  \begin{definition}[Protocol]\label{def:protocol}
+    A \emph{protocol} is a set of rules for those who take part: what each
+    of them sends, when, and what they do with what they get.
+  \end{definition}
+\end{frame}
+
+This is the glossary's meaning, in other
+words.\autocite[\enquote{protocol}]{rfc4949}
+We don't have to know all the rules of a protocol to use it, but we do have
+to know what it promises, and against what.
+\Cref{tab:promises} collects that for the protocols that we have met.
+TLS is the protocol behind https.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:promises}.
+  \textbf{What varies}: the protocol, and with it the promise.
+  \textbf{What stays invariant}: the network that carries the packets.
+
+  In all four, two parties are there at the same time.
+  That who they are and when they meet can vary too is left to the lecture
+  \emph{Ciphers}, so don't say that a protocol needs two who are there.
+}%
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}lR{0.36\linewidth}R{0.38\linewidth}@{}}
+      \toprule
+      Protocol & Promises & Doesn't promise \\
+      \midrule
+      IP  & to try to deliver
+          & arrival, order, unchanged content, true sender \\
+      \addlinespace
+      UDP & hardly more than IP & arrival, or only once \\
+      \addlinespace
+      TCP & everything arrives, in order; repairs accidents
+          & anything against changes on purpose \\
+      \addlinespace
+      TLS & only the ends can read, and they notice changes; also against
+            somebody who controls the network
+          & arrival; to hide how much is sent \\
+      \bottomrule
+    \end{tabular}
+    \caption{What four protocols promise, and what they don't.
+      The promise of TCP holds as long as there is a connection.}
+    \label{tab:promises}
+  \end{table}
+\end{frame}
+
+The first row follows from the standard for IP, which
+\textcquote[Section 1.4]{rfc791}{does not provide a reliable communication
+facility}.
+TCP builds \textcquote[Section 2.2]{rfc9293}{a reliable, in-order,
+byte-stream service} on top of it, and TLS needs such a service from
+below.\autocite[Section 1]{rfc9846}
+So each protocol can use what the one under it promises, and has to add the
+rest itself.
+
+
+\subsection{Describing an adversary}
+\label{sec:model}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{IntroLOAdversary}.
+
+  \textbf{Critical aspect}: an adversary is described by what they can do,
+  not by who they are.
+  Students have been found not to consider what the adversary can do
+  before they propose a measure \parencite{Thompson2018Misconceptions};
+  another study found beginners fairly strong at it, according to
+  its abstract \parencite{YoungKrishnamurthi2021Adversarial}, so let
+  the answers to \cref{ex:pharmacy} decide how much time this gets.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:places,tab:places}.
+  \textbf{What varies}: the place in the network.
+  \textbf{What stays invariant}: the network, and the messages.
+}%
+We have met several people who could do us harm, and they couldn't all do
+the same things.
+
+\begin{frame}
+  \begin{exercise}[Three places]\label{ex:places}
+    You send messages to a site over \texttt{http://}, and your wireless
+    network has no password.
+    Compare
+    \begin{enumerate}
+      \item Eve, a neighbour who records the radio signals;
+      \item Mallory, at home in another country;
+      \item whoever runs your internet provider's network.
+    \end{enumerate}
+    What can each of them do with your messages?
+    Whom would you rather build a system against?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lccc}
+      \toprule
+      & Sees & Forges & Changes or stops \\
+      \midrule
+      Eve, who records    & yes & no  & no \\
+      Mallory, elsewhere  & no  & yes & no \\
+      Whoever runs the network & yes & yes & yes \\
+      \bottomrule
+    \end{tabular}
+    \caption{What three adversaries can do with the messages between you
+      and a site.}
+    \label{tab:places}
+  \end{table}
+\end{frame}
+
+The first is called \emph{passive}, since she only listens, and the other
+two \emph{active}.\autocite[Section 3]{rfc3552}
+Nothing in \cref{tab:places} says who they are or what they are called.
+Whether Eve is a neighbour or an authority makes no difference to a
+protocol; what she can do does.
+
+\begin{frame}
+  \begin{definition}[Adversary]\label{def:adversary}
+    An \emph{adversary} is somebody whom a system should withstand.
+    An \emph{adversary model} says
+    \begin{enumerate}
+      \item what they see;
+      \item what they may do;
+      \item what they know beforehand;
+      \item how much they can compute;
+      \item what has to happen for us to say that they have won.
+    \end{enumerate}
+  \end{definition}
+\end{frame}
+
+The first four follow the guidelines for internet standards, which ask for
+\textcquote[Section 3]{rfc3552}{the resources available to an attacker in
+terms of information, computing capability, and control of the system}.
+The fifth is ours to choose: it is the security goal, and
+\cref{sec:goals} is about how to state it.
+
+Which model should we choose?
+The third row of \cref{tab:places} has a name of its own.
+
+\begin{frame}
+  \begin{definition}[The network adversary]\label{def:network}
+    The \emph{network adversary} sees every message, and can change, stop,
+    delay and repeat messages and send their own.
+    They know how the system works.
+    They control neither the computers at the ends nor the secrets there.
+  \end{definition}
+\end{frame}
+
+In other words, the adversary \emph{is} the network.
+The definition leaves out how much they can compute and when they have won,
+so a claim has to add that.
+The guidelines assume that the attacker has
+\textcquote[Section 3]{rfc3552}{nearly complete control of the
+communications channel}.
+The idea is much older than the web.
+In 1978 Needham and Schroeder assumed that an intruder can put a computer
+on every way that the messages take, and wrote:
+\textcquote[Section 1]{NeedhamSchroeder1978}{While this may seem an extreme
+view, it is the only safe one when designing authentication protocols.}
+A few years later Dolev and Yao turned it into a mathematical model, where
+the adversary can also be an ordinary user of the
+system.\autocite[199]{DolevYao1983}
+
+Why is it safe to assume so much?
+Most of those who listen can't do half of it.
+
+\begin{frame}
+  \begin{theorem}[A weaker adversary]\label{prop:weaker}
+    Take two adversary models with the same way of winning, where
+    the second allows nothing that the first doesn't.
+    A system that withstands every adversary in the first model also
+    withstands every adversary in the second.
+  \end{theorem}
+  \begin{proof}
+    Suppose that somebody in the second model wins.
+    All that they saw, did, knew and computed is allowed in the first model
+    too.
+    So they are an adversary there as well, and they win.
+    But the system withstands everybody in the first model.
+  \end{proof}
+\end{frame}
+
+It doesn't work the other way round.
+A checksum withstands noise, which can't compute, and falls to Mallory, who
+can.
+So it is a mistake to assume too little, while assuming too much only costs
+us work: we may give up a system that would have been good enough.
+
 
 \section{Secrets}
 \label{sec:secrets}
 
-We have seen that others can read and change what we send, and that they
-can write what they like in the sender address.
-To stop them, we need something that we have and they don't.
+The network adversary of \cref{def:network} can do everything with a
+message that we can.
+If they can also compute all that we can compute, they can send what we
+would have sent, and the receiver's view is the same.
+So we need something that we have and they don't.
 
 \subsection{Logging in}
 \label{sec:login}
@@ -783,6 +1057,121 @@ possible keys.\autocite[Section 2.1.2]{BonehShoup2023}
 A password that somebody made up isn't.
 We return to passwords in the lecture \emph{Hash functions}.
 
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: to hide the secret isn't enough; something in a
+  login has to be new.
+  That this is critical is our own assumption, since we found no study of
+  what learners believe about it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:choir,ex:better,ex:new}.
+  \textbf{What varies}: what Alice's computer sends (the password, something
+  computed from it, something computed from it and from something new).
+  \textbf{What stays invariant}: the password, the server, and Eve.
+
+  \textbf{Try first}: \cref{ex:better} asks if a conclusion follows, and
+  doesn't say that an assumption is missing.
+}%
+Let us go back to the left column of \cref{tab:choir}, and try to repair it.
+
+\begin{frame}
+  \begin{exercise}[A better login?]\label{ex:better}
+    The choir changes how one logs in.
+    Alice's computer scrambles her password, in a way that nobody can undo,
+    and sends only the result.
+    The server has stored the same result, and compares.
+
+    The choir says: \enquote{Eve never sees the password.
+    So she can't log in as Alice.}
+    Does that follow?
+  \end{exercise}
+\end{frame}
+
+It takes for granted that one needs the password to log in.
+Look at the server's rule: one needs what the server compares with, and
+that is just what Eve has copied.
+A handbook of cryptography gives a way of working that finds such mistakes:
+\textcquote[35]{HAC}{identify all assumptions in the protocol or mechanism
+design}, and for each of them ask what happens to the goal if it doesn't
+hold.
+
+A better way to scramble doesn't help, and neither does any other
+computation on Alice's side.
+
+\begin{frame}
+  \begin{theorem}[An old login]\label{prop:login}
+    Eve has recorded a login that the server accepted.
+    Suppose that
+    \begin{enumerate}
+      \item the server makes no random choices;
+      \item nothing that the server knows has changed since then.
+    \end{enumerate}
+    Then the server accepts Eve, if she sends the same messages again.
+  \end{theorem}
+  \begin{proof}
+    What the server knows is the same, by assumption 2.
+    There are no random choices that could differ, by assumption 1.
+    What it receives is the same, since Eve sends what Alice sent.
+    So its view is the same as when it accepted, and it accepts.
+  \end{proof}
+\end{frame}
+
+If several messages go back and forth, take them one at a time.
+As long as the server's view has been the same, it answers in the same way,
+so Eve's next recorded message is the right one to send.
+
+The theorem says nothing about how Alice's messages are computed, so it
+holds for every way to compute them.
+It also shows what a repair has to do, since one of the assumptions must
+go.
+
+\begin{frame}
+  \begin{exercise}[Giving up an assumption]\label{ex:new}
+    Suggest a login where Eve's copy is worth nothing.
+    Which of the assumptions\only<article>{ of \cref{prop:login}} have you
+    given up?
+  \end{exercise}
+\end{frame}
+
+There are three ways.\autocite[Section 10.3.1]{HAC}
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.24\linewidth}R{0.34\linewidth}R{0.3\linewidth}@{}}
+      \toprule
+      What is new & How & What it costs \\
+      \midrule
+      the server's message & it sends a random number, and the answer is
+        computed from that and the password & one more message \\
+      \addlinespace
+      the time & the answer is computed from the time and the password
+        & clocks that agree; a copy works for a while \\
+      \addlinespace
+      what the server remembers & each answer is accepted only once
+        & both sides must keep count \\
+      \bottomrule
+    \end{tabular}
+    \caption{Three ways to make a recorded login useless.
+      The first gives up assumption 1, and the other two assumption 2.}
+    \label{tab:new}
+  \end{table}
+\end{frame}
+
+The first way is called \emph{challenge-response}: the random number is the
+challenge.\autocite[Section 10.3]{HAC}
+In each of the three, the answer has to be computed in such a way that old
+answers don't help to find the next one.
+How that is done is a question for the lecture \emph{Hash functions}, and
+passwords that people have chosen can still be guessed.
+
+We have now withstood Eve, who listens.
+What about the network adversary?
+They can let Alice log in, and then send their own messages on the same
+connection.
+A login shows who was there when it was made, and protects nothing that
+comes after it.
+
 
 \subsection{What has to be secret}
 \label{sec:key}
@@ -819,15 +1208,14 @@ and a key, which goes into the method.
 In the third case Eve can do what Bob does: put the key into the method
 and decrypt.
 It should make no difference whether we are in the first or the second.
-When cryptographers judge a cipher, they assume that the
-\emph{adversary}, the one who attacks it,
+When cryptographers judge a cipher, they assume that the adversary
 \textcquote[Section 2.1.2]{BonehShoup2023}{does know the encryption
 algorithm} but not the key.
 A cipher that isn't secure under that assumption isn't good enough.
-The idea goes back to Auguste Kerckhoffs, who in 1883 asked that
+The idea goes back to Auguste Kerckhoffs, who in
+1883\autocite[12]{Kerckhoffs1883} asked that
 \textcquote[14]{HAC}{compromise of the system details should not
-inconvenience the correspondents}, and it is known as \emph{Kerckhoffs'
-principle}.
+inconvenience the correspondents}.
 
 \begin{frame}
   \begin{exercise}[Car keys]\label{ex:fob}
@@ -870,6 +1258,52 @@ It has another advantage: the method can be published, so that others can
 look for mistakes in it.
 The cipher AES, which you will meet in the next lecture, is a published
 standard that anybody can read.\autocite{FIPS197}
+
+\begin{frame}
+  \begin{definition}[Kerckhoffs' principle]\label{def:kerckhoffs}
+    Judge a system against an adversary who knows everything about it
+    except the key.
+  \end{definition}
+\end{frame}
+
+In \cref{def:adversary} this is a rule about the third part, what the
+adversary knows, and it is why the network adversary knows how the system
+works.
+The principle tells us how to judge.
+It is easy to read more into it.
+
+\leavevmode\ltnote{%
+  \Cref{ex:follows} is in the notes only.
+  \textbf{What varies}: the conclusion that is drawn.
+  \textbf{What stays invariant}: the principle.
+  The third statement is \cref{prop:weaker} once more, with what the
+  adversary knows as the part that differs.
+}%
+\begin{exercise}[What follows?]\label{ex:follows}
+  Which of these follow from \cref{def:kerckhoffs}?
+  \begin{enumerate}
+    \item If the method has been published, the system is secure.
+    \item If the method is kept secret, the system is insecure.
+    \item If the system is secure against an adversary who knows the
+      method, it is also secure against one who doesn't.
+    \item If the thief in \cref{ex:fob} records the signal from another
+      car's fob, the car should still withstand them.
+  \end{enumerate}
+\end{exercise}
+
+The first doesn't follow: a bad method can be published too.
+Neither does the second.
+We just can't say that a system is secure \emph{because} the method is
+hidden, and once it leaks we have to have an answer.
+The third is true, but the reason is \cref{prop:weaker}: an adversary who
+knows less is a weaker one.
+The fourth is about something else, what the adversary \emph{sees}, and the
+principle is silent about that.
+But \cref{prop:login} isn't.
+The car is a server, and pressing the button is a login, so a fob that
+always sends the same signal can be copied without knowing its key.
+One solution is a counter in the fob and in the car, the third row of
+\cref{tab:new}.\autocite[Section 18.5.1]{BonehShoup2023}
 
 Now we can give the words their meaning.
 
@@ -915,7 +1349,7 @@ What does that give them?
   The names of the goals come afterwards, in \cref{def:goals}, when the
   students have seen what they separate.
 }%
-We give Alice and Bob a good cipher, and give Mallory the network.
+We give Alice and her bank a good cipher, and give Mallory the network.
 
 \begin{frame}
   \begin{example}[A payment order]\label{ex:payment}
@@ -932,7 +1366,7 @@ We give Alice and Bob a good cipher, and give Mallory the network.
 
 This is roughly what cryptographers mean by a secure cipher when the
 adversary only sees a ciphertext,\autocite[Section 2.2]{BonehShoup2023}
-and we will be more exact in \cref{sec:metadata}.
+and we will be more exact in \cref{sec:letter}.
 Mallory knows what the order says, since she has sold something to Alice.
 
 \begin{frame}
@@ -969,8 +1403,11 @@ You will see how in the lecture \emph{Ciphers}.
 \paragraph{She stops the ciphertext.}
 Then nothing arrives.
 Encryption can't move a packet past somebody who throws it away, and
-neither can anything else that Alice and the bank compute.
-At best they can find out that it is missing.
+neither can any other protocol.
+If Mallory stops everything, the bank's view is the same as if Alice had
+sent nothing, so the bank does the same.
+At best the two can find out that something is missing, when they expect a
+message or an answer that doesn't come.
 
 \paragraph{She sends it again.}
 It is a correct ciphertext, since Alice made it.
@@ -1016,6 +1453,7 @@ it, even though \textins*{s}he can't read it}.
 \end{frame}
 
 Each row of \cref{tab:goals} is about a goal of its own.
+For each goal we also want to be able to tell when it has been broken.
 
 \begin{frame}
   \begin{definition}[Four security goals]\label{def:goals}
@@ -1025,16 +1463,63 @@ Each row of \cref{tab:goals} is about a goal of its own.
         message learn it.
       \item[Integrity] The message hasn't been changed, by accident or
         without permission.
+        \emph{Broken} if the bank accepts what Alice never sent.
       \item[Availability] The system can be used when it is needed.
+        \emph{Broken} if what Alice sends doesn't arrive in time.
       \item[Freshness] The message is new, and not an old one sent again.
+        \emph{Broken} if the bank accepts a message more times than Alice
+        sent it.
     \end{description}
   \end{definition}
 \end{frame}
 
 The definitions follow the glossary.\autocite{rfc4949}
+The tests for integrity and freshness compare what one side has accepted
+with what the other has sent.
+This is how goals for protocols are often stated: whenever the bank
+accepts, Alice has sent exactly this, and to each time that the bank
+accepts there belongs a time of its own when Alice
+sent.\autocite[Definition 2.4]{Lowe1997}
 You will meet more goals, but these four go a long way.
 When somebody says that a system is \enquote{secure}, ask which of them
 they mean.
+
+\leavevmode\ltnote{%
+  \Cref{ex:runs} is in the notes only.
+  \textbf{What varies}: what the bank has accepted.
+  \textbf{What stays invariant}: what Alice sent.
+  Case 5 breaks none of the four, and shows that a goal that nobody has
+  stated isn't protected.
+}%
+\begin{exercise}[What the bank accepted]\label{ex:runs}
+  One day Alice sends three orders, in this order: 100 kr to Mallory,
+  100 kr to Mallory once more, and 30 kr to Bob.
+  Which goals have been broken, if the bank has accepted
+  \begin{enumerate}
+    \item 100 to Mallory, 100 to Mallory, 30 to Bob?
+    \item 100 to Mallory, 100 to Mallory, 30 to Bob, 30 to Bob?
+    \item 100 to Mallory, 30 to Bob?
+    \item 1000 to Mallory, 100 to Mallory, 30 to Bob?
+    \item 30 to Bob, 100 to Mallory, 100 to Mallory?
+  \end{enumerate}
+  In which cases has Mallory read the orders?
+\end{exercise}
+
+In the first case all is well: two equal orders are fine when two were
+sent.
+In the second freshness is broken, since the bank has accepted 30 kr to Bob
+twice and Alice sent it once.
+In the third one of the orders is missing, which breaks availability.
+In the fourth the bank has accepted an order that Alice never sent, so
+integrity is broken, and one of her own is missing too.
+In the fifth none of our four goals is broken.
+If the order between the messages matters, that is a fifth goal, and it has
+to be stated before anybody can protect it.
+
+The last question can't be answered.
+What Mallory has read leaves no trace in what the bank accepts, so
+confidentiality needs a test of another kind.
+We find one in \cref{sec:letter}.
 
 \begin{exercise}[Two other messages]\label{ex:record}
   Do the same with
@@ -1076,6 +1561,253 @@ both.
 Encryption that gives both is called \emph{authenticated encryption}, and
 that is what the current standard behind https
 uses.\autocite[Section 9.8]{BonehShoup2023}
+
+
+\subsection{A cipher for one answer}
+\label{sec:letter}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{IntroLOGoals}.
+
+  \textbf{Critical aspect}: that nobody can read a message doesn't mean
+  that nobody can change it.
+  Students who had taken a course in security still assumed that encryption
+  prevents manipulation \parencite{Thompson2018Misconceptions}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:letter}.
+  \textbf{What varies}: the goal.
+  \textbf{What stays invariant}: the cipher and the adversary.
+  The cipher is as good as a cipher can be, so that nobody can blame it.
+
+  This is the part of the lecture to protect if the time gets short.
+}%
+We said that with some ciphers Mallory can change a message that she can't
+read.
+Is that because those ciphers are bad?
+To find out we need to say exactly what a cipher should hide.
+
+\begin{frame}
+  \begin{exercise}[What Mallory knew]\label{ex:knew}
+    Mallory knew what the order\only<article>{ in \cref{ex:payment}} would
+    say before Alice sent it.
+    Has the encryption failed?
+    How could we test if a cipher hides a message from somebody who may
+    already know a lot about it?
+  \end{exercise}
+\end{frame}
+
+It hasn't failed, since she didn't learn it from the ciphertext.
+So the test can't be whether she knows the message; it has to be whether the
+ciphertext \emph{helps} her.
+We therefore let her know everything but one thing.
+
+\begin{frame}
+  \begin{definition}[A test of secrecy]\label{def:secrecy}
+    Mallory knows how the cipher works, and plays this game:
+    \begin{enumerate}
+      \item She chooses two messages.
+      \item We choose a new random key and toss a fair coin.
+        The coin decides which of her messages we encrypt.
+        She gets the ciphertext.
+      \item She says which message it was.
+    \end{enumerate}
+    The cipher \emph{hides} messages if no Mallory is right noticeably
+    more often than half of the times.
+  \end{definition}
+\end{frame}
+
+This is a first version of the definition in the
+textbook.\autocite[Section 2.2.5]{BonehShoup2023}
+Half of the times is what she gets by guessing, without looking at the
+ciphertext.
+She may choose the messages herself, so if she can't win, then the
+ciphertext doesn't help anybody to tell any two messages apart, whatever
+they knew beforehand.
+\enquote{No Mallory} means nobody within the adversary model, so here we
+also have to say how much she can compute.
+
+Now we need a cipher that passes the test.
+We take the smallest one that there is.
+
+\begin{frame}
+  \begin{example}[One letter]\label{ex:coin}
+    The bank asks Alice to approve a payment.
+    She will answer \enquote{approve} or \enquote{refuse}, and nothing else.
+
+    When they last met, Alice and the bank tossed a fair coin, and told
+    nobody how it fell.
+    That is their key.
+    She sends one letter, and they use the coin only for this
+    answer.
+  \end{example}
+  \begin{table}
+    \centering
+    \begin{tabular}{lcc}
+      \toprule
+      The coin & \enquote{approve} is sent as
+        & \enquote{refuse} is sent as \\
+      \midrule
+      heads & A & B \\
+      tails & B & A \\
+      \bottomrule
+    \end{tabular}
+    \caption{A cipher for one answer, with one coin as its key.}
+    \label{tab:coin}
+  \end{table}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Letter by letter]\label{ex:letter}
+    Mallory knows the table\only<article>{ (\cref{tab:coin})}, but not how
+    the coin fell.
+    She is the network, and the letter passes her.
+    Which of our four goals does the cipher give?
+    Give a reason for each answer.
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{theorem}[Secrecy without integrity]\label{prop:coin}
+    However Mallory computes, and for however long, she is right in the test
+    of secrecy with a chance of exactly $1/2$.
+    Still, she can always make the bank read the opposite of what Alice
+    answered.
+  \end{theorem}
+\end{frame}
+
+\mode<presentation>{%
+\begin{frame}
+  \begin{proof}
+    \emph{Secrecy.}
+    Whatever Alice answers, the letter is A with the chance $1/2$ and B with
+    the chance $1/2$.
+    So Mallory's view is as likely for one answer as for the other.
+
+    \emph{Integrity.}
+    Mallory sends B if she gets A, and A if she gets B.
+    Each row of the table has both answers, so in both rows the bank reads
+    the other one.
+  \end{proof}
+\end{frame}
+}
+
+\mode<article>{%
+\begin{proof}
+  First the secrecy.
+  \begin{enumerate}
+    \item Take any of the two answers.
+      By \cref{tab:coin} it is sent as A for one side of the coin and as B
+      for the other.
+      The coin is fair, and it was tossed without regard to the answer, so
+      the letter is A with the chance $1/2$ and B with the chance $1/2$.
+      This holds for both answers.
+    \item What Mallory says depends only on her view: the letter, what she
+      knew beforehand, and her own random choices.
+      Nothing that she knew has to do with the coin.
+      Let $a$ be the chance that she says \enquote{the first message} when
+      she gets A, and $b$ the chance that she says it when she gets B.
+      By step 1, the chance that she says it is
+      $q = \frac{1}{2} a + \frac{1}{2} b$, whichever message was encrypted.
+    \item The first message is encrypted with the chance $1/2$, and then
+      she is right with the chance $q$.
+      Otherwise the second one is encrypted, and then she is right when she
+      doesn't say \enquote{the first message}, with the chance $1 - q$.
+      Together that is
+      \[
+        \frac{1}{2} q + \frac{1}{2} (1 - q) = \frac{1}{2} .
+      \]
+  \end{enumerate}
+  Nothing was said about how Mallory finds $a$ and $b$, so the result holds
+  however much she computes.
+
+  Then the integrity.
+  Mallory sends B if she gets A, and A if she gets B.
+  If the coin shows heads, \enquote{approve} was sent as A; the bank gets B
+  and reads \enquote{refuse}.
+  The three other cases, \enquote{refuse} with heads and both answers with
+  tails, go the same way.
+  The bank accepts, since both letters are possible, and it has accepted
+  something that Alice never sent.
+\end{proof}
+}
+
+She doesn't learn whether she has turned a yes into a no or a no into a
+yes, and she doesn't need to.
+For a single answer the first half is as strong as secrecy can be, so the
+fault isn't a weakness in the cipher.
+Secrecy is about what Mallory can \emph{learn} from a ciphertext, and
+integrity about what the bank does with one that she has \emph{made}.
+The handbook has a payment as its example too, and ends it in the same way:
+the \textcquote[Example 1.59]{HAC}{assumption that encryption provides data
+integrity is incorrect}.
+Availability and freshness fall as before: she can stop the letter, and she
+can send it again.
+
+It is worth asking which assumption was used where.
+That the coin is fair, and that Mallory knows nothing about it, was used in
+the first half only.
+So was that it is used for one answer.
+If Alice used the same coin again tomorrow, Mallory would see whether the
+two letters are equal, and then she knows whether the two answers are.
+
+\leavevmode\ltnote{%
+  \Cref{ex:codes} is in the notes only, and is the exercise to recommend
+  after the lecture: the students construct something and prove what it
+  gives.
+  \textbf{What varies}: the cipher.
+  \textbf{What stays invariant}: the answer, Mallory and the goals.
+}%
+\begin{exercise}[Two code words]\label{ex:codes}
+  Change the cipher so that Mallory can't make the bank accept the wrong
+  answer, except with a very small chance, and so that she still learns
+  nothing about the answer.
+  Alice and the bank may agree on more secrets when they meet.
+  How small is the chance?
+  What have you assumed?
+\end{exercise}
+
+\mode<article>{%
+\begin{solution}[to \cref{ex:codes}]
+  Here is one way.
+  Alice and the bank choose two different strings of 128 bits at random, one
+  for \enquote{approve} and one for \enquote{refuse}.
+  Alice sends the string for her answer.
+  The bank accepts only these two strings.
+
+  \emph{Secrecy.}
+  Whatever the answer is, its string is equally likely to be any of the
+  $2^{128}$ strings.
+  Mallory's view is as likely for one answer as for the other, and the rest
+  of the proof is the same as for \cref{prop:coin}.
+
+  \emph{Integrity.}
+  Mallory has seen one of the strings, and to win she has to send the
+  other.
+  Given the one that she has seen, the other is equally likely to be any of
+  the $2^{128} - 1$ that remain.
+  If she may try once, she succeeds with the chance
+  $1 / (2^{128} - 1)$, which is about $3 \cdot 10^{-39}$.
+
+  We have assumed that the strings are random, that Mallory knows nothing
+  about them, that she may try once, and that they are used for one question
+  only.
+  If the same strings were used for the next question, she could send the
+  old one again.
+\end{solution}
+}
+
+If Alice sends the word \enquote{approve} together with its string, the
+bank can trust the answer and everybody can read it.
+So there is integrity without secrecy too, and neither of the two goals
+gives the other.
+
+This cipher has a price.
+The secret is much longer than the answer, and both have to have it
+beforehand.
+A cipher that people can use for a film has to manage with a short key, and
+then somebody with unlimited time can try all keys.
+What we can say instead, and about whom, is where the lecture
+\emph{Ciphers} begins.
 
 
 \subsection{A message on its way}
@@ -1157,8 +1889,27 @@ answer.
 }%
 None of the last three rows in \cref{tab:metadata} is a flaw in the
 cipher.
-Now we can say more exactly what a secure cipher hides: everything about
-the message except its length.\autocite[Section 2.2]{BonehShoup2023}
+But one of them is a problem for our test.
+
+\begin{frame}
+  \begin{exercise}[A letter and a novel]\label{ex:novel}
+    Take any cipher where a longer message gives a longer ciphertext.
+    How can Mallory win the test of
+    secrecy\only<article>{ in \cref{def:secrecy}} every time?
+    What would you change in the test?
+  \end{exercise}
+\end{frame}
+
+She chooses the message \enquote{I} and a whole novel, and looks at how
+long the ciphertext is.
+So hardly any cipher that we would like to use passes the test as it
+stands.
+The textbook changes one thing: the two messages that she chooses must be
+\textcquote[Section 2.2.2]{BonehShoup2023}{of the same length}.
+Now we can say exactly what a secure cipher hides from somebody who sees
+one ciphertext: everything about the message except its
+length.\autocite[Remark 2.1]{BonehShoup2023}
+The length still shows, and the definition now says so.
 Addresses and times aren't in the message, so the cipher has nothing to do
 with them.
 The standard behind https says that it
@@ -1193,12 +1944,6 @@ Hiding it takes other tools than a cipher.
 
   \textbf{Critical aspect}: security holds against a stated adversary,
   and where the message is in the clear decides who that can be.
-  Students have been found not to consider what the adversary can do
-  before they propose a measure \parencite{Thompson2018Misconceptions};
-  another study found beginners fairly strong at it, according to
-  its abstract \parencite{YoungKrishnamurthi2021Adversarial}, so let
-  the answers to
-  \cref{ex:pharmacy} decide how much time this gets.
 
   \textbf{Try first}: \cref{ex:chats} gives where the keys are and asks
   who can read.
@@ -1295,24 +2040,86 @@ Programs that somebody has put there to do harm are called
         destination.
     \end{description}
   \end{definition}
-  \begin{definition}[Adversary]
-    An \emph{adversary} is somebody whom a system should withstand.
-    To describe one, say \emph{where} they are, \emph{what} they can do
-    and what they \emph{want}.
-  \end{definition}
 \end{frame}
 
-The first definition follows the glossary.\autocite{rfc4949}
+The definition follows the glossary.\autocite{rfc4949}
 It doesn't say what the ends are.
 Between your browser and a site, https is end to end.
 In the upper chat it could be used for both stretches, and then the
 server is an end, not a stop on the way.
 So when somebody says \enquote{end to end}, ask between which ends.
 
-The second definition is what makes it possible to say that something is
-secure at all.
-\enquote{The chat is secure} is neither true nor false until we have said
-against whom.
+And \enquote{the chat is secure} is neither true nor false until we have
+said against whom.
+
+In both chats there is a server that everything goes through.
+Does there have to be one?
+
+\begin{frame}
+  \begin{exercise}[Without the server]\label{ex:noserver}
+    Alice's and Bob's phones send their messages directly to each other
+    instead.
+    \begin{enumerate}
+      \item What did the server do for them?
+      \item Who does that now?
+      \item Which of it can cryptography do?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:noserver,tab:noserver}.
+  \textbf{What varies}: whether there is a server.
+  \textbf{What stays invariant}: the two phones, and what they want.
+
+  The question returns in many lectures of the course: what do we trust the
+  one in the middle for, and which part of it can cryptography do instead?
+  Leave this exercise to the notes if the time is short.
+}%
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.27\linewidth}R{0.32\linewidth}R{0.29\linewidth}@{}}
+      \toprule
+      The server & Without it & Cryptography? \\
+      \midrule
+      keeps a message until Bob's phone is on
+        & the phones wait until both are on & no \\
+      \addlinespace
+      says which key is Bob's
+        & Alice gets it from Bob, for instance when they meet
+        & can use the right key, not find it \\
+      \addlinespace
+      knows who writes to whom
+        & no single company does, but the networks see the packets
+        & not a cipher alone \\
+      \addlinespace
+      can stop a message & each network on the way still can & no \\
+      \bottomrule
+    \end{tabular}
+    \caption{What a chat server does, and what happens to each task when it
+      is gone.}
+    \label{tab:noserver}
+  \end{table}
+\end{frame}
+
+There are such systems.
+Briar is a messaging app that
+\textcquote{BriarHow}{doesn't rely on a central server}.
+Two people who meet can add each other by scanning a code on each other's
+screens, and a message to somebody who isn't there is delivered when both
+are online.\autocite{BriarManual}
+For those who are online at different times there is a separate program,
+Briar Mailbox.\autocite{BriarHow}
+To hide from the networks who talks with whom, it sends over the internet
+through Tor, a network of computers that others run for the
+purpose.\autocite{BriarHow}
+
+Taking away the server takes away one that had to be trusted, and somebody
+has to do its work.
+In every system it is worth asking what we trust the one in the middle for,
+and which part of that cryptography could do instead.
 
 
 \section{A digital postbox, and what comes next}
@@ -1332,6 +2139,9 @@ against whom.
   It says nothing about how any existing postbox works.
 }%
 We put it all together in a system for receiving letters from authorities.
+
+\subsection{One letter, several adversaries}
+\label{sec:several}
 
 \begin{frame}
   \begin{exercise}[The letter]\label{ex:postbox}
@@ -1380,9 +2190,102 @@ with yours.
 \end{solution}
 }
 
+
+\subsection{What a claim has to say}
+\label{sec:claim}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{IntroLOAdversary}.
+
+  \Cref{ex:claim} closes what \cref{ex:pharmacy} opened: from \enquote{it is
+  encrypted} to a claim that one can test.
+  Take one suggestion from the class, and let the others look for the part
+  that is missing.
+  Protect this exercise if the time gets short.
+}%
+The company that runs the postbox wants to tell its customers that it is
+secure.
+
+\begin{frame}
+  \begin{exercise}[Encrypted and safe]\label{ex:claim}
+    The company writes: \enquote{Your letters are encrypted and safe with
+    us.}
+    Rewrite this into a claim that is either true or false.
+    Say what the adversary sees, does, knows and can compute, and what it
+    means that they win.
+    What does your claim take for granted?
+  \end{exercise}
+\end{frame}
+
+\mode<article>{%
+\begin{solution}[to \cref{ex:claim}]
+  Here is one claim.
+  Compare it with yours, part by part.
+
+  \enquote{Take somebody who sees and controls all networks between the tax
+  agency, our server and Alice's phone, and who knows how the postbox works,
+  but can't break the ciphers.
+  They can't tell what a letter says, apart from its length, and they can't
+  make our server or the app accept a letter that the tax agency didn't
+  send.
+  This takes for granted that nobody else controls the tax agency's
+  computers, our server or Alice's phone, and that the app and the agency
+  can tell our server from another computer.}
+
+  The claim could turn out to be false, and that is its strength: we know
+  what to look for.
+  It also shows what the company \emph{didn't} promise.
+  Letters can be stopped, the networks see when they come and how long they
+  are, and against an employee who controls the server nothing is promised
+  at all.
+\end{solution}
+}
+
 Go back to your answer to \cref{ex:pharmacy}, about the pharmacy.
 Which goals did you think of, and which adversaries?
-What would you add now?
+What would the pharmacy have to claim, for you to be able to check it?
+
+Some systems do say what they are meant to withstand.
+\Cref{tab:briar} sorts what Briar's makers have written into the five parts
+of \cref{def:adversary}.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.13\linewidth}R{0.77\linewidth}@{}}
+    \toprule
+    Part & What Briar's page says \\
+    \midrule
+    Sees & everything on the internet and in telephone networks; a limited
+      part of what is sent by Bluetooth and Wi-Fi \\
+    \addlinespace
+    Does & blocks, delays, replays and modifies what is sent on the internet
+      and in telephone networks; runs any number of devices with Briar;
+      controls the devices of users who can't keep them secure \\
+    \addlinespace
+    Knows & (nothing is said) \\
+    \addlinespace
+    Computes & can't break \enquote{standard cryptographic primitives} \\
+    \addlinespace
+    Wins & learns who talks with whom, reads or changes messages, or
+      stops them \\
+    \bottomrule
+  \end{tabular}
+  \caption{The adversary that Briar is designed to resist, according to its
+    makers \parencite{BriarHow}, read on 29 December 2026.
+    The last row collects the threats that the page lists.}
+  \label{tab:briar}
+\end{table}
+
+That doesn't tell us that Briar withstands this adversary, and we haven't
+examined it.
+It tells us what to examine, and one part is missing: by
+\cref{def:kerckhoffs} we should add that the adversary knows how the app
+works.
+
+
+\subsection{What comes next}
+\label{sec:next}
 
 \begin{frame}
   \begin{block}{Three systems that we will return to}
@@ -1409,11 +2312,14 @@ The last question sounds impossible to answer.
         change and stop what nothing protects.
       \item The answer about a name, a sender address and a checksum don't
         show who sent something: anybody can write them.
+      \item If nothing in a login is new, a copy of it is as good as the
+        password.
       \item The key has to be secret, not the method.
-      \item Encryption alone hides the content. It doesn't show that the
-        content is unchanged or new, and it leaves who, when and how much.
-      \item Secure against whom? Look for where the message is in the
-        clear.
+      \item Encryption alone hides the content. A message that nobody can
+        read can still be changed, stopped or old, and who, when and how
+        much still shows.
+      \item \enquote{Secure} needs an adversary and a goal. Say what they
+        see, do, know and compute, and when they have won.
     \end{itemize}
   \end{summary}
 \end{frame}

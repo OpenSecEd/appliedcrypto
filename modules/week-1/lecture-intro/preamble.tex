@@ -160,13 +160,15 @@
 \ProvideTranslation{swedish}{Learning objective}{Lärandemål}
 \ProvideTranslation{swedish}{Learning objectives}{Lärandemål}
 
-% The numbers of a list in a yellow block (an exercise) are white on
+% The numbers and bullets of a list in a yellow block (an exercise) are white on
 % yellow by default, which can't be read: black there.
 \makeatletter
 \@ifclassloaded{beamer}{%
   \AtBeginEnvironment{yellowblock}{%
     \setbeamercolor{item projected}{fg=black}%
-    \setbeamercolor{subitem projected}{fg=black}}%
+    \setbeamercolor{subitem projected}{fg=black}%
+    \setbeamercolor{itemize item}{fg=black}%
+    \setbeamercolor{itemize subitem}{fg=black}}%
 }{%
   % The references in the margin are links; hyperref's light green is hard
   % to read in that size.

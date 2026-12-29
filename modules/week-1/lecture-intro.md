@@ -12,7 +12,8 @@ modules:
 
 What can go wrong when two computers talk to each other, and what does
 encryption do about it? We follow a message through the networks that
-carry it, and ask what has to be secret.
+carry it, ask what has to be secret, and end with how to make a claim
+about security that is either true or false.
 
 Take the quiz *INL1Quiz Introduction* before the lecture, and before you
 read the notes.
