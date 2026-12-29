@@ -1,0 +1,140 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains and defines.
+
+The four objectives serve the outcomes of the whole course:
+\cref{IntroLOPath} the ones on concepts and on threats,
+\cref{IntroLOAdversary} the one on threats and countermeasures,
+\cref{IntroLOSecret} the ones on terminology and on concepts, and
+\cref{IntroLOGoals} all three of them.
+
+The time is two times 45 minutes, with a break after \cref{sec:way}: 20
+minutes for \cref{sec:open}, 25 for \cref{sec:way}, 10 for
+\cref{sec:secrets}, 26 for \cref{sec:goals} and 9 for
+\cref{sec:postbox}.
+The first 20 include the welcome, the answers to \cref{ex:pharmacy} and
+what the first attempts at the quiz showed.
+These are estimates that nobody has tried.
+To fit them, the program in \cref{sec:tcp} and
+\cref{ex:bank,ex:record,ex:notice} stand in the notes only.
+If the time still gets short, tell \cref{ex:wifi} instead of asking it,
+and then \cref{ex:answers}.
+
+
+\section{The way of a message (\cref{IntroLOPath})}
+\label{sec:design-path}
+
+\IntroLOPath*
+
+\paragraph{A message passes networks that others run.}
+\emph{Offered:} a contrast in \cref{tab:http-https}: the same page and the
+same way, without and with protection.
+\Cref{ex:wifi} asks the same question about another protection, the
+password of a wireless network, which covers one step of the way.
+E-mail and the mobile network generalize it, in the text.
+\emph{Possible to learn:} yes for who can read and change.
+That networks can \emph{stop} a message is the row that doesn't vary, and
+it returns as a contrast in \cref{tab:goals}.
+
+\paragraph{A name is turned into an address by asking, and the answer can
+be wrong.}
+\emph{Offered:} a contrast in \cref{tab:answers}: the same name with a
+right, an old and a forged answer.
+\emph{Possible to learn:} yes.
+How the right computer can be recognized is only named, with a promise of
+where it comes, since it needs signatures and certificates.
+
+\paragraph{The sender address is what the sender wrote.}
+\emph{Offered:} a contrast in \cref{tab:printer}: the same packet with a
+true and a false sender address.
+E-mail and a letter on paper generalize it.
+\emph{Possible to learn:} yes.
+That some networks stop such packets is only told; the students need to
+know that the rule exists, not how it works.
+
+\paragraph{TCP repairs accidents, not what somebody does on purpose.}
+\emph{Offered:} a contrast in \cref{ex:packets}: the same three packets,
+arriving in six ways.
+\emph{Possible to learn:} yes, since the last two cases change the same
+word and differ only in the checksum.
+UDP is only told.
+
+
+\section{What is secret, and what for (\cref{IntroLOSecret})}
+\label{sec:design-secret}
+
+\IntroLOSecret*
+
+\paragraph{A secret can show who one is, or transform a message.}
+\emph{Offered:} a contrast in \cref{tab:choir}: the same password and
+server, where the password is compared or a key is made from it.
+\Cref{ex:bank}, in the notes, generalizes the comparison.
+\emph{Possible to learn:} yes.
+How two computers agree on a key is promised for a later lecture.
+
+\paragraph{The key is the secret, not the method.}
+\emph{Offered:} a contrast in \cref{ex:eve}: the adversary knows nothing,
+the method, or the key.
+\Cref{ex:fob} generalizes it and asks for the reason, and AES, a
+published standard, is a second case in the text.
+\emph{Possible to learn:} yes.
+
+
+\section{What encryption gives (\cref{IntroLOGoals})}
+\label{sec:design-goals}
+
+\IntroLOGoals*
+
+\paragraph{Encryption hides the content, and gives neither integrity,
+delivery nor freshness.}
+\emph{Offered:} a contrast in \cref{tab:goals}: the same ciphertext, and
+four things that the adversary does with it.
+\Cref{ex:record}, in the notes, generalizes it.
+\emph{Possible to learn:} yes.
+The changed ciphertext is argued from the definition and not shown; the
+students do it themselves in the lecture on ciphers.
+
+\paragraph{Against an active adversary, confidentiality needs integrity.}
+\emph{Offered:} one case, the mail server, without variation.
+\emph{Possible to learn:} no, it is only told.
+We accept that here, since a contrast needs attacks with chosen
+ciphertexts, which belong with authenticated encryption.
+
+
+\section{Secure against whom (\cref{IntroLOAdversary})}
+\label{sec:design-adversary}
+
+\IntroLOAdversary*
+
+\paragraph{Encryption leaves who, when and how much.}
+\emph{Offered:} a contrast in \cref{tab:metadata}: the same encrypted
+message, and four things that an observer asks for.
+\Cref{ex:notice}, in the notes, generalizes it to a message where these
+alone tell the story.
+The length is left out when \cref{ex:payment} introduces a secure cipher,
+so that \cref{ex:notebook} can ask for it.
+\emph{Possible to learn:} yes.
+
+\paragraph{Security holds against a stated adversary, and where the
+message is in the clear decides which.}
+\emph{Offered:} a contrast in \cref{tab:chats}, first in where the message
+is encrypted and then in who the adversary is.
+\Cref{ex:postbox} is the fusion: the way, the name, the goals and the
+place where the letter is in the clear all vary together.
+\emph{Possible to learn:} yes, if the students choose adversaries
+themselves in \cref{ex:postbox}.

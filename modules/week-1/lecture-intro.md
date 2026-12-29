@@ -10,9 +10,16 @@ modules:
 ---
 ### Content
 
-An introduction to the course. Short overview of the topics covered.
+What can go wrong when two computers talk to each other, and what does
+encryption do about it? We follow a message through the networks that
+carry it, and ask what has to be secret.
 
-[intro-slides.pdf](https://people.kth.se/~dbosk/tilkry/intro-slides.pdf)
+Take the quiz *INL1Quiz Introduction* before the lecture, and before you
+read the notes.
+
+- [Slides](https://people.kth.se/~dbosk/tilkry/intro-slides.pdf)
+- [Lecture notes](https://people.kth.se/~dbosk/tilkry/intro-notes.pdf),
+  which can be read on their own
 
 <iframe id="kmsembed-0_u2bsuk8i" width="650" height="366" src="https://play.kth.se/embed/secure/iframe/entryId/0_u2bsuk8i/uiConfId/23453971/st/0" class="kmsembed" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay *; fullscreen *; encrypted-media *" sandbox="allow-downloads allow-forms allow-same-origin allow-scripts allow-pointer-lock allow-popups allow-modals allow-orientation-lock allow-popups-to-escape-sandbox allow-presentation allow-top-navigation-by-user-activation" frameborder="0" title="tilkry26-overview-edited" loading="lazy"></iframe>
 

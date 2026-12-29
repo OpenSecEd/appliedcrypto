@@ -21,11 +21,15 @@ ASSIGNMENTS += assignments/optional-cryptopals-set-2.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-3.md
 
 SLIDES += ${COURSE_DIR}/intro-slides.pdf
+SLIDES += ${COURSE_DIR}/intro-notes.pdf
 SLIDES += ${COURSE_DIR}/ciphers-slides.pdf
 
 include ../module.mk
 
 ${COURSE_DIR}/intro-slides.pdf: lecture-intro/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/intro-notes.pdf: lecture-intro/notes-student.pdf
 	${LINK}
 
 ${COURSE_DIR}/ciphers-slides.pdf: lecture-ciphers/slides.pdf
