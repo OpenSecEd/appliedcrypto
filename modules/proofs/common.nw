@@ -966,6 +966,8 @@ Before we build anything, we look for two faults that would take hours.
 With another version of Lean, or without Mathlib's prebuilt files, the tool
 [[lake]] would begin to compile the whole library.
 [[--no-build]] says that it must not.
+We ask [[lean]] itself for its version, since [[lake]] reads Mathlib's
+configuration first, and another version may not understand that.
 Lean's installer, [[elan]], names each version by a folder.
 If the folder has the right name and the wrong contents, it has to be removed
 first, so the advice says that too.
@@ -984,9 +986,9 @@ def check(files, answer):
     if not printed:
         sys.exit(f"{answer} is empty")
     wanted = (PROJECT / "lean-toolchain").read_text().split(":v")[1].strip()
-    version = run("lake", "env", "lean", "--version")
+    version = run("lean", "--version")
     if f"version {wanted}," not in version:
-        sys.exit(f"we need Lean {wanted}, and this is {version}{ADVICE}")
+        sys.exit(f"we need Lean {wanted}, and this is\n{version}{ADVICE}")
 
     done = []
     for name in files:
