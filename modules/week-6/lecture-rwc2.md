@@ -24,3 +24,11 @@ For your sub-protocols in the design, think about:
   rotation)
 - Metadata exposure (what the service learns vs what outsiders learn)
 
+We take one design of the postbox and write it down message by message:
+how does Alice log in, and what can an adversary do with the messages?
+Then we take away the company that runs it, and construct the same
+postbox on a disk that everybody can read.
+
+- [Slides](https://people.kth.se/~dbosk/tilkry/postbox-protocol-slides.pdf)
+- [Lecture notes](https://people.kth.se/~dbosk/tilkry/postbox-protocol-notes.pdf),
+  which can be read on their own, and have the answers to the exercises

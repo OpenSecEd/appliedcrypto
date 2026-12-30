@@ -1,0 +1,295 @@
+% The design of the tutorial, written before its frames: per outcome the
+% critical aspects, what the tutorial offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the tutorial is designed}
+\label{app:design}
+
+This appendix is for whoever leads the tutorial.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+tutorial offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Here the background is one letter, from the tax agency to Alice.
+In the first half we keep the protocol for logging in and vary one part of
+one message.
+In the second half we keep the letter and its goals and vary who is in
+between: a company, or nobody who has to be trusted.
+
+One thread goes through both halves.
+A signed text needs to say what it is for, for whom it is, that it is new,
+and which connection or key it goes with.
+The four are the same in the login and in the letter.
+What differs is \emph{when} the receiver gets the message: whoever logs
+somebody in can ask a question first, and whoever opens a letter can't.
+
+The objectives serve the outcomes of the whole course:
+\cref{ProtocolLOAttack} the ones on concepts and on threats,
+\cref{ProtocolLOProve} the ones on terminology and on concepts,
+\cref{ProtocolLOConstruct} the ones on concepts, on documentation and on
+threats, and \cref{ProtocolLOKeys} the one on threats and countermeasures.
+
+\paragraph{Time.}
+The time is two times 45 minutes, with a break after \cref{sec:proof}.
+The plan fills 84 of the 90 minutes, questions included.
+
+The first half has 42 minutes: 2 for \cref{fig:design}, 1 for
+\cref{fig:login}, 9 for \cref{ex:relay}, 11 for \cref{ex:remove} with the
+repaired login, 3 for \cref{ex:textbook}, 11 for the game, the theorem and the
+proof, 2 for the question under the last step of the proof, 1 for the slides
+between the sections, and 2 for other questions.
+\Cref{tab:remove} is filled in on the board while the groups report on
+\cref{ex:remove}.
+Why line~2 of the game gives Mallory so much is in the notes.
+
+The second half has 42 minutes too: 2 for \cref{ex:company}, 2 for the disk,
+16 for the groups with \cref{ex:construct}, 1 for a question to the whole room
+after the swap, 2 for one construction beside theirs, 2 for \cref{ex:new}, 5
+for \cref{tab:tasks} with the keys as the access control, 6 for
+\cref{ex:when,tab:when}, 2 for the slides between the sections, and 4 for the
+summary and questions.
+Of the construction, show \cref{fig:disk} and the steps for reading, and point
+at the slides in between.
+
+These are estimates that nobody has tried.
+If the time gets short, let the notes have more of the construction, whose
+steps the groups can compare with at home.
+Don't leave out \cref{ex:textbook}: it is the only contrast in the room that
+shows that a proof holds for its game.
+Don't leave out \cref{ex:when,tab:when} either: they are the only place in the
+room where the receiver is oneself.
+Everything after the summary is outside the plan: \cref{sec:quantum} and
+\cref{sec:attacks} have slides for questions, and
+\cref{sec:real,sec:onetime,sec:finding} are in the notes only.
+So \cref{ProtocolLOKeys} is met mostly by the notes; the room has one
+sentence about it, at the ciphertext that everybody has.
+
+\paragraph{Level.}
+At Master's level are the attacks, which the students construct themselves,
+the game and the reduction in \cref{sec:proof}, the question of what each
+step uses, and the construction in \cref{sec:construct} with its claims.
+What each primitive does is left to the prerequisites and to the earlier
+lectures, with a sentence where we use it.
+The general framework for protocols belongs to the lectures on protocol
+design.
+
+\paragraph{The construction is repaired, not the proof.}
+When a proof needs a condition that an adversary can break, we change the
+protocol and prove the claim about the changed one.
+The login signs the connection's value, so its theorem doesn't ask for true
+certificates.
+The agency asks whether Alice's e-identification is blocked, since a number on
+a card doesn't stop a thief who can sign as Alice.
+And the numbers on the cards of a blocked e-identification don't count, since
+such a thief could otherwise use up the numbers.
+Cards for one letter each are written down as a protocol of their own, with
+what happens when there are none left.
+And each part of a text is written after its length, since with JSON the
+length of a ciphertext told which letter it was.
+The versions that fell stay, with their attacks: proposal~C in
+\cref{ex:remove}, and the programs in
+\cref{sec:att-thief,sec:att-lockout,sec:att-length}.
+Where a limit is left, as with a list that is a day old, the text shows that
+no protocol of the kind can do better.
+
+\paragraph{The lecture and the labs.}
+The lab with ProVerif, the same week, takes over the automatic search for
+attacks and the writing of a model.
+For that the students need what this tutorial gives: a protocol written
+message by message, an adversary who is one of the parties, and the
+question of what exactly is claimed.
+We argue by hand here, and small programs try a handful of
+opportunities; neither replaces the lab.
+\Cref{app:attacks,app:proofs} have models of our own protocols, with the
+attacks that the tool finds and what it proves.
+They show what such an answer is worth.
+The room doesn't need them.
+
+The optional lab on a shared folder goes on from the second half, with several
+people who write and read.
+An old disk is shown here, in \cref{ex:numbers,tab:disk}.
+In the lab the students explain the same attack, and defend their own solution
+against it.
+How many the parties of a protocol are is left to the lab too: here there are
+always two, or one.
+
+\paragraph{The attacks.}
+Each is a contrast, with one thing changed.
+\begin{itemize}
+  \item In the room: the relay (\cref{ex:relay}) and the three proposals
+    (\cref{ex:remove}).
+    The groups find others when they run each other's disk, and last month's
+    list is a question to the whole room.
+  \item On slides after the summary: all signatures against all versions
+    (\cref{ex:login-run}), the shop with the old login (\cref{ex:oldlogin}),
+    the morning's list (\cref{ex:numbers}), the old card
+    (\cref{ex:oldcard}), the letter to somebody else
+    (\cref{ex:forward}), the signature that is taken away
+    (\cref{ex:strip}), the reflection (\cref{ex:reflection}), the list of
+    what a phone can do (\cref{ex:down}), and the old list
+    (\cref{tab:disk}).
+  \item In the notes only: names that run into each other
+    (\cref{ex:ambiguous}), the filmed screen (\cref{ex:phones}), the card
+    that nobody checks (\cref{sec:pv-card}), the thief who knows the PIN
+    (\cref{sec:att-thief}) and uses up the numbers (\cref{sec:att-lockout}),
+    and the length that tells (\cref{sec:att-length}).
+\end{itemize}
+\Cref{app:attacks} has the programs for \cref{ex:login-run,ex:oldlogin},
+\cref{ex:numbers} and \cref{ex:oldcard}, for the thief and for the length, and
+ProVerif's attacks on the card and on the letter to somebody else.
+
+
+\section{An attack (\cref{ProtocolLOAttack})}
+\label{sec:design-attack}
+
+\ProtocolLOAttack*
+
+\paragraph{A signature says who signed which text; what for, to whom, when
+and over which connection it says only if the text does.}
+\emph{Offered:} a contrast in \cref{ex:remove,tab:remove}: the same login,
+with one part at a time missing in the signed text, and the attack that each
+opens.
+\Cref{sec:real} generalizes it to three real systems, where the students
+look for the same parts.
+\emph{Possible to learn:} yes.
+That the aspect is critical is posited: no study found so far.
+
+\paragraph{The connections can be safe, and the protocol broken.}
+\emph{Offered:} a contrast in \cref{fig:login,fig:relay}: the same messages,
+where the other end is the company or Mallory's shop.
+\emph{Possible to learn:} yes, since \cref{ex:relay} says that all the
+connections are protected and still asks for an attack.
+Students have been found to take the sender and the recipient as
+honest.\autocite{Thompson2018Misconceptions}
+
+
+\section{A proof (\cref{ProtocolLOProve})}
+\label{sec:design-prove}
+
+\ProtocolLOProve*
+
+\paragraph{A proof holds for its game: what the adversary may do, and
+when.}
+\emph{Offered:} a contrast in \cref{ex:textbook}: the same protocol and two
+games, the textbook's and ours.
+\Cref{ex:locks} is a second contrast, in the notes: the same login, with and
+without the connection's value.
+\emph{Possible to learn:} yes.
+
+\paragraph{Each part of the text is needed in one step of the proof.}
+\emph{Offered:} a contrast in \cref{sec:proof}: the same proof, for the
+repaired login and for proposals A and C.
+The question on the slide with the last step asks which line fails for each.
+\Cref{ex:locks,ex:ambiguous} go on with other parts, in the notes, and
+\cref{ex:letterproof} lets the students carry the proof over to a letter.
+\emph{Possible to learn:} yes, if the students answer the question
+themselves.
+
+\paragraph{A game says what is claimed: what the adversary may do, and when
+she wins.}
+\emph{Offered:} three games, for the login, the list and the theft
+(\cref{def:game,def:listgame,def:theft}), where the protocol varies and the
+two questions stay the same.
+In \cref{ex:listgame} the students write one themselves.
+\emph{Possible to learn:} from the notes, yes.
+In the room the game is given.
+
+
+\section{A construction (\cref{ProtocolLOConstruct})}
+\label{sec:design-construct}
+
+\ProtocolLOConstruct*
+
+\paragraph{When the receiver gets the message decides where freshness can
+come from.}
+\emph{Offered:} a contrast in \cref{ex:new}: Alice and the agency, once when
+she logs in and once when she reads a letter, and the question of what makes a
+text new.
+\Cref{tab:when} then has both sides, with one letter sent in four ways, where
+only two of the receivers can ask.
+\emph{Possible to learn:} yes.
+
+\paragraph{Who the receiver is decides what key she can have, and what she can
+know.}
+\emph{Offered:} a contrast in \cref{ex:when}: the same disk, and a letter that
+is read later, first from the agency to Alice and then from Alice to herself.
+The third question asks for the difference.
+\Cref{tab:when} puts it together with \emph{when}.
+\emph{Possible to learn:} yes.
+That storage is a message to oneself is said after the exercise, on the slide
+with the table, and in the summary.
+
+\paragraph{Somebody in between has several tasks, and cryptography can do
+some of them.}
+\emph{Offered:} a contrast in \cref{tab:tasks}: the same letter with and
+without the company, one task in each row.
+\emph{Possible to learn:} yes.
+The rows where the answer is \enquote{nobody} are as important as the
+others.
+
+\paragraph{The keys are the access control.}
+\emph{Offered:} a contrast in the second row of \cref{tab:tasks}: a company
+that looks at who asks, and a disk that refuses nobody, with the same letter.
+The conclusion stands on a slide of its own.
+\emph{Possible to learn:} yes.
+
+\paragraph{Valid isn't the same as latest.}
+\emph{Offered:} in the room, one question after the groups have swapped papers:
+the disk gives you last month's list, and which of your checks fails?
+The list is as genuine as today's, and only its age differs.
+The slide with the steps for reading then has the check.
+The notes have two contrasts, \cref{ex:numbers}, with a number or with a time
+in the same list, and \cref{tab:disk}, and \cref{ex:oldcard} generalizes the
+aspect to a card.
+\emph{Possible to learn:} yes, from the notes.
+In the room, by the groups that have come as far as the third goal, since the
+question is about their own checks.
+
+\paragraph{Without the company more people see that something is sent.}
+\emph{Offered:} one row in \cref{tab:tasks}, and \cref{sec:finding} in the
+notes.
+\emph{Possible to learn:} in the room it is only told.
+We accept that, since the first tutorial had it.
+
+
+\section{Keys and time (\cref{ProtocolLOKeys})}
+\label{sec:design-keys}
+
+\ProtocolLOKeys*
+
+\paragraph{A key that has to work later can be stolen until then.}
+\emph{Offered:} a contrast in \cref{sec:onetime}, in the notes: the same
+theft, with one key pair for many letters and with one for each.
+\emph{Possible to learn:} from the notes, yes.
+
+\paragraph{What lies on the disk is already recorded.}
+\emph{Offered:} a contrast in \cref{tab:quantum}: a letter and a login in
+the same year.
+\emph{Possible to learn:} from the notes, yes.
+The slides are outside the plan.
+
+
+\section{What a protocol is}
+\label{sec:design-protocol}
+
+\Cref{tab:when} is the fusion of the whole tutorial, and of something that
+goes through the course.
+Many examples of protocols have two different parties who are there at the
+same time.
+Then two dimensions of the concept never vary: \emph{who} the parties are
+and \emph{when} they meet.
+A letter is a protocol with somebody else, later.
+What Alice saves for herself is a protocol with herself, later, and so is
+what her phone remembers of the last list.
+We let both vary, and here also whether somebody is in between who has to
+be trusted.
+The usual definition asks for two parties or more, and we widen it.
+That stored data are a message to oneself is an old idea, and so is the
+objection to it: the key has to live as long as the
+data.\autocite{Schneier2010DataAtRest}
+That these are critical aspects of the concept is posited.
+We found no study of learners that says so, or that says the opposite.
