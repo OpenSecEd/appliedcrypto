@@ -1,0 +1,4189 @@
+\mode*
+
+\section{A monitor in the nursery}
+\label{sec:monitor}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{CiphersLOChange,CiphersLOModes}.
+
+  \Cref{ex:monitor} is the pre-test of the whole lecture, asked before
+  anything is told.
+  It names a good cipher and says nothing about how it is used, so the
+  answers show whether the students think that the choice of the cipher
+  settles the matter.
+  Listen for changes, repeated sound, and anything about more than one
+  message.
+  Don't comment on the answers yet: \cref{sec:year} comes back to them.
+}%
+AES is a cipher with a published standard.\autocite{FIPS197}
+Is a product secure if it uses AES?
+
+\begin{frame}
+  \begin{exercise}[A baby monitor]\label{ex:monitor}
+    A baby monitor sends the sound from the nursery to the parents'
+    phone.
+    It encrypts everything with AES, under one key that never changes.
+    Somebody outside the house can listen to the traffic and change it.
+
+    What can still go wrong, and what would you check?
+  \end{exercise}
+\end{frame}
+
+Keep your answer.
+We come back to it in \cref{sec:year}.
+Until then we look at one thing at a time: what a cipher hides, for how
+long, and what it takes to use one without giving anything away.
+
+We use the same people as before.
+Alice and Bob want to talk to each other, and they share a key.
+Eve only listens.
+Mallory can also change what is sent.
+Everybody knows which method is used, but only Alice and Bob know the
+key.
+
+
+\section{Classical ciphers}
+\label{sec:classical}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOBreak}.
+
+  \textbf{Critical aspect}: many keys are not enough if the structure of
+  the text survives.
+  We found no study of why learners think that a cipher with many keys
+  can or can't be broken; a questionnaire where students found the Caesar
+  cipher hard concerns the procedure \parencite{Lestari2019Caesar}.
+  So the aspect is our own assumption (\cref{app:learners}).
+
+  \textbf{Try first}: \cref{ex:french} gives the number of keys, since
+  that is the obvious thing to go by, and asks what Eve \emph{sees}.
+  Take a vote on which cipher to attack first.
+}%
+We begin with ciphers for pen and paper.
+They work on letters, numbered from 0 for A to 25 for Z, and a \emph{step}
+moves a letter forward in the alphabet.
+After Z comes A again.
+
+\begin{frame}
+  \begin{exercise}[A French novel]\label{ex:french}
+    Alice encrypts the beginning of a French novel, 523 letters, in five
+    ways:
+    \begin{center}
+      \footnotesize
+      \begin{tabular}{@{}lR{0.52\linewidth}l@{}}
+        \toprule
+        Cipher & Key & Number of keys \\
+        \midrule
+        Caesar & one step, for all letters & 26 \\
+        Vigenère, 5 & five steps, used in turn & \(26^5\) \\
+        substitution & a table: which letter replaces which & \(26!\) \\
+        Vigenère, 20 & twenty steps, used in turn & \(26^{20}\) \\
+        one-time pad & a new random step for each letter & \(26^{523}\) \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    Eve knows the cipher and that the text is in French.
+    What can she see in each ciphertext, and which one would you attack
+    first?
+  \end{exercise}
+\end{frame}
+
+Write down your answer before you read on.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:french,ex:french-run}.
+
+  \textbf{What varies}: the cipher, and with it the number of keys.
+  \textbf{What stays invariant}: the text, its language, and what Eve
+  knows.
+
+  The ciphers are ordered by the number of keys.
+  The letters are \emph{not} ordered in that way: Vigenère with five steps
+  has far fewer keys than the substitution but hides the counts better.
+  That is the point to wait for.
+
+  The text is the beginning of Jules Verne's
+  \foreignlanguage{french}{\emph{Voyage au centre de la Terre}}.
+  A cipher that somebody has to break drives its plot.
+}%
+A program can show us what Eve sees.
+The text is from a novel by Jules Verne, and we keep only the
+letters, without accents.\autocite{VerneGutenberg}
+
+<<[[classical.py]]>>=
+import random
+import re
+import unicodedata
+from collections import Counter
+from math import factorial
+
+NOVEL = """
+Le 24 mai 1863, un dimanche, mon oncle, le professeur Lidenbrock,
+revint précipitamment vers sa petite maison située au numéro 19
+de König-strasse, l'une des plus anciennes rues du vieux quartier
+de Hambourg.
+
+La bonne Marthe dut se croire fort en retard, car le dîner
+commençait à peine à chanter sur le fourneau de la cuisine.
+
+«Bon, me dis-je, s'il a faim, mon oncle, qui est le plus
+impatient des hommes, va pousser des cris de détresse.
+
+—Déja M. Lidenbrock! s'écria la bonne Marthe stupéfaite, en
+entre-bâillant la porte de la salle à manger.
+
+—Oui, Marthe; mais le dîner a le droit de ne point être cuit,
+car il n'est pas deux heures. La demie vient à peine de sonner à
+Saint-Michel.
+"""
+
+
+def numbers(text):
+    plain = unicodedata.normalize("NFD", text).upper()
+    return [ord(c) - ord("A") for c in plain if "A" <= c <= "Z"]
+
+
+def letters(numbers):
+    return "".join(chr(ord("A") + n) for n in numbers)
+@
+
+Four of the five ciphers are the same: they add steps, and differ in how
+long it takes before the steps start again.
+The substitution looks up each letter in its table instead.
+
+<<[[classical.py]]>>=
+
+
+def add_steps(text, steps):
+    turns = len(steps)
+    return [(n + steps[i % turns]) % 26 for i, n in enumerate(text)]
+
+
+def substitute(text, table):
+    return [table[n] for n in text]
+@
+
+The keys should be random.
+Here they come from a generator that gives the same keys every time, so
+that the output stays the same; don't copy that.
+
+<<[[classical.py]]>>=
+
+
+rng = random.Random(1863)
+text = numbers(NOVEL)
+table = rng.sample(range(26), 26)
+
+
+def random_steps(length):
+    return [rng.randrange(26) for _ in range(length)]
+
+
+five, twenty = random_steps(5), random_steps(20)
+pad = random_steps(len(text))
+ciphertexts = {
+    "Caesar": (26, add_steps(text, [3])),
+    "Vigenère, 5": (26**5, add_steps(text, five)),
+    "substitution": (factorial(26), substitute(text, table)),
+    "Vigenère, 20": (26**20, add_steps(text, twenty)),
+    "one-time pad": (26 ** len(text), add_steps(text, pad)),
+}
+@
+
+For each ciphertext, the program prints how it begins and its three most
+common letters.
+It also shows what has become of a name that occurs three times in the
+text: Marthe, the housekeeper.
+
+<<[[classical.py]]>>=
+
+
+def common(cipher, how_many):
+    return " ".join(
+        f"{letters([n])} {100 * count / len(cipher):2.0f}%"
+        for n, count in Counter(cipher).most_common(how_many)
+    )
+
+
+def main():
+    print("cipher        keys    begins with      most common")
+    start = letters(text[:15])
+    print(f"(the text)            {start}  {common(text, 3)}")
+    for name, (keys, cipher) in ciphertexts.items():
+        power = f"10^{len(str(keys)) - 1}"
+        start = letters(cipher[:15])
+        print(f"{name:13} {power:7} {start}  {common(cipher, 3)}")
+
+    plain = letters(text)
+    places = [m.start() for m in re.finditer("MARTHE", plain)]
+    print("\nMARTHE becomes")
+    for name, (keys, cipher) in ciphertexts.items():
+        found = [letters(cipher[i : i + 6]) for i in places]
+        print(f"{name:13}", *found)
+
+
+if __name__ == "__main__":
+    main()
+@
+
+\begin{frame}[fragile]
+  \begin{example}[What Eve sees]\label{ex:french-run}
+    The number of keys is given as a power of ten:
+    \runpython[showcommand, chdir]{examples/classical.py}
+  \end{example}
+\end{frame}
+
+Read the output one cipher at a time.
+
+The Caesar cipher has so few keys that Eve can try them all by hand.
+She doesn't even have to: the most common letter in the text is E, and
+the most common one in the ciphertext is H, three steps later.
+
+The substitution has more than \(10^{26}\) keys.
+A computer that tries a billion tables a second would need more than ten
+billion years for all of them.
+But look at the counts.
+They are the same as in the text, only for other letters, since each
+letter is always replaced by the same one.
+So Eve can guess that H stands for E.\autocite[Example 2.6]{BonehShoup2023}
+Marthe looks the same all three times, and so does every other word that
+is repeated.
+Each letter that Eve finds makes the next one easier to guess.
+
+It doesn't help to write other signs instead of letters.
+If every E becomes a small star, then the star is the most common sign.
+
+The Vigenère cipher with five steps has fewer keys than the substitution,
+but shows less.
+The same letter is replaced by up to five different ones, and Marthe looks
+different each time.
+Is it better, then?
+
+\leavevmode\ltnote{%
+  How to break the Vigenère cipher stands in the notes only: the course before
+  this one has classical ciphers too, and the time is needed for proofs.
+  In the room, say in one sentence that five steps make five Caesar ciphers.
+
+  \Cref{ex:five} gives the number of steps, so that the students see the
+  groups first; in \cref{ex:length} they find out where the number comes
+  from.
+  The program there lists the repetitions and leaves the conclusion to the
+  reader.
+}%
+Try it yourself, one step at a time.
+
+\mode<article>{%
+\begin{exercise}[Five steps in turn]\label{ex:five}
+  Alice uses five steps, again and again.
+  Eve has found out that there are five.
+  How can she find the steps?
+\end{exercise}
+
+Letters 1, 6, 11 and so on have all moved the same number of steps.
+Taken alone, they are encrypted with a Caesar cipher, and so are letters
+2, 7, 12 and so on.\autocite[Example 1.31]{HAC}
+The program counts in each such group, and guesses that the most common
+letter stands for E.
+}
+
+<<[[groups.py]]>>=
+from classical import ciphertexts, common, five, letters, numbers
+
+keys, cipher = ciphertexts["Vigenère, 5"]
+e = numbers("E")[0]
+print("group  most common          guess  right step")
+for first in range(5):
+    group = cipher[first::5]
+    top = numbers(common(group, 1))[0]
+    guess = (top - e) % 26
+    counts, right = common(group, 3), five[first]
+    print(f"{first + 1}      {counts}  {guess:5}  {right:10}")
+@
+
+\mode<article>{%
+\begin{example}[Five Caesar ciphers]\label{ex:five-run}
+  The groups have about a hundred letters each:
+  \runpython[showcommand, chdir]{examples/groups.py}
+\end{example}
+}
+
+Four of the five guesses are right already.
+In the first group E isn't the most common letter, which can happen when
+there are only a hundred letters to count, but the text around it soon shows
+which step fits.
+
+But somebody has to find out that there are five steps.
+
+\mode<article>{%
+\begin{exercise}[How many steps?]\label{ex:length}
+  Eve doesn't know that there are five steps.
+  How can she find out?
+\end{exercise}
+
+Marthe looked different each time.
+But look for longer pieces of the ciphertext that do come back.
+This program lists every piece of four letters that occurs more than once,
+where it begins, and how far it is from one place to the next.
+}
+
+<<[[repeats.py]]>>=
+from classical import ciphertexts, letters
+
+keys, cipher = ciphertexts["Vigenère, 5"]
+places = {}
+for i in range(len(cipher) - 3):
+    piece = letters(cipher[i : i + 4])
+    places.setdefault(piece, []).append(i + 1)
+
+print("piece  begins at    distances")
+for piece, found in places.items():
+    if len(found) > 1:
+        distances = [b - a for a, b in zip(found, found[1:])]
+        print(
+            f"{piece}   {', '.join(map(str, found)):11} ",
+            ", ".join(map(str, distances)),
+        )
+@
+
+\mode<article>{%
+\begin{example}[Pieces that come back]\label{ex:length-run}
+  The first letter of the ciphertext has number 1:
+  \runpython[showcommand, chdir]{examples/repeats.py}
+\end{example}
+
+All the distances are multiples of five.
+That is no accident.
+When the same letters of the text meet the same steps, they give the same
+letters of ciphertext, and they meet the same steps when the distance is a
+multiple of the number of steps.
+Behind \texttt{ZFVL} stands \texttt{EMAI} all three times.
+So Eve looks for a number that divides the distances.
+This is called \emph{Kasiski's method}.\autocite[Section 7.3.5
+(iv)]{HAC}
+
+A piece can also come back by coincidence, and then its distance says
+nothing.
+That is less likely for long pieces, so Eve looks for four letters or more,
+and goes by what most of the distances have in common.
+Then she checks: she divides the ciphertext into that many groups, as in
+\cref{ex:five-run}, and sees whether the counts in each group look like
+those of a language, with a few common letters and many rare ones.
+
+One can also skip the repetitions, and try one length after the other.
+The \emph{index of coincidence} of a group is the chance that two letters
+drawn from it are equal.\autocite[Section 7.3.5 (v)]{HAC}
+This program takes the mean over the groups, for every length up to 12:
+}
+
+<<[[lengths.py]]>>=
+from collections import Counter
+
+from classical import ciphertexts
+
+
+def coincidence(group):
+    n = len(group)
+    pairs = sum(c * (c - 1) for c in Counter(group).values())
+    return pairs / (n * (n - 1))
+
+
+keys, cipher = ciphertexts["Vigenère, 5"]
+for length in range(1, 13):
+    groups = [cipher[start::length] for start in range(length)]
+    mean = sum(map(coincidence, groups)) / length
+    end = "\n" if length % 4 == 0 else "   "
+    print(f"{length:2}: {mean:.3f}", end=end)
+@
+
+\mode<article>{%
+\begin{example}[Every length up to 12]\label{ex:length-index}
+  The length comes first, then the mean:
+  \runpython[showcommand, chdir]{examples/lengths.py}
+\end{example}
+
+The handbook gives 0.0778 for French, and 0.0385 for letters drawn at
+random.
+Ten fits as well as five, since it is the same five steps, twice.
+}
+
+With twenty steps the groups are smaller, so Eve needs a longer text.
+But there still are groups.
+In the last cipher there are none: every letter has a step of its own, and
+no count of letters tells Eve anything.
+We come back to that one in \cref{sec:pad}.
+
+\begin{frame}
+  \begin{remark}[Many keys are not enough]
+    A cipher needs so many keys that nobody can try them all.
+    But that isn't enough:
+    if the ciphertext shows the patterns of the text, Eve doesn't have to
+    try them.
+  \end{remark}
+\end{frame}
+
+The handbook that we follow here calls a large number of keys
+\textcquote[Fact 1.40]{HAC}{\textins*{a} necessary, but usually not
+sufficient, condition}.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalization, in \cref{ex:source}.
+
+  \textbf{What varies}: the kind of text.
+  \textbf{What stays invariant}: the substitution, and that patterns
+  survive.
+  It stands in the notes only, to save time.
+}%
+It isn't only texts in French that have patterns.
+
+\mode<article>{%
+\begin{exercise}[A secret program]\label{ex:source}
+  Alice encrypts the source code of a program, not a text in French.
+  Her table replaces every character by another one, spaces and line
+  breaks too.
+  What would you look for, if you were Eve?
+\end{exercise}
+
+The language is another one, but it has patterns too.
+In Python, lines begin with groups of spaces, brackets come in pairs, and
+words such as \texttt{def} and \texttt{return} come again and again.
+The substitution leaves all of that in place.
+}
+
+\mode<article>{%
+\begin{definition}[Three classical ciphers]
+  Let \(m_i\) be letter number \(i\) of the text, and \(c_i\) of the
+  ciphertext, as numbers from 0 to 25.
+  Here we count from 0, so the first letter has \(i = 0\).
+  \begin{description}
+    \item[Caesar] The key is a step \(k\), and
+      \(c_i = m_i + k \bmod 26\).
+    \item[Vigenère] The key is \(\ell\) steps
+      \(k_0, \dots, k_{\ell-1}\), and
+      \(c_i = m_i + k_{i \bmod \ell} \bmod 26\).
+    \item[Substitution] The key is a table \(\sigma\) that says which
+      letter replaces each letter; no two letters are replaced by the
+      same one.
+      Then \(c_i = \sigma(m_i)\).
+  \end{description}
+\end{definition}
+}
+
+The first is named after Julius Caesar, who according to folklore used
+three steps.\autocite[Example 7.48]{HAC}
+
+
+\section{Trying all keys}
+\label{sec:keys}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOCost}.
+
+  \textbf{Critical aspect}: each bit doubles the number of keys, and twice
+  the length squares it.
+  In an interview study with 19 adults in the USA, the guesses at how long
+  it takes to break encryption went from minutes to practically
+  impossible \parencite{WuZappala2018Tree}.
+
+  \textbf{Try first}: \cref{ex:lengths} gives one measured time and asks
+  for two more.
+  The answer to wait for on the second one is \enquote{44 hours}, from
+  112 being twice 56.
+}%
+We leave the letters now.
+Modern ciphers work on bits, and can encrypt anything that is stored in
+bits.
+
+AES can be thought of as a substitution with a very large table.
+Instead of 26 letters it replaces \emph{blocks} of 128 bits, which is 16
+bytes.
+There are \(2^{128}\) different blocks, so nobody can write down the
+table, but AES can compute any line of it.
+The key decides which table it is.
+It has 128, 192 or 256 bits, and AES goes through 10, 12 or 14 rounds of
+the same operations: it replaces bytes, moves and mixes them, and adds
+bits that depend on the key.\autocite[Sections 5 and 5.1]{FIPS197}
+A cipher that works in this way, on one block at a time, is called a
+\emph{block cipher}.
+
+Counting blocks tells Eve much less than counting letters.
+If the text is 16 letters long, there is one single block to count.
+So how else could she find the key?
+She can always try all keys, if she knows a block or two and what they
+were encrypted to: the key is the one that fits.\autocite[Section
+4.2.2]{BonehShoup2023}
+For AES, nothing much better is known.
+The best way to find a 128-bit key that our textbook knows of, in the
+version of 2023, is about four times faster than trying them
+all.\autocite[Section 4.2.4]{BonehShoup2023}
+
+\begin{frame}
+  \begin{exercise}[In 1999, and after]\label{ex:lengths}
+    DES was the standard before AES.
+    Its keys have 56 bits.
+    In January 1999 it took 22 hours to find a DES key by trying one key
+    after the other.
+    A machine built for that did it, together with many ordinary
+    computers.\autocite[Section 4.2.2]{BonehShoup2023}
+
+    Assume that the same machines try the keys of another cipher, equally
+    fast.
+    How long do they need if the keys have 57 bits?
+    And 112 bits?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:lengths,ex:lengths-run}, and then generalization.
+
+  \textbf{What varies}: the length of the key, first by one bit and then
+  to twice the length.
+  \textbf{What stays invariant}: the machines, and how the search is
+  done.
+  The lengths 128 and 256 are the generalization: the same doubling once
+  more, for the lengths that are used.
+}%
+Let us compute, as if the 22 hours were enough for all the keys.
+
+<<[[keys.py]]>>=
+HOURS_FOR_56_BITS = 22
+
+
+def show_time(hours):
+    if hours < 100:
+        return f"{hours} hours"
+    return f"{hours / 24 / 365.25:.1e} years"
+
+
+print("bits  number of keys  time")
+for bits in 56, 57, 112, 128, 256:
+    hours = HOURS_FOR_56_BITS * 2 ** (bits - 56)
+    print(f"{bits:4}  {2**bits:14.1e}  {show_time(hours)}")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[The same machines, longer keys]\label{ex:lengths-run}
+    Here \texttt{1.8e+14} means \(1.8 \cdot 10^{14}\):
+    \runpython[showcommand, chdir]{examples/keys.py}
+  \end{example}
+\end{frame}
+
+One more bit gives twice as many keys, since each old key can be followed
+by a 0 or a 1.
+So 57 bits take 44 hours.
+But 112 bits is not one bit more, it is 56 bits more, and each of them
+doubles the time.
+The number of keys is multiplied by itself:
+\(2^{112} = 2^{56} \cdot 2^{56}\).
+
+It works in the other direction too.
+Computers that are a million times faster, or a million times as many,
+are worth about 20 bits, since \(2^{20}\) is about a million.
+The 112-bit key would still take them 180 million years.
+
+\begin{frame}
+  \begin{remark}[Bits and time]
+    Each bit doubles the number of keys.
+    Twice the length squares it.
+  \end{remark}
+\end{frame}
+
+The same holds for every search whose number of steps is a power of two
+with the length in the exponent, for example \(2^{n/2}\):
+with twice as many bits, \(2^{2n/2} = 2^{n/2} \cdot 2^{n/2}\).
+We will need that in \cref{sec:quantum}.
+
+Two things are easy to forget.
+On average Eve finds the key when half of them have been tried, which
+makes her work one bit less.
+And the table says how long it takes to \emph{try all keys}.
+It says nothing about a cipher where there is a better way, such as the
+substitution in \cref{sec:classical}.
+Even DES used twice, with two different keys of 112 bits together, can be
+broken with not much more work than DES used once, if one has the memory
+for it.\autocite[Section 4.2.3.1]{BonehShoup2023}
+So the length of the key isn't enough to know.
+The \emph{security level} of a cipher, or its \emph{security strength}, is
+\(s\) bits if the best known way to break it takes about \(2^s\)
+steps.\autocite[Section 4.1]{NISTIR8547}
+
+
+\section{Quantum key search}
+\label{sec:quantum}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOCost}.
+
+  \textbf{Critical aspect}: the number of evaluations is not the cost.
+  The misconception that we aim at is that a quantum computer halves the
+  number of bits, and that this breaks AES with 128 bits.
+  In a survey, 3 of 12 instructors in the USA mentioned students who think
+  that encryption can't fail, or that it is already broken, by quantum
+  computers for example \parencite{Huang2026Dissertation}.
+  We found no study of what learners think that a quantum key search
+  costs (\cref{app:learners}).
+
+  \textbf{Try first}: \cref{ex:machines}, in the notes.
+  In the room, show \cref{ex:machines-run} and ask why many quantum
+  computers save so little.
+  The number of evaluations for one quantum computer is given in the block
+  before it, since it can't be guessed.
+  How the search can be divided isn't.
+}%
+The computers in the table were ordinary ones.
+Does it look different for a \emph{quantum computer}, a computer built
+to use the laws of quantum mechanics?
+
+An \emph{evaluation} is to encrypt one block with one key.
+An ordinary computer needs one for each key that it tries.
+In 1996 Lov Grover showed that a quantum computer can do with far fewer.
+
+\begin{frame}
+  \begin{block}{Grover's algorithm}
+    To find one key among \(2^n\), a quantum computer needs about
+    \(2^{n/2}\) evaluations instead of \(2^n\).\autocite{Grover1996}
+    That is the square root of the number of keys.
+  \end{block}
+\end{frame}
+
+It does not try the keys one by one, and it does not try them \enquote{all
+at the same time} either.
+It keeps a number for each key, its \emph{amplitude}, and the square of the
+amplitude is the chance to get that key when we read the memory.
+In the beginning all keys have the same chance.
+Each step makes one evaluation, and makes the amplitude of the right key a
+little larger.\autocite{Grover1996}
+A program can play this for a small cipher, by keeping a list of all the
+amplitudes.
+The list makes the program slow, and a quantum computer doesn't need it.
+The program leaves out how a machine makes the evaluation, and the errors
+that a real machine makes.
+
+<<[[grover.py]]>>=
+from math import sqrt
+
+
+def evaluations(keys):
+    if keys < 4:
+        raise ValueError("needs at least 4 keys")
+    amplitude = [1 / sqrt(keys)] * keys
+    steps, chance = 0, 1 / keys
+    while True:
+        amplitude[0] = -amplitude[0]
+        mean = sum(amplitude) / keys
+        amplitude = [2 * mean - a for a in amplitude]
+        if amplitude[0] ** 2 < chance:
+            return steps
+        steps, chance = steps + 1, amplitude[0] ** 2
+@
+
+The right key is number 0.
+In each step its amplitude changes sign, and then all amplitudes are
+mirrored in their mean: one that was a bit below the mean ends up equally far
+above it, and the other way around.
+The other amplitudes are close to the mean and hardly change.
+But the right one is negative now, far below the mean, so it ends up far
+above it, and larger than it was.
+When the chance no longer grows, it is time to read.
+
+<<[[grover.py]]>>=
+
+
+print("  keys  evaluations")
+for keys in 256, 1024, 4096, 16384:
+    print(f"{keys:6}  {evaluations(keys):11}")
+@
+
+\mode<article>{%
+\begin{example}[Four small ciphers]\label{ex:grover-run}
+  Each cipher has four times as many keys as the one before:
+  \runpython[showcommand, chdir]{examples/grover.py}
+\end{example}
+}
+
+Four times as many keys take only twice as many evaluations.
+The rule from \cref{sec:keys} still holds, though.
+A key that is twice as long squares the number of evaluations for a quantum
+computer too: from about \(2^{64}\) with 128 bits to about \(2^{128}\) with
+256.
+And nobody can do better by a cleverer algorithm of this kind: no attack
+that only evaluates the cipher, without using how it is built, needs
+fewer.\autocite{BBBV1997,Zalka1999}
+
+\mode<article>{%
+\begin{exercise}[One computer, or 64]\label{ex:machines}
+  Eve looks for an AES key of 128 bits.
+  How many evaluations does \emph{each} computer have to make, if she has
+  \begin{enumerate}
+    \item one ordinary computer?
+    \item 64 ordinary computers?
+    \item one quantum computer?
+    \item 64 quantum computers?
+  \end{enumerate}
+\end{exercise}
+}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:machines,ex:machines-run}.
+
+  \textbf{What varies}: the number of computers, first for ordinary ones
+  and then for quantum computers.
+  \textbf{What stays invariant}: the cipher and what Eve wants.
+
+  The cipher with 32-bit keys repeats the pattern where the numbers can be
+  grasped.
+}%
+The ordinary computers divide the keys between them.
+Each gets one 64th of the keys, and they are done 64 times faster.
+The quantum computers can do the same.
+But look at what each of them gains.
+It has 64 times fewer keys to search, and the number of evaluations is the
+\emph{square root} of that number, so it becomes only
+\(\sqrt{64} = 8\) times smaller.
+
+We count for AES, and for a small cipher with 32-bit keys.
+We let every computer make a billion evaluations in a second, one after
+another.
+
+<<[[machines.py]]>>=
+PER_SECOND = 10**9
+YEAR = 365.25 * 24 * 3600
+
+
+def show_time(seconds):
+    if seconds < 0.001:
+        return f"{seconds * 10**6:.0f} millionths of a second"
+    if seconds < 100:
+        return f"{seconds:.1g} seconds"
+    years = seconds / YEAR
+    if years < 1000:
+        return f"{years:.0f} years"
+    return f"{years:.1e} years"
+
+
+for bits in 32, 128:
+    print(f"Key: {bits} bits".ljust(19) + "evaluations each  time")
+    for kind, exponent in ("ordinary", bits), ("quantum", bits / 2):
+        gain = 6 if kind == "ordinary" else 3
+        for machines, saved in (1, 0), (64, gain):
+            left = int(exponent) - saved
+            time = show_time(2**left / PER_SECOND)
+            print(f"{machines:4} {kind:12}  2^{left:<14}  {time}")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[What each computer does]\label{ex:machines-run}
+    64 is \(2^6\), and its square root is \(2^3\):
+    \runpython[showcommand, chdir]{examples/machines.py}
+  \end{example}
+\end{frame}
+
+A single quantum computer would need about \(2^{64}\) evaluations.
+That may not sound much worse than the \(2^{56}\) keys of 1999, which
+took less than a day.
+But that search was done by many machines that shared the work, and here
+sharing helps much less.
+The evaluations have to be made one after another, and at a billion per
+second that takes almost 600 years.
+
+It has been proved that quantum search can't be shared in a better way than
+by giving each computer its own part of the keys, and then \(S\) computers
+are only \(\sqrt{S}\) times
+faster.\autocites{Zalka1999}[Section 2.3]{JaquesEtAl2020}
+
+\begin{frame}
+  \begin{remark}[Evaluations are not the cost]
+    Grover's algorithm halves the exponent, but its evaluations must be
+    made one after another.
+    \(S\) quantum computers are together only \(\sqrt{S}\) times faster.
+  \end{remark}
+\end{frame}
+
+A billion evaluations per second is also generous to the quantum computer.
+A study from 2024, by staff at the British cyber security centre, counts
+200 nanoseconds for a single step of the machine, and an evaluation of AES
+takes many steps.
+The machine must also correct its own errors, which adds to the cost.
+When they count that, and give the attack a couple of years at most, the
+cost for AES-128 comes close to that of an ordinary
+search.\autocite[Sections 2.4 and 5.5]{NCSCGrover2024}
+With no limit on the time it is lower.
+Such estimates can change, when the algorithms or the machines improve.
+
+\begin{frame}
+  \begin{block}{Do we need longer keys?}
+    What authorities say about AES, as of December 2026:
+    \begin{description}
+      \item[NIST, USA] 128, 192 and 256 bits can all still be
+        used.\autocite{NISTPQCFAQ}
+      \item[BSI, Germany] All three are recommended, but 256 bits are
+        advisable for high or long-term
+        protection.\autocite{BSITR021021}
+      \item[ANSSI, France] Encourages 256 bits, \enquote{as a
+        conservative measure}.\autocite{ANSSI2023}
+    \end{description}
+  \end{block}
+\end{frame}
+
+NIST gives the two reasons that we have seen: the algorithm has to run
+serially, and quantum hardware will likely be more expensive than ordinary
+hardware.
+The answer is from 2018 and still stood in December
+2026.\autocite{NISTPQCFAQ}
+So the authorities don't say the same thing, but none of them says that
+AES with 128 bits is broken.
+A key of 256 bits is a margin.
+
+For other kinds of cryptography, a quantum computer is a much larger
+threat.\autocite[Section 4.1.3]{NISTIR8547}
+That belongs to the lecture \emph{Asymmetric cryptography}.
+
+
+\section{The one-time pad}
+\label{sec:pad}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOClaims}.
+
+  \textbf{Critical aspect}: perfect secrecy holds against unlimited
+  computing, but only under conditions.
+  We found no study of how learners understand perfect secrecy
+  (\cref{app:learners}).
+  It is proved in \cref{sec:perfect}, after two examples.
+
+  \textbf{Try first}: \cref{ex:pad-all} gives Eve unlimited computing.
+  Students who have just learned to count keys may want to count these
+  too, and expect that trying them all must work in the end.
+}%
+The last cipher in \cref{sec:classical} had a new random step for each
+letter.
+It is called the \emph{one-time pad}, since the key was once written on
+pads of paper, for one-time use.\autocite{rfc4949}
+The direct line between Moscow and Washington is reported to have been
+protected in this way, with keys that were carried by
+couriers.\autocite[21]{HAC}
+
+With bits it is even simpler.
+Instead of adding steps we use \emph{XOR}, written \(\oplus\):
+\(0 \oplus 0 = 1 \oplus 1 = 0\) and \(0 \oplus 1 = 1 \oplus 0 = 1\).
+XOR with 1 flips a bit, and XOR with 0 leaves it.
+So doing the same XOR twice gives back what we had:
+\((m \oplus k) \oplus k = m\).
+The key is called a \emph{pad}, and it is as long as the message.
+
+\begin{frame}
+  \begin{exercise}[One word over the hotline]\label{ex:pad-all}
+    Two governments negotiate.
+    Alice answers Bob with nine characters, encrypted with a one-time pad:
+    nine random bytes that only the two of them have.
+
+    Eve sees the ciphertext, and has a computer that can try all pads.
+    What does she find?
+  \end{exercise}
+\end{frame}
+
+Let Alice answer \enquote{we accept}.
+
+<<[[pad.py]]>>=
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b, strict=True))
+
+
+pad = bytes.fromhex("5b 1f e0 a7 34 9c 62 d8 0e")
+monday = xor(b"we accept", pad)
+if __name__ == "__main__":
+    print("ciphertext             ", monday.hex(" "))
+    for guess in b"we accept", b"we refuse", b"next week":
+        fits = xor(monday, guess).hex(" ")
+        print(f"{guess.decode()} if the pad is", fits)
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Three of the pads]\label{ex:pad-run}
+    The first pad is the right one:
+    \runpython[showcommand, chdir]{examples/pad.py}
+  \end{example}
+\end{frame}
+
+Every pad gives a message, and for every message of nine characters there
+is exactly one pad that gives it.
+Eve finds them all: \enquote{we accept}, \enquote{we refuse}, and
+everything else that can be written with nine characters.
+All pads were equally likely, so nothing tells her which one is right.
+She knew before that the answer could be yes or no, and she knows no more
+now.
+
+Compare with \cref{sec:keys}.
+There, Eve could recognize the right key, since only that one fitted.
+Here all of them fit.
+That is why a faster computer doesn't help her, and since the argument
+says nothing about how she computes, a quantum computer doesn't help her
+either.
+
+Two things she does learn: that there was a message, and how long it
+was.\autocite[Example 2.5]{BonehShoup2023}
+
+\begin{frame}
+  \begin{exercise}[The next day]\label{ex:pad-twice}
+    On Tuesday Alice has no new pad, so she uses Monday's once more, for
+    another answer with nine characters.
+    What can Eve find out from the two ciphertexts?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:pad-all,ex:pad-twice,ex:seed}.
+
+  \textbf{What varies}: where the pad comes from (new and random, used
+  before, stretched from a short seed).
+  \textbf{What stays invariant}: the message, XOR, and Eve's unlimited
+  computer.
+
+  Venona generalizes the second case.
+  Let the students write down the two equations themselves before you show
+  the output.
+}%
+Eve doesn't know the pad, but she can use the two ciphertexts together.
+
+<<[[twice.py]]>>=
+from pad import monday, pad, xor
+
+tuesday = xor(b"we refuse", pad)
+print("Monday   ", monday.hex(" "))
+print("Tuesday  ", tuesday.hex(" "))
+both = xor(monday, tuesday)
+print("XOR      ", both.hex(" "))
+guess = xor(both, b"we accept").decode()
+print(f"If Monday was 'we accept', Tuesday was '{guess}'")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[The same pad twice]\label{ex:twice-run}
+    Eve computes the XOR of the two ciphertexts:
+    \runpython[showcommand, chdir]{examples/twice.py}
+  \end{example}
+\end{frame}
+
+The pad disappears:
+\[
+  c_1 \oplus c_2
+  = (m_1 \oplus k) \oplus (m_2 \oplus k)
+  = m_1 \oplus m_2 .
+\]
+Where the result is zero, the two messages are equal, so Eve sees that they
+begin in the same way.
+If she knows or guesses one of the messages, she gets the other.
+And if both are ordinary text, she can often find both without knowing
+either.\autocite[Section 3.3.1]{BonehShoup2023}
+
+More messages under the same pad make it easier.
+Put them under each other, and look at one place at a time.
+All the characters at that place have been changed by the same byte of the
+pad, just as all the letters in one group of \cref{ex:five-run} had the same
+step.
+So each place can be examined by itself, whatever the length of the pad is.
+
+It has happened.
+In the 1940s the Soviet Union used some pads twice, when it couldn't make
+enough of them.
+American and British codebreakers could then read some 2900 of the
+messages, over 25 years, in a project called Venona.\autocite[Section
+3.3.1]{BonehShoup2023}
+
+\subsection{What the pad promises}
+\label{sec:perfect}
+
+\leavevmode\ltnote{%
+  The definition comes after both runs, so that the students have seen a pad
+  that fits it and one that doesn't.
+  Ask for the proof of \cref{thm:pad} before you show it: the students have
+  the only idea that it needs, one pad for each message, from
+  \cref{ex:pad-run}.
+  Then ask where the proof uses that the pad is new.
+}%
+With one new pad, Eve learned nothing.
+We now say what \enquote{nothing} means, and prove it.
+
+\begin{frame}
+  \begin{definition}[Perfect secrecy]\label{def:perfect}
+    Take messages of one fixed length.
+    A cipher has \emph{perfect secrecy} if the ciphertext doesn't change
+    how likely any message is:
+    \[
+      \Pr(M = m \mid C = c) = \Pr(M = m)
+    \]
+    for all messages \(m\) and all ciphertexts \(c\) that can occur,
+    however likely the messages were before.
+  \end{definition}
+\end{frame}
+
+Here \(M\) is the message that Alice sends, and \(C\) the ciphertext that
+Eve sees.
+The length has to be fixed, since the ciphertext shows
+it.\autocite[Example 2.5]{BonehShoup2023}
+And it must not matter what Eve knew before: whether she thought that yes
+and no were equally likely, or was almost sure, the ciphertext adds
+nothing.\autocite[Theorem 2.4]{BonehShoup2023}
+
+\begin{frame}
+  \begin{theorem}[One-time pad]\label{thm:pad}
+    If the pad is as long as the message, random, and independent of the
+    message, then the one-time pad has perfect
+    secrecy.\autocite[Theorem 2.2]{BonehShoup2023}
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}
+      Whatever the message \(m\) is, the ciphertext is \(c\) for exactly
+      one pad:
+      \[
+        \Pr(C = c \mid M = m) = \Pr(K = m \oplus c) = 2^{-n} .
+      \]
+      That is the same number for every \(m\), so \(c\) speaks for no
+      message more than for another.
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  Let the messages have \(n\) bits, and let \(K\) be the pad.
+  Take a message \(m\) with \(\Pr(M = m) > 0\), and any ciphertext \(c\).
+  If the message is \(m\), then the ciphertext is \(c\) exactly when the pad
+  is \(m \oplus c\).
+  The pad is independent of the message, and all \(2^n\) pads are equally
+  likely, so
+  \[
+    \Pr(C = c \mid M = m) = \Pr(K = m \oplus c) = 2^{-n} .
+  \]
+  This doesn't depend on \(m\).
+  So the mean over all messages is the same number, \(\Pr(C = c) = 2^{-n}\).
+  Now Bayes' theorem gives
+  \[
+    \Pr(M = m \mid C = c)
+    = \frac{\Pr(C = c \mid M = m) \Pr(M = m)}{\Pr(C = c)}
+    = \Pr(M = m) .
+  \]
+  If \(\Pr(M = m) = 0\), both sides of the definition are zero.
+\end{proof}
+
+Look at what the proof used.
+The pad was random, and all pads were equally likely.
+It was independent of the message, and Eve knew nothing else that depends on
+it.
+On Tuesday she did know something else, Monday's ciphertext, and so the
+proof says nothing about Tuesday.
+There is no step about how fast Eve computes, and that is why no computer
+helps her.
+
+The price is the length of the key, and there is no way around it.
+
+\begin{frame}
+  \begin{theorem}[Shannon]\label{thm:shannon}
+    Every cipher with perfect secrecy has at least as many keys as there
+    are messages.\autocite[Theorem 2.5]{BonehShoup2023}
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}
+      Decrypt a ciphertext \(c\) with every key.
+      With fewer keys than messages, some message \(m\) never comes out.
+      Then \(c\) says that it wasn't \(m\).
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  Assume that there are fewer keys than messages.
+  The definition has to hold however likely the messages are, so let them all
+  be equally likely.
+  Take a ciphertext \(c\) that can occur, and decrypt it with every key.
+  That gives at most as many messages as there are keys, so some message
+  \(m\) never comes out.
+  Then \(m\) can't have been sent: if some key had encrypted \(m\) to \(c\),
+  the same key would decrypt \(c\) to \(m\).
+  So \(\Pr(M = m \mid C = c) = 0\), but \(\Pr(M = m) > 0\).
+  The cipher doesn't have perfect secrecy.
+\end{proof}
+
+So the key has to be as long as everything that will ever be sent, and it has
+to be delivered safely before that, as the couriers did.
+In \cref{sec:check-secrecy} a program goes through all ciphers of a few small
+sizes, and finds none that breaks the theorem.
+
+
+\subsection{A pad from a short key}
+\label{sec:short}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOClaims}.
+
+  \textbf{Critical aspect}: with a short key, the claim rests on an
+  assumption, and a reduction says exactly on which.
+  We found no study of how learners understand reductions
+  (\cref{app:learners}).
+
+  \textbf{Try first}: \cref{ex:seed}.
+  The seed is so short that Eve can try all of it.
+  When the students have seen that, let the seed grow, and ask what is left of
+  the proof of \cref{thm:pad}.
+}%
+Who wants to send couriers for every message?
+
+\begin{frame}
+  \begin{exercise}[A shorter key]\label{ex:seed}
+    Pads are long and hard to deliver.
+    So Alice and Bob agree on a \emph{seed}, a random number of 16 bits,
+    and let a program stretch it into nine bytes that look random.
+    Alice uses the result as her pad, once.
+
+    Eve knows the program, but not the seed.
+    What does her computer find now?
+  \end{exercise}
+\end{frame}
+
+<<[[seed.py]]>>=
+from hashlib import shake_128
+
+from pad import xor
+
+
+def stretch(seed, length):
+    return shake_128(seed.to_bytes(2)).digest(length)
+
+
+def readable(text):
+    return all(chr(b) in " abcdefghijklmnopqrstuvwxyz" for b in text)
+
+
+ciphertext = xor(b"we accept", stretch(40211, 9))
+print("Seeds to try:", 2**16)
+for seed in range(2**16):
+    guess = xor(ciphertext, stretch(seed, 9))
+    if readable(guess):
+        print("seed", seed, "gives", guess.decode())
+@
+
+\begin{frame}[fragile]
+  \begin{example}[All seeds]\label{ex:seed-run}
+    The program prints the messages that have only small letters and
+    spaces:
+    \runpython[showcommand, chdir]{examples/seed.py}
+  \end{example}
+\end{frame}
+
+There are only \(2^{16}\) seeds, so there are at most \(2^{16}\) messages
+that fit, out of all that can be written with nine characters.
+One of them can be read.
+The pad looks as random as before, but now the number of keys counts
+again.
+
+A longer seed makes the search longer, and with enough bits nobody can
+finish it.
+Such a cipher is called a \emph{stream cipher}, and what the seed is
+stretched into is its \emph{key stream}.
+It can be very good.
+But the promise is another one: it holds against those who can't compute
+that much, not against everybody.
+And used like this, a seed is good for one message only, just as a pad is,
+since the same seed always gives the same key stream.
+In \cref{sec:modes} we will meet a way around that, where a second number,
+a nonce, goes in together with the key.
+
+Can we prove anything about such a cipher?
+\Cref{thm:shannon} says that it doesn't have perfect secrecy.
+So we need another definition, and it has to say what \enquote{looks random}
+means.
+The usual way is a \emph{game}: an adversary gets something, does what it
+likes with it, and answers.
+We ask how much better than chance the answers are.
+
+\begin{frame}
+  \begin{definition}[Secure generator]\label{def:prg}
+    A \emph{generator} \(G\) is a public program that stretches a seed of
+    \(n\) bits into \(L > n\) bits.
+    An adversary \(A\) gets \(L\) bits.
+    \begin{description}
+      \item[In world 0] they are \(G(s)\), for a random seed \(s\).
+      \item[In world 1] they are drawn at random.
+    \end{description}
+    \(A\) answers 0 or 1, and its \emph{advantage} is
+    \[
+      \adv_G(A) = \left| \Pr\left(
+          \begin{gathered}
+            A \text{ answers 1} \\ \text{in world 0}
+          \end{gathered} \right)
+        - \Pr\left(
+          \begin{gathered}
+            A \text{ answers 1} \\ \text{in world 1}
+          \end{gathered} \right) \right| .
+    \]
+    \(G\) is \emph{secure} if the advantage is negligible for every \(A\)
+    that somebody could afford to run.\autocite[Attack Game 3.1 and
+    Definition 3.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+\emph{Negligible} means so small that it doesn't matter in practice.
+Exactly, it is below \(1/n^c\) for every \(c\), once the key length \(n\) is
+large enough.\autocite[Definition 2.5]{BonehShoup2023}
+For a cipher with a key of one fixed length, such as AES, we have to say
+instead how large the advantage can be for a certain amount of computing.
+The adversary knows the program \(G\), but not the seed.
+
+An adversary that always answers 1 has advantage zero, and so has one that
+tosses a coin.
+To get an advantage, it has to behave differently in the two worlds.
+The program in \cref{ex:seed-run} can be made into a good one: try all seeds,
+and answer 1 if one of them gives the nine bytes.
+In world 0 it always answers 1.
+In world 1 there are \(2^{72}\) strings of nine bytes, and at most
+\(2^{16}\) of them come from a seed, so it answers 1 with a probability of at
+most \(2^{16}/2^{72} = 2^{-56}\).
+Its advantage is almost 1, and the generator with 16-bit seeds isn't secure.
+
+That was about the generator.
+What we want is a promise about the message.
+
+\begin{frame}
+  \begin{definition}[Security for one message]\label{def:one}
+    An adversary \(A\) chooses two messages \(m_0\) and \(m_1\) of the same
+    length.
+    A random key is drawn, and in world \(b\), where \(b\) is 0 or 1, \(A\)
+    gets the encryption of \(m_b\).
+
+    \(A\) answers 0 or 1, and its advantage \(\adv_1(A)\) is the difference
+    between the probabilities that it answers 1 in the two worlds.
+    The cipher is \emph{secure for one message} if the advantage is
+    negligible for every \(A\) that somebody could afford to
+    run.\autocite[Attack Game 2.1 and Definition 2.2]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+This is the test of secrecy from the lecture \emph{Introduction}, in a form
+that we can calculate with.
+There Mallory also chose two messages, a coin decided which one was
+encrypted, and she said which.
+If the coin is fair and she answers 1 with probability \(p_b\) in world
+\(b\), then she is right with probability
+\[
+  \tfrac12 (1 - p_0) + \tfrac12 p_1 = \tfrac12 + \tfrac12 (p_1 - p_0) .
+\]
+If \(p_1\) is the smaller one, she does better by always giving the opposite
+answer.
+So her best chance is \(\tfrac12 + \tfrac12 \adv_1(A)\), and to be right
+noticeably more often than half of the times is the same as to have an
+advantage that isn't negligible.\autocite[Theorem 2.10]{BonehShoup2023}
+
+The textbook calls this \emph{semantic security}.
+The adversary may choose the two messages, so it covers the case where Eve
+knows that the answer is \enquote{we accept} or \enquote{we refuse}, and only
+wants to know which.
+
+\begin{frame}
+  \begin{exercise}[Borrowing Eve]\label{ex:tester}
+    Somebody claims to have an Eve who can tell which of two messages of
+    her own choice was encrypted with a stream cipher.
+
+    You get a string \(r\), and want to know if it is random or came from the
+    generator.
+    How can you use her to find out?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast in two dimensions, in
+  \cref{fig:worlds}.
+
+  \textbf{What varies}: along one side the message, along the other the pad.
+  \textbf{What stays invariant}: Eve.
+
+  Draw the four corners on the board, and ask for each side of the square how
+  different its two ends can be.
+  The lower side is \cref{thm:pad}, and the other two are the assumption.
+  The textbook uses one tester that tosses a coin, and gets twice its
+  advantage \parencite[Theorem 3.1]{BonehShoup2023}.
+  Here there are two testers, since then no coin is needed.
+}%
+The idea is to let her play her own game, with \(r\) as the pad.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \input{figs/worlds.tex}
+    \caption{Four worlds for Eve.
+      The message varies from left to right, and the pad from top to bottom.
+      Each corner has the probability that Eve answers 1 there.}
+    \label{fig:worlds}
+  \end{figure}
+\end{frame}
+
+Eve's advantage is the difference between the upper corners of
+\cref{fig:worlds}.
+In the lower corners the pad is random, so there she plays against a one-time
+pad, and we know that she sees no difference.
+If she sees one in the upper corners, then something has to change on the way
+down.
+But on the way down only the pad changes.
+
+\begin{frame}
+  \begin{theorem}[A stream cipher is as good as its
+    generator]\label{thm:stream}
+    Let \(A\) play the game for one message against the cipher
+    \(G(s) \oplus m\), for messages of \(L\) bits.
+    Then there are \(B_0\) and \(B_1\) that play the game against \(G\), each
+    with the work of \(A\) and one XOR more, such
+    that\autocite[Theorem 3.1]{BonehShoup2023}
+    \[
+      \adv_1(A) \le \adv_G(B_0) + \adv_G(B_1) .
+    \]
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}
+      \(B_b\) gets \(r\), gives \(r \oplus m_b\) to \(A\), and answers what
+      \(A\) answers.
+      So the left and the right side of the square are \(\adv_G(B_0)\) and
+      \(\adv_G(B_1)\).
+      The lower side is zero, since a random \(r\) is a one-time pad.
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  The program \(B_b\), for \(b = 0\) and for \(b = 1\), works like this.
+  It gets a string \(r\) of \(L\) bits.
+  It runs \(A\) until \(A\) has chosen \(m_0\) and \(m_1\), gives it
+  \(r \oplus m_b\), and answers what \(A\) answers.
+
+  If \(r = G(s)\) for a random seed, then \(A\) gets exactly what it would
+  get in world \(b\) of its own game.
+  So \(B_b\) answers 1 with the probability \(p_b\) that \(A\) answers 1 in
+  that world.
+
+  If \(r\) is random, let \(q_b\) be the probability that \(B_b\) answers 1.
+  \(A\) chose its messages before anything was computed from \(r\), so \(r\)
+  is independent of them.
+  Then \(r \oplus m_0\) and \(r \oplus m_1\) are both random strings where
+  all \(2^L\) values are equally likely, and independent of all that \(A\)
+  has done.
+  \(A\) can't behave differently, so \(q_0 = q_1\).
+
+  By definition \(\adv_G(B_b) = |p_b - q_b|\), and so
+  \begin{align*}
+    \adv_1(A) = |p_0 - p_1|
+    &\le |p_0 - q_0| + |q_0 - q_1| + |q_1 - p_1| \\
+    &= \adv_G(B_0) + 0 + \adv_G(B_1) .
+  \end{align*}
+\end{proof}
+
+Such a proof is called a \emph{reduction}.
+It doesn't say that the cipher is secure.
+It says that whoever breaks the cipher has broken the generator too, with
+almost the same work.
+So if we trust the generator, we may trust the cipher, and there is only one
+thing to examine instead of two.
+For small generators, \cref{sec:check-stream} tries the theorem on every
+adversary that doesn't draw random numbers.
+
+\mode<article>{%
+\begin{exercise}[Where does it break?]\label{ex:where}
+  Look for the step in the proof of \cref{thm:stream} that fails, if one
+  does, when
+  \begin{enumerate}
+    \item Alice uses the same seed for two messages,
+    \item the two messages may have different lengths,
+    \item the seed has only 16 bits.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:where}]
+  One case at a time:
+  \begin{enumerate}
+    \item The definition gives \(A\) one ciphertext, so the theorem doesn't
+      speak of two.
+      And the proof can't be mended.
+      Now \(B_b\) would have to use \(r\) twice, and even if \(r\) is random,
+      the XOR of the two ciphertexts shows the XOR of the messages.
+      The lower side of the square is no longer zero.
+    \item Again it is \(q_0 = q_1\) that fails, since \(A\) sees how long the
+      ciphertext is.
+    \item No step fails.
+      The theorem is true for this generator as well, but it promises
+      nothing, since we have seen a program with an advantage of almost 1
+      against it.
+      A reduction is worth as much as its assumption.
+  \end{enumerate}
+\end{solution}
+
+\begin{exercise}[Three new generators]\label{ex:generators}
+  Let \(G\) be a secure generator, that makes \(L\) bits, where \(L\) is
+  even and more than twice the length of the seed.
+  Which of these are secure?
+  Give a reduction, or an adversary with a large advantage.
+  \begin{enumerate}
+    \item \(G_1(s)\) is \(G(s)\) with every bit flipped.
+    \item \(G_2(s)\) is \(G(s)\) written twice, one after the other.
+    \item \(G_3(s)\) is the first half of \(G(s)\).
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:generators}]
+  One generator at a time:
+  \begin{enumerate}
+    \item It is secure.
+      Let \(A\) be an adversary against \(G_1\).
+      Then \(B\) gets \(r\), flips every bit, gives the result to \(A\), and
+      answers the same.
+      If \(r\) is \(G(s)\), then \(A\) gets \(G_1(s)\), and if \(r\) is random,
+      then what \(A\) gets is random too.
+      So \(B\) has the same advantage against \(G\) as \(A\) has against
+      \(G_1\).
+    \item It isn't.
+      Answer 1 if the two halves are equal.
+      In world 0 they always are, and in world 1 only with the probability
+      \(2^{-L}\).
+      The advantage is \(1 - 2^{-L}\).
+    \item It is secure.
+      \(B\) gives the first half of \(r\) to \(A\), and answers the same.
+      Half of a random string is a random string, so again the advantages are
+      equal.
+  \end{enumerate}
+\end{solution}
+
+\begin{table}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lR{0.32\linewidth}R{0.32\linewidth}@{}}
+    \toprule
+    & One-time pad & AES in a good mode \\
+    \midrule
+    Holds against & everybody & those who can't try all keys, and know
+      no better way \\
+    Key & random, as long as the message & random, short \\
+    Used for & one message & many messages, with care \\
+    How we know & a proof & a proof that assumes something about AES, and
+      many have tried to break AES \\
+    \bottomrule
+  \end{tabular}
+  \caption{Two kinds of claims.
+    Both can be called \enquote{secure}, but they don't promise the same
+    thing.}
+  \label{tab:claims}
+\end{table}
+}
+
+\Cref{tab:claims} puts the two claims next to each other.
+A \emph{mode} is a way to use AES for whole messages, and what makes one
+good is the subject of the rest of the lecture.
+When somebody says that a cipher is secure, ask against whom, and under
+which conditions.
+The one-time pad needs all of its conditions: the pad is random, as long as
+the message, secret, and never used again.
+Take away one of them, and the proof is gone.
+
+
+\section{Changing a ciphertext}
+\label{sec:change}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOChange}.
+
+  \textbf{Critical aspect}: a change can go unnoticed, and Mallory can
+  choose it.
+  Of 60 users of chat programs, 50 did not think that a message can be
+  changed on the way, and one said that the recipient would then get
+  \enquote{nonsense} \parencite{AbuSalma2017Obstacles}.
+  They weren't students of cryptography.
+
+  \textbf{Try first}: \cref{ex:order} comes before anything about blocks
+  and modes.
+  Collect the answers in three groups: nothing, nonsense, something else.
+  Show \cref{ex:order} just before the break, and take the answers after
+  it.
+}%
+So far Eve has only listened.
+Now it is Mallory's turn, and she can change what is sent.
+
+\begin{frame}
+  \begin{exercise}[A payment order]\label{ex:order}
+    A company sends its bank this order, encrypted with AES:
+    \begin{center}
+      \texttt{To:\ Mallory\ \ \ \ \ Amount:\ 100\ kr}
+    \end{center}
+    Mallory is a customer of the company.
+    She knows what the order says, but not the key.
+    On its way to the bank, she changes one bit of the ciphertext.
+
+    What does the bank see when it decrypts the order?
+  \end{exercise}
+\end{frame}
+
+You may have answered that it depends, and it does.
+
+\subsection{From blocks to messages}
+\label{sec:modes}
+
+\leavevmode\ltnote{%
+  The two modes are shown before the first program, since the students
+  can't predict the outcome of \cref{ex:flip} without them.
+  Only decryption is drawn, since that is where the change shows.
+}%
+AES takes one block of 16 bytes.
+We write \(\Enc_k(P)\) for the block that it makes of the block \(P\) with
+the key \(k\), and \(\Dec_k(C)\) for the way back:
+\(\Dec_k(\Enc_k(P)) = P\).
+
+The order in \cref{ex:order} has 32, so it takes two blocks, and other
+messages take many more.
+A \emph{mode of operation}, or just mode, is a way to use a block
+cipher for messages of any length.
+Here are two, both described in a standard from 2001.\autocite[Sections 6.2 and
+6.5]{SP80038A}
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \input{figs/ctr-dec.tex}
+    \caption{Decryption in counter mode (CTR).
+      AES encrypts a counter that starts with a \emph{nonce}, a number
+      sent along with the message.
+      The result is a key stream, and XOR with it gives the message.
+      Encryption does the same, with the message and the ciphertext in each
+      other's places.}
+    \label{fig:ctr}
+  \end{figure}
+\end{frame}
+
+\emph{Counter mode} makes a stream cipher out of AES.
+It never encrypts the message with AES at all.
+It encrypts a counter, block after block, and uses the results as a pad:
+\[
+  C_i = P_i \oplus \Enc_k(\text{nonce} \| i)
+  \qquad
+  P_i = C_i \oplus \Enc_k(\text{nonce} \| i)
+\]
+\(P_i\) is block \(i\) of the message, \(C_i\) is the same block of the
+ciphertext, and \(\|\) means that one is written after the other.
+Bob can decrypt any block alone, without the ones before it, since he only
+needs its number.\autocite[Section 6.5]{SP80038A}
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \input{figs/cbc-dec.tex}
+    \caption{Decryption in cipher block chaining mode (CBC).
+      Each block is decrypted with AES, and then comes an XOR with the
+      block of ciphertext before it.
+      The first block has none before it, and uses the \emph{IV}, a block
+      sent along with the message.}
+    \label{fig:cbc}
+  \end{figure}
+\end{frame}
+
+\emph{Cipher block chaining} sends the message itself through AES, but
+first mixes each block with the ciphertext of the one before:
+\begin{align*}
+  C_0 &= \Enc_k(P_0 \oplus \text{IV}) &
+  C_i &= \Enc_k(P_i \oplus C_{i-1}) \\
+  P_0 &= \Dec_k(C_0) \oplus \text{IV} &
+  P_i &= \Dec_k(C_i) \oplus C_{i-1}
+\end{align*}
+The first block has nothing before it, so it is mixed with an
+\emph{initialization vector} (IV), a block that is sent along with the
+message.
+What the nonce and the IV have to be like, and whether it matters who sees
+them, we will find out in \cref{sec:twice,sec:nonces,sec:ivs}.
+
+\subsection{One flipped bit}
+\label{sec:flip}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:flip,ex:flip-run}.
+
+  \textbf{What varies}: how the order is encrypted, and in CBC also which
+  block the change is made in.
+  \textbf{What stays invariant}: the order, the key, and the bit that is
+  flipped.
+  Two lines are exceptions: the first has no flip, for comparison, and in
+  the line with the IV the two blocks of the order have changed places.
+
+  Let the students use \cref{fig:ctr,fig:cbc}: put a finger on the
+  changed block, and follow the arrows.
+}%
+Now you can say more precisely what the bank sees.
+
+\begin{frame}
+  \begin{exercise}[One bit]\label{ex:flip}
+    The order fills two blocks, and each ends with spaces:
+    \begin{center}
+      \texttt{To:\ Mallory} \qquad \texttt{Amount:\ 100\ kr}
+    \end{center}
+
+    As bits, the characters \texttt{1} and \texttt{5} differ in only one
+    place.
+    Mallory flips that bit in one byte of the ciphertext.
+    What does the bank see, if she does it
+    \begin{enumerate}
+      \item in CTR, at the place of the 1?
+      \item in CBC, at the place of the 1?
+      \item in CBC, at the same place one block earlier?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+We let a program do it.
+The Python package \texttt{cryptography} has AES and the modes, and we put
+the two operations that we need in a module of their own, since the
+programs that follow use them too:
+
+<<[[aes.py]]>>=
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
+
+
+def encrypt(key, mode, message):
+    worker = Cipher(algorithms.AES(key), mode).encryptor()
+    return worker.update(message) + worker.finalize()
+
+
+def decrypt(key, mode, ciphertext):
+    worker = Cipher(algorithms.AES(key), mode).decryptor()
+    return worker.update(ciphertext) + worker.finalize()
+@
+
+The key, the IV and the nonce are fixed only so that the output is the same
+every time.
+Don't copy that; \cref{sec:twice,sec:nonces,sec:ivs} show why.
+
+<<[[flip.py]]>>=
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.ciphers.modes import CBC, CTR
+
+from aes import decrypt, encrypt
+
+KEY = bytes(range(16))
+IV = bytes(range(16, 32))
+ORDER = b"To: Mallory     " + b"Amount: 100 kr  "
+@
+
+This is all that Mallory does.
+She needs no key, only the place of the 1:
+
+<<[[flip.py]]>>=
+
+
+FLIP = ord("1") ^ ord("5")
+AMOUNT = 8
+
+
+def flip(data, place):
+    changed = bytearray(data)
+    changed[place] ^= FLIP
+    return bytes(changed)
+@
+
+And this is what the bank sees.
+A dot stands for a byte that isn't a printable character, and the line
+\texttt{|} for the border between the blocks.
+
+<<[[flip.py]]>>=
+
+
+def show(way, message):
+    text = "".join(chr(b) if 32 <= b < 127 else "." for b in message)
+    print(f"{way:21}", " | ".join([text[:16], text[16:]]))
+
+
+show("nothing changed", ORDER)
+ctr = encrypt(KEY, CTR(IV), ORDER)
+show("CTR, at the 1", decrypt(KEY, CTR(IV), flip(ctr, 16 + AMOUNT)))
+cbc = encrypt(KEY, CBC(IV), ORDER)
+show("CBC, at the 1", decrypt(KEY, CBC(IV), flip(cbc, 16 + AMOUNT)))
+changed = flip(cbc, AMOUNT)
+show("CBC, one block before", decrypt(KEY, CBC(IV), changed))
+@
+
+There is one more case.
+If the amount stands in the first block, what comes before it is the IV.
+To see that, we let the two blocks of the order change places:
+
+<<[[flip.py]]>>=
+swapped = encrypt(KEY, CBC(IV), ORDER[16:] + ORDER[:16])
+show("CBC, in the IV", decrypt(KEY, CBC(flip(IV, AMOUNT)), swapped))
+@
+
+And finally another kind of encryption, which we explain in a moment.
+
+<<[[flip.py]]>>=
+nonce = bytes(12)
+gcm = AESGCM(KEY).encrypt(nonce, ORDER, None)
+try:
+    changed = flip(gcm, 16 + AMOUNT)
+    show("GCM, at the 1", AESGCM(KEY).decrypt(nonce, changed, None))
+except InvalidTag:
+    print("GCM, at the 1         refused: InvalidTag")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[What the bank sees]\label{ex:flip-run}
+    The first line is the order without a flip.
+    The others have the same bit flipped, in one place.
+    In the line with the IV, the two blocks have changed places, so that the
+    amount comes first:
+    \runpython[showcommand, chdir]{examples/flip.py}
+  \end{example}
+\end{frame}
+
+In CTR the bank sees an order for 500 kr, and nothing else has changed.
+The key stream is the same as before, so a flipped bit in the ciphertext
+flips the same bit in the message.
+Mallory knew that there was a 1 at that place, and she could choose what
+it became.
+
+In CBC the block that she changes comes out as nonsense, since AES mixes all
+its bits.
+But look at the block after it.
+There, the changed ciphertext is used in an XOR, after AES, and that flips
+exactly the bit that she wanted.\autocite[Appendix D]{SP80038A}
+So she can choose the amount here as well, if she can live with a ruined
+block before it.
+If the amount stands in the first block, she changes the IV, and nothing
+is ruined at all.
+
+So a changed ciphertext doesn't always turn into nonsense.
+And where it does, the bank gets the nonsense without a warning.
+AES doesn't know what a message should look like.
+Somebody has to read it, and find it strange.
+
+\begin{frame}
+  \begin{definition}[Malleable]
+    A cipher is \emph{malleable} if somebody without the key can change a
+    ciphertext so that the message changes in a way that they can
+    predict.\autocite[Section 3.3.2]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalization, in \cref{ex:salaries}.
+
+  \textbf{What varies}: the situation, and whether Mallory knows the text
+  or has to guess.
+  \textbf{What stays invariant}: a stream cipher, and that she can choose
+  the change.
+  It stands in the notes only, to save time.
+}%
+What Mallory needs is not the key but some knowledge of the message.
+That is often easy to come by.
+E-mails begin with the same words, for instance, and somebody who knows
+that an encrypted e-mail begins with \texttt{From:Alice} can turn it into
+one from \texttt{From:Molly}.\autocite[Section 3.3.2]{BonehShoup2023}
+
+\mode<article>{%
+\begin{exercise}[A file with salaries]\label{ex:salaries}
+  A file on a server lists the staff and their salaries, encrypted in
+  counter mode.
+  Mallory works there, and can write to the file but not read it.
+  She knows her own salary, 31 000, and guesses where in the file it is.
+
+  What can she do?
+  And what if her guess about the place is wrong?
+\end{exercise}
+
+If she is right, she can turn the 3 into another digit, 9 for example, by
+an XOR of the two characters at that place.
+If she is wrong, she changes something else, perhaps somebody's name into a
+strange one, and she won't know.
+In neither case does anything in the decryption tell the one who reads the
+file.
+}
+
+\subsection{Encryption that refuses}
+\label{sec:aead}
+
+The last line of \cref{ex:flip-run} is different.
+GCM encrypts in counter mode, but also adds a \emph{tag}: a short value
+that is computed from the ciphertext with the
+key.\autocite[Section 9.7]{BonehShoup2023}
+When the bank decrypts, it computes the tag again.
+If it isn't the same, the bank gets no message at all, only an error.
+Mallory can still flip the bit, but she can't compute the tag that would
+fit.
+
+\begin{frame}
+  \begin{definition}[Ciphertext integrity]\label{def:ci}
+    A random key is drawn.
+    The adversary \(A\) hands over messages, one at a time, and gets them
+    encrypted.
+    In the end it hands in a ciphertext that it hasn't got.
+
+    \(A\) wins if the decryption doesn't refuse it, and
+    \(\adv_{\text{CI}}(A)\) is the probability that it wins.
+    The cipher has \emph{ciphertext integrity} if that is negligible for
+    every \(A\) that somebody could afford to run.\autocite[Attack Game 9.1
+    and Definition 9.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+Mallory in \cref{ex:flip-run} is such an adversary: she wins every time
+against CTR and CBC, which never refuse anything.
+
+\begin{frame}
+  \begin{definition}[Authenticated encryption]
+    \emph{Authenticated encryption} hides the message, and also refuses a
+    ciphertext that wasn't made with the key.\autocite[Definition
+    9.2]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+The second half is ciphertext integrity.
+What \enquote{hides} means when one key is used for many messages gets a
+definition of its own in \cref{sec:cpa}.
+
+Authenticated encryption doesn't notice when an old ciphertext is sent once
+more, or when one is stopped on the way.\autocite[Section
+9.3]{BonehShoup2023}
+We return to that in \cref{sec:who}.
+
+Encryption alone gives confidentiality.
+It doesn't give integrity, and what we have seen is the reason why the two
+are different goals.
+How a tag can be computed is a subject for the lecture
+\emph{Cryptographic hash functions}.
+
+\subsection{When the message doesn't fill its blocks}
+\label{sec:padding}
+
+The order filled exactly two blocks, which was no accident.
+CBC can only encrypt whole blocks, so other messages have to be filled up,
+and that is called \emph{padding}.
+(It has nothing to do with the pad in \cref{sec:pad}.)
+When Bob has decrypted, he must be able to see what is padding and what is
+message.
+
+\mode<article>{%
+\begin{exercise}[Filling up]\label{ex:padding}
+  Alice fills up her last block with zeros.
+  When does Bob get the wrong message?
+  Can you think of a better way?
+\end{exercise}
+}
+
+If the message itself may end with zeros, Bob can't know which ones to
+remove.
+A common way is to let the padding say how long it is: if three bytes are
+missing, add three bytes with the value 3.\autocite[Section 6.3]{rfc5652}
+
+<<[[padding.py]]>>=
+from cryptography.hazmat.primitives.padding import PKCS7
+
+for message in b"Dinner at seven", b"Dinner at seven!":
+    padder = PKCS7(128).padder()
+    padded = padder.update(message) + padder.finalize()
+    added = padded[len(message) :]
+    print(f"{message.decode():15} +", added.hex(" "))
+@
+
+\mode<article>{%
+\begin{example}[Fifteen and sixteen bytes]\label{ex:padding-run}
+  After the plus sign stand the added bytes, in base 16, where 10 means
+  sixteen:
+  \runpython[showcommand, chdir]{examples/padding.py}
+\end{example}
+}
+
+The second message fills its block already, and gets a whole block of
+padding.
+Otherwise Bob would take its last byte for padding.
+Counter mode needs none of this: it uses as much of the key stream as the
+message is long.
+
+Padding can also be a weakness.
+If Mallory sends changed ciphertexts to a server, and can tell from how it
+answers whether the padding was right, she can decrypt messages little by
+little.
+This is called a \emph{padding oracle}.\autocite[Sections 9.4.2 and
+9.4.3]{BonehShoup2023}
+It is one more reason to refuse a changed ciphertext before looking at
+what is in it.
+
+
+\section{The same message twice}
+\label{sec:twice}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOModes}.
+
+  \textbf{Critical aspect}: whether equal messages give equal ciphertexts.
+  We found no study of what learners think about this.
+  In a study of 11\,748 Android applications that used cryptography, 7656
+  used ECB, most of them because it was the default, and 1932 a constant
+  IV \parencite{Egele2013Misuse}.
+  That is about code from 2013, and doesn't show what the programmers
+  thought.
+
+  \textbf{Try first}: \cref{ex:photo} asks what the provider can tell, and
+  mentions no mode.
+}%
+A key for AES is used for more than one message.
+That is the whole point of having a short key.
+We now look at what happens from one message to the next.
+
+\begin{frame}
+  \begin{exercise}[A photo in the cloud]\label{ex:photo}
+    Alice stores files with a cloud provider.
+    Her computer encrypts each file before it is sent, always with the
+    same key, which the provider doesn't have.
+    By mistake she stores the same photo twice, under two names.
+
+    What can the provider tell from the two ciphertexts?
+  \end{exercise}
+\end{frame}
+
+It depends on the mode, and on what goes into it.
+We have met CBC and CTR.
+There is a third way that is simpler than both:
+encrypt each block with AES, one by one, and nothing else.
+It is called \emph{electronic codebook mode} (ECB).
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:photo,ex:photo-run}.
+
+  \textbf{What varies}: the mode, and for CBC where the IV comes from.
+  \textbf{What stays invariant}: the photo and the key.
+
+  The two lines with CBC form the core contrast: the mode is the same, and
+  only the IV differs.
+}%
+In the program some random bytes stand in for the photo.
+As before, the generator repeats itself only so that the output stays the
+same; don't copy that.
+
+<<[[photo.py]]>>=
+import random
+
+from cryptography.hazmat.primitives.ciphers import modes
+
+from aes import encrypt
+
+rng = random.Random(2027)
+key, photo = rng.randbytes(16), rng.randbytes(64)
+fixed = rng.randbytes(16)
+ways = {
+    "ECB": lambda: modes.ECB(),
+    "CBC, the same IV": lambda: modes.CBC(fixed),
+    "CBC, random IVs": lambda: modes.CBC(rng.randbytes(16)),
+    "CTR, new nonces": lambda: modes.CTR(rng.randbytes(16)),
+}
+for way, new_mode in ways.items():
+    first = encrypt(key, new_mode(), photo)
+    second = encrypt(key, new_mode(), photo)
+    answer = "equal" if first == second else "different"
+    begin1, begin2 = first[:5].hex(), second[:5].hex()
+    print(f"{way:16}  {begin1}  {begin2}  {answer}")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[The same photo, stored twice]\label{ex:photo-run}
+    ECB encrypts each block with AES, one by one, and nothing else.
+    The program prints the beginning of the two ciphertexts, and whether
+    they are equal all through:
+    \runpython[showcommand, chdir]{examples/photo.py}
+  \end{example}
+\end{frame}
+
+AES always gives the same output for the same key and the same block.
+So if nothing else goes in, equal messages give equal ciphertexts.
+The provider can't see what is in the photo, but it sees that the two files
+are the same.
+With a new random IV or a new nonce for each file, something else does go
+in, and the provider sees two files that have only their length in common.
+
+Note that it isn't CBC that makes the difference.
+CBC with an IV that is always the same gives equal ciphertexts too.
+
+\mode<article>{%
+\begin{exercise}[Inside a picture]\label{ex:picture}
+  A drawing of a penguin is stored without compression, with a few bytes
+  for each point.
+  Large parts have the same colour.
+  What does the file look like, drawn as a picture, after encryption
+  with ECB?
+  And with CTR?
+\end{exercise}
+}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalization, in
+  \cref{ex:picture,fig:penguin}.
+
+  \textbf{What varies}: what is repeated, from whole messages to blocks
+  within one message.
+  \textbf{What stays invariant}: that equal input gives equal output.
+}%
+\Cref{fig:penguin} shows the drawing and both ciphertexts.
+
+% Tux.svg: the copyright holder allows any use if Larry Ewing and The GIMP
+% are named, https://commons.wikimedia.org/wiki/File:Tux.svg; the two
+% encrypted pictures are CC0, .../File:Tux_encrypted_ecb.png and _ctr.png.
+% Read on 29 December 2026.
+\begin{frame}
+  \begin{figure}
+    \centering
+    \includegraphics[height=0.5\textheight,width=0.3\linewidth,
+      keepaspectratio]{figs/Tux.png}%
+    \hspace{0.03\linewidth}%
+    \includegraphics[height=0.5\textheight,width=0.3\linewidth,
+      keepaspectratio]{../../week-8/project/figs/Tux_encrypted_ecb.png}%
+    \hspace{0.03\linewidth}%
+    \includegraphics[height=0.5\textheight,width=0.3\linewidth,
+      keepaspectratio]{../../week-8/project/figs/Tux_encrypted_ctr.png}
+    \caption{A picture (left), and the same picture encrypted with ECB
+      (middle) and with CTR (right).
+      The penguin: Larry Ewing (lewing@isc.tamu.edu) and The GIMP, redrawn
+      by Simon Budig and Garrett LeSage.
+      It was encrypted by RFL890.}
+    \label{fig:penguin}
+  \end{figure}
+\end{frame}
+
+With ECB, equal blocks in the picture become equal blocks in the
+ciphertext, and the penguin can still be seen.
+We have met this before.
+ECB is a substitution cipher, like the one in \cref{sec:classical}, with a
+table that is enormous.
+There Marthe was replaced by the same letters each time, and here a white
+block is.
+
+The standard from 2001 says so, and that if this
+\textcquote[Section 6.1]{SP80038A}{property is undesirable in a particular
+application, the ECB mode should not be used}.
+A draft for a new version, from December 2026, no longer has ECB among the
+modes for confidentiality.\autocite{SP80038Ar1}
+The Python package that we use still has it, so it can still be chosen by
+mistake.
+
+\begin{frame}
+  \begin{remark}[Equal in, equal out]
+    A mode where nothing new goes in for each message shows which messages
+    are equal.
+    ECB shows it for every single block.
+  \end{remark}
+\end{frame}
+
+
+\section{Nonces}
+\label{sec:nonces}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOModes}.
+
+  \textbf{Critical aspect}: a nonce must be unique, but it doesn't have to
+  be secret.
+  We found no study of what learners believe about nonces, so we don't
+  know which half is hard (\cref{app:learners}).
+
+  \textbf{Try first}: \cref{ex:camera} has three questions.
+  Let the students answer all three before you show anything; ask those
+  who say that Eve must not see the nonce how Bob gets it.
+}%
+In CTR the new thing that goes in is the nonce.
+What does it have to be like?
+
+\begin{frame}
+  \begin{exercise}[A camera at the door]\label{ex:camera}
+    A camera sends one picture per second to Alice's phone, encrypted with
+    AES in counter mode.
+    The key is always the same.
+    What can Eve find out from the traffic, if
+    \begin{enumerate}
+      \item the nonces are sent in the clear, so that she sees them?
+      \item the camera restarts, and uses the same nonces once more?
+      \item the nonces are 1, 2, 3 and so on?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\emph{In the clear} means not encrypted.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:camera,ex:camera-run}.
+
+  \textbf{What varies}: the nonce (seen, repeated, counted).
+  \textbf{What stays invariant}: the camera, the key, the mode, and the
+  two pictures.
+
+  The run shows cases 2 and 3 next to each other.
+  Ask what the picture on the left shows before you say it.
+}%
+We let the program make two very small pictures, of four rows with 16
+points.
+Between the first and the second, somebody walks past the door.
+
+<<[[camera.py]]>>=
+from cryptography.hazmat.primitives.ciphers.modes import CTR
+
+from aes import encrypt
+
+KEY = bytes(range(16))
+
+
+def picture(person):
+    points = bytearray(b"wwwwwddddwwwwwww" * 4)
+    for row in 1, 2, 3:
+        points[16 * row + person : 16 * row + person + 2] = b"PP"
+    return bytes(points)
+
+
+def send(nonce, points):
+    return encrypt(KEY, CTR(nonce.to_bytes(12) + bytes(4)), points)
+@
+
+Eve has only the two ciphertexts.
+She compares them, point by point:
+
+<<[[camera.py]]>>=
+
+
+def compare(a, b):
+    marks = ["." if x == y else "#" for x, y in zip(a, b)]
+    return ["".join(marks[i : i + 16]) for i in range(0, 64, 16)]
+
+
+first, second = picture(person=3), picture(person=11)
+repeated = compare(send(7, first), send(7, second))
+counted = compare(send(7, first), send(8, second))
+print("nonces 7 and 7      nonces 7 and 8")
+for left, right in zip(repeated, counted):
+    print(f"{left}    {right}")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[What Eve sees]\label{ex:camera-run}
+    A dot means that the two ciphertexts are equal at that point:
+    \runpython[showcommand, chdir]{examples/camera.py}
+  \end{example}
+\end{frame}
+
+When the nonce is repeated, Eve sees where something has moved, and how
+large it is.
+The reason is the one that we saw in \cref{sec:pad}.
+The same key and the same nonce give the same key stream, and that is a pad
+used twice:
+\[
+  C \oplus C' = P \oplus P' .
+\]
+Where the two pictures are equal, the ciphertexts are equal.
+And if Eve knows one of the pictures, an empty doorstep for example, she
+gets the other one.
+
+She doesn't get the key.
+What she can find is the key stream, and to get from there to the key she
+knows no way that is much better than trying keys, as in \cref{sec:keys}.
+So the camera's other pictures, with nonces that are used only once, are
+still safe.
+
+With the nonces 7 and 8, the comparison tells her nothing.
+Two numbers that differ by one give key streams that have nothing visible
+in common, because AES mixes all the bits.
+So a counter is a good nonce, and it doesn't matter that Eve can guess the
+next one.
+Our textbook says about nonces that being unique is
+\textcquote[Section 5.5]{BonehShoup2023}{much weaker than requiring that
+they are unpredictable, let alone randomly chosen}.
+Nor does it matter that she sees them.
+Alice's phone has to know the nonce to decrypt, so it is sent along.
+
+\begin{frame}
+  \begin{definition}[Nonce]
+    A \emph{nonce} is a value that is used only once with the same key.
+    It doesn't have to be secret, and for counter mode it doesn't have to
+    be random.
+  \end{definition}
+\end{frame}
+
+Think of it as a \emph{n}umber used \emph{once}.
+For counter mode, the standard asks for a little more than different
+nonces: all counters, over all messages under one key, must be
+different.\autocite[Section 6.5]{SP80038A}
+If nonces are 12 bytes and the block number 4, as in the program, that
+holds as long as no message has more than \(2^{32}\) blocks.
+
+What is hard is to remember.
+A camera that keeps its counter in a memory that is erased when the power
+goes will start from 1 again.
+It could store the counter.
+Whether that is enough is the question in \cref{ex:backup}.
+
+GCM is built on counter mode, so the same rule holds there.
+In GCM a repeated nonce can also let Mallory make tags of her own, and the
+standard calls the rule
+\textcquote[Section 8]{SP80038D}{almost as important as the secrecy of the
+key}.
+
+A nonce can also be drawn at random, if it is so long that the same one
+is unlikely to come twice.
+The more messages there are, the more likely that is, so there has to be a
+limit: with random nonces, the standard for GCM allows at most \(2^{32}\)
+messages under one key.\autocite[Section 8.3]{SP80038D}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalization, in \cref{ex:log}.
+
+  \textbf{What varies}: the situation.
+  \textbf{What stays invariant}: a counter as the nonce.
+  The second question is the camera's restart in other clothes.
+}%
+Many systems number things already.
+
+\mode<article>{%
+\begin{exercise}[A numbered log]\label{ex:log}
+  A server writes a log.
+  Each record has a number, which anybody can see, and is encrypted in
+  counter mode with that number as the nonce.
+  Is that a good idea?
+  What if a record is corrected later, and written again under the same
+  number?
+\end{exercise}
+
+The numbers are unique, so they are good nonces.
+A corrected record is another message under the same nonce.
+Whoever has seen both versions gets their XOR, and sees which characters
+were corrected.
+The correction needs a number of its own.
+}
+
+
+\section{What the adversary may do}
+\label{sec:cpa}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOClaims}.
+
+  \textbf{Critical aspect}: a definition of security says what the
+  adversary may do, and what counts as success.
+  The obvious idea is that a cipher is broken when somebody finds the key.
+  We found no study of how learners understand definitions of security
+  (\cref{app:learners}).
+  The students have seen two games already, in \cref{sec:short}.
+
+  \textbf{Try first}: \cref{ex:ballot}.
+  Let somebody argue that Eve \enquote{can't break AES}, and ask what she
+  needs to know.
+}%
+So far we have asked what Eve can see.
+Now we let her do a little more.
+
+\begin{frame}
+  \begin{exercise}[A voting machine]\label{ex:ballot}
+    A voting machine encrypts each ballot with AES, one block, always in
+    the same way and with the same key.
+    A ballot says \texttt{ANNA} or \texttt{BERTIL}.
+    Eve sees one encrypted ballot.
+    What can she find out, if
+    \begin{enumerate}
+      \item she can only look at it?
+      \item she can also let the machine encrypt ballots that she fills in
+        herself?
+      \item it is as in 2, but the key has 256 bits instead of 128?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:ballot,ex:ballot-run}.
+
+  \textbf{What varies}: what Eve may do, then the length of the key, and
+  last whether something random goes in.
+  \textbf{What stays invariant}: the machine, the ballot, and what Eve
+  wants to know.
+}%
+We use CBC for a single block.
+With an IV that is always zero it encrypts in the same way each time, and
+with a random IV it doesn't.
+
+<<[[ballot.py]]>>=
+import random
+
+from cryptography.hazmat.primitives.ciphers.modes import CBC
+
+from aes import encrypt
+
+rng = random.Random(14)
+
+
+def machine(key_bits, random_iv):
+    key = rng.randbytes(key_bits // 8)
+
+    def vote(name):
+        iv = rng.randbytes(16) if random_iv else bytes(16)
+        return encrypt(key, CBC(iv), name.ljust(16).encode())
+
+    return vote
+
+
+for key_bits, random_iv in (128, False), (256, False), (256, True):
+    vote = machine(key_bits, random_iv)
+    how = "random IV" if random_iv else "always equal"
+    seen = vote("ANNA")
+    print(f"{key_bits}-bit key, {how}")
+    print("  the ballot  ", seen.hex()[:12])
+    for name in "ANNA", "BERTIL":
+        own = vote(name)
+        mark = "<--" if own == seen else ""
+        print(f"  Eve's {name:6}", own.hex()[:12], mark)
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Eve votes too]\label{ex:ballot-run}
+    The arrow marks a ballot that is equal to the one that she saw:
+    \runpython[showcommand, chdir]{examples/ballot.py}
+  \end{example}
+\end{frame}
+
+If Eve can only look at a single ballot, the machine is fine.
+She sees one block that AES has made, and it could be either name.
+If she looks at all the ballots, she can already see how many are equal.
+
+If she can have ballots of her own encrypted, she just compares.
+She doesn't find the key, she doesn't even look for it, and still she knows
+how somebody voted.
+A longer key doesn't help, since she never tries any keys.
+What helps is that something new goes in each time.
+Then two ballots for Anna aren't even equal to each other.
+
+So \enquote{Eve can't find the key} is too little to ask of a cipher.
+And whether it is secure depends on what she is allowed to do.
+
+The usual words for the first half, what the adversary may do, are these.
+
+\mode<article>{%
+\begin{definition}[Attack models]
+  An attack model says what the adversary may
+  do:\autocite[Section 1.13.1]{HAC}
+  \begin{description}
+    \item[Ciphertext only] see ciphertexts.
+    \item[Known plaintext] also see the messages for some of them.
+    \item[Chosen plaintext] also get messages of their own choice
+      encrypted.
+    \item[Chosen ciphertext] also get ciphertexts of their own choice
+      decrypted.
+  \end{description}
+\end{definition}
+}
+
+The other half of a definition is what counts as success.
+As before, the adversary has to tell two worlds apart.
+
+\begin{frame}
+  \begin{definition}[Security against chosen plaintexts]\label{def:cpa}
+    A random key is drawn.
+    The adversary \(A\) hands over two messages of the same length, and in
+    world \(b\) it gets the encryption of number \(b\).
+    It may do this many times, always with the same key and in the same
+    world, and choose each pair after it has seen the ciphertexts before.
+
+    In the end \(A\) answers 0 or 1.
+    Its advantage \(\adv_{\text{CPA}}(A)\) is the difference between the
+    probabilities that it answers 1 in the two worlds.
+    The cipher is \emph{CPA-secure} if the advantage is negligible for every
+    \(A\) that somebody could afford to run.\autocite[Attack Game 5.2 and
+    Definition 5.2]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+CPA stands for \emph{chosen-plaintext attack}.
+Compare with \cref{def:one}: there \(A\) got one ciphertext, and here it gets
+as many as it can pay for.
+If it wants to see a message of its own choice encrypted, it hands over the
+same message twice.
+That is a lot to give away.
+It covers Eve and the ballots, and also the photos in \cref{sec:twice}.
+
+\begin{frame}
+  \begin{exercise}[A winner]\label{ex:winner}
+    A cipher gives equal ciphertexts for equal messages, as long as the key
+    is the same.
+    Write down an adversary that wins the game against it.
+    What does it hand over, and when does it answer 0?
+    How large is its advantage?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \Cref{ex:winner} asks the students to construct an adversary, not to
+  recognize one.
+  They have it already, in \cref{ex:ballot-run}; what is new is to write it as
+  a player with queries and an answer.
+  Let them do it in pairs, and take one solution on the board.
+  Two queries are enough.
+}%
+Eve has done it already, with the ballots.
+
+\begin{frame}
+  \begin{theorem}[Equal messages]\label{thm:equal}
+    A cipher can encrypt two different messages of the same length, and
+    decrypt them again.
+    If equal messages always give equal ciphertexts under the same key, then
+    the cipher isn't CPA-secure.\autocite[Example 5.1]{BonehShoup2023}
+  \end{theorem}
+  \begin{proof}
+    Take two such messages \(m\) and \(m'\).
+    Hand over \((m, m)\), and then \((m, m')\).
+    Answer 0 if the two ciphertexts are equal, otherwise 1.
+    \begin{description}
+      \item[In world 0] both are encryptions of \(m\), so they are equal.
+        The answer is always 0.
+      \item[In world 1] the second is an encryption of \(m'\).
+        It can't be equal to the first, since Bob must get \(m\) from one and
+        \(m'\) from the other.
+        The answer is always 1.
+    \end{description}
+    The advantage is 1.
+  \end{proof}
+\end{frame}
+
+The adversary doesn't find the key, and it computes next to nothing.
+The theorem doesn't mention the length of the key either.
+It is about every such cipher, those that nobody has invented yet too.
+
+This is another kind of theorem than \cref{thm:pad,thm:stream}.
+Those are \emph{promises}: if some conditions hold, no adversary succeeds.
+This one, like \cref{thm:shannon}, is a \emph{limit}: no cipher of a certain
+kind can do better.
+When a promise fails, the cipher has to be repaired.
+The only way past a limit is a cipher of another kind, here one where
+something new goes in each time.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalization, in \cref{ex:bids}.
+
+  \textbf{What varies}: the situation, and how many answers are possible.
+  \textbf{What stays invariant}: equal messages give equal ciphertexts, and
+  Eve can have her own encrypted.
+}%
+A ballot has only two possible answers here.
+More answers don't change much.
+
+\mode<article>{%
+\begin{exercise}[Sealed bids]\label{ex:bids}
+  A town asks for bids on a new bridge.
+  Each firm types its bid, in whole millions, into the town's web page,
+  which encrypts it with AES, always in the same way.
+  The encrypted bids are published at once, and decrypted a month later.
+  Eve's firm wants to bid just below the lowest one.
+  How can she do that?
+\end{exercise}
+
+She types in 1 million, 2 million and so on, and looks for the ciphertexts
+that have been published.
+There are only so many reasonable prices, so she soon knows all the bids.
+}
+
+\mode<article>{%
+\begin{exercise}[A nonce from the message]\label{ex:own-nonce}
+  A programmer uses counter mode, and doesn't want to store a counter.
+  Instead the program computes the nonce from the message, in a way that
+  gives different nonces for different messages in practice.
+  \enquote{So the same nonce is never used for two different messages}, says
+  the programmer, \enquote{and the cipher is as secure as with a counter.}
+  Find what is wrong, and say what Eve can learn.
+\end{exercise}
+
+The first half is right, and so Eve never gets the XOR of two different
+messages.
+But the same message gets the same nonce, and then the same ciphertext.
+By \cref{thm:equal} the cipher isn't CPA-secure.
+What Eve learns is which messages are equal.
+The adversary from the proof wins against this cipher, and not if we change
+one thing, and count instead (\cref{sec:attack-nonce}):
+
+\begin{example}[Two ways to choose a nonce]\label{ex:own-nonce-run}
+  The list has the adversary's answers in world 0 and in world 1:
+  \runpython[showcommand, chdir]{examples/ownnonce.py}
+\end{example}
+
+Whether that matters depends on the messages: for ballots it is everything.
+}
+
+\subsection{What we assume about AES}
+\label{sec:box}
+
+\mode<article>{%
+Is there any cipher that meets \cref{def:cpa}?
+Counter mode does, with nonces that are never repeated, if AES is as good as
+we think.
+To prove it we have to say what we think.
+
+\begin{definition}[AES as a box]\label{def:box}
+  An adversary \(B\) hands over blocks, one at a time, and gets a block back
+  for each.
+  \begin{description}
+    \item[In world 0] a random key \(k\) is drawn in the beginning, and the
+      answer to \(x\) is \(\Enc_k(x)\).
+    \item[In world 1] the answer to each new \(x\) is a new random block.
+      If the same \(x\) comes again, it gets the same answer again.
+  \end{description}
+  In the end \(B\) answers 0 or 1, and \(\adv_{\text{box}}(B)\) is the
+  difference between the probabilities that it answers 1 in the two
+  worlds.\autocite[Attack Game 4.2]{BonehShoup2023}
+\end{definition}
+
+We assume that the advantage is negligible for AES, for everybody who can't
+try all keys, and who doesn't ask for too many blocks.
+Nobody has proved it.
+It is an assumption, like the one about the generator in \cref{thm:stream},
+and what speaks for it is that many have tried to show the opposite.
+
+\begin{theorem}[Counter mode]\label{thm:ctr}
+  Let \(A\) play the game in \cref{def:cpa} against counter mode.
+  \(A\) may even choose the nonces, but it may not use the same one twice, and
+  no message may be so long that the block number starts again.
+  Then there are \(B_0\) and \(B_1\) that play the game in \cref{def:box},
+  each with the work of \(A\) and some XORs more, and with one question for
+  each block that \(A\) wants encrypted, such
+  that\autocite[Theorem 5.6]{BonehShoup2023}
+  \[
+    \adv_{\text{CPA}}(A)
+    \le \adv_{\text{box}}(B_0) + \adv_{\text{box}}(B_1) .
+  \]
+\end{theorem}
+
+\begin{proof}
+  The square is the same as in \cref{fig:worlds}, with the box in the place
+  of the generator.
+
+  \(B_b\) runs \(A\).
+  When \(A\) hands over two messages and a nonce, \(B_b\) asks the box for
+  \(\text{nonce} \| 0\), \(\text{nonce} \| 1\) and so on, one block for each
+  block of the message.
+  It gives \(A\) message number \(b\), XOR those blocks.
+  In the end it answers what \(A\) answers.
+
+  In world 0 the box is AES, and \(A\) gets exactly what it gets in world
+  \(b\) of its own game.
+  So \(B_b\) answers 1 with the same probability as \(A\) does there; call it
+  \(p_b\).
+
+  In world 1, let \(q_b\) be the probability that \(B_b\) answers 1.
+  All blocks that \(B_b\) hands over are different: two messages have
+  different nonces, and two blocks of one message have different numbers.
+  So every answer is a new random block, independent of all that has happened
+  before, also of the messages that \(A\) has just chosen.
+  Then each ciphertext is a one-time pad's: all values are equally likely,
+  whichever of the two messages was used.
+  This holds for each message in turn, whatever came before, so \(A\) sees the
+  same in both cases, and \(q_0 = q_1\).
+
+  The rest is as before:
+  \(|p_0 - p_1| \le |p_0 - q_0| + |q_0 - q_1| + |q_1 - p_1|\), where the
+  middle term is zero and the other two are the advantages of \(B_0\) and
+  \(B_1\).
+\end{proof}
+
+There it is, the rule that a nonce must not be repeated: the proof uses it in
+one place, where it says that all blocks are different.
+Nothing in the proof asks for nonces that are random or secret.
+In \cref{sec:check-counter} a program tries all adversaries that ask twice
+against a very small box, first with two nonces and then with the same one
+twice.
+
+How many blocks are too many?
+AES never gives two different blocks the same answer, since they must be
+decrypted to different blocks, but a box that draws its answers at random
+sometimes does.
+Whoever asks for \(Q\) blocks can use that, but the advantage that it gives is
+at most \(Q^2 / 2^{129}\).\autocite[Theorem 4.4]{BonehShoup2023}
+For \(2^{40}\) blocks, about 16 terabytes, that is \(2^{-49}\).
+}
+
+\section{IVs and nonces in practice}
+\label{sec:ivs}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOModes}.
+
+  \textbf{Critical aspect}: what is unique can still be predictable, and
+  CBC needs an IV that nobody can predict.
+  We found no study of this either (\cref{app:learners}).
+
+  In the room, only \cref{tab:ivs} is shown.
+  The attack has slides after the summary.
+
+  \textbf{Try first}: \cref{ex:disk}.
+  The students have just learned that a counter is a good nonce, and
+  may want to use it here.
+  Let them.
+}%
+A counter was a good nonce for CTR.
+Now the IV in CBC.
+
+\mode<article>{%
+\begin{exercise}[An encrypted disk]\label{ex:disk}
+  A computer encrypts its disk with AES in CBC mode.
+  The disk is divided into sectors, and each sector has an IV of its own.
+  The IV could be
+  \begin{itemize}
+    \item random, and stored next to the sector,
+    \item the number of the sector,
+    \item the time when it was written.
+  \end{itemize}
+  Eve can read what is on the disk.
+  She can also get files written to it, for example by sending an e-mail
+  that is saved there.
+  Bob's pay slip is in the first sector.
+  She knows what a pay slip looks like, but not the amount.
+
+  Which of the three would you choose?
+\end{exercise}
+}
+
+All three are different for each sector, so equal sectors don't look
+equal.
+But Eve can do more than compare.
+Think about what goes into AES in CBC: the message block, XOR the IV.
+
+Assume that the pay slip was written with the IV \(V\), and that Eve knows
+that the next sector will get the IV \(V'\).
+She guesses that the pay slip says \(G\), and sends the block
+\(G \oplus V \oplus V'\) to be saved.
+The computer encrypts it:
+\[
+  \Enc_k\bigl((G \oplus V \oplus V') \oplus V'\bigr)
+  = \Enc_k(G \oplus V) .
+\]
+That is what stands at the beginning of the first sector, if her guess is
+right.\autocite[Exercise 5.13]{BonehShoup2023}
+So she can test one guess after the other.
+
+A program in \cref{sec:attack-disk} does this for all salaries from 30 000 to
+60 000 kr, in steps of 100.
+It leaves out how she gets exactly those bytes to stand first in a sector.
+
+\mode<article>{%
+\begin{example}[Three disks]\label{ex:disk-run}
+  Eve makes 301 guesses at most:
+  \runpython[showcommand, chdir]{examples/disk.py}
+\end{example}
+}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:disk,ex:disk-run}.
+
+  \textbf{What varies}: how the IV is chosen.
+  \textbf{What stays invariant}: the disk, the mode, the pay slip, and
+  what Eve may do.
+
+  TLS 1.0 generalizes it.
+  \Cref{ex:iv-rule} is where the students practise finding a rule in the
+  documentation.
+  It is work for after the lecture; the slide with \cref{tab:ivs} has a
+  line about it.
+}%
+No two sectors have the same number, and still Eve reads the salary.
+The time does no better: she knows what time it is.
+Only the random IV stops her, because she has to choose her block before
+she knows the IV that it will get.
+The number of the sector has another weakness too.
+When a sector is written again, it gets the same IV as before, so its number
+isn't even a nonce.
+
+It is easy to forget this when one reads that an IV \enquote{must be
+unique}.
+So where do you find out what your mode needs?
+
+\mode<article>{%
+\begin{exercise}[Eve as a player]\label{ex:disk-game}
+  Eve knows each IV before she chooses the message that it is used for.
+  Turn her attack into an adversary in the game of \cref{def:cpa}.
+  What does it hand over, and how large is its advantage?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:disk-game}]
+  It takes any block \(m\) and hands over \((m, m)\).
+  The answer is \(\Enc_k(m \oplus V)\), where \(V\) was the IV.
+  It knows that the next IV is \(V'\).
+  So it computes \(m^* = m \oplus V \oplus V'\), takes any other block
+  \(m'\), and hands over \((m^*, m')\).
+  It answers 0 if the two ciphertexts are equal, otherwise 1.
+
+  In world 0 the second ciphertext is
+  \(\Enc_k(m^* \oplus V') = \Enc_k(m \oplus V)\), so they are equal.
+  In world 1 it is \(\Enc_k(m' \oplus V')\).
+  That is another block, since \(m' \neq m^*\), and AES never gives two
+  different blocks the same answer.
+  The advantage is 1.
+
+  So CBC isn't CPA-secure when the IVs are known in advance, and it doesn't
+  help that they are unique.
+\end{solution}
+}
+
+\mode<article>{%
+\begin{exercise}[Look it up]\label{ex:iv-rule}
+  The modes ECB, CBC and CTR are described in NIST SP 800-38A from 2001.
+  Search the web for that name, and open the document.
+  \begin{enumerate}
+    \item What does Appendix C demand of an IV for CBC?
+    \item Which two ways to make one does it recommend?
+  \end{enumerate}
+\end{exercise}
+
+The appendix demands that the IVs are \emph{unpredictable}: whoever chooses
+the message must not know beforehand which IV it will
+get.\autocite[Appendix C]{SP80038A}
+The two ways are to take a random block, or to take a nonce and encrypt it
+with AES, under the same key as the message.
+
+The second way is worth a closer look, because the advice is about to
+change.
+The draft from December 2026 demands \emph{another} key for encrypting the
+nonce.\autocite[Appendix C]{SP80038Ar1}
+With the same key, this isn't secure against an adversary who can choose
+messages and nonces.\autocite[Exercise 5.14]{BonehShoup2023}
+AES with that key also encrypts the blocks of the messages, so Eve can
+have seen what a certain block becomes, and then use that block as a nonce:
+she knows the IV before she chooses the message.
+Documentation has a date, and you should look for the latest version.
+}
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{@{}lR{0.36\linewidth}R{0.38\linewidth}@{}}
+      \toprule
+      Mode & What goes in & Otherwise \\
+      \midrule
+      CBC & an IV that nobody can predict, such as a random block &
+        guesses can be tested; if it is repeated, equal beginnings show \\
+      CTR & a nonce that is never repeated, such as a counter &
+        the XOR of two messages shows \\
+      GCM & as CTR & as CTR, and tags can be forged \\
+      \bottomrule
+    \end{tabular}
+    \caption{What each mode needs for every message under the same key,
+      and what happens otherwise.
+      None of the values has to be secret.}
+    \label{tab:ivs}
+  \end{table}
+  \only<presentation>{%
+    After the lecture: search the web for NIST SP 800-38A, and look up in
+    Appendix C which two ways to make an IV it recommends.}
+\end{frame}
+
+\Cref{tab:ivs} sums up the rules.\autocites[Sections 5.3 and
+6.5]{SP80038A}[Section 8]{SP80038D}
+
+Those who write standards have made this mistake too.
+In TLS 1.0, the protocol from 1999 that protected web pages, the IV for a
+message was the last block of the ciphertext before it.
+Anybody who listened knew it in advance.
+An attack on web browsers, called BEAST, used this to break CBC in TLS 1.0
+completely.\autocite[Exercise 5.13]{BonehShoup2023}
+The next version, from 2006, sends a new IV with each
+message,\autocite[Section 1.1]{rfc4346} and neither of the two versions may
+be used any more, since 2021.\autocite{rfc8996}
+
+
+\section{Who and when}
+\label{sec:who}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOProtocol}.
+
+  \textbf{Critical aspects}: \emph{when} the parties meet, that is, whether
+  the receiver can ask, and \emph{who} they are.
+  That these are critical is posited: no study has been found so far.
+  In most examples both stay invariant, two persons at the same time, and
+  then nobody can discern them.
+
+  \textbf{Try first}: \cref{ex:four}.
+  From the first case to the second only \emph{when} varies, and from the
+  second to the third only \emph{who}.
+  Don't say so.
+  Listen for those who trust the third case more, or less, than the second.
+}%
+In all of this, somebody has sent a message, and somebody has got it.
+We haven't asked who they are, or when.
+
+We now give Alice the best cipher that we have, authenticated encryption, with
+nonces that are never repeated.
+So Mallory can't read, and she can't change anything without being noticed.
+
+\begin{frame}
+  \begin{exercise}[The ferry]\label{ex:four}
+    Alice writes \enquote{The ferry leaves at 9.00}, and a day later
+    \enquote{The ferry leaves at 7.30}.
+    Both are encrypted and authenticated with the same key.
+    They pass through the hands of Mallory, who keeps the second and hands
+    over only the first.
+    The reader has the key.
+    \begin{enumerate}
+      \item Bob reads it while he has Alice on the line.
+      \item Bob gets it as a letter, and Alice can't be reached.
+      \item Alice gets it herself, a month later, when she has forgotten what
+        she wrote.
+    \end{enumerate}
+    In which cases can the reader find out that there is something newer, and
+    how?
+  \end{exercise}
+\end{frame}
+
+A program can play Mallory's part.
+A letter is a nonce and a ciphertext, written after each other.
+The last argument of the encryption is \emph{associated data}, here the name
+of the writer.
+It isn't encrypted, and it isn't stored in the letter, but the tag is computed
+from it too, so whoever decrypts has to give the same
+value.\autocite[Section 9.5]{BonehShoup2023}
+Why the name is there is the question in \cref{ex:mirror}.
+
+<<[[later.py]]>>=
+from os import urandom
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+KEY = AESGCM.generate_key(128)
+
+
+def seal(writer, message):
+    nonce = urandom(12)
+    return nonce + AESGCM(KEY).encrypt(nonce, message, writer)
+
+
+def unseal(writer, letter):
+    try:
+        return AESGCM(KEY).decrypt(letter[:12], letter[12:], writer)
+    except InvalidTag:
+        return None
+@
+
+The one who can ask sends a new random number.
+Alice puts it first in her answer, and the reader looks for it there:
+
+<<[[later.py]]>>=
+
+
+def check(number, letter):
+    message = unseal(b"Alice", letter)
+    if message is None or message[:16] != number:
+        return b"refused"
+    return message[16:]
+
+
+def show(who, message):
+    print(f"{who:27}", (message or b"refused").decode())
+@
+
+Mallory has saved everything, also Alice's answer to somebody who asked
+yesterday:
+
+<<[[later.py]]>>=
+
+
+OLD, NEW = b"The ferry leaves at 9.00", b"The ferry leaves at 7.30"
+first, second = seal(b"Alice", OLD), seal(b"Alice", NEW)
+changed = first[:-1] + bytes([first[-1] ^ 1])
+show("Bob, a changed letter", unseal(b"Alice", changed))
+show("Bob, the first letter", unseal(b"Alice", first))
+show("Alice, the first letter", unseal(b"Alice", first))
+
+yesterday = seal(b"Alice", urandom(16) + OLD)
+number = urandom(16)
+answer = seal(b"Alice", number + NEW)
+show("Bob asks, an old letter", check(number, first))
+show("Bob asks, an old answer", check(number, yesterday))
+show("Bob asks, Alice answers", check(number, answer))
+@
+
+\begin{frame}[fragile]
+  \begin{example}[What the reader accepts]\label{ex:later-run}
+    In the last three lines Bob has sent Alice a new random number, and wants
+    it back in the encrypted answer:
+    \runpython[showcommand, chdir]{examples/later.py}
+  \end{example}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:four,ex:later-run}.
+
+  \textbf{What varies}: when the reader reads, then who the reader is.
+  \textbf{What stays invariant}: the messages, the key, the cipher, and
+  what Mallory does.
+
+  The second and the third line of the run are the same call to the same
+  function, on purpose.
+  Ask what in the program would have to differ if it mattered whose eyes read
+  the letter.
+}%
+The first letter is genuine.
+Alice wrote it, with the right key, and nobody has changed it.
+It is only old, and authenticated encryption says nothing about
+that.\autocite[Section 9.3]{BonehShoup2023}
+
+If Bob can ask, he gets help.
+The number is new, so no letter that Mallory has saved can hold it.
+If the answer has the number in it, then Alice wrote the answer after he
+asked.
+That helps him only if Alice knows what she wrote last, because she remembers
+it, or has a copy of her own.
+If she has to fetch it from Mallory first, she is a reader like the others, and
+can't tell either.
+
+If the reader can't ask, it doesn't help to be careful.
+
+\begin{frame}
+  \begin{theorem}[An old message]\label{thm:old}
+    A reader has the key, but nothing else that depends on what Alice has
+    written, and no promise about when she writes.
+    Mallory keeps everything that is stored, and Alice doesn't answer.
+
+    Then Mallory can make the reader accept an old message with the same
+    probability as when it was the newest one.
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}
+      Compare two histories.
+      \begin{description}
+        \item[History 1] Alice wrote only the first message, and the storage
+          is honest.
+        \item[History 2] She wrote a newer one too, but Mallory answers as
+          in history 1.
+      \end{description}
+      The reader sees the same, and so does the same.
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  Compare two histories, with the same key and the same first message.
+  In history 1 Alice wrote only that message, and the storage is honest: it
+  gives the reader whatever the reader asks for.
+  In history 2 she wrote a newer message as well, but Mallory answers every
+  question as the honest storage did in history 1.
+  She can do that, since she has kept all that was stored then, and an honest
+  storage has nothing else to answer from; it doesn't have the key.
+
+  What the reader does can depend on the key, on the answers, on the time, and
+  on random numbers that the reader draws.
+  All of these are distributed in the same way in the two histories.
+  So the reader accepts the first message with the same probability in both.
+  And in history 1 the reader should accept it, since there it is the newest,
+  and Alice hasn't promised to write more.
+\end{proof}
+
+A reader who has only the key can't tell an old version from the newest one.
+This is a limit, not a promise.
+No cipher and no key length changes it, for the proof mentions neither.
+The proof doesn't say who the reader is either.
+It can be Bob, or Alice herself, or a program on her phone.
+What decides is whether the reader can ask somebody who knows, or has kept
+something that depends on the newest version.
+
+The proof also shows what would help, since each of its assumptions can be
+taken away.
+\begin{description}
+  \item[Something to remember] If the reader keeps the number of the newest
+    version, in a place that Mallory can't reach, an older one is noticed.
+  \item[Somebody to ask] That is Bob with Alice on the line.
+  \item[A promise] If Alice has promised to write every day, and puts the date
+    in each message, then a week without news is suspicious.
+\end{description}
+For the first of these it matters who the reader is.
+Alice can keep the number herself when she writes.
+She can even keep a hash of all that she stored, and then she notices every
+change, also if the key has leaked.\autocite[Section 1 of the full
+version]{PijnenburgPoettering2020}
+Bob can only have such things if they reach him, and then we are back at the
+question how messages reach Bob.
+
+\mode<article>{%
+\begin{exercise}[A date in the letter]\label{ex:date}
+  \enquote{It is simpler than that}, says somebody.
+  \enquote{Alice begins every message with the date.
+  The tag protects the date too, so the reader can see if a message is old.
+  No promise is needed.}
+  Find the flaw.
+\end{exercise}
+
+The reader sees when the message was written, and can trust that.
+But the question was whether Alice has written something since, and no date
+in the old message can answer it.
+The proof of \cref{thm:old} doesn't care what the messages say, so it holds for
+messages with a date in them too.
+What the promise adds is something that the reader knows about the messages
+that \emph{haven't} come.
+Or the reader can have kept something, as in the first way (the program is in
+\cref{sec:attack-date}):
+
+\begin{example}[Two readers]\label{ex:date-run}
+  Mallory hands over the letter from 2 May, although there is one from 3 May:
+  \runpython[showcommand, chdir]{examples/date.py}
+\end{example}
+}
+
+Peergos, a system that stores files with somebody that it doesn't trust, uses
+the first way: its programs remember the newest version
+\textcquote{PeergosBook}{to defend against being served stale older versions}.
+Somebody who gets old data in the place of new is the victim of a
+\emph{rollback attack}.\autocite[Section 3.3]{SiRiUS2003}
+
+\mode<article>{%
+What we proved has been known for long.
+The designers of a file system for servers that nobody has to trust wrote in
+2004 about two users, \(A\) and \(B\):
+\textcquote[Section 3.2]{SUNDR2004}{If B doesn't know whether A has accessed
+the file system, it cannot detect an attack in which the server simply
+discards A's changes}.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:mirror,ex:mirror-run}.
+
+  \textbf{What varies}: whether the writer's name goes in.
+  \textbf{What stays invariant}: the key, the question, and what Mallory does.
+
+  One could assume in \cref{thm:ask} that only Alice encrypts, and the proof
+  would be right, but the attack would still be there.
+  Therefore the rules change, and the theorem is about the new rules.
+}%
+Alice may want to ask Bob as well, and they have the same key.
+What if we leave out the names?
+
+\begin{exercise}[Whose answer?]\label{ex:mirror}
+  Alice and Bob encrypt with the same key, and without associated data.
+  Both of them answer questions: whoever gets a number \(r\) sends back an
+  encryption of \(r\) followed by the latest news.
+  Bob has just sent a number to Alice.
+  Mallory has caught it, and Alice hasn't seen it.
+  How can Mallory still get Bob to accept an answer?
+\end{exercise}
+
+She sends the number back to Bob, as if Alice were the one who asked.
+Bob answers with \(r\) and his own latest news, and Mallory gives him that as
+the answer to his own question.
+It has the right number, and it is new.
+But it is Bob who wrote it.
+The program in \cref{sec:attack-mirror} does this, first without names, and
+then with the writer's name as associated data:
+
+\begin{example}[His own words]\label{ex:mirror-run}
+  What Bob believes that Alice has written:
+  \runpython[showcommand, chdir]{examples/mirror.py}
+\end{example}
+
+This is a \emph{reflection attack}.\autocite[Section 10.5]{HAC}
+The key doesn't say which of the two wrote a message, so something else has
+to.
+Here are the rules with that repaired.
+
+\begin{definition}[Asking]\label{def:ask}
+  Alice and Bob share a key.
+  Both use it for authenticated encryption, always with their own name as
+  associated data.
+  The nonce is 96 random bits, and they encrypt at most \(2^{32}\) messages
+  together.\autocite[Section 8.3]{SP80038D}
+  When Bob wants to know the latest news from Alice:
+  \begin{enumerate}
+    \item Bob draws a random number \(r\) of 128 bits, and sends it to Alice.
+    \item Alice encrypts \(r\) followed by her latest news, and sends the
+      nonce and the ciphertext.
+    \item Bob decrypts what he gets with \emph{Alice's} name as associated
+      data.
+      He accepts it if that works and the message begins with \(r\).
+      Then he forgets \(r\).
+  \end{enumerate}
+  Alice can ask Bob in the same way, also at the same time.
+\end{definition}
+
+So the question is always the same.
+If Bob wants to ask something else, then the question that Alice got must stand
+in her encrypted answer too, with its length, since Mallory can change it on
+the way.
+
+How good is this?
+The game in \cref{def:ci} says nothing about nonces and names, so we need one
+that does.
+
+\begin{definition}[Ciphertext integrity, with nonces and names]
+  \label{def:cin}
+  A random key is drawn.
+  The adversary \(A\) hands over a message, a name and a nonce, one such triple
+  at a time, and never the same nonce twice.
+  It gets the ciphertext each time.
+  In the end it hands in a ciphertext, a name and a nonce that haven't occurred
+  together.
+
+  \(A\) wins if the decryption doesn't refuse them, and
+  \(\adv_{\text{CI}}(A)\) is the probability that it
+  wins.\autocite[Attack Game 9.3]{BonehShoup2023}
+\end{definition}
+
+The nonces are chosen by the adversary, so the game covers every way to choose
+them that never repeats one.
+If we leave out the names, and count the nonce as a part of the ciphertext, we
+are almost back at \cref{def:ci}.
+But there the adversary doesn't choose the nonces, so this game asks for more.
+
+\begin{theorem}[A new random number]\label{thm:ask}
+  Alice and Bob follow \cref{def:ask}, and encrypt whatever else they like in
+  the same way, at most \(Q\) messages in all.
+  Before Bob drew \(r\), Alice had made at most \(q\) of them.
+  Mallory hands the two of them at most \(v\) combinations of nonce, name and
+  ciphertext that neither has made.
+  These three numbers are fixed beforehand.
+
+  Then the probability that he accepts something that Alice didn't make after
+  he drew \(r\) is at most
+  \[
+    \frac{Q^2}{2^{97}} + \frac{q}{2^{128}} + v \cdot \adv_{\text{CI}}(B) ,
+  \]
+  where \(B\) is an adversary in the game of \cref{def:cin}, with about the
+  work of Mallory, Alice and Bob together.
+\end{theorem}
+
+\begin{proof}
+  Two of the messages may get the same nonce.
+  There are at most \(Q(Q-1)/2\) pairs, and each pair is equal with probability
+  \(2^{-96}\), so together it is less than \(Q^2/2^{97}\).
+  When all nonces are different, there are two ways left.
+
+  Bob may accept a ciphertext that Alice made \emph{before} he drew \(r\).
+  There are at most \(q\) of them, and the first 128 bits of each message were
+  fixed before \(r\) was drawn.
+  The number \(r\) is random and independent of them, so it is equal to one of
+  them with a probability of at most \(q/2^{128}\).
+
+  Or he accepts a ciphertext that Alice \emph{never} made.
+  Then it is one of Mallory's combinations, for Bob uses Alice's name when he
+  decrypts, and his own ciphertexts were made with his.
+  Let \(B\) play Mallory, Alice and Bob.
+  Whenever Alice or Bob would encrypt a message, \(B\) draws a nonce and hands
+  both over in its own game, with the name of the writer, and gets the
+  ciphertext.
+  In the beginning \(B\) has drawn a number from 1 to \(v\), as a guess of
+  which combination will be the first one that is accepted, by Bob or by Alice.
+  Until that one comes, its Alice and its Bob refuse all that neither of them
+  has made.
+  Then it hands in that one, and wins if its guess was right, which has the
+  probability \(1/v\).
+  So the probability of this case is at most \(v \cdot \adv_{\text{CI}}(B)\).
+\end{proof}
+
+The name is used in one place, where Bob's own ciphertexts don't count.
+
+This is a promise, and it holds for the rules in \cref{def:ask}, not for those
+in \cref{ex:mirror}.
+With \(Q = 2^{32}\) messages, the most that the rules allow, the first term is
+\(2^{-33}\), and the second is at most \(2^{-96}\).
+So it is the random nonces that set the limit.
+Note what the theorem doesn't say: that Alice's answer is still true when Bob
+reads it.
+It says that she wrote it after he asked.
+}
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{@{}R{0.21\linewidth}R{0.33\linewidth}R{0.33\linewidth}@{}}
+      \toprule
+      & Now: the sender can answer & Later: the sender can't \\
+      \midrule
+      To somebody else & a call, a web page & a letter, an e-mail \\
+      \addlinespace
+      To oneself & from my watch to my phone & a disk, a backup, a file on a
+        server \\
+      \midrule
+      Is it the newest? & ask, with a new random number & only if the reader
+        has kept something \\
+      \bottomrule
+    \end{tabular}
+    \caption{Who the message is for, and when it is read.
+      The last line is the same for both rows.}
+    \label{tab:four}
+  \end{table}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: fusion, in \cref{tab:four}: who and when vary
+  together.
+  Let the students fill in the cells before you show them.
+  The word \emph{protocol} gets its definition here, after they have met both
+  dimensions.
+
+  That storage is a message to oneself isn't our idea
+  \parencite[5--6]{KatzLindell2015}.
+  To call it a protocol is a wider use of the word than in the definitions.
+  Teach the difference beside the likeness: the key for a call can be erased
+  after it, and the key for a file can't
+  \parencite{Schneier2010AtRest}.
+}%
+In all of \cref{tab:four}, those who take part follow rules to reach a goal,
+while somebody else may stand in the way.
+Such rules are a \emph{protocol}, the word that we met in the lecture
+\emph{Introduction}.
+A handbook defines it as a distributed algorithm with steps for
+\textcquote[Definition 1.55]{HAC}{two or more entities to achieve a specific
+security objective}, and the glossary of the internet standards also asks for
+\textcquote[protocol, 1b]{rfc4949}{two or more system entities}.
+
+What about Alice and her disk?
+The idea that she sends a message to herself is old.
+A textbook describes it as
+\textcquote[5]{KatzLindell2015}{the same party communicating with itself
+over time}, where the disk is the channel that the attacker listens to.
+So we count Alice now and Alice later as two parties, since the later one has
+only what was kept for her.
+That is wider than the definitions that we quoted.
+What we gain is that a file is examined with the same questions as a call.
+
+\begin{frame}
+  \begin{definition}[Protocol]\label{def:protocol}
+    A \emph{protocol} is a set of rules for two or more who take part: what
+    each of them sends, when, and what they do with what they get.
+
+    In this course, one person at two different times counts as two.
+  \end{definition}
+  \only<presentation>{%
+    Three questions to ask about any protocol:
+    \begin{itemize}
+      \item Who are the parties, and when do they meet?
+      \item What does each of them have, and how did they get it?
+      \item What can somebody in between do, and for how long?
+    \end{itemize}}
+\end{frame}
+
+There are three questions to ask about any protocol:
+
+\begin{enumerate}
+  \item Who are the parties, and when do they meet?
+  \item What does each of them have, and how did they get it?
+  \item What can somebody in between do, and for how long?
+\end{enumerate}
+
+The first question we have answered.
+The second is about the key.
+It is easier when both are the same person, for nobody has to deliver a key
+to somebody else.
+But it isn't gone.
+Alice has to have the key a month later, when she needs it, so she has to
+remember it or store it somewhere, and not beside the file.
+If the key is gone, the file can't be read any more, not by her either.
+An account on the server doesn't help: when she logs in, she gets the
+ciphertext, and that is all that the server has.
+Apple has a setting for its storage service where only the customer has the
+keys, and says about it that \textcquote{AppleADP}{Apple doesn't have the
+encryption keys needed to help you recover your end-to-end encrypted data}.
+
+The third question is about time.
+In a call, the key can be made for that call and erased after it.
+Then somebody who breaks into the phone next year finds no key for
+it.\autocite[Section 21.3]{BonehShoup2023}
+This is called \emph{forward secrecy}, and it belongs to the lecture
+\emph{Asymmetric cryptography}.
+With a file it is different.
+Bruce Schneier once wrote that \textcquote{Schneier2010AtRest}{a stored
+message is a way for someone to communicate with himself through time}, but
+he also points out where the likeness ends:
+\textcquote{Schneier2010AtRest}{Any encryption keys must exist as long as the
+encrypted data exists. And storing those keys becomes as important as storing
+the unencrypted data was.}
+So encryption doesn't take away the problem of keeping a secret for years.
+It makes the secret smaller: a key of 128 bits in the place of a whole disk.
+
+\subsection{Three places to store a message}
+\label{sec:places}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalization, in \cref{tab:places}.
+
+  \textbf{What varies}: the place, and with it how much room there is, what
+  can be moved, and who reads.
+  \textbf{What stays invariant}: Alice writes to herself.
+
+  \Cref{ex:sector,ex:grades} stand in the notes only.
+  In the room, show \cref{tab:places} and go on to \cref{ex:folder}, which the
+  students do in pairs: one designs, the other is the storage and attacks.
+}%
+What a message to oneself needs also depends on where it lies.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{@{}R{0.18\linewidth}R{0.21\linewidth}%
+      R{0.24\linewidth}R{0.23\linewidth}@{}}
+      \toprule
+      & A sector of a disk & A field in a database & A file on a public
+        disk \\
+      \midrule
+      Room for a nonce and a tag & often none & yes & yes \\
+      \addlinespace
+      Written again & in the same place & in the same place & as a new file,
+        with a new address \\
+      \addlinespace
+      Can be moved & to another sector & to another row & no: the address is
+        made from the content \\
+      \addlinespace
+      Who can read it & who has the disk & who runs the database &
+        everybody \\
+      \bottomrule
+    \end{tabular}
+    \caption{Three places, and what is different there.
+      The public disk is one like IPFS.}
+    \label{tab:places}
+  \end{table}
+\end{frame}
+
+\paragraph{A sector}
+The computer in \cref{ex:disk} had IVs that were stored next to the sectors.
+Those who encrypt whole disks prefer not to make room for
+them.\autocite[Section 5.5.7]{Anderson2020}
+
+\mode<article>{%
+\begin{exercise}[No room]\label{ex:sector}
+  A sector has 4096 bytes, and the program that uses the disk wants all of
+  them.
+  So the encryption has to turn 4096 bytes into 4096 bytes.
+  Which of the properties that we have defined can it have?
+\end{exercise}
+
+\begin{theorem}[No room]\label{thm:room}
+  A cipher turns messages of \(n\) bits into ciphertexts of \(n\) bits, and
+  decryption always gives the message back.
+  Then equal messages give equal ciphertexts under the same key, even if the
+  encryption draws random numbers.
+  And every string of \(n\) bits is a ciphertext that can be decrypted.
+\end{theorem}
+
+\begin{proof}
+  Fix the key.
+  For each message \(m\), let \(S_m\) be the set of all ciphertexts that can
+  come out when \(m\) is encrypted.
+  No \(S_m\) is empty.
+  No two of them have a ciphertext in common, since it would have to be
+  decrypted to two different messages.
+  So we have \(2^n\) sets, one for each message, with at least one string
+  each, and no string in two of them.
+  But there are only \(2^n\) strings.
+  Then each set has exactly one, and none is left over.
+\end{proof}
+
+This is a limit again.
+If \(n\) is at least 1, there are two messages, and by \cref{thm:equal} such a
+cipher isn't CPA-secure.
+And since every string can be decrypted, no change is ever refused, so the
+cipher doesn't have ciphertext integrity either: hand in any string that you
+haven't got, and you win the game in \cref{def:ci}.
+It doesn't matter how clever the cipher is.
+(\Cref{sec:check-room} goes through all small ones.)
+
+One can let the number of the sector go in, as something that both the writer
+and the reader know.
+The theorem then holds for each sector by itself.
+Equal contents look different in two different sectors, but in one and the
+same sector somebody who looks at the disk twice sees whether it has gone back
+to what it was.
+
+This choice has been made for real disks.
+One mode of this kind is called XTS, and Windows has used it for its disk
+encryption since Windows 10.\autocite[Section 5.5.7]{Anderson2020}
+The standard says that authentication isn't provided, because the mode was
+designed \textcquote[Section 3]{SP80038E}{to provide encryption without data
+expansion}.
+
+\begin{exercise}[What a standard says]\label{ex:xts}
+  About XTS-AES the same standard says that it
+  \textcquote[Section 3]{SP80038E}{provides confidentiality for the protected
+  data}.
+  Is it confidentiality in the sense of \cref{def:cpa}?
+  Rewrite the sentence, so that somebody who has read it knows what they get.
+\end{exercise}
+
+It isn't, by \cref{thm:equal,thm:room}.
+If the mode is as good as it is meant to be, one could write:
+\enquote{Somebody who sees the disk once learns nothing about
+the contents.
+Somebody who sees it several times learns which parts of which sectors have
+changed, and which have changed back.
+Nothing tells the reader that somebody else has changed the disk.}
+You may have other words.
+What matters is that the sentence says what the adversary may do, and what
+they may find out.
+A draft for a new version of the standard, from September 2026, comes closer.
+It says that XTS-AES \textcquote[Section 1]{SP80038Er1}{is not approved as a
+general-purpose confidentiality mode}.
+}
+
+\paragraph{A field}
+In a database there is room.
+SQLCipher, a program that encrypts whole databases, puts a random IV and a tag
+at the end of every page of the file.\autocite{SQLCipher}
+But suppose that only some fields are encrypted, each by itself.
+
+\mode<article>{%
+\begin{exercise}[A list of grades]\label{ex:grades}
+  A school encrypts each grade in its database with AES-GCM, all with the same
+  key, and with a new nonce each time.
+  Mallory runs the database but doesn't have the key.
+  She has a bad grade herself, and knows that Alice has a good one.
+  What can she do?
+  What would you change?
+\end{exercise}
+}
+
+She copies the field in Alice's row to her own.
+
+<<[[field.py]]>>=
+from os import urandom
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+KEY = AESGCM.generate_key(128)
+
+
+def lock(grade, row):
+    nonce = urandom(12)
+    sealed = AESGCM(KEY).encrypt(nonce, grade.encode(), row)
+    return nonce + sealed
+
+
+def unlock(field, row):
+    try:
+        grade = AESGCM(KEY).decrypt(field[:12], field[12:], row)
+        return grade.decode()
+    except InvalidTag:
+        return "refused"
+@
+
+The last argument is the associated data again.
+Here it is the name in the row, or nothing:
+
+<<[[field.py]]>>=
+
+
+for rows in (
+    {"Alice": None, "Mallory": None},
+    {"Alice": b"Alice", "Mallory": b"Mallory"},
+):
+    table = {
+        "Alice": lock("A", rows["Alice"]),
+        "Mallory": lock("F", rows["Mallory"]),
+    }
+    table["Mallory"] = table["Alice"]
+    print("Associated data in Alice's row:", rows["Alice"])
+    for name, field in table.items():
+        print(f"  {name:8} {unlock(field, rows[name])}")
+@
+
+\mode<article>{%
+\begin{example}[A copied field]\label{ex:grades-run}
+  Mallory has copied Alice's field to her own row in both cases:
+  \runpython[showcommand, chdir]{examples/field.py}
+\end{example}
+
+The tag says that the school wrote \enquote{A}.
+It doesn't say about whom, unless the name goes in.
+So everything that gives the message its meaning should go in: whose it is,
+what it is, which version.
+And even then Mallory can put back an older grade in the same row, by
+\cref{thm:old}.
+}
+
+\paragraph{A file that everybody can read}
+There are disks without an owner, where many computers together keep the
+files.
+One of them is IPFS.
+A file there has an \emph{address} that is made from its content, and anybody
+who has the address can download the file.\autocites{IPFSCid}{IPFSPrivacy}
+There is no server that decides who may read.
+
+\begin{frame}
+  \begin{exercise}[A diary in public]\label{ex:folder}
+    Alice keeps her diary on a disk that everybody can read.
+    It is meant for nobody but herself, and she writes in it every week.
+    \begin{enumerate}
+      \item What does she put on the disk, and what does she keep herself?
+      \item What can everybody see?
+      \item What can those who run the disk still do to her?
+    \end{enumerate}
+    Work in pairs: one is Alice, and the other runs the disk.
+  \end{exercise}
+\end{frame}
+
+\mode<article>{%
+\begin{solution}[to \cref{ex:folder}]
+  One design among several:
+  \begin{enumerate}
+    \item She puts the diary there, with authenticated encryption, and a new
+      nonce for each version.
+      She keeps the key, and the address of the newest version.
+      The address does more than she may think.
+      It is made from the content, so if she gets another file, an old version
+      for instance, it doesn't fit the address, and her program can check that.
+      The lecture \emph{Cryptographic hash functions} explains why.
+      This is what \cref{thm:old} says that she needs.
+    \item Everybody sees the ciphertexts, how long they are, and that there is
+      a new one every week.
+      They can keep them for ever.
+      So a key that is found out in ten years opens what she writes today, and
+      she can't take anything back.
+    \item They can stop keeping the file.
+      IPFS doesn't promise that anything stays available, and a file stays for
+      certain only as long as somebody wants to keep
+      it.\autocite{IPFSPersistence}
+      No cipher helps against that.
+      Copies in several places do.
+  \end{enumerate}
+\end{solution}
+
+Compare with a company that stores the diary on its server and lets Alice log
+in.
+The company decides who may read, says which version is the newest, and keeps
+the file.
+The first task Alice can do herself, with a key, and the second with an
+address that she remembers.
+The third is still somebody else's.
+How several people can share such a folder is a question for the lectures to
+come.
+}
+
+
+\section{A year of messages}
+\label{sec:year}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{CiphersLOChange,CiphersLOModes,CiphersLOProtocol}.
+
+  \textbf{Variation pattern}: fusion, in \cref{ex:monitor-again,ex:year}.
+  Changes, equal messages, nonces, IVs and old messages vary together, and so
+  does whether the adversary only listens.
+
+  \Cref{ex:year} stands in the notes only.
+  \Cref{ex:backup,ex:starts} have slides after the summary.
+  Ask for a mode \emph{and} for where the nonce comes from.
+  \enquote{GCM} alone is half an answer.
+}%
+We put it all together.
+
+\begin{frame}
+  \begin{exercise}[The monitor again]\label{ex:monitor-again}
+    The baby monitor encrypts everything with AES, under one key that never
+    changes.
+    Somebody outside the house can listen to the traffic and change it.
+
+    What would you check now?
+    And who are the parties, and when do they meet?
+  \end{exercise}
+\end{frame}
+
+Compare with the answer that you kept from \cref{ex:monitor}.
+
+\mode<article>{%
+\begin{solution}[to \cref{ex:monitor}]
+  Some questions to ask about the monitor:
+  \begin{description}
+    \item[The mode] Is silence encrypted to the same blocks every time?
+      Then somebody outside can tell when the child wakes up, without
+      decrypting anything.
+    \item[The nonce] What happens when the monitor is switched off and on?
+      The key never changes, so a counter that starts again repeats its
+      nonces.
+    \item[Changes] Does the phone notice when the sound has been changed?
+      AES alone doesn't see to that.
+    \item[Old sound] Does the phone notice if an hour of quiet from
+      yesterday is sent again?
+      Not even authenticated encryption does, unless each message has a
+      number, and the phone checks that it grows.
+      The phone can do that, for it is there all the time, and remembers.
+    \item[The rest] If sound is sent only when there is something to hear, the
+      traffic alone shows when that is.
+  \end{description}
+  The parties are the monitor and the phone.
+  Both are switched on at the same time, so they could agree on a new key for
+  each night, and the phone could ask for something new.
+  With one key that never changes, the monitor uses none of that.
+
+  None of this is about AES being weak.
+\end{solution}
+}
+
+And here is a larger case, for after the lecture.
+
+\mode<article>{%
+\begin{exercise}[One key for a year]\label{ex:year}
+  Alice and Bob write to each other in a chat.
+  They use AES with one key, for a whole year.
+  Many messages are short, and some are sent again and again:
+  \enquote{ok}, \enquote{on my way}, \enquote{good night}.
+  Both of them write, sometimes at the same moment.
+
+  \begin{enumerate}
+    \item What could Eve learn, and what could Mallory change?
+      Go through the modes that you have met.
+    \item Which mode would you choose, and where would its nonce or IV
+      come from?
+  \end{enumerate}
+\end{exercise}
+
+Here is an answer to compare yours with.
+
+\begin{solution}[to \cref{ex:year}]
+  We take the modes one at a time:
+  \begin{description}
+    \item[ECB] Eve sees every time that the same short message is sent.
+      If she finds out what one \enquote{good night} looks like, she
+      recognizes it for the rest of the year.
+      Mallory can send an old message once more, put one message in the
+      place of another, and let the blocks inside a long message change
+      places.
+      The decryption gives no error, if the last block, with the padding,
+      stays last.
+    \item[CBC] With random IVs, equal messages look different.
+      Mallory can still change what a message says, by changing the IV,
+      if she can guess the text.
+    \item[CTR] It takes a single repeated nonce for Eve to get the XOR of
+      two messages.
+      If both Alice and Bob count from 1 under the same key, that happens
+      with the first message.
+      And Mallory can change any bit that she likes.
+    \item[GCM] Changes are refused, but the nonces have to be unique here
+      too.
+  \end{description}
+  So GCM, with a counter as the nonce, is a good beginning.
+  But two things are left to see to.
+  Alice and Bob must never use the same nonce, and no phone may use one again
+  after a restart.
+  And Mallory can send an old message once more, unless the phones check
+  that the counter has grown.
+  \Cref{def:session} is one way to do all of this.
+\end{solution}
+
+\subsection{A way to write to each other}
+\label{sec:session}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{CiphersLOModes,CiphersLOProtocol}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:backup,ex:backup-run}.
+
+  \textbf{What varies}: whether the nonce depends on something that was
+  saved.
+  \textbf{What stays invariant}: the cipher, the messages, and the backup.
+
+  Expect the answer \enquote{save the counter more often}, and ask what is in
+  the backup then.
+}%
+The solution leaves the restart open.
+
+\begin{exercise}[A phone from the backup]\label{ex:backup}
+  Alice and Bob use GCM with one key.
+  Each phone counts its messages, and the nonce is the counter and one bit that
+  says who is writing.
+  The phone saves the counter before each message, so that it survives a
+  restart.
+  Then Alice's phone breaks.
+  She buys a new one, and puts back last week's backup.
+  What can Eve do now?
+  What would you change?
+\end{exercise}
+
+The key is back, and so is last week's counter.
+The next message gets a nonce that a message from last week has had, and Eve
+gets the XOR of the two, as with the camera in \cref{ex:camera}.
+In GCM it can also let Mallory make tags of her own.\autocite[Section
+8]{SP80038D}
+It doesn't help to save the counter more often, for the backup is older than
+the last time that it was saved.
+The mistake is to rely on a value that somebody can put back.
+So let nothing that must be new depend on one: each time the program starts,
+it draws a new random number, and gets a new key from it.
+\Cref{sec:attack-backup} has the program:
+
+\begin{example}[Two phones from the backup]\label{ex:backup-run}
+  Alice writes one message before the backup is put back, and one after.
+  Eve guesses the first, and computes what the second would be:
+  \runpython[showcommand, chdir]{examples/backup.py}
+\end{example}
+
+For the new key we need a function that makes keys from a key and a number.
+HKDF is one; its second step gives keys for as many different names as one
+likes.\autocite[Section 8.10.5]{BonehShoup2023}
+It is built from a hash function, so it belongs to the lecture
+\emph{Cryptographic hash functions}.
+Here we only need that it is as good a box as AES in \cref{def:box}, with
+answers of 32 bytes.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:starts,ex:starts-run}.
+
+  \textbf{What varies}: how many times a question is used.
+  \textbf{What stays invariant}: the messages, the keys, and what Mallory
+  does.
+
+  The ferry from \cref{ex:four} comes back, but here the reader can ask.
+  The proposal does what \cref{thm:ask} promises, and that isn't enough when
+  there are several answers to one question.
+}%
+Each start now counts from 1, so the counter alone doesn't tell Bob what is
+old.
+He can ask, but it is slow to ask before every message.
+So here is a proposal.
+
+\begin{exercise}[One question for each start]\label{ex:starts}
+  Each time Bob's program starts, it draws one random number \(r\) and sends it
+  to Alice.
+  Alice's program puts the last number that it has got first in each message.
+  When Bob's program gets something from a start of hers that is new to it, the
+  message must begin with \(r\).
+  After that, the counter of that start must grow.
+
+  Alice writes \enquote{The ferry leaves at 9.00}.
+  Then her phone starts again, and she writes \enquote{The ferry leaves at
+  7.30}.
+  How can Mallory make Bob believe that it leaves at 9.00?
+  What would you change?
+\end{exercise}
+
+She stops both messages, and delivers the second one first.
+Both begin with \(r\), and both come from a start that is new to Bob's
+program, so it accepts them.
+This is called a \emph{forced delay}: Bob has never got the message before, so
+it isn't a replay.\autocite[Section 10.5]{HAC}
+The program is in \cref{sec:attack-order}:
+
+\begin{example}[Two starts]\label{ex:starts-run}
+  First the proposal, and then the rules that follow:
+  \runpython[showcommand, chdir]{examples/order.py}
+\end{example}
+
+The number \(r\) shows that a message was written after Bob asked.
+Two messages can both be that, and \(r\) doesn't say which of them came first.
+So we let one principle decide: \emph{a question is used once}.
+
+\begin{definition}[A way to write to each other]\label{def:session}
+  Alice and Bob share a random key \(K\) of 256 bits, which is used for nothing
+  else.
+  It is the only thing that has to be saved.
+  \begin{description}
+    \item[Device] At most one program runs at a time on each device.
+      A program that starts first sees to that the old one has stopped.
+    \item[Start] The program draws two random numbers of 128 bits: \(s\), for
+      what it writes, and \(r\), its question.
+      The key \(k_s\) is 32 bytes from the second step of HKDF with SHA-256,
+      with \(K\) as the key and \(s\) as the name.
+      The counter is 0.
+      The program sends \(r\) and asks for the other one's question, again and
+      again until it has got one.
+    \item[A question comes] It remembers the question, and forgets the one
+      before.
+      If it is asked for its own, it sends \(r\).
+    \item[Write] It waits until it has got a question.
+      Then it adds 1 to its counter, which is now \(i\), and encrypts the last
+      question that it got, followed by the message, with AES-GCM and the key
+      \(k_s\).
+      The nonce is \(i\), and the associated data is the writer's name.
+      It sends \(s\), \(i\) and the ciphertext.
+    \item[Read] It gets \(s'\), \(i'\) and a ciphertext, computes \(k_{s'}\)
+      and decrypts, with the name of the other one as associated data.
+      If \(s'\) is the same as in the last message that it accepted, then
+      \(i'\) must be larger than the number of that message.
+      Otherwise the message must begin with \(r\), and then the program forgets
+      \(r\), draws a new one and sends it.
+      If something is wrong, it refuses the message and sends \(r\) again.
+  \end{description}
+\end{definition}
+
+Why does a program ask for the other one's question?
+Suppose that Bob's question is lost on its way to Alice, but hers reaches him.
+Then he has what he needs, and she would wait for ever.
+
+Here is what the rules promise.
+
+\begin{theorem}[What the rules promise]\label{thm:session}
+  Mallory decides what is delivered, and to whom.
+  She may stop a phone, and put back any backup before it starts again.
+  In all, the programs start at most \(n\) times, write at most \(q\) messages
+  and draw at most \(N\) questions.
+  Mallory hands them at most \(v\) combinations of \(s'\), \(i'\), name and
+  ciphertext that no program has made.
+  These four numbers are fixed beforehand.
+
+  Then, except with a probability of at most
+  \[
+    \frac{n^2}{2^{129}} + \frac{Nq}{2^{128}} + \adv_{\text{box}}(B)
+    + v(n+1) \cdot \adv_{\text{CI}}(B') ,
+  \]
+  everything that Bob's program accepts as Alice's
+  \begin{enumerate}
+    \item was written by Alice, after Bob's program had started,
+    \item hasn't been accepted on that device before, and
+    \item was written after all that Bob's program had accepted, if Alice runs
+      only one program at a time.
+  \end{enumerate}
+  Here \(B\) plays the game in \cref{def:box} against HKDF, and \(B'\) the game
+  in \cref{def:cin} against AES-GCM.
+  Both have about the work of all the others together.
+\end{theorem}
+
+\begin{proof}
+  There are four things that can go wrong.
+  \begin{enumerate}
+    \item Two starts draw the same \(s\).
+      There are at most \(n(n-1)/2\) pairs of starts, and each pair is equal
+      with probability \(2^{-128}\), so together it is less than
+      \(n^2/2^{129}\).
+    \item Some \(r\) stands first in a message that was written before it was
+      drawn.
+      For one \(r\) the probability is at most \(q/2^{128}\), as in
+      \cref{thm:ask}, and there are at most \(N\) of them.
+    \item The keys \(k_s\) aren't as good as random ones.
+      If that changed the probability that Bob accepts something wrong, then
+      \(B\) could play all of them, get the keys from its box, and answer 1
+      when it happens.
+      So the difference is at most \(\adv_{\text{box}}(B)\).
+    \item Somebody accepts one of the \(v\) combinations that no program has
+      made.
+      \(B'\) guesses which of them is the first one, and which key it is for:
+      that of one of the \(n\) starts, or one for an \(s'\) that nobody has
+      drawn.
+      For that key it uses its own game, and it draws all the others itself.
+      Until its guess comes, it refuses all that no program has made.
+      In a start the counter only grows, so no nonce comes twice, as the game
+      demands.
+      If the guess is right, \(B'\) wins.
+  \end{enumerate}
+
+  Suppose that none of these happens, and that Bob's program accepts a message
+  \(y\) as Alice's.
+  By the fourth point it was encrypted with \(k_{s'}\) and Alice's name, and
+  only Alice's programs use her name.
+  By the first point only one start of hers has \(s'\), so its numbers show the
+  order in which its messages were written.
+
+  Let \(x\) be the first message that Bob's program accepted since it last
+  changed to this \(s'\); it can be \(y\) itself.
+  It begins with the question \(r\) that Bob's program had then, so by the
+  second point \(x\) was written after \(r\) was drawn.
+  And \(y\) is \(x\), or has a larger number, so it was written after \(r\) was
+  drawn too.
+  That is the first claim, for \(r\) was drawn when Bob's program started, or
+  later.
+
+  For the second claim, look at what the device had accepted before \(y\).
+  \begin{itemize}
+    \item What it has accepted from \(x\) on has smaller numbers than \(y\).
+    \item What it accepted before \(r\) was drawn was also written before that,
+      so it isn't \(y\).
+      An earlier program on the device belongs here, since it had stopped when
+      this one started.
+    \item After \(r\) was drawn, and before \(x\) came, it accepted only
+      messages with another \(s\) than \(y\) has.
+  \end{itemize}
+
+  For the third claim, let \(z\) be the message that Bob's program accepted
+  just before \(y\).
+  If they have the same \(s'\), the numbers show that \(z\) is older.
+  Otherwise \(y\) is \(x\).
+  Let \(f\) be the first message that Bob's program accepted since it changed
+  to the \(s\) of \(z\).
+  Then \(r\) was drawn when \(f\) was accepted, so \(f\) was written before
+  \(y\).
+  The two were written by different programs of Alice's, which didn't run at
+  the same time.
+  So the one that wrote \(f\) had stopped before the other started, and \(z\),
+  which it wrote too, is older than \(y\).
+  In this way each message is newer than the one accepted just before it, and
+  so newer than all of them.
+\end{proof}
+
+The name is used in the fourth point.
+If Mallory hands Bob's own message back to him, it is tried with Alice's name,
+and that combination no program has made.
+A program in \cref{sec:check-session} has tried many ways to deliver messages.
+It found nothing against the theorem, but something as soon as one of the rules
+was taken away.
+
+The theorem says who wrote and when.
+That nobody else can read it is the other half.
+No nonce is used twice with the same \(k_s\), unless two starts draw the same
+\(s\), and that is what AES-GCM asks for.
+So with random keys we have \(n\) ciphers, each used as it should be.
+We can replace what they encrypt one key at a time, as in \cref{fig:worlds},
+and the advantages add up.
+It doesn't help Mallory to hand in messages of her own, since they are refused.
+
+Why is AES-GCM good, when it is used as it should be?
+It is an encryption followed by a tag, and why that works is a theorem in the
+lecture \emph{Cryptographic hash functions}, under the heading
+\emph{Encrypt-then-MAC}.
+That theorem is about two independent keys.
+AES-GCM is a variant with one key, from which it makes what both parts need, so
+it needs an analysis of its own.\autocite[Section 9.7 and Exercise
+9.14]{BonehShoup2023}
+A document that a research group for the internet standards is working on has
+the numbers for one key, if AES is as good as a random permutation.
+Let \(q\) messages have \(b\) blocks together, with the associated data, and
+let no message have more than \(L\) blocks.
+\begin{itemize}
+  \item The advantage in telling the ciphertexts from random strings is at
+    most \((b + q + 1)^2/2^{129}\).
+    In the game of \cref{def:cpa} it is at most twice that, since each of the
+    two worlds can be replaced by random strings.
+  \item Each try to make a ciphertext succeeds with a probability of at most
+    \(2(L+1)/2^{128}\), if blocks, messages and tries are fewer than
+    \(2^{64}\) together.\autocite[Section 6.2]{AEADLimits}
+\end{itemize}
+
+Take \(n = 2^{20}\) starts, \(v = 2^{40}\) tries, and messages of at most
+\(2^{16}\) blocks, which is a mebibyte.
+With the numbers for AES-GCM, the last term in the theorem is then about
+\(2^{-51}\).
+The first two are smaller, also with \(2^{38}\) questions and as many messages.
+
+But the factor \(v(n+1)\), here about \(2^{60}\), also multiplies the
+advantage against AES itself.
+Somebody who tries \(2^{64}\) keys of 128 bits finds the right one with
+probability \(2^{-64}\), and \(2^{60}\) times that is \(2^{-4}\).
+So with such keys the theorem would promise almost nothing.
+That is why \(k_s\) has 32 bytes: with 256 bits it is \(2^{-132}\).
+
+What do the rules \emph{not} promise?
+\begin{description}
+  \item[That nothing is missing] If the numbers have a gap, something was
+    stopped, or came too late.
+    But if Mallory stops the \emph{last} messages, Bob sees the same as if they
+    hadn't been written.
+    Then he has to ask her, with a new random number, which number her last
+    message had.
+    If no answer comes, he can't know.
+  \item[That a refused message comes again] It is lost, and Alice isn't told.
+    The new question only makes the next one work.
+  \item[That Bob can read when Alice is away] After a restart he has to wait
+    for an answer to his question.
+    If he reads what she wrote before, he may do that, but he is in the lower
+    right cell of \cref{tab:four}: it can be old.
+  \item[One order for several devices] If Alice writes from two devices at
+    once, there is no common order, and each change between them can cost a
+    refused message.
+    If Bob has two devices, both accept the same message.
+    A phone that is put back from a backup while the old one still runs is a
+    second device.
+  \item[That the traffic says nothing] Eve sees when they write, and how long
+    the messages are.
+    If each message is filled up to a multiple of 256 bytes, she sees only how
+    many times 256.
+\end{description}
+And these rules don't cover a running computer that is copied, with its memory.
+Both copies go on with the same \(s\) and the same counter.
+To draw a new \(s\) needn't help: if the state of the random generator was
+copied too, both draw the same one.
+That is our own reasoning, from what a generator is.
+}
+
+What is left is the key itself.
+If somebody gets hold of it after a year, the whole year can be read.
+That is a reason to change keys often, and to erase the old ones.
+How two people can agree on a new key is a subject for the lecture
+\emph{Asymmetric cryptography}.
+
+\begin{frame}
+  \begin{summary}
+    What to remember from this lecture:
+    \begin{itemize}
+      \item Many keys aren't enough: patterns break a cipher too.
+      \item Each bit doubles the number of keys. A quantum computer needs
+        the square root, one evaluation after another.
+      \item A pad that is random, secret, as long as the message and used
+        once holds against any computer.
+      \item Only authenticated encryption refuses a changed ciphertext.
+      \item A nonce must not be repeated. An IV for CBC must not be
+        predictable. Neither is secret.
+      \item Secure: say what the adversary may do, and wants.
+      \item A stored file is a message to oneself. With only the key, nobody
+        can tell an old one from the newest.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+\mode<presentation>{%
+\section{More attacks}
+
+\begin{frame}
+  \begin{exercise}[An encrypted disk]
+    A computer encrypts its disk with AES in CBC mode.
+    The IV of each sector is the number of the sector.
+
+    Eve can read what is on the disk, and get files written to it, for example
+    by sending an e-mail that is saved there.
+    Bob's pay slip is in the first sector.
+    She knows what a pay slip looks like, but not the amount.
+
+    How can she test a guess?
+    Does it help to take the time as IV?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{solution}
+    Eve knows the IV \(V\) of the pay slip and the next IV, \(V'\).
+    She guesses \(G\), and gets the block \(G \oplus V \oplus V'\) saved:
+    \[
+      \Enc_k\bigl((G \oplus V \oplus V') \oplus V'\bigr)
+      = \Enc_k(G \oplus V) .
+    \]
+    If she is right, the pay slip begins with the same
+    block.\autocite[Exercise 5.13]{BonehShoup2023}
+  \end{solution}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Three disks]
+    Eve makes 301 guesses at most:
+    \runpython[showcommand, chdir]{examples/disk.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A nonce from the message]
+    A programmer uses counter mode, and doesn't want to store a counter.
+    Instead the program computes the nonce from the message, in a way that
+    gives different nonces for different messages in practice.
+
+    \enquote{So the same nonce is never used for two different messages}, says
+    the programmer, \enquote{and the cipher is as secure as with a counter.}
+
+    Find the flaw.
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two ways to choose a nonce]
+    An adversary has one message encrypted twice in world 0, and two
+    different ones in world 1.
+    It answers 0 if the ciphertexts are equal.
+    Its answers in the two worlds:
+    \runpython[showcommand, chdir]{examples/ownnonce.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A date in the letter]
+    \enquote{Alice begins every message with the date}, says somebody.
+    \enquote{The tag protects the date too, so the reader can see if a message
+    is old.}
+
+    Find the flaw.
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two readers]
+    Mallory hands over the letter from 2 May, although there is one from
+    3 May:
+    \runpython[showcommand, chdir]{examples/date.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Whose answer?]
+    Alice and Bob encrypt with the same key.
+    Whoever gets a number \(r\) sends back an encryption of \(r\) followed by
+    the latest news.
+
+    Bob has just sent a number to Alice.
+    Mallory has caught it, and Alice hasn't seen it.
+
+    How can Mallory still get Bob to accept an answer?
+    What would you change?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[His own words]
+    What Bob believes that Alice has written:
+    \runpython[showcommand, chdir]{examples/mirror.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A phone from the backup]
+    Alice and Bob use GCM with one key.
+    Each phone counts its messages, and the nonce is the counter and one bit
+    that says who is writing.
+    The phone saves the counter before each message.
+
+    Alice's phone breaks.
+    She buys a new one, and puts back last week's backup.
+
+    What can Eve do now?
+    What would you change?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two phones from the backup]
+    Eve guesses Alice's first message, and computes what the second would be:
+    \runpython[showcommand, chdir]{examples/backup.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[One question for each start]
+    When Bob's program starts, it sends Alice one random number \(r\).
+    Each message from her begins with the last number that she got.
+    The first message from each start of hers must begin with \(r\).
+    After that, its counter must grow.
+
+    Alice writes \enquote{The ferry leaves at 9.00}.
+    Her phone starts again, and she writes \enquote{The ferry leaves at 7.30}.
+
+    How can Mallory make Bob believe that it leaves at 9.00?
+    What would you change?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two starts]
+    First the proposal, and then the rules on the next slide:
+    \runpython[showcommand, chdir]{examples/order.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Rules that stop these attacks}
+    A question is used once.
+    \begin{itemize}
+      \item The writer's name is associated data.
+      \item Each start draws a random number, and makes a new key from it and
+        the shared key.
+      \item When the key isn't that of the last accepted message, the message
+        must hold Bob's question, a random number.
+        Then he draws a new one.
+      \item Otherwise the number must be larger than the last.
+      \item One program at a time on each device.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A list of grades]
+    A school encrypts each grade in its database with AES-GCM, all with the
+    same key, and with a new nonce each time.
+    Mallory runs the database but doesn't have the key.
+    She has a bad grade herself, and knows that Alice has a good one.
+
+    What can she do?
+    What would you change?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[A copied field]
+    Mallory has copied Alice's field to her own row in both cases:
+    \runpython[showcommand, chdir]{examples/field.py}
+  \end{example}
+\end{frame}
+}
+
+In the lecture \emph{Cryptographic hash functions} we look at tags like the
+one that made GCM refuse, and at how they can be made.
+Take its quiz first, before you read anything about it.

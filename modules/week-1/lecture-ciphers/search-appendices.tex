@@ -1,0 +1,193 @@
+% The appendices that back what the lecture says about learners.  The
+% query table comes from the review of critical aspects for the whole
+% course, modules/overview/critical-aspects/literature.md.
+
+\chapter{How the claims are backed}
+\label{app:checking}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+The lecture makes three kinds of claims.
+
+Claims about how ciphers and modes work, and about known attacks, are
+settled by the standards, by a textbook and by a handbook.
+Each is cited from a document that was opened and read, and the passage
+that supports it is quoted in the provenance block of its bibliography
+entry.
+The passages were compared with their sources by a program.
+For the standards it was also checked, in December 2026, whether they had
+been replaced.
+Such claims have no appendix of their own.
+
+Theorems are proved in the notes, and each has a reference to a textbook if it
+has the same statement or a close one.
+\Cref{thm:old,thm:ask,thm:room} are formulated and proved here.
+The first follows an argument in a paper on storage,\autocite[Section
+3.2]{SUNDR2004} the last extends an exercise in the
+textbook,\autocite[Exercise 5.10]{BonehShoup2023} and the second has no source:
+judge it by its proof.
+
+Claims about what a program prints are shown by running it.
+Every program in the notes ran when they were made, and its output is what
+is printed.
+The programs use small texts and fixed keys.
+They show \emph{that} something can go wrong, and not how often it does.
+
+Claims about the cost of quantum key search, and about what agencies
+advise, were searched for and read for the lecture \emph{Quantum computers
+and post-quantum cryptography}, and are used here for the same
+statements.
+
+Claims about what learners find difficult stand in the margin notes for the
+teacher, and \cref{app:learners} is about them.
+
+
+\chapter[What do learners misunderstand about ciphers?][Learners and
+  ciphers]{What do learners misunderstand about ciphers?}
+\label{app:learners}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+The lecture is built on aspects that students may not yet see, listed in
+\cref{app:design}.
+Is there evidence that learners get them wrong?
+For most of them we found none.
+Some difficulties are documented, mainly among users and
+developers,\autocite{AbuSalma2017Obstacles,WuZappala2018Tree,Egele2013Misuse}
+and the rest follows from how the subject is built.
+
+\section{Method}
+
+The searches were made on 23 December 2026 with the literature tool
+\texttt{scholar}, for the critical aspects of the whole course.
+They were in English, in titles and abstracts, without a limit on the
+number of results, on OpenAlex, Scopus, Web of Science (WoS), arXiv and
+Semantic Scholar (S2).
+IEEE Xplore couldn't be searched, since its quota for the day was spent.
+
+A first session (\texttt{tilkry-ca-gaps12}) had one query each on perfect
+secrecy, on modes, nonces and malleability, on Kerckhoffs' principle, on
+definitions of security, and on key length and exhaustive search, each
+together with words for learners.
+It gave 406 records with 379 different titles.
+Of these, 68 have no abstract, 53 have an abstract without any word for
+learners, teaching or difficulty, and 26 are about other fields.
+In the other 232, every sentence with such a word was read.
+
+A second session (\texttt{tilkry-ca-gaps2}) asked about quantum search and
+about classical ciphers.
+\Cref{tab:queries} lists its queries.
+
+\begin{table}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}R{0.36\linewidth}rrrrr@{}}
+    \toprule
+    Concepts & OpenAlex & Scopus & WoS & arXiv & S2 \\
+    \midrule
+    Quantum computers or quantum search, with misconceptions
+      & 265$^*$ & 52 & 41 & 43 & 204$^*$ \\
+    Quantum search or attacks, cryptography, with learners
+      & 526 & 213$^*$ & 55 & 21 & 264 \\
+    Grover's algorithm, with learners
+      & 84 & 35 & 16 & 9 & 52$^*$ \\
+    Classical ciphers, frequency analysis or cryptanalysis, with learners
+      & 5621$^*$ & 2218$^*$ & 952$^*$ & 10 & 3606$^*$ \\
+    Ciphers or frequency analysis, with misconceptions
+      & 427 & 554 & 91 & 4 & 279$^*$ \\
+    Classical ciphers alone, with learners
+      & 228 & 70$^*$ & 20 & 2 & 165 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The queries of the second session, and the number of records that
+    each database returned.
+    An asterisk marks an answer that stayed incomplete, by at most 25
+    records.}
+  \label{tab:queries}
+\end{table}
+
+It gave 10\,450 records with 9776 different titles, 1305 of them without an
+abstract.
+The 351 that were ranked first were screened, and 8 of them kept.
+Of the rest, 30 were drawn at random, and none was relevant.
+A program also searched all titles and abstracts for the concepts together
+with words for learners, and the 593 titles that it found were read.
+The screening was done by an AI agent.
+
+No query required that learners are wrong, so a study that shows that they
+understand would have come up too.
+
+\section{Results}
+
+\subsection{Changing a ciphertext}
+
+In interviews with 60 users of communication tools, 50 did not think that
+messages can be changed in transit, and 5 thought that a change is
+noticed, one of them because the text becomes
+nonsense.\autocite{AbuSalma2017Obstacles}
+We found no study of what students think about changes that are chosen.
+
+\subsection{The cost of trying keys}
+
+Of 19 adults in the USA, some thought that encryption is broken in minutes
+and others that it practically never is.\autocite{WuZappala2018Tree}
+In a dissertation, 3 of 12 instructors named a group of difficulties that
+includes a weak grasp of exhaustive
+search.\autocite{Huang2026Dissertation}
+We found no study that asked students how the cost grows with the length
+of the key.
+
+One instructor of six in a study of courses on quantum computing says that
+students bring the idea of \enquote{every path simultaneously} from the
+media.\autocite{Meyer2023Hype}
+We found nothing on what learners think that a quantum key search costs.
+
+\subsection{Equal messages, nonces and IVs}
+
+Of 11\,748 Android applications that used cryptography, 7656 used ECB,
+mostly because the library chose it, and 1932 a constant
+IV.\autocite{Egele2013Misuse}
+These are errors in code from 2013 or earlier, and the library explains
+part of them.
+We found no study of what learners believe about nonces, or about IVs that
+can be predicted.
+
+\subsection{Definitions, perfect secrecy and classical ciphers}
+
+One teacher writes that semantic security is hard to get across, without
+measuring it.\autocite{Borodzhieva2025BlumGoldwasser}
+In a questionnaire with 20 students, 80\,\% found material on the Caesar
+cipher, the Vigenère cipher and RSA hard, but that concerns the
+procedures.\autocite{Lestari2019Caesar}
+We found no study of what learners believe about perfect secrecy, or about
+whether many keys make a cipher secure.
+
+\section{Limitations}
+
+That we found nothing doesn't mean that there is nothing.
+Most records of the second session were never screened one by one, one
+database was missing, and studies in other languages than English are
+missing too.
+The studies that we found are mostly about users and developers, and not
+about students of cryptography.
+The author has not checked the screening.
+
+\section{Conclusion}
+
+There is some evidence that learners think that changes don't happen or
+are noticed, and that they are unsure of what it costs to break a cipher;
+for the other aspects we found none.
+So the lecture asks first in every section, and the teacher should listen
+to the answers rather than trust the design.
+
+\section{Future work}
+
+The students' answers before the lecture and after it would show which of
+the aspects really are critical for them.
+Three aspects are newer than these searches: what a reduction says, who the
+parties of a protocol are, and when they meet.
+They need searches of their own.
+The searches should be repeated with IEEE Xplore, and with the studies that
+cite the ones found here.

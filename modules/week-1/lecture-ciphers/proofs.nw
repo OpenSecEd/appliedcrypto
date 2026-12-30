@@ -1,0 +1,558 @@
+% What a machine has checked of the lecture's proofs.  Woven into an
+% appendix of both editions of the notes; the programs are tangled to
+% examples/ and run by "make check-proofs".
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+But several of the statements hold for every cipher of a certain kind, so
+also for ciphers with two or three keys.
+There a program can go through all the ciphers and all the adversaries.
+That is a good way to notice an assumption that is missing, or a bound that
+is wrong by a little.
+It is no proof for larger ciphers.
+
+[[assert]] stops the program with an error if what follows it is false.
+[[make check-proofs]] in the lecture's directory runs the programs, also those
+in \cref{app:attacks}, and fails if one of them stops in that way.
+We ran them with Python 3.14.4, and those in this appendix need nothing but its
+standard library.
+All probabilities are exact fractions.
+
+The last program is of another kind.
+It can't go through all that Mallory could do, so it tries many things at
+random.
+That is a search, and not a proof.
+
+There is no program here for \cref{thm:old,thm:ask}.
+
+
+\section{Perfect secrecy (\cref{thm:pad,thm:shannon})}
+\label{sec:check-secrecy}
+
+Keys, messages and ciphertexts are the numbers \(0, 1, \dots\).
+A cipher is a list with one row for each key, and [[row[m]]] is the
+ciphertext of message \(m\).
+The program computes both sides of \cref{def:perfect}, when the messages are
+as likely as [[prior]] says:
+
+<<[[secrecy.py]]>>=
+from fractions import Fraction
+from itertools import permutations, product
+
+
+def perfect(cipher, prior):
+    keys = len(cipher)
+    for c in set(sum(map(tuple, cipher), ())):
+        both = [
+            p * Fraction(sum(row[m] == c for row in cipher), keys)
+            for m, p in enumerate(prior)
+        ]
+        if sum(both) > 0:
+            after = [p / sum(both) for p in both]
+            if after != list(prior):
+                return False
+    return True
+@
+
+First the one-time pad, for messages of one, two and three bits.
+We can't try all probabilities, since there are infinitely many.
+We give each message a weight, and try all ways to do that with small
+weights:
+
+<<[[secrecy.py]]>>=
+
+
+for bits, weights in (1, range(8)), (2, range(4)), (3, range(2)):
+    strings = range(2**bits)
+    pad = [[m ^ k for m in strings] for k in strings]
+    cases = 0
+    for weight in product(weights, repeat=len(strings)):
+        if sum(weight) > 0:
+            prior = [Fraction(w, sum(weight)) for w in weight]
+            assert perfect(pad, prior)
+            cases += 1
+    print("pad, bits:", bits, " priors:", cases)
+@
+
+Then Shannon's theorem.
+A cipher can be decrypted if no row has the same ciphertext twice, and the
+program goes through all such ciphers of a few sizes.
+As in the proof, all messages are equally likely.
+
+<<[[secrecy.py]]>>=
+
+
+def count_perfect(keys, messages, ciphertexts):
+    prior = [Fraction(1, messages)] * messages
+    rows = list(permutations(range(ciphertexts), messages))
+    ciphers = list(product(rows, repeat=keys))
+    return sum(perfect(c, prior) for c in ciphers), len(ciphers)
+
+
+for size in (1, 2, 2), (2, 3, 3), (2, 3, 4), (3, 4, 4):
+    found, ciphers = count_perfect(*size)
+    assert found == 0
+    print("fewer keys than messages:", found, "of", ciphers)
+for size in (2, 2, 2), (3, 3, 3):
+    found, ciphers = count_perfect(*size)
+    assert found > 0
+    print("as many keys as messages:", found, "of", ciphers)
+@
+
+\begin{example}[How many ciphers have perfect secrecy?]
+  None with too few keys, and some with just enough:
+  \runpython[showcommand, chdir, timeout=300]{examples/secrecy.py}
+\end{example}
+
+\paragraph{What was checked}
+\Cref{thm:pad} for messages of at most three bits and the weights in the
+program.
+\Cref{thm:shannon} for the four sizes with fewer keys than messages, the
+largest with four messages, three keys and four ciphertexts.
+The last two lines show that the test isn't one that every cipher fails.
+
+\paragraph{What was not checked}
+Longer messages, and other probabilities.
+In the program each row is one key and all keys are equally likely.
+
+
+\section{The reduction for stream ciphers (\cref{thm:stream})}
+\label{sec:check-stream}
+
+Now the strings are numbers with \(L\) bits.
+A generator is a list with one string for each seed.
+An adversary for one message is two messages and a list [[says]]:
+[[says[c]]] is its answer to the ciphertext \(c\).
+
+<<[[stream.py]]>>=
+from fractions import Fraction
+from itertools import product
+
+
+def chance(says, strings):
+    return Fraction(sum(says[s] for s in strings), len(strings))
+
+
+def advantage(says, generator):
+    random = range(len(says))
+    return abs(chance(says, generator) - chance(says, random))
+
+
+def add(string, message):
+    return string ^ message
+@
+
+[[chance]] is the probability of the answer 1, when the string is drawn from
+a list where all places are equally likely.
+\(B_b\) gets a string \(r\) and answers what \(A\) says about
+\(r \oplus m_b\), so it is a list too:
+
+<<[[stream.py]]>>=
+
+
+for L, seeds in (1, 2), (2, 2), (2, 3):
+    strings, cases, equal = range(2**L), 0, 0
+    generators = product(strings, repeat=seeds)
+    pairs = product(strings, repeat=2)
+    for G, messages in product(generators, pairs):
+        worlds = [[add(s, m) for s in G] for m in messages]
+        for A in product((0, 1), repeat=2**L):
+            p = [chance(A, world) for world in worlds]
+            left = abs(p[0] - p[1])
+            B = [[A[add(r, m)] for r in strings] for m in messages]
+            assert chance(B[0], strings) == chance(B[1], strings)
+            right = advantage(B[0], G) + advantage(B[1], G)
+            assert left <= right
+            cases, equal = cases + 1, equal + (left == right > 0)
+    print(f"L: {L}  seeds: {seeds}  cases: {cases}  equal: {equal}")
+@
+
+The first [[assert]] is the lower side of \cref{fig:worlds}, and the second
+is the theorem.
+In the cases counted as equal the two sides are the same number, and not
+zero.
+So the bound can't be made smaller by a factor that is the same for all
+generators and adversaries.
+
+The three generators in \cref{ex:generators} are checked in the same way,
+for all generators from two seeds to strings of two bits.
+The first half of a string of two bits is its first bit:
+
+<<[[stream.py]]>>=
+
+
+L, strings = 2, range(4)
+for G in product(strings, repeat=2):
+    twice = [s * 4 + s for s in G]
+    halves_equal = [int(s // 4 == s % 4) for s in range(16)]
+    assert advantage(halves_equal, twice) == 1 - Fraction(1, 2**L)
+    for A in product((0, 1), repeat=4):
+        flipped, B = [s ^ 3 for s in G], [A[r ^ 3] for r in strings]
+        assert advantage(A, flipped) == advantage(B, G)
+    for A in product((0, 1), repeat=2):
+        half, B = [s // 2 for s in G], [A[r // 2] for r in strings]
+        assert advantage(A, half) == advantage(B, G)
+print("the three new generators: as in the solution")
+@
+
+\begin{example}[All small generators]
+  No case breaks the bound:
+  \runpython[showcommand, chdir, timeout=300]{examples/stream.py}
+\end{example}
+
+\paragraph{What was checked}
+\Cref{thm:stream} for all generators of the three sizes, and all adversaries
+that don't draw random numbers.
+The advantages in the solution to \cref{ex:generators}, for strings of two
+bits.
+
+\paragraph{What was not checked}
+Longer strings, and adversaries that draw random numbers.
+How much work \(B_0\) and \(B_1\) do: the program doesn't measure it.
+
+
+\section{Counter mode (\cref{thm:ctr})}
+\label{sec:check-counter}
+
+Here the adversary may ask twice, and choose the second question when it has
+seen the first answer.
+To be able to try everything, we let a block be one bit.
+There are two nonces, and each message is one block, so the box is a pair of
+bits: what it answers to the first nonce, and what it answers to the second.
+A block cipher with two keys is then two such pairs.
+
+<<[[counter.py]]>>=
+from fractions import Fraction
+from itertools import product
+
+BITS = (0, 1)
+PAIRS = list(product(BITS, repeat=2))
+
+
+def play(adversary, world, box, nonces):
+    first, second, answers = adversary
+    c = first[world] ^ box[nonces[0]]
+    d = second[c][world] ^ box[nonces[1]]
+    return answers[2 * c + d]
+
+
+def chance(adversary, world, boxes, nonces=(0, 1)):
+    wins = sum(play(adversary, world, box, nonces) for box in boxes)
+    return Fraction(wins, len(boxes))
+
+
+seconds = list(product(PAIRS, repeat=2))
+adversaries = list(product(PAIRS, seconds, product(BITS, repeat=4)))
+@
+
+The adversary is its first pair of messages, its second pair for each answer
+that it can get, and what it says in the end.
+\(B_b\) runs it in world \(b\) with the box that it has been given.
+So \(B_b\) says 1 with the probability that [[chance]] gives for that box: a
+cipher with a random key, or any pair of random bits.
+
+<<[[counter.py]]>>=
+
+cases = 0
+for A in adversaries:
+    q = [chance(A, world, PAIRS) for world in (0, 1)]
+    assert q[0] == q[1]
+    for cipher in product(PAIRS, repeat=2):
+        p = [chance(A, world, cipher) for world in (0, 1)]
+        right = abs(p[0] - q[0]) + abs(p[1] - q[1])
+        assert abs(p[0] - p[1]) <= right
+        cases += 1
+print("different nonces:", cases, "cases")
+@
+
+And what if the same nonce is used twice?
+Then the lower side of the square isn't zero any longer:
+
+<<[[counter.py]]>>=
+
+winners = 0
+for A in adversaries:
+    q = [chance(A, world, PAIRS, nonces=(0, 0)) for world in (0, 1)]
+    winners += q[0] != q[1]
+assert winners > 0
+print("the same nonce:", winners, "of", len(adversaries), "gain")
+@
+
+\begin{example}[All adversaries with two questions]
+  In the last line the box is random, and still some adversaries gain:
+  \runpython[showcommand, chdir, timeout=300]{examples/counter.py}
+\end{example}
+
+\paragraph{What was checked}
+\Cref{thm:ctr} for messages of one block, blocks of one bit, two nonces, all
+ciphers with two keys, and all adversaries that ask twice and draw no random
+numbers.
+That the step \(q_0 = q_1\) fails for some adversaries when a nonce is
+repeated, even if the box is random.
+
+\paragraph{What was not checked}
+Messages of several blocks, more questions, and adversaries that draw random
+numbers.
+Nothing here says that AES is close to a random box: that is the assumption.
+
+
+\section{Equal messages, and no room (\cref{thm:equal,thm:room})}
+\label{sec:check-room}
+
+For \cref{thm:equal} a cipher has one row for each key again.
+The program goes through all ciphers with two keys, three messages and four
+ciphertexts that can be decrypted.
+It lets the adversary in the proof play in both worlds:
+
+<<[[room.py]]>>=
+from itertools import permutations, product
+
+
+def answer(row, world, m, other):
+    first = row[(m, m)[world]]
+    second = row[(m, other)[world]]
+    return 0 if first == second else 1
+
+
+cases = 0
+for cipher in product(permutations(range(4), 3), repeat=2):
+    for m, other in permutations(range(3), 2):
+        for row in cipher:
+            assert answer(row, 0, m, other) == 0
+            assert answer(row, 1, m, other) == 1
+            cases += 1
+print("equal messages:", cases, "cases")
+@
+
+In \cref{thm:room} the key is fixed, and the encryption may draw a random
+number.
+So now [[cipher[m]]] is a tuple with what can come out for message \(m\), one
+ciphertext for each random number.
+The cipher can be decrypted if no ciphertext belongs to two messages:
+
+<<[[room.py]]>>=
+
+
+def can_decrypt(cipher):
+    outcomes = [set(row) for row in cipher]
+    return sum(map(len, outcomes)) == len(set.union(*outcomes))
+
+
+for bits, draws in (1, 3), (2, 2):
+    strings = range(2**bits)
+    rows = list(product(strings, repeat=draws))
+    ciphers = correct = 0
+    for cipher in product(rows, repeat=len(strings)):
+        ciphers += 1
+        if can_decrypt(cipher):
+            correct += 1
+            assert all(len(set(row)) == 1 for row in cipher)
+            assert {row[0] for row in cipher} == set(strings)
+    assert correct > 0
+    print(f"bits: {bits}  can be decrypted: {correct} of {ciphers}")
+@
+
+The two lines with [[assert]] in the loop are the two claims of the theorem:
+the random number makes no difference, and every string is a ciphertext.
+
+\begin{example}[All small ciphers without room]
+  Those that can be decrypted are the ways to put the strings in order, two
+  for one bit and 24 for two bits:
+  \runpython[showcommand, chdir, timeout=300]{examples/room.py}
+\end{example}
+
+\paragraph{What was checked}
+\Cref{thm:equal} for the sizes in the program.
+\Cref{thm:room} for one bit with three random numbers to draw from, and for
+two bits with two.
+
+\paragraph{What was not checked}
+Longer strings.
+The proofs in the lecture don't depend on the length.
+
+
+\section{A search for violations (\cref{thm:session})}
+\label{sec:check-session}
+
+Here the encryption is perfect: a letter is a tuple that only the programs can
+make, and that nobody can change.
+So Mallory can only choose what is delivered, when, and to whom.
+Random numbers are never equal, since they come from a clock that also gives
+the time.
+Then the four things that can go wrong in the proof of \cref{thm:session}
+never happen, and what it promises must hold always.
+
+Each rule in \cref{def:session} has a name here, and can be taken away.
+That a question is used once takes two rules.
+When Bob accepts something with another \(s\) than the last, he draws a
+\emph{new question}, and he must \emph{forget} the \(s\) that he had:
+
+<<[[search.py]]>>=
+from itertools import count
+from random import Random
+
+RULES = {"own key", "name", "number"}
+RULES |= {"question", "new question", "forget", "lock"}
+
+
+class Program:
+    def __init__(self, name, device, rules, clock):
+        self.name, self.device = name, device
+        self.rules, self.clock = rules, clock
+        self.start = next(clock)
+        self.s = next(clock) if "own key" in rules else 0
+        self.question = next(clock)
+        self.count, self.asked = 0, None
+        self.last, self.heard = {}, []
+
+    def write(self):
+        self.count += 1
+        time = next(self.clock)
+        return self.name, self.s, self.count, self.asked, time
+
+    def read(self, letter):
+        name, s, i, question, time = letter
+        if "name" in self.rules and name == self.name:
+            return False
+        if s in self.last:
+            if "number" in self.rules and i <= self.last[s]:
+                return False
+        else:
+            asked = question == self.question
+            if "question" in self.rules and not asked:
+                return False
+            if "new question" in self.rules:
+                self.question = next(self.clock)
+            if "forget" in self.rules:
+                self.last = {}
+        self.last[s] = i
+        return True
+@
+
+When a program has accepted a letter, we compare with the claims of the
+theorem.
+[[before]] is what has been accepted on the same device:
+
+<<[[search.py]]>>=
+
+
+def violations(program, letter, before):
+    name, s, i, question, time = letter
+    if name == program.name:
+        yield "own words"
+    if time < program.start:
+        yield "too old"
+    if letter in before:
+        yield "twice"
+    if any(time < earlier[-1] for earlier in program.heard):
+        yield "order"
+@
+
+One schedule is 80 random steps.
+In each step a program starts, or gets a question, or writes, or gets a
+letter.
+Mallory may deliver any question and any letter to anybody, also to the one
+who sent it, and as often as she likes.
+When a program starts, the old one on the same device stops, unless there is
+no lock:
+
+<<[[search.py]]>>=
+
+
+def schedule(rng, rules, devices):
+    clock, running, letters, questions = count(1), [], [], []
+    accepted, found = {}, set()
+    for step in range(80):
+        action = rng.random()
+        if action < 0.06 or not running:
+            name, device = rng.choice("AB"), rng.randrange(devices)
+            if "lock" in rules:
+                for old in running[:]:
+                    if (old.name, old.device) == (name, device):
+                        running.remove(old)
+            running.append(Program(name, device, rules, clock))
+            questions.append(running[-1].question)
+            continue
+        program = rng.choice(running)
+        if action < 0.3:
+            others = [p for p in running if p.name != program.name]
+            live = [p.question for p in others]
+            program.asked = rng.choice(4 * live + questions)
+        elif action < 0.5 and program.asked is not None:
+            letters.append(program.write())
+            if len({x[1:3] for x in letters}) < len(letters):
+                found.add("nonce twice")
+        elif letters:
+            letter = rng.choice(3 * letters[-4:] + letters)
+            place = program.name, program.device
+            before = accepted.setdefault(place, [])
+            if program.read(letter):
+                found.update(violations(program, letter, before))
+                before.append(letter)
+                program.heard.append(letter)
+                questions.append(program.question)
+    return found, sum(map(len, accepted.values()))
+@
+
+With all the rules, no schedule may violate a claim.
+When everybody has two devices, the theorem promises nothing about the order.
+Each rule is there for a reason, so without one of them the search must find
+something, or it isn't a good search.
+[[EXPECTED]] says what, so that we notice if the search changes:
+
+<<[[search.py]]>>=
+
+
+EXPECTED = {
+    "forget": {"order"},
+    "lock": {"order", "twice"},
+    "name": {"order", "own words"},
+    "new question": {"order", "twice"},
+    "number": {"order", "too old", "twice"},
+    "own key": {"nonce twice", "order", "too old", "twice"},
+    "question": {"order", "too old", "twice"},
+}
+assert set(EXPECTED) == RULES
+
+
+def search(rules, devices=1, schedules=10000):
+    rng, found, letters = Random(1), set(), 0
+    for _ in range(schedules):
+        new, accepted = schedule(rng, rules, devices)
+        found |= new
+        letters += accepted
+    assert letters > schedules
+    return found
+
+
+def show(label, found):
+    print(f"{label:20}", ", ".join(sorted(found)) or "nothing")
+
+
+found = search(RULES)
+show("all rules", found)
+assert not found
+found = search(RULES, devices=2)
+show("two devices each", found)
+assert found == {"order"}
+for rule in sorted(RULES):
+    found = search(RULES - {rule})
+    show("without " + rule, found)
+    assert found == EXPECTED[rule]
+@
+
+\begin{example}[What the search finds]
+  For each set of rules, 10000 schedules:
+  \runpython[showcommand, chdir, timeout=300]{examples/search.py}
+\end{example}
+
+\paragraph{What was checked}
+The three claims of \cref{thm:session} in these schedules, and that each rule
+is needed.
+
+\paragraph{What was not checked}
+The probabilities in the theorem, for they are zero here.
+Longer schedules, and more than two devices each.
+That the programs get going again after a letter or a question is lost.

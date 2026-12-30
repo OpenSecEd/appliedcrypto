@@ -1,0 +1,343 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains, defines and proves.
+
+The six objectives serve the outcomes of the whole course:
+\cref{CiphersLOBreak,CiphersLOCost} the one on concepts and their security
+properties, \cref{CiphersLOClaims} that one and the one on terminology,
+\cref{CiphersLOChange,CiphersLOProtocol} the ones on concepts and on
+threats, and \cref{CiphersLOModes} the ones on concepts and on finding and
+using documentation.
+
+\paragraph{Level}
+The course is at Master's level, and an introduction to cryptography is
+part of a course that the students have taken before.
+So four things are done in the room that such an introduction leaves out.
+Security is defined by games, with an advantage
+(\cref{def:prg,def:one,def:cpa,def:ci}).
+Two statements are proved: that the one-time pad has perfect secrecy
+(\cref{thm:pad}), and that a stream cipher is as good as its generator
+(\cref{thm:stream}), which is a reduction.
+Of Shannon's theorem (\cref{thm:shannon}) the slide has the idea.
+The students construct an adversary that wins, against every cipher where
+equal messages give equal ciphertexts (\cref{thm:equal}).
+And they argue what no protocol can give a receiver who has only the key
+(\cref{thm:old}).
+The notes have further proofs, of
+\cref{thm:shannon,thm:ctr,thm:room,thm:ask,thm:session}, and exercises where
+one has to find a flaw or say which assumption a proof uses
+(\cref{ex:where,ex:generators,ex:disk-game,ex:grades}).
+What the earlier course has covered goes fast: what a classical cipher is,
+that a longer key takes longer, what a mode of operation is for.
+Those parts are there to start from, and the details stand in the notes.
+
+\paragraph{The lecture and the labs}
+The lecture has what needs a room: the question, the contrast, the
+definition, the proof, and the discussion of a design.
+What needs time and a computer belongs to the labs.
+\begin{description}
+  \item[Classical ciphers] Breaking them in practice is the assignment
+    \emph{Cryptanalysis of ciphertexts}.
+    The notes teach how, on another text, and stand without the
+    assignment.
+  \item[AES] The inside of the cipher is the assignment where the students
+    implement and present AES.
+    Here it is a black box, and what we assume about the box is stated in
+    \cref{sec:cpa}.
+  \item[Attacks on modes] The Cryptopals sets have the students attack ECB
+    (sets 1 and 2), CBC (set 2), and the padding of CBC and a reused
+    nonce in counter mode (set 3).
+    They are optional, so the lecture gives the reason for each attack, and
+    the sets give the practice.
+  \item[Authenticated encryption] In this lab the students use AES-GCM from a
+    library, and meet changes, old messages and reused nonces.
+    It needs \cref{sec:aead,sec:nonces,sec:who}, the associated data in
+    \cref{sec:places}, and from \cref{sec:pad} the idea of examining each place
+    by itself.
+    The lecture gives the idea, but not a worked solution for many
+    messages, since the lab asks for that.
+  \item[A file in public] A lab about a shared folder on a disk that
+    everybody can read is planned.
+    \Cref{ex:folder} is where it starts.
+\end{description}
+
+\paragraph{Mistakes to find}
+Some exercises give a proposal that sounds right, and ask for the flaw:
+\cref{ex:disk,ex:own-nonce,ex:date,ex:mirror,ex:backup,ex:starts}.
+They are contrasts too: compared with the construction that works, one thing is
+missing.
+In \cref{app:attacks} each attack is run against the proposal, and then against
+the same proposal with that one thing changed: how the IV is chosen, how the
+nonce is chosen, whether the reader has kept something, whether the writer's
+name goes in, whether a start gets a key of its own, and how many times a
+question is used.
+The last three end in rules that are written out, \cref{def:ask,def:session},
+and it is these that \cref{thm:ask,thm:session} are about.
+The students should see the order: an attack, a changed construction, and then
+the proof.
+Together with \cref{ex:grades} they have slides after the summary, under the
+heading \emph{More attacks}.
+These aren't in the time plan.
+Use them for questions, or if there is time left.
+
+\paragraph{Time}
+The time is two times 45 minutes, with a break after \cref{sec:pad}.
+Show \cref{ex:order} just before the break, so that the students can think
+about it then, and take the answers after it.
+\Cref{tab:time} has the plan.
+These are estimates that nobody has tried.
+They count two to three minutes for each exercise, with the discussion, and
+leave ten minutes for questions and for what takes longer than planned.
+To fit them, many exercises and all the programs' code stand in the notes
+only.
+Protect the time for the proof of \cref{thm:stream} and for
+\cref{sec:who}, which are what the lecture can do and a lab can't.
+If the time gets short, leave out \cref{fig:penguin,tab:ivs}, and let
+\cref{ex:monitor-again} be work for after the lecture.
+
+\begin{table}
+  \centering
+  \begin{tabular}{lr}
+    \toprule
+    Part & Minutes \\
+    \midrule
+    \Cref{sec:monitor}, with the answers to its question & 3 \\
+    \Cref{sec:classical} & 6 \\
+    \Cref{sec:keys} & 4 \\
+    \Cref{sec:quantum} & 3 \\
+    \Cref{sec:pad}, the pad and its proof & 10 \\
+    \Cref{sec:short}, the games and the reduction & 13 \\
+    \Cref{ex:order}, shown before the break & 1 \\
+    Questions & 5 \\
+    \emph{Break} & \\
+    \Cref{sec:change} & 6 \\
+    \Cref{sec:twice} & 3 \\
+    \Cref{sec:nonces} & 4 \\
+    \Cref{sec:cpa} & 8 \\
+    \Cref{sec:ivs} & 1 \\
+    \Cref{sec:who} & 15 \\
+    \Cref{sec:year} & 3 \\
+    Questions & 5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The plan for the two times 45 minutes.}
+  \label{tab:time}
+\end{table}
+
+The quantum threat comes with the concept, in one pattern: the cipher and
+the adversary's goal stay the same, and the adversary's computer varies.
+
+
+\section{Breaking old ciphers (\cref{CiphersLOBreak})}
+\label{sec:design-break}
+
+\CiphersLOBreak*
+
+\paragraph{Many keys are not enough if the structure of the text
+survives.}
+\emph{Offered:} a contrast in \cref{ex:french-run}: the same French text
+and five ciphers, from Caesar to a key that never repeats.
+The number of keys grows down the list, but the text stops showing only
+when the key stops repeating.
+\Cref{ex:source}, in the notes, generalizes it to a program's source code.
+\emph{Possible to learn:} yes, that aspect in the room.
+How to break a Vigenère cipher stands in the notes only: how the number of
+steps is found in \cref{ex:length-run,ex:length-index}, and the steps
+themselves in \cref{ex:five-run}.
+The objective asks for no more than these pages teach.
+
+
+\section{The cost of trying all keys (\cref{CiphersLOCost})}
+\label{sec:design-cost}
+
+\CiphersLOCost*
+
+\paragraph{Each bit doubles the number of keys, and twice the length
+squares it.}
+\emph{Offered:} a contrast in \cref{ex:lengths-run}: the same search with
+keys of 56, 57 and 112 bits.
+The lengths 128 and 256 generalize it, and \cref{sec:quantum} shows that
+the same rule holds for the square root.
+\emph{Possible to learn:} yes.
+
+\paragraph{The number of evaluations is not the cost.}
+\emph{Offered:} a contrast in \cref{ex:machines-run}: the same key length, one
+computer or 64, first ordinary ones and then quantum computers.
+A small cipher and AES-128 stand next to each other.
+\emph{Possible to learn:} yes for the count.
+Why the search can't be shared out better is only told, with its source,
+since the proof is beyond the course.
+
+
+\section{What a claim of security says (\cref{CiphersLOClaims})}
+\label{sec:design-claims}
+
+\CiphersLOClaims*
+
+\paragraph{Perfect secrecy holds against unlimited computing, under
+conditions.}
+\emph{Offered:} a contrast in \cref{ex:pad-all,ex:pad-twice,ex:seed}: the
+same message and the same operation, with a pad that is used once, used
+twice, or stretched from a short seed.
+Venona generalizes the second.
+\emph{Possible to learn:} yes.
+The proof is one line, once the students have seen in \cref{ex:pad-run}
+that there is exactly one pad for each message.
+
+\paragraph{With a short key, the claim rests on an assumption, and a
+reduction says exactly on which.}
+\emph{Offered:} a contrast in \cref{fig:worlds}: the message varies along
+one side, and along the other whether the pad is random or stretched.
+\Cref{ex:tester} asks for the reduction before it is shown,
+\cref{ex:where} asks which step fails when a condition is taken away, and
+\cref{thm:ctr} generalizes the same proof to many messages.
+\emph{Possible to learn:} the structure of the argument, yes.
+To find a reduction on one's own takes more practice than one lecture
+gives; \cref{ex:generators} is a beginning.
+
+\paragraph{A definition says what the adversary may do, and what counts as
+success.}
+\emph{Offered:} a contrast in \cref{ex:ballot}: the same voting machine and
+the same ballot; Eve first only listens and then has ballots of her
+choice encrypted.
+The length of the key varies too, and changes nothing.
+Sealed bids generalize it, in the notes.
+The students then meet \cref{def:cpa}, next to the game for one message in
+\cref{def:one}, and construct an adversary for it in \cref{ex:winner}.
+\emph{Possible to learn:} yes.
+
+
+\section{Changing what is encrypted (\cref{CiphersLOChange})}
+\label{sec:design-change}
+
+\CiphersLOChange*
+
+\paragraph{A change can go unnoticed, and be chosen.}
+\emph{Offered:} a contrast in \cref{ex:flip-run}: the same payment order and
+the same flipped bit; the way of encrypting varies, and in one of them
+also the place of the flip.
+A letter's sender generalizes it, and in the notes a file with salaries.
+\emph{Possible to learn:} yes.
+How authenticated encryption detects the change is left to the lecture
+\emph{Cryptographic hash functions}.
+
+
+\section{Using a cipher (\cref{CiphersLOModes})}
+\label{sec:design-modes}
+
+\CiphersLOModes*
+
+\paragraph{Whether equal messages give equal ciphertexts.}
+\emph{Offered:} a contrast in \cref{ex:photo-run}: the same photo, twice,
+with the same key in four ways.
+\Cref{fig:penguin} generalizes it from equal messages to equal blocks
+within one picture.
+\emph{Possible to learn:} yes.
+
+\paragraph{A nonce must be unique, but not secret.}
+\emph{Offered:} a contrast in \cref{ex:camera}: the same camera and key;
+Eve sees the nonce, then the nonce repeats, then it is a counter.
+A numbered log generalizes it.
+\emph{Possible to learn:} yes.
+That the reuse gives the messages' XOR and not the key is argued, and
+the first half is shown.
+
+\paragraph{What is unique can still be predictable.}
+\emph{Offered:} a contrast in \cref{ex:disk}: the same disk and adversary;
+the IV is random, the number of the sector, or the time.
+TLS 1.0 generalizes it, and after the lecture the students look up the
+rule in the standard themselves in \cref{ex:iv-rule}, and turn the attack
+into a player of the game in \cref{ex:disk-game}.
+\emph{Possible to learn:} yes from the notes, if \cref{ex:ballot} was
+understood.
+In the room the rule is only told, in \cref{tab:ivs}, unless there is time
+for the slides after the summary.
+
+
+\section{Who and when (\cref{CiphersLOProtocol})}
+\label{sec:design-protocol}
+
+\CiphersLOProtocol*
+
+The object of learning is the concept of a \emph{protocol}.
+Who the parties are, and when they meet, are two dimensions of it.
+When every example has Alice and Bob online at the same time, both stay
+invariant, and then variation theory says that they can't be discerned.
+Encrypting one's own disk is a message to oneself at a later time, so it
+differs from such an example in both dimensions at once.
+Therefore the section first varies one at a time.
+
+That these two aspects are critical for our students is \emph{posited}: no
+study has been found so far that shows it.
+The idea itself isn't new.
+A well-known textbook speaks of
+\textcquote[5]{KatzLindell2015}{the same party communicating with itself
+over time}.
+The usual definitions of a protocol ask for two or more parties, which
+don't have to be different persons, but aren't said to include one person
+at two times either.\autocites[Definition 1.55]{HAC}{rfc4949}
+The lecture widens the word, and says so.
+
+\paragraph{When: whether the receiver can ask.}
+\emph{Offered:} a contrast in \cref{ex:four}: Bob, with the same key, the
+same message and the same adversary, first in a call and then with a letter
+that he finds when Alice is away.
+\Cref{ex:later-run} shows the outcome, and \cref{thm:old,thm:ask} say why.
+\emph{Possible to learn:} yes.
+
+\paragraph{Who: how the key reaches the receiver.}
+\emph{Offered:} a contrast in \cref{ex:four}: the same letter, to Bob or to
+Alice herself.
+What the receiver can find out doesn't change, and the proof of
+\cref{thm:old} never says who the receiver is.
+What changes is how the key gets there, and whose loss it is if it doesn't.
+\emph{Possible to learn:} yes.
+
+\paragraph{Where the likeness ends: how long the key must live.}
+\emph{Offered:} a comparison in the text after \cref{def:protocol}: the key
+for a call can be erased when the call is over, and the key for a file has to
+last as long as the file.\autocite{Schneier2010AtRest}
+\emph{Possible to learn:} it is only told here.
+The solution to \cref{ex:year}, in the notes, comes back to it, and the lecture
+\emph{Asymmetric cryptography} continues.
+
+\paragraph{Both, and where the message lies.}
+\emph{Offered:} a fusion in \cref{tab:four}, where all four combinations
+stand together, and a generalization in \cref{tab:places}: a sector of a
+disk, a field in a database, and a file on a disk that everybody can read.
+Between those three varies how much room there is and what can be moved.
+\Cref{ex:sector} asks what can't be had without room, and \cref{ex:folder}
+asks for a whole design.
+\emph{Possible to learn:} yes, if the students get to defend their designs
+against each other's attacks.
+
+Forward secrecy is only named.
+It belongs to the lecture \emph{Asymmetric cryptography}, where keys are
+agreed on.
+
+
+\section{All of them at once}
+\label{sec:design-year}
+
+\Cref{ex:monitor} comes back at the end, when the students can name the
+mode, the nonce, the change and the old message, and place the monitor in
+\cref{tab:four}.
+\Cref{ex:year}, in the notes, is the larger fusion: a year of chat messages
+under one key, where changes, equal messages, nonces, IVs and old messages
+vary together.
+\emph{Possible to learn:} yes, if the students justify their choices.

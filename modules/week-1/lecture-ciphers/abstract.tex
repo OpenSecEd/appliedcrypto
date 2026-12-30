@@ -1,30 +1,64 @@
-% What's the problem?
-% Why is it a problem? Research gap left by other approaches?
-% Why is it important? Why care?
-% What's the approach? How to solve the problem?
-% What's the findings? How was it evaluated, what are the results, limitations,
-% what remains to be done?
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Break: CO2.  Cost: CO2.  Claims: CO1, CO2.  Change: CO2, CO4.
+% Modes: CO2, CO3.  Protocol: CO2, CO4.
 
-\emph{Summary:}
-This lecture introduces ciphers (shared-key encryption) with focus on their
-security properties and typical pitfalls.
-We also study why classical ciphers fail and how they can be cryptanalysed.
+\emph{Overview}
+What does a cipher hide, how long does it hide it, and from whom?
+We start with ciphers that can be broken with pen and paper, and see what
+they give away.
+Then we count: how long does it take to try all keys, and what does a
+quantum computer change?
+There is a cipher that no amount of computing can break, and we prove it.
+Its price is a key as long as the message, so we ask what is left of the
+proof when the key is short.
+In the second half we use a modern cipher, AES, on more than one message,
+and let the adversary do more than listen.
+At the end we ask who the receiver is, and when: is it the same thing to
+send a message to somebody else as to save a file for oneself?
 
-\emph{Intended learning outcomes:}
-After this lecture, you should be able
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{CiphersLOBreak}\label{CiphersLOBreak}%
+  analyse which patterns of the text a classical cipher leaves in the
+  ciphertext, and use them to break a Caesar cipher or a Vigenère cipher;
+\end{restatable}
+\begin{restatable}{lo}{CiphersLOCost}\label{CiphersLOCost}%
+  estimate what it costs to try all keys of a given length, with ordinary
+  computers and with quantum computers, and evaluate claims about key
+  lengths;
+\end{restatable}
+\begin{restatable}{lo}{CiphersLOClaims}\label{CiphersLOClaims}%
+  state what it means that a cipher is secure as a game with an adversary,
+  and prove that a simple construction meets the definition, or construct
+  an adversary that shows that it doesn't;
+\end{restatable}
+\begin{restatable}{lo}{CiphersLOChange}\label{CiphersLOChange}%
+  analyse what the recipient gets when a ciphertext has been changed, and
+  explain what encryption protects against and what it doesn't;
+\end{restatable}
+\begin{restatable}{lo}{CiphersLOModes}\label{CiphersLOModes}%
+  evaluate whether a cipher is used as its documentation requires, and
+  derive what an adversary gains when it isn't;
+\end{restatable}
+\begin{restatable}{lo}{CiphersLOProtocol}\label{CiphersLOProtocol}%
+  analyse a protocol by who the parties are and when they meet, and argue
+  what it can't give when the receiver can't ask the sender, also when
+  both are the same person.
+\end{restatable}
 
-\begin{itemize}
-  \item to explain what symmetric (shared-key) encryption is and what it can
-    and cannot guarantee;
-  \item to describe why ECB leaks patterns and how common modes (CBC/CTR/CFB/OFB)
-    with an IV/nonce avoid this;
-  \item to explain the purpose of IVs/nonces and what can go wrong if they are
-    misused;
-  \item to perform basic cryptanalysis of Caesar and Vigen\`ere ciphers.
-\end{itemize}
+\emph{Prerequisites}
+You have met encryption with a shared key in an introduction to computer
+security, and the words key, ciphertext, confidentiality, integrity and
+adversary.
+You can read short programs in Python, and you can calculate with
+probabilities.
 
-\emph{Prerequisites:}
-Basic discrete mathematics and familiarity with probability at a high level.
-
-\emph{Reading:}
-Course notes and the recommended textbook readings for shared-key encryption.
+\emph{Reading}
+The textbook by \textcite{BonehShoup2023} is free to read.
+We refer to its sections, where you find the longer proofs.
+For the ciphers from before the computer we follow the handbook by
+\textcite{HAC}, which is free too.

@@ -1,0 +1,462 @@
+% The programs of the attacks that the lecture describes.  Woven into an
+% appendix of both editions of the notes, and tangled to examples/.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+Here are the programs behind six attacks in the lecture.
+Each one attacks a proposal that sounds right, and then the same proposal
+with one thing changed.
+All of them use small examples of our own and keys that we made.
+[[assert]] stops a program with an error if the attack fails against the
+proposal, or works against the changed one.
+
+
+\section{An encrypted disk (\cref{ex:disk})}
+\label{sec:attack-disk}
+
+Eve wants to know the salary on Bob's pay slip, which is encrypted in the
+first sector of a disk.
+She can have blocks of her own saved in the next sectors, and see what comes
+out.
+
+<<[[disk.py]]>>=
+import random
+
+from cryptography.hazmat.primitives.ciphers.modes import CBC
+
+from aes import encrypt
+
+rng = random.Random(7)
+KEY = rng.randbytes(16)
+
+
+def pay_slip(kr):
+    return f"Salary: {kr} kr".ljust(16).encode()
+
+
+def xor(*blocks):
+    total = 0
+    for block in blocks:
+        total ^= int.from_bytes(block)
+    return total.to_bytes(16)
+@
+
+The generator starts from the same number each time, only so that the output
+stays the same; don't copy that.
+There are three ways to choose the IV for a sector.
+The clock is in seconds, and one sector is written every five seconds:
+
+<<[[disk.py]]>>=
+
+
+def sector_number(sector):
+    return sector.to_bytes(16)
+
+
+def time(sector):
+    return (1_800_000_000 + 5 * sector).to_bytes(16)
+
+
+def at_random(sector):
+    return rng.randbytes(16)
+@
+
+Eve tries all salaries from 30 000 to 60 000 kr, in steps of 100.
+For each one she computes the next IV in the same way as the computer does,
+which is worth nothing if it is random.
+CBC adds the IV to her block, so she adds it first, and it disappears.
+Then she adds the IV of the pay slip.
+
+<<[[disk.py]]>>=
+
+
+def attack(choose_iv):
+    iv = choose_iv(0)
+    first_sector = encrypt(KEY, CBC(iv), pay_slip(41500))
+    for sector, kr in enumerate(range(30000, 60001, 100), start=1):
+        block = xor(pay_slip(kr), iv, choose_iv(sector))
+        saved = encrypt(KEY, CBC(choose_iv(sector)), block)
+        if saved == first_sector:
+            return f"{kr} kr, in sector {sector}"
+    return "nothing"
+
+
+found = [attack(way) for way in (sector_number, time, at_random)]
+print("sector_number  Eve finds", found[0])
+print("time           Eve finds", found[1])
+print("at_random      Eve finds", found[2])
+assert found == 2 * ["41500 kr, in sector 116"] + ["nothing"]
+@
+
+\Cref{ex:disk-run} has the output.
+With random IVs, the IV that Eve computes and the one that the computer
+draws are different, so nothing disappears.
+
+
+\section{A nonce from the message (\cref{ex:own-nonce})}
+\label{sec:attack-nonce}
+
+The proposal is to compute the nonce from the message.
+We use a hash function, which in practice gives different values for different
+messages.
+The other way is to count.
+
+<<[[ownnonce.py]]>>=
+from hashlib import sha256
+from itertools import count
+from os import urandom
+
+from cryptography.hazmat.primitives.ciphers.modes import CTR
+
+from aes import encrypt
+
+KEY = urandom(16)
+numbers = count(1)
+
+
+def from_message(message):
+    return sha256(message).digest()[:12]
+
+
+def counter(message):
+    return next(numbers).to_bytes(12)
+@
+
+The adversary is the one from the proof of \cref{thm:equal}.
+It hands over the same message twice, and then two different ones.
+In world 0 the first of each pair is encrypted, and in world 1 the second.
+
+<<[[ownnonce.py]]>>=
+
+
+def adversary(choose_nonce, world):
+    def encrypt_one(*pair):
+        message = pair[world]
+        nonce = choose_nonce(message)
+        return nonce, encrypt(KEY, CTR(nonce + bytes(4)), message)
+
+    first = encrypt_one(b"we accept", b"we accept")
+    second = encrypt_one(b"we accept", b"we refuse")
+    return 0 if first == second else 1
+
+
+for choose_nonce in from_message, counter:
+    answers = [adversary(choose_nonce, world) for world in (0, 1)]
+    print(f"{choose_nonce.__name__:12}  answers {answers}")
+    wins = answers == [0, 1]
+    assert wins == (choose_nonce is from_message)
+@
+
+\Cref{ex:own-nonce-run} has the output.
+With the proposal, the answer is always the number of the world.
+With the counter the ciphertexts are always different, so the answer is the
+same in both worlds, and this adversary has no advantage.
+That another one doesn't have any either is what \cref{thm:ctr} is about; a
+program that tries one adversary can't show it.
+
+
+\section{A date in the letter (\cref{ex:date})}
+\label{sec:attack-date}
+
+Alice writes two letters, and each begins with its date.
+Both are encrypted with authenticated encryption, and Mallory keeps them.
+
+<<[[date.py]]>>=
+from os import urandom
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+BOX = AESGCM(AESGCM.generate_key(128))
+
+
+def write(date, text):
+    nonce, letter = urandom(12), f"{date}: {text}".encode()
+    return nonce + BOX.encrypt(nonce, letter, None)
+
+
+old = write("2 May", "The ferry leaves at 9.00")
+new = write("3 May", "The ferry leaves at 7.30")
+@
+
+The reader decrypts what Mallory hands over.
+The second reader has also kept the date of the newest letter:
+
+<<[[date.py]]>>=
+
+
+def read(letter, newest=None):
+    text = BOX.decrypt(letter[:12], letter[12:], None).decode()
+    date = text.split(":")[0]
+    if newest is not None and date != newest:
+        return f"refused, it is from {date}"
+    return text
+
+
+print("Only the key:     ", read(old))
+print("The date kept too:", read(old, newest="3 May"))
+print("                  ", read(new, newest="3 May"))
+assert read(old).endswith("9.00")
+assert read(old, newest="3 May").startswith("refused")
+assert read(new, newest="3 May").endswith("7.30")
+@
+
+\Cref{ex:date-run} has the output.
+The first reader sees a date that is correct, and has no way to know that
+there is a later one.
+The only difference for the second reader is something that depends on the
+newest letter and hasn't passed through Mallory's hands.
+
+
+\section{Whose answer? (\cref{ex:mirror})}
+\label{sec:attack-mirror}
+
+Alice and Bob have one key, and answer each other's questions.
+The proposal is to encrypt without saying who writes.
+The repair is \cref{def:ask}, where the writer's name is associated data.
+
+<<[[mirror.py]]>>=
+from os import urandom
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+BOX = AESGCM(AESGCM.generate_key(128))
+NEWS = {"Alice": b"I am at home", "Bob": b"I am in Rome"}
+
+
+def no_name(writer):
+    return None
+
+
+def writers_name(writer):
+    return writer.encode()
+
+
+def answer(writer, number, label):
+    nonce = urandom(12)
+    message = number + NEWS[writer]
+    return nonce + BOX.encrypt(nonce, message, label(writer))
+
+
+def accept(writer, number, letter, label):
+    nonce, sealed = letter[:12], letter[12:]
+    try:
+        message = BOX.decrypt(nonce, sealed, label(writer))
+    except InvalidTag:
+        return "nothing"
+    if message[:16] != number:
+        return "nothing"
+    return message[16:].decode()
+@
+
+Bob draws a number for Alice.
+In the attack, Mallory gives it to Bob himself, who answers as he always does.
+[[fooled]] keeps what he then believes.
+
+<<[[mirror.py]]>>=
+
+
+fooled = []
+for label in no_name, writers_name:
+    number = urandom(16)
+    honest = answer("Alice", number, label)
+    mirror = answer("Bob", number, label)
+    print(f"{label.__name__}:")
+    for sender, letter in ("Alice", honest), ("Mallory", mirror):
+        news = accept("Alice", number, letter, label)
+        print(f"  {sender} answers:".ljust(21), news)
+    fooled.append(news)
+assert fooled == ["I am in Rome", "nothing"]
+@
+
+\Cref{ex:mirror-run} has the output.
+With the names, Alice's answer is still accepted, and Bob's own isn't.
+
+
+\section{A phone from the backup (\cref{ex:backup})}
+\label{sec:attack-backup}
+
+The proposal is one key and a counter that is saved.
+The repair is that each start gets a key of its own, which HKDF makes from the
+shared key and a new random number \(s\).
+Alice's phone writes, breaks, and is replaced by one from the backup, which
+writes again.
+With the saved counter, both messages get the number 6:
+
+<<[[backup.py]]>>=
+from os import urandom
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDFExpand
+
+KEY = urandom(32)
+FIRST, SECOND = b"see you at six", b"I lost my card"
+
+
+def saved_counter(message):
+    return AESGCM(KEY).encrypt((6).to_bytes(12), message, b"Alice")
+
+
+def new_start(message):
+    s = urandom(16)
+    key = HKDFExpand(SHA256(), 32, info=s).derive(KEY)
+    return AESGCM(key).encrypt((1).to_bytes(12), message, b"Alice")
+@
+
+Eve has both ciphertexts, and guesses the first message:
+
+<<[[backup.py]]>>=
+
+
+found = []
+for way in saved_counter, new_start:
+    a, b = way(FIRST), way(SECOND)
+    guess = bytes(x ^ y ^ z for x, y, z in zip(a, b, FIRST))
+    found.append(guess.decode() if guess == SECOND else "only noise")
+    print(f"{way.__name__:14} Eve gets: {found[-1]}")
+assert found == ["I lost my card", "only noise"]
+@
+
+\Cref{ex:backup-run} has the output.
+
+
+\section{One question for each start (\cref{ex:starts})}
+\label{sec:attack-order}
+
+The proposal is one question for each start of Bob's program.
+The repair is \cref{def:session}, where a question is used once.
+The class is one program that runs, on Alice's or Bob's phone, and
+[[once]] says which of the two it follows:
+
+<<[[order.py]]>>=
+from os import urandom
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDFExpand
+
+KEY = urandom(32)
+
+
+def box(s):
+    return AESGCM(HKDFExpand(SHA256(), 32, info=s).derive(KEY))
+
+
+class Program:
+    def __init__(self, name, other, once):
+        self.name, self.other = name.encode(), other.encode()
+        self.once = once
+        self.s, self.question = urandom(16), urandom(16)
+        self.count, self.asked, self.last = 0, None, {}
+@
+
+[[question]] is its own question, [[asked]] is the last question that it has
+got from the other one, and [[last]] has the last number that it accepted with
+each \(s\).
+
+<<[[order.py]]>>=
+
+    def write(self, text):
+        assert self.asked is not None, "wait for a question"
+        self.count += 1
+        nonce = self.count.to_bytes(12)
+        message = self.asked + text.encode()
+        sealed = box(self.s).encrypt(nonce, message, self.name)
+        return self.s, self.count, sealed
+
+    def read(self, letter):
+        s, i, sealed = letter
+        if not 0 < i < 2**96:
+            return "refused"
+        nonce = i.to_bytes(12)
+        try:
+            message = box(s).decrypt(nonce, sealed, self.other)
+        except InvalidTag:
+            return "refused"
+        if s in self.last:
+            if i <= self.last[s]:
+                return "refused"
+        elif message[:16] != self.question:
+            return "refused"
+        elif self.once:
+            self.last, self.question = {}, urandom(16)
+        self.last[s] = i
+        return message[16:].decode()
+@
+
+The two lines that begin with [[elif self.once]] are the whole repair.
+When a question has been used, the program draws a new one, and forgets the
+\(s\) that it accepted before.
+
+We leave out the sending of questions, and hand them over ourselves.
+Alice's phone starts twice, and Mallory delivers what the two starts wrote in
+the wrong order:
+
+<<[[order.py]]>>=
+
+
+def two_starts(once):
+    bob = Program("Bob", "Alice", once)
+    letters = []
+    for text in "leaves at 9.00", "leaves at 7.30":
+        alice = Program("Alice", "Bob", once)
+        alice.asked = bob.question
+        letters.append(alice.write(text))
+    return [bob.read(letter) for letter in reversed(letters)]
+
+
+for once in False, True:
+    print("a question is used once:" if once else "one per start:")
+    first, second = two_starts(once)
+    print("  first: ", first)
+    print("  second:", second)
+    assert first == "leaves at 7.30"
+    assert (second == "refused") == once
+@
+
+Mallory has other things to try against the new rules.
+She hands over a message again, gives Bob his own question and then his own
+answer, and hands over an old message when his program has started again.
+In the end she keeps a message from Alice's first start until Bob has accepted
+one from her second:
+
+<<[[order.py]]>>=
+
+alice = Program("Alice", "Bob", True)
+bob = Program("Bob", "Alice", True)
+alice.asked = bob.question
+letter = alice.write("see you at six")
+heard = [bob.read(letter), bob.read(letter)]
+bob.asked = bob.question
+heard.append(bob.read(bob.write("no")))
+bob = Program("Bob", "Alice", True)
+heard.append(bob.read(letter))
+alice.asked = bob.question
+heard.append(bob.read(alice.write("or at seven")))
+late = alice.write("or at eight")
+alice = Program("Alice", "Bob", True)
+alice.asked = bob.question
+heard += [bob.read(alice.write("not today")), bob.read(late)]
+
+print("other tries:")
+print("  Alice writes:      ", heard[0])
+print("  the same again:    ", heard[1])
+print("  Bob's own words:   ", heard[2])
+print("  Bob starts, again: ", heard[3])
+print("  Alice writes again:", heard[4])
+print("  her second start:  ", heard[5])
+print("  from her first:    ", heard[6])
+assert heard[0] == "see you at six"
+assert heard[1:4] == 3 * ["refused"]
+assert heard[4:] == ["or at seven", "not today", "refused"]
+@
+
+\Cref{ex:starts-run} has the output.
+Alice doesn't need to start again when Bob does.
+She only has to get his question, and then he accepts what she writes.
+The last line is refused because Bob has forgotten the first \(s\).
+If he remembered it, the number would be larger than the last one with that
+\(s\), and he would accept something older than what he has just read.
