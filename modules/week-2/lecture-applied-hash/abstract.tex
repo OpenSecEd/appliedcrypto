@@ -1,26 +1,62 @@
-\emph{Summary:}
-This module introduces applied uses of cryptographic hash functions and the
-security properties they rely on. We start with fingerprinting and
-content-addressing in real systems (e.g., BitTorrent and Git), then study
-hash-based commitment schemes and the trade-off between hiding and binding.
-We close with a tutorial where students design and critique small protocols
-(e.g., secure guessing games, message chaining, and selective disclosure with
-Merkle tree hashing).
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% All four objectives here: CO1, CO2, CO4.
 
-\emph{Intended learning outcomes:}
-\begin{itemize}
-  \item Explain preimage resistance, second-preimage resistance, and collision
-    resistance, and identify which property is needed in a given application.
-  \item Describe how hashing supports fingerprinting and content addressing, and
-    reason about what can go wrong if collisions or ambiguity are possible.
-  \item Construct and analyze a simple hash-based commitment
-    (hash of an unambiguous encoding of message and randomness), including the
-    roles of randomness and a well-defined encoding.
-  \item Design and evaluate protocol sketches that use chaining and tree hashing
-    to bind statements to context and enable selective revelation.
-\end{itemize}
+\emph{Overview}
+We trust servers with many things: to keep a secret until the right moment,
+to give back the file that we stored, to say what happened first.
+This lecture asks which of these things cryptography can do instead, and
+which it can't.
+The tools are hash functions and, once, powers in a group.
+We build commitments, trees and chains of digests, and logs that nobody is
+in charge of, and we use them for a game by phone, for passwords, for a
+shared folder and for an auction.
+For each we say exactly what an adversary is given and what counts as a
+win, and then we prove what we can.
+We also ask what changes the day somebody has a large quantum computer.
 
-\emph{Prerequisites:}
-Comfort with basic discrete mathematics (bit strings, probability at the level of
-guessing/brute force), and familiarity with basic programming and security
-thinking (adversaries, attacks, and informal reduction-style arguments).
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{AppliedHashLOCommit}\label{AppliedHashLOCommit}%
+  define the security of a commitment as games, prove or refute that a
+  construction has it, and evaluate which commitment fits a stated
+  situation;
+\end{restatable}
+\begin{restatable}{lo}{AppliedHashLOPasswords}%
+  \label{AppliedHashLOPasswords}%
+  analyse what a salt, a slow hash function and a key kept elsewhere each
+  mean for somebody who guesses passwords, for stored passwords and for
+  encrypted files;
+\end{restatable}
+\begin{restatable}{lo}{AppliedHashLOLogs}\label{AppliedHashLOLogs}%
+  construct a way to check data that somebody else stores, prove what it
+  protects against, and state what the reader has to keep for it;
+\end{restatable}
+\begin{restatable}{lo}{AppliedHashLOAgree}\label{AppliedHashLOAgree}%
+  analyse what an attacker needs to rewrite a shared log that nobody is in
+  charge of, and evaluate whether a system needs such a log.
+\end{restatable}
+
+\emph{Prerequisites}
+From the lecture \emph{Cryptographic hash functions}: one-wayness,
+collision resistance, and that a guessable input can be found from its
+digest.
+From the lecture \emph{Asymmetric cryptography}: groups, the discrete
+logarithm and the decisional Diffie-Hellman problem, ElGamal encryption,
+signatures, and what a reduction is.
+From earlier courses: elementary probability, and that passwords are
+stored as digests with a salt.
+You can read short programs in Python.
+
+\emph{Reading}
+The textbook by \textcite{BonehShoup2023} is free to read.
+Section 8.12 has commitments, Section 8.9 hash trees and Section 18.4
+stored passwords.
+For block chains we refer to the textbook by
+\textcite{NarayananEtAl2016}, whose draft is free to read.
+If you want to read originals, take Section 3 of
+\textcite{Pedersen1991}, one page, and Section 11 of
+\textcite{Nakamoto2008}.

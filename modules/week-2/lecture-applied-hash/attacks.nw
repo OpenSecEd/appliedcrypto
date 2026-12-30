@@ -1,0 +1,1021 @@
+\chapter{Attacks}\label{app:attacks}
+
+The programs here carry out the attacks from the exercises.
+Each section goes back to one exercise, says why the attack works, and tries
+it on the repaired construction too.
+The repaired construction is the one in the lecture: the programs import its
+functions from there.
+Each program ends its parts with an \texttt{assert}, which stops it if an
+attack doesn't go as the text says.
+The numbers are so small that everything runs in a few seconds.
+Don't copy the constructions that are attacked: they are wrong on purpose.
+
+Our groups are always the same two.
+Modulo the prime 2039, the powers of 7 are all the numbers from 1 to 2038.
+The powers of 4 are half of them, 1019 numbers, and 1019 is a prime.
+
+
+\section{With a one-time pad, and with a digest}
+\label{sec:att-openings}
+
+Alice commits, and then she opens the commitment to another message.
+We do it in two ways, one for \cref{ex:pad} and one for the fixed length in
+\cref{thm:hash-binding}.
+
+With a one-time pad, the key is the opening.
+Alice has committed to \enquote{scissors}.
+When she wants it to have been another word of the same length, she computes
+the key that fits:
+
+<<[[openings.py]]>>=
+import secrets
+
+from envelope import commit, digest, opens
+
+
+def xor(one, other):
+    """Return the two strings of bytes, added bit by bit."""
+    return bytes(a ^ b for a, b in zip(one, other, strict=True))
+
+
+key = secrets.token_bytes(8)
+commitment = xor(b"scissors", key)
+other_key = xor(commitment, b"the rock")
+
+print("one-time pad:")
+print("  first opening: ", xor(commitment, key).decode())
+print("  second opening:", xor(commitment, other_key).decode())
+assert xor(commitment, key) == b"scissors"
+assert xor(commitment, other_key) == b"the rock"
+@
+
+It works for every ciphertext, since for each message there is a key.
+That is the reason why the one-time pad hides perfectly, and the same reason
+makes it useless for binding.
+
+With a digest, Alice needs a collision, or an input that can be read in two
+ways.
+She commits to a bid of 1640.
+If the opening may have any length, she can move the first digit of the bid
+into the opening, and the input is the same.
+The check in \cref{sec:envelope} refuses an opening that isn't 32 hexadecimal
+digits:
+
+<<[[openings.py]]>>=
+
+
+def opens_any(commitment, opening, message):
+    """The same check, but for an opening of any length."""
+    return digest(opening + message) == commitment
+
+
+commitment, opening = commit("1640")
+print("digest:         any length   32 digits")
+rows = []
+for r, bid in ((opening, "1640"), (opening + "1", "640")):
+    rows.append(
+        (opens_any(commitment, r, bid), opens(commitment, r, bid))
+    )
+    print(f"  opens to {bid:5}{rows[-1][0]!s:13}{rows[-1][1]}")
+assert rows == [(True, True), (True, False)]
+@
+
+The repair is the test of the length, and nothing else has changed.
+
+\runpython[showcommand, chdir]{examples/openings.py}
+
+
+\section{The numbers in an opening}
+\label{sec:att-range}
+
+Pedersen's commitment comes with a check of the two numbers in the opening:
+both are from 0 to $q - 1$.
+A program that leaves it out still accepts every honest opening, so nobody
+notices that it is missing.
+But $g^q = 1$, so nobody needs a logarithm to open 640 to another number.
+It is the same with ElGamal's.
+We take both commitments, and the check, from \cref{sec:years}:
+
+<<[[outofrange.py]]>>=
+from groups import Q, elgamal, opens, pedersen
+
+print("               opens to   without the check   with it")
+for commit in (pedersen, elgamal):
+    commitment = commit(640, 7)
+    for bid in (640, 640 + Q, 640 + 2 * Q):
+        without = commit(bid, 7) == commitment
+        checked = opens(commit, commitment, bid, 7)
+        name = commit.__name__
+        print(f"{name:12}{bid:11}   {without!s:19} {checked}")
+        assert without and checked == (bid == 640)
+@
+
+The repair is the check, and nothing else has changed.
+That no other attack works, unless it finds a logarithm, is what
+\cref{thm:pedersen} proves.
+
+\runpython[showcommand, chdir]{examples/outofrange.py}
+
+
+\section{The choice of \texorpdfstring{$g$ and $h$}{g and h}}
+\label{sec:att-choice}
+
+In \cref{sec:time}, Alice checks both $g$ and $h$ before she commits: neither
+is 1, and $g^q = h^q = 1$.
+Let Bob choose one of them, and let Alice forget to check that one.
+Then he takes $-1$, which is $p - 1$ modulo $p$.
+It is a number modulo $p$, but not in the group: $q$ is odd, so
+$(-1)^q = -1$.
+
+Alice commits to one of two bids, 640 or 641.
+If Bob chose $h$, he computes $c^2 = g^{2m} h^{2r}$, where the last factor is
+1.
+So he compares $c^2$ with $g^{2m}$ for the first bid.
+If he chose $g$, he computes $c^q = g^{qm} h^{qr}$.
+There the last factor is 1, since $h$ is in the group, and the first is
+$(-1)^m$.
+So he sees if the bid is even or odd:
+
+<<[[choice.py]]>>=
+from groups import G, H, P, Q, pedersen, usable
+
+BIDS = (640, 641)
+
+
+def by_square(c):
+    """Return the bid that Bob believes is in c, if h is -1."""
+    fits = pow(c, 2, P) == pow(G, 2 * BIDS[0], P)
+    return BIDS[0] if fits else BIDS[1]
+
+
+def by_parity(c):
+    """Return the bid that Bob believes is in c, if g is -1."""
+    return BIDS[0] if pow(c, Q, P) == 1 else BIDS[1]
+@
+
+We go through every $r$ that Alice can draw, with both bids, and count how
+often he is right.
+He tries both ways also when $g$ and $h$ are as they should be:
+
+<<[[choice.py]]>>=
+
+
+def right(guess, g, h):
+    """How often is Bob right, over all bids and all r?"""
+    tries = [(bid, r) for bid in BIDS for r in range(Q)]
+    return sum(
+        guess(pedersen(bid, r, h, g)) == bid for bid, r in tries
+    )
+
+
+for name, guess, g, h, expected in [
+    ("in the group, by square", by_square, G, H, (Q, True)),
+    ("in the group, by parity", by_parity, G, H, (Q, True)),
+    ("h = -1, by square", by_square, G, P - 1, (2 * Q, False)),
+    ("g = -1, by parity", by_parity, P - 1, H, (2 * Q, False)),
+]:
+    count, passes = right(guess, g, h), usable(g) and usable(h)
+    print(f"{name:24} right {count:4} times of {2 * Q}", end="")
+    print(", Alice commits" if passes else ", Alice refuses")
+    assert (count, passes) == expected
+assert not usable(1)
+@
+
+With both from the group he is right half of the time, as if he had tossed a
+coin.
+With a choice of his own he is always right, and Alice's check is what stops
+him.
+It has to be made for both.
+
+\runpython[showcommand, chdir]{examples/choice.py}
+
+
+\section{Which assumption?}
+\label{sec:att-assumptions}
+
+In \cref{ex:where}, one assumption at a time is taken away from Pedersen's
+commitment.
+We use the small group.
+Nobody is supposed to know $x$, the exponent of $h$.
+Here the program finds it, by trying all of them, so that it can play
+everybody's part.
+
+<<[[assumptions.py]]>>=
+from groups import G, H, P, Q, elgamal, opens, pedersen
+
+x = next(x for x in range(Q) if pow(G, x, P) == H)
+@
+
+First, Alice draws $r$ from a few values only.
+In this small group ten values stand for the thousand in the exercise.
+Bob thinks that the bid is one of 600, 610 and so on up to 690.
+He tries each of them with each $r$ that she can have drawn, and lists the
+bids that fit.
+Then we let her draw from all 1019 values:
+
+<<[[assumptions.py]]>>=
+
+
+def fits(c, values):
+    """Which bids can c open to, if r is below `values`?"""
+    found = []
+    for m in range(600, 700, 10):
+        if any(pedersen(m, r) == c for r in range(values)):
+            found.append(m)
+    return found
+
+
+c = pedersen(640, 7)
+few, all_values = fits(c, 10), fits(c, Q)
+print("few values of r, bids that fit:", few)
+print("all values of r, bids that fit:", len(all_values))
+assert few == [640] and len(all_values) == 10
+@
+
+With all the values, each of the ten bids fits, and Bob is no wiser.
+
+Second, Alice has chosen $h$ and knows $x$.
+She solves $m + xr = m' + xr'$ for $r'$:
+
+<<[[assumptions.py]]>>=
+other = (7 + (640 - 600) * pow(x, -1, Q)) % Q
+cheats = opens(pedersen, c, 600, other)
+print("Alice knows x, opens 640 to 600:", cheats)
+assert cheats
+@
+
+The repair can't be shown by a program.
+It is that nobody knows $x$, and then \cref{thm:pedersen} says that whoever
+finds $r'$ has computed a discrete logarithm.
+
+ElGamal's commitment needs no such assumption for binding.
+The same $r'$ is of no use there, since $g^r$ is handed over too, and
+\cref{thm:elgamal-commit} says that no other number is either:
+
+<<[[assumptions.py]]>>=
+cheats = opens(elgamal, elgamal(640, 7), 600, other)
+print("the same with ElGamal's commitment:", cheats)
+assert not cheats
+@
+
+Third, Alice uses the same $r$ in two commitments.
+Bob divides them, and compares with his guess of the difference, which is 40:
+
+<<[[assumptions.py]]>>=
+
+
+def differ_by(c1, c2, guess):
+    """Is c1 / c2 the same as g to the power of the guess?"""
+    return c1 * pow(c2, -1, P) % P == pow(G, guess, P)
+
+
+same = differ_by(pedersen(640, 7), pedersen(600, 7), 40)
+new = differ_by(pedersen(640, 7), pedersen(600, 8), 40)
+print("the same r, Bob's guess is confirmed:", same)
+print("a new r, Bob's guess is confirmed:   ", new)
+assert same and not new
+@
+
+\runpython[showcommand, chdir]{examples/assumptions.py}
+
+
+\section{All numbers modulo \texorpdfstring{$p$}{p}}
+\label{sec:att-group}
+
+\Cref{ex:full-group} uses Pedersen's formula among all the numbers modulo
+$p$, and there the number of elements is even.
+The attack adds half of that number, $k$, to both $m$ and $r$.
+
+<<[[wronggroup.py]]>>=
+P, K = 2039, 1019
+
+
+def commit(g, h, m, r):
+    """Pedersen's formula, in the group that g generates."""
+    return pow(g, m, P) * pow(h, r, P) % P
+
+
+g = 7
+assert len({pow(g, i, P) for i in range(P - 1)}) == P - 1
+
+odd, even = pow(g, 777, P), pow(g, 778, P)
+first, second = (640, 123), (640 + K, 123 + K)
+print("x odd, two openings of", commit(g, odd, *first), end=" ")
+print("and", commit(g, odd, *second))
+assert commit(g, odd, *first) == commit(g, odd, *second)
+@
+
+If $x$ is even, that attack fails, and Bob gets one instead.
+He computes $c^k$.
+We go through every $r$, for an even message and for an odd one:
+
+<<[[wronggroup.py]]>>=
+for m, expected in ((640, 1), (641, P - 1)):
+    parity = {
+        pow(commit(g, even, m, r), K, P) for r in range(P - 1)
+    }
+    print(f"x even, m = {m}: c to the power k is always", parity)
+    assert parity == {expected}
+@
+
+The repair is to take another $g$, whose powers are 1019 numbers.
+That is a prime, and there is no half of it to add.
+We try every number that Alice could add to both $m$ and $r$, and Bob's
+$c^k$ too:
+
+<<[[wronggroup.py]]>>=
+g = 4
+h = pow(g, 777, P)
+c = commit(g, h, 640, 123)
+shifts = [
+    s for s in range(1, K) if commit(g, h, 640 + s, 123 + s) == c
+]
+print("a prime number of elements:")
+print("  numbers that Alice can add to both:", shifts)
+print("  c to the power k:", pow(c, K, P))
+assert shifts == [] and pow(c, K, P) == 1
+@
+
+Here $c^k$ is 1 whatever the message is, so Bob learns nothing from it.
+That no other attack works either is what \cref{thm:pedersen} proves, and
+not this program.
+
+
+\section{Another function in the module}
+\label{sec:att-module}
+
+In \cref{def:keyed-hash} the module computes a function that looks random.
+Suppose that somebody reads only \enquote{a message authentication code}.
+They take HMAC, and let the code end with a copy of the message:
+
+<<[[module.py]]>>=
+import secrets
+
+from keyedhash import fields, keyed, looks_random, slow
+
+COMMON = ["123456", "password", "football", "princess"]
+MEMBERS = {
+    "Astrid": "football",
+    "Cem": "princess",
+    "Disa": "kastrull i regn",
+}
+
+
+def with_copy(key, data):
+    """Return a code that nobody can forge, and the data."""
+    return looks_random(key, data) + data
+@
+
+Nobody can forge such a code, since its first 32 bytes are HMAC of the message.
+But the message holds the slow digest, so now the list does too.
+The thief computes the slow digest of each guess and looks for it in what the
+site has stored:
+
+<<[[module.py]]>>=
+
+
+def steal(function):
+    """Return the members that a thief without the key finds."""
+    key, found = secrets.token_bytes(32), []
+    for name, password in MEMBERS.items():
+        salt = secrets.token_bytes(16)
+        stored = keyed(key, name, salt, password, function)
+        if any(slow(salt, guess) in stored for guess in COMMON):
+            found.append(name)
+    return found
+
+
+print("a code with a copy:          ", steal(with_copy))
+print("a function that looks random:", steal(looks_random))
+assert steal(with_copy) == ["Astrid", "Cem"]
+assert steal(looks_random) == []
+@
+
+The repair is the function, and nothing else has changed.
+
+The proof also needs that two members never give the module the same input.
+The lengths in front of the fields see to that.
+Here every salt is equally long, and so is every digest, so leaving the
+lengths out wouldn't give the thief anything.
+But whoever takes the function for other fields relies on them, so we check
+that a border between two fields can't be moved:
+
+<<[[module.py]]>>=
+one, other = fields(b"Ann", b"a"), fields(b"An", b"na")
+print("a border can be moved:       ", one == other)
+assert one != other
+@
+
+That no other attack works on the list, unless it tells the function from a
+random one, is what \cref{thm:keyed-hash} proves.
+
+\runpython[showcommand, chdir]{examples/module.py}
+
+
+\section{Find the flaw}
+\label{sec:att-merged}
+
+In \cref{ex:merged}, the chain has no start value.
+Mallory wants a shorter log with the same last digest.
+
+What varies is what stands before the first entry.
+In the chain from \cref{sec:chain} it is the digest of the empty text, and in
+the other one it is nothing:
+
+<<[[merged.py]]>>=
+from hashchain import chain, digest
+
+
+def with_start(entries):
+    """Return the last digest of the lecture's chain."""
+    return chain(entries)[-1]
+
+
+def without_start(entries):
+    """Return the last digest, with nothing before entry 1."""
+    last = ""
+    for entry in entries:
+        last = digest(last + entry)
+    return last
+
+
+entries = [
+    "3 May 09:12 tax agency -> Alice",
+    "3 May 10:40 dentist -> Alice",
+    "4 May 08:05 landlord -> Alice",
+]
+@
+
+The last step of the real chain hashes digest 2 followed by entry 3.
+Without a start value, the first step of a chain hashes nothing followed by
+its first entry.
+So Mallory makes digest 2 a part of an entry, and tries it against both
+chains:
+
+<<[[merged.py]]>>=
+results = []
+for name, last in {
+    "nothing": without_start,
+    "a digest": with_start,
+}.items():
+    merged = [last(entries[:2]) + entries[2]]
+    results.append(last(merged) == last(entries))
+    print(f"The chain starts from {name}:")
+    print("  Mallory:", merged[0][:12] + "..." + merged[0][64:])
+    print("  Alice's digest:", results[-1])
+assert results == [True, False]
+@
+
+The start value is the whole repair.
+\Cref{thm:chain} proves that nothing else is needed.
+
+
+\section{A piece that isn't one}
+\label{sec:att-shorter}
+
+The program that checks pieces in \cref{ex:shorter} goes on for as long as
+there are more digests, and compares with the digest at the top.
+The repaired one, in \cref{sec:tree-proof}, compares with a root that holds the
+number of pieces, and demands that the proof goes the way that the number and
+the place decide.
+Both of them climb in the same way:
+
+<<[[shorter.py]]>>=
+from hashtree import accepts, climb, digest, proof, seal, top
+
+film = [b"piece %d of the film" % number for number in range(1, 9)]
+kept, root = top(film), seal(8, top(film))
+@
+
+Piece 6 comes with three digests: that of the piece beside it, and two from
+further up.
+The stranger leaves out the first, and sends the digests of pieces 5 and 6 as
+the piece.
+Against the repaired program, the stranger can say that there are eight pieces,
+which is true, or four, which fits two digests:
+
+<<[[shorter.py]]>>=
+right = proof(film, 5)
+two = digest(film[4]) + digest(film[5])
+print("the digest at the top is kept:")
+print("  piece 6:              ", climb(film[5], right) == kept)
+print("  two digests:          ", climb(two, right[1:]) == kept)
+assert climb(film[5], right) == climb(two, right[1:]) == kept
+
+rows = {
+    "piece 6, says 8:      ": (8, 5, film[5], right),
+    "two digests, says 8:  ": (8, 5, two, right[1:]),
+    "two digests, says 4:  ": (4, 2, two, right[1:]),
+}
+print("the number is in the root:")
+for name, sent in rows.items():
+    print(f"  {name}", accepts(root, *sent))
+assert [accepts(root, *row) for row in rows.values()] == [1, 0, 0]
+@
+
+The check of the place matters too.
+Without it, the last piece could be sent as piece 9, which doesn't exist.
+We let the program try every place, in every tree with up to 20 pieces, and see
+that each piece is accepted at its own place and nowhere else:
+
+<<[[shorter.py]]>>=
+for size in range(1, 21):
+    pieces = [b"%d" % number for number in range(size)]
+    root = seal(size, top(pieces))
+    for number, piece in enumerate(pieces):
+        digests = proof(pieces, number)
+        places = [
+            place
+            for place in range(-size, 2 * size + 1)
+            if accepts(root, size, place, piece, digests)
+        ]
+        assert places == [number]
+print("sizes 1 to 20: each piece only at its own place")
+@
+
+
+\section{Another repair of the tree}
+\label{sec:att-crooked}
+
+A piece and a pair of digests can also be told apart by a first byte.
+That stops the attack in \cref{sec:att-shorter}.
+Here we do only that, and let Mallory choose the digest at the top, as
+\cref{thm:tree} does.
+Whoever sends a piece also says how many there are, and the proof has to go the
+way that this number decides.
+But the number isn't in what Bob and Carol have kept:
+
+<<[[crooked.py]]>>=
+from hashtree import accepts, climb, digest, seal, way
+
+
+def marked(piece, digests):
+    """Climb, with a first byte that tells pieces from pairs."""
+    result = digest(b"\0" + piece)
+    for side, other in digests:
+        pair = other + result if side == "left" else result + other
+        result = digest(b"\1" + pair)
+    return result
+@
+
+A tree with eight pieces has three levels below the top, and one with sixteen
+has four.
+With eight pieces, the way down from the top to place 5 begins to the right,
+since 5 is in the second half.
+With sixteen it begins to the left.
+Mallory puts a piece at the end of each way.
+On the way she uses any digest, and the two ways meet at the top:
+
+<<[[crooked.py]]>>=
+def crooked(climb):
+    """Return the top, and what Bob and Carol are sent."""
+    any_digest = digest(b"anything")
+    bob = [(side, any_digest) for side in way(16, 5)[:-1]]
+    carol = [(side, any_digest) for side in way(8, 5)[:-1]]
+    left = climb(b"Bob gets this", bob)
+    right = climb(b"Carol gets this", carol)
+    highest = climb(b"Bob gets this", bob + [("right", right)])
+    sent = {
+        "Bob": (16, b"Bob gets this", bob + [("right", right)]),
+        "Carol": (8, b"Carol gets this", carol + [("left", left)]),
+    }
+    return highest, sent
+@
+
+Both pieces are at place 5, and both ways lead to the top.
+When the number of pieces is in the root, Mallory has to choose one number,
+and the other piece is refused:
+
+<<[[crooked.py]]>>=
+
+
+highest, sent = crooked(marked)
+print("place 5, a first byte but no number:")
+for name, (count, piece, digests) in sent.items():
+    fits = [side for side, _ in digests] == way(count, 5)
+    fits = fits and marked(piece, digests) == highest
+    print(f"  {name:6}", fits)
+    assert fits
+
+highest, sent = crooked(climb)
+print("place 5, the number is in the root:")
+for count in (8, 16):
+    root, row = seal(count, highest), {}
+    for name, (says, piece, digests) in sent.items():
+        row[name] = accepts(root, says, 5, piece, digests)
+    print(f"  Mallory chooses {count:2}:", row)
+    assert row == {"Bob": count == 16, "Carol": count == 8}
+@
+
+\runpython[showcommand, chdir]{examples/crooked.py}
+
+
+\section{The last two entries}
+\label{sec:att-cutoff}
+
+In \cref{ex:cutoff}, Mallory takes over a server and wants the last two
+entries to disappear.
+The keys are replaced after each entry in both constructions.
+What varies is what the server keeps beside the log.
+This is \cref{def:running}:
+
+<<[[runningtag.py]]>>=
+import hmac
+
+
+def mac(key, data):
+    """Return HMAC-SHA256 of `data`."""
+    return hmac.digest(key, data, "sha256")
+
+
+def xor(one, other):
+    """Return the two strings of bytes, added bit by bit."""
+    return bytes(a ^ b for a, b in zip(one, other, strict=True))
+
+
+def write(key, tag, entries):
+    """Return the codes, the newest tag and the newest key."""
+    codes = []
+    for entry in entries:
+        code = mac(key, b"\1" + entry)
+        codes.append(code)
+        tag = xor(tag, code)
+        key = mac(key, b"\0")
+    return codes, tag, key
+@
+
+A server keeps either the list of codes or the running tag, and we let Mallory
+attack both.
+The owner has the first key and the first tag, and computes everything again:
+
+<<[[cutoff.py]]>>=
+import secrets
+
+from runningtag import mac, write, xor
+
+first_key = secrets.token_bytes(32)
+first_tag = secrets.token_bytes(32)
+
+
+def accepts(log, codes, tag):
+    """What does the owner say, about the codes and the tag?"""
+    right_codes, right_tag, _ = write(first_key, first_tag, log)
+    return codes == right_codes, tag == right_tag
+
+
+log = [
+    b"01:10 backup done",
+    b"02:55 nobody logged in",
+    b"03:00 login as mallory",
+    b"03:01 mallory is root",
+]
+codes, tag, key = write(first_key, first_tag, log)
+@
+
+Mallory has \texttt{log}, \texttt{codes}, \texttt{tag} and \texttt{key}.
+When she changes an entry, she tries the code that her own key gives.
+After the break-in she goes on as the server would have done.
+Then she takes away the last two entries, and then all of them, with a guess
+of the first tag.
+In the last case she has found a backup from before three o'clock:
+
+<<[[cutoff.py]]>>=
+changed = log[:2] + [b"03:00 login as admin"] + log[3:]
+new = mac(key, b"\1" + changed[2])
+swapped = codes[:2] + [new] + codes[3:]
+extra = [b"04:10 all quiet"]
+more, later, _ = write(key, tag, extra)
+_, old_tag, _ = write(first_key, first_tag, log[:2])
+
+cases = {
+    "untouched": (log, codes, tag),
+    "entry 3 changed": (changed, swapped, xor(tag, new)),
+    "entry 5 invented": (log + extra, codes + more, later),
+    "the last two gone": (log[:2], codes[:2], tag),
+    "all of them gone": ([], [], bytes(32)),
+    "gone, with a backup": (log[:2], codes[:2], old_tag),
+}
+print(f"{'':21}{'codes':9}running tag")
+results = []
+for name, case in cases.items():
+    by_codes, by_tag = accepts(*case)
+    results.append((by_codes, by_tag))
+    print(f"{name:21}{by_codes!s:9}{by_tag}")
+
+both, neither = (True, True), (False, False)
+only_codes = (True, False)
+assert results[:3] == [both, neither, both]
+assert results[3:] == [only_codes, only_codes, both]
+@
+
+The program tries one way to cheat for each case.
+That no other way works against the running tag is what \cref{thm:running}
+proves.
+
+What is each rule in \cref{def:running} for?
+We write the tag once more, so that one rule at a time can be left out:
+
+<<[[rules.py]]>>=
+import secrets
+
+from runningtag import mac, write, xor
+
+
+def careless(key, tag, entries, first=b"\1", new_keys=True):
+    """Return the newest tag and key, with a rule left out."""
+    for entry in entries:
+        tag = xor(tag, mac(key, first + entry))
+        if new_keys:
+            key = mac(key, b"\0")
+    return tag, key
+
+
+key, secret = secrets.token_bytes(32), secrets.token_bytes(32)
+log = [b"02:55 quiet", b"03:00 login as mallory", b"\0"]
+assert careless(key, secret, log) == write(key, secret, log)[1:]
+@
+
+If the first tag is 0, Mallory hands over an empty log with the tag 0.
+If the key is never replaced, she moves an entry and keeps the tag.
+And if there is no first byte, she takes away the last entry, a single byte 0,
+and adds the key that she found to the tag.
+She tries each of them where the rule is missing, and then against the real
+running tag:
+
+<<[[rules.py]]>>=
+
+
+def attack(name, start, forge, **missing):
+    """Try the forged log without a rule, and with all of them."""
+    results = []
+    for rules, first_tag in ((missing, start), ({}, secret)):
+        found = careless(key, first_tag, log, **rules)
+        forged_log, forged_tag = forge(*found)
+        right, _ = careless(key, first_tag, forged_log, **rules)
+        results.append(forged_tag == right)
+    print(f"{name:22}{results[0]!s:14}{results[1]}")
+    assert results == [True, False]
+
+
+def cut(tag, key):
+    """Return the log without its last entry, and a new tag."""
+    return log[:2], xor(tag, key)
+
+
+swapped = [log[1], log[0], log[2]]
+print(f"{'left out':22}{'without it':14}with it")
+attack("a random first tag", bytes(32), lambda t, k: ([], bytes(32)))
+attack("new keys", secret, lambda t, k: (swapped, t), new_keys=False)
+attack("a first byte", secret, cut, first=b"")
+@
+
+\runpython[showcommand, chdir]{examples/rules.py}
+
+
+\section{Two right histories}
+\label{sec:att-forks}
+
+In \cref{ex:forks}, Bob and Carol hold two histories that contradict each
+other, and everything in both is right.
+A version holds the digest of the one before it, its writer and its text, and
+is signed by the writer.
+
+<<[[forks.py]]>>=
+import hashlib
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import ed25519
+
+keys = {
+    name: ed25519.Ed25519PrivateKey.generate()
+    for name in ("Alice", "Dan")
+}
+
+
+def last_digest(history):
+    """Return the digest that the next version must hold."""
+    if not history:
+        return "nothing"
+    return hashlib.sha256(history[-1][1]).hexdigest()
+
+
+def add(history, writer, text):
+    """Return the history with one more version."""
+    body = f"{last_digest(history)} {writer} {text}".encode()
+    return history + [(writer, body, keys[writer].sign(body))]
+@
+
+A reader checks every signature and every digest.
+A reader who remembers a history also checks that the new one goes on from
+it:
+
+<<[[forks.py]]>>=
+
+
+def valid(history):
+    """Are all signatures and digests right?"""
+    for number, (writer, body, signature) in enumerate(history):
+        start = f"{last_digest(history[:number])} {writer} "
+        try:
+            keys[writer].public_key().verify(signature, body)
+        except InvalidSignature:
+            return False
+        if not body.startswith(start.encode()):
+            return False
+    return True
+
+
+def goes_on(new, remembered):
+    """Does the new history begin with the one we remember?"""
+    return new[: len(remembered)] == remembered
+@
+
+First the storage cheats.
+Alice writes a second version, and the storage doesn't show it to Dan:
+
+<<[[forks.py]]>>=
+start = add([], "Alice", "Long Lake")
+bobs = add(start, "Alice", "Round Lake")
+carols = add(start, "Dan", "Deep Lake")
+print("The storage hides Alice's version from Dan:")
+print("  Bob's history is valid:  ", valid(bobs))
+print("  Carol's history is valid:", valid(carols))
+assert valid(bobs) and valid(carols) and bobs != carols
+@
+
+If the storage makes a mistake, and shows Bob something that was built on
+Carol's history, Bob sees it:
+
+<<[[forks.py]]>>=
+later = add(carols, "Alice", "start at 8:00")
+print("  Bob is shown what follows Carol's:")
+print("    valid:", valid(later), end=", ")
+print("goes on from his own:", goes_on(later, bobs))
+assert valid(later) and not goes_on(later, bobs)
+@
+
+Then Alice cheats, and signs two versions with the same digest before them.
+Both are valid too.
+What differs is who has signed:
+
+<<[[forks.py]]>>=
+other = add(start, "Alice", "Deep Lake")
+print("Alice signs two different versions 2:")
+print("  both are valid:", valid(bobs) and valid(other))
+print("  signed by:", bobs[1][0], "and", other[1][0])
+assert valid(other) and other != bobs
+assert bobs[1][0] == other[1][0] == "Alice"
+@
+
+There is no repair in the program, since there is none without somebody to
+compare with.
+
+
+\section{A head start}
+\label{sec:att-headstart}
+
+\Cref{thm:catchup} lets Mallory start when she is $z$ blocks behind, and in
+\cref{ex:headstart} she starts earlier: at the same moment and from the same
+block as the others, who look for the block with Bob's name.
+So $z$ counts his block and the $z - 1$ after it.
+The first function is the theorem.
+The second is the sum from the solution, where she has found $k$ blocks when
+the others have found $z$:
+
+<<[[headstart.py]]>>=
+from math import comb, exp, factorial
+
+
+def late(q, z):
+    """She starts when she is `z` blocks behind."""
+    return (q / (1 - q)) ** z
+
+
+def early(q, z):
+    """She starts when the others start to look for block 1."""
+    p = 1 - q
+    fails = 0
+    for k in range(z):
+        found = comb(z + k - 1, k) * p**z * q**k
+        fails += found * (1 - (q / p) ** (z - k))
+    return 1 - fails
+@
+
+We check the sum in another way, by following the race block by block.
+As soon as she has as many as $z$ blocks, she has caught up when Bob looks:
+
+<<[[headstart.py]]>>=
+
+
+def race(q, z, others=0, hers=0):
+    """The same probability, from what the next block does."""
+    if hers >= z:
+        return 1
+    if others == z:
+        return late(q, z - hers)
+    hit = race(q, z, others, hers + 1)
+    return q * hit + (1 - q) * race(q, z, others + 1, hers)
+
+
+for q in (0.10, 0.20, 0.30, 0.40):
+    for z in range(1, 9):
+        assert abs(early(q, z) - race(q, z)) < 1e-12
+@
+
+Bob can't stop her from starting early.
+What he can do is to wait longer, so the program counts how long:
+
+<<[[headstart.py]]>>=
+
+
+def wait(risk, q):
+    """Return the fewest blocks that bring the risk below 1/1000."""
+    z = 1
+    while risk(q, z) >= 0.001:
+        z += 1
+    return z
+
+
+waits = []
+print("share   six blocks: late, early   to wait: late, early")
+for q in (0.10, 0.20, 0.30, 0.40):
+    waits.append((wait(late, q), wait(early, q)))
+    print(f"{q:5.0%}   {late(q, 6):15.6f}", end=" ")
+    print(f"{early(q, 6):8.6f}", end="")
+    print(f"   {waits[-1][0]:13} {waits[-1][1]:6}")
+assert waits == [(4, 6), (5, 13), (9, 32), (18, 133)]
+@
+
+Last we compare with the paper that introduced Bitcoin.\autocite[Section
+11]{Nakamoto2008}
+Its sum has a Poisson distribution where ours has $\Pr[k]$, with the mean
+$zq/p$:
+
+<<[[headstart.py]]>>=
+
+
+def paper(q, z):
+    """The paper's approximation of `early`."""
+    p = 1 - q
+    mean = z * q / p
+    fails = 0
+    for k in range(z):
+        found = exp(-mean) * mean**k / factorial(k)
+        fails += found * (1 - (q / p) ** (z - k))
+    return 1 - fails
+@
+
+The receiver in the paper waits for the block with the payment and then for
+$z$ more, so our sum should count one block more than the paper's.
+With $q = 0.1$ the paper's number of blocks is enough, and with $q = 0.3$ it
+isn't:
+
+<<[[headstart.py]]>>=
+
+
+for q in (0.10, 0.20, 0.30, 0.40):
+    z = wait(paper, q)
+    assert paper(q, z) < early(q, z)
+    assert early(q, z + 1) < early(q, z)
+assert (wait(paper, 0.10), wait(paper, 0.30)) == (5, 24)
+assert early(0.10, 5 + 1) < 0.001
+assert round(early(0.30, 24 + 1), 4) == 0.0033
+@
+
+
+\section{One krona less}
+\label{sec:att-undercut}
+
+In \cref{ex:undercut}, Mallory makes a commitment out of Astrid's.
+She divides by $g$, without knowing what is inside:
+
+<<[[undercut.py]]>>=
+import secrets
+
+import envelope
+from groups import G, P, Q, opens, pedersen
+
+bid, r = 640, secrets.randbelow(Q)
+astrid = pedersen(bid, r)
+mallory = astrid * pow(G, -1, P) % P  # she knows neither bid nor r
+
+print("Astrid opens to 640: ", opens(pedersen, astrid, bid, r))
+print("Mallory opens to 639:", opens(pedersen, mallory, bid - 1, r))
+assert opens(pedersen, astrid, bid, r)
+assert opens(pedersen, mallory, bid - 1, r)
+@
+
+The repair is another commitment, the digest from \cref{sec:envelope} of a
+random value, the bidder's name and the bid.
+In the random oracle model, Mallory can't turn it into the digest of a bid
+that is one krona lower.
+What she can do is to copy it, and then the name inside is the wrong one:
+
+<<[[undercut.py]]>>=
+copied, opening = envelope.commit("Astrid's bridges: 640")
+print("With a digest and the name inside, a copy opens for")
+for name, expected in (("Astrid", True), ("Mallory", False)):
+    fits = envelope.opens(copied, opening, f"{name}'s bridges: 640")
+    print(f"  {name}: {fits}")
+    assert fits == expected
+@

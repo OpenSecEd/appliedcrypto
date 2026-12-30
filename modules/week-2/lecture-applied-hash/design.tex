@@ -1,0 +1,488 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains and defines.
+
+All four objectives serve the course outcomes on describing concepts and
+their security properties and on identifying threats and suggesting
+countermeasures.
+The outcome on finding and using documentation isn't served here; a
+laboratory exercise on password hashing can do that.
+
+One question goes through the whole lecture: what do we trust a server
+for, and which part of that can cryptography do instead?
+Each section takes one such thing away from the server.
+\Cref{tab:server} collects them at the end, with what can't be taken away.
+
+The quantum computer is a second variation, of the adversary's computer,
+while the concept and its goal stay the same.
+In the room it comes with the commitments only; the notes return to it with
+each concept.
+
+
+\section{Level}
+\label{sec:design-level}
+
+This is a lecture in the second cycle.
+These parts carry the level, and they are done in the room:
+\begin{itemize}
+  \item hiding and binding defined as games, with advantages
+    (\cref{def:hiding,def:binding});
+  \item three reductions: a digest binds (\cref{thm:hash-binding}),
+    Pedersen's commitment binds (\cref{thm:pedersen}), and a hash tree
+    binds each position (\cref{thm:tree});
+  \item a proof without any assumption about computing: Pedersen's
+    commitment hides from everybody (\cref{thm:pedersen});
+  \item an attack that is derived: the probability of overtaking a chain,
+    under stated assumptions (\cref{thm:catchup});
+  \item constructions to break (\cref{ex:leaky,ex:shorter}) and one to
+    design and defend (\cref{ex:auction}).
+\end{itemize}
+The notes add the proof that no commitment does everything against everybody,
+of which the room gets the idea (\cref{thm:both}).
+They also prove that the digest hides, in the random oracle model
+(\cref{thm:hash-hiding}), that a list of keyed password hashes gives a thief
+nothing to test (\cref{thm:keyed-hash}), that one digest is enough for a whole
+log (\cref{thm:chain}), and that a running tag shows a log that has been cut
+off (\cref{thm:running}).
+Half of the proof of \cref{thm:catchup} is there too.
+There are also an attack on Pedersen's commitment in the wrong
+group (\cref{ex:full-group}), an auction that breaks although both games are
+won (\cref{ex:undercut}), and the attacker who starts early
+(\cref{ex:headstart}).
+
+These things are left to the prerequisite, and only recalled: that
+passwords are stored as digests, that a guess can be tested offline, and
+what a hash function is.
+The sections in the notes still explain salts and slow functions from the
+start, since the lecture before this one doesn't and not everybody
+remembers them.
+
+
+\section{Time}
+\label{sec:design-time}
+
+The time is two times 45 minutes, with a break after
+\cref{sec:passwords}.
+\Cref{tab:design-time} has a low and a high estimate for each part, 60 and 84
+of the 90 minutes.
+Nobody has tried them.
+
+\begin{table}
+  \centering
+  \begin{tabular}{lrrl}
+    \toprule
+    Part & Low & High & Exercises in the room \\
+    \midrule
+    \Cref{sec:open} & 2 & 3 & \cref{ex:phone} \\
+    \Cref{sec:commit} & 9 & 12 & \cref{ex:envelope,ex:leaky} \\
+    \Cref{sec:time} & 10 & 13 & \cref{ex:openings,ex:both} \\
+    \Cref{sec:passwords} & 5 & 8 & \cref{ex:outside,ex:later} \\
+    Questions & 2 & 4 & \\
+    \midrule
+    \Cref{sec:logs} & 13 & 18 & \cref{ex:rewrite,ex:shorter,ex:versions} \\
+    \Cref{sec:say} & 3 & 4 & \cref{ex:turns} \\
+    \Cref{sec:work} & 1 & 1 & \\
+    \Cref{sec:agree} & 5 & 7 & \cref{ex:recurrence} \\
+    \Cref{sec:auction} & 8 & 11 & \cref{ex:auction} \\
+    Questions & 2 & 3 & \\
+    \bottomrule
+  \end{tabular}
+  \caption{The estimated minutes, 28 to 40 before the break and 32 to 44
+    after, with thirteen exercises in the room.
+    The parts and exercises that aren't listed stand in the notes only.}
+  \label{tab:design-time}
+\end{table}
+
+The plan counts two to three minutes for an exercise, with going through the
+answers, and half a minute to a minute for any other slide.
+The proofs get two minutes each, and \cref{ex:auction} gets seven to nine.
+There are two proofs before the break, \cref{thm:hash-binding,thm:pedersen}.
+Of \cref{thm:both} the slide has what it says and the idea behind it.
+
+What describes was cut before what is proved.
+Proof-of-stake has left the room for that reason: its slides stand after the
+summary, before the extra attacks, and the room only hears that a turn can
+also follow deposited money.
+If the time gets short all the same, leave the proof of \cref{thm:catchup}
+to the notes and show only what it says.
+Then take \cref{ex:rewrite} yourself, with \cref{fig:chain}.
+Four things are never cut.
+\Cref{ex:auction} is the only place where the aspects vary together, and
+\cref{ex:later} the first where the reader is oneself.
+\Cref{ex:leaky} and the proof of \cref{thm:pedersen} show what a property rests
+on.
+
+
+\section{The lecture and the labs}
+\label{sec:design-labs}
+
+The lecture asks, contrasts, defines, proves and designs.
+Implementing, attacking and measuring belong in a laboratory exercise.
+
+There is an optional laboratory exercise on password hashing, which isn't
+published yet when this is written.
+It takes over the guessing against fast, slow, salted and unsalted
+hashes, and the measuring.
+So passwords get seven minutes in the room.
+The exercise is optional, so everything that a student needs to know about
+salts and slow functions still stands in \cref{sec:salts,sec:slow}, with
+programs that show it.
+Before that exercise the lecture must have said what a salt does and what a
+slow function does, and that both only count for passwords that are neither
+among the first guesses nor out of reach, if the thief can test them.
+The lecture doesn't show how to run a guessing tool.
+
+No laboratory exercise covers commitments, hash trees or shared logs.
+A shared folder on public storage has been proposed as one.
+There the students could implement what \cref{ex:versions} only discusses:
+a reader who remembers, and two readers who compare.
+The lecture says what the reader has to compare, and why.
+It doesn't show what happens to somebody who leaves a comparison out, since
+such an exercise would ask for that.
+
+Nothing here depends on the laboratory exercise on cryptanalysis.
+
+
+\section{Storage as a protocol}
+\label{sec:design-storage}
+
+A protocol is usually defined between
+\enquote{two or more entities}.\autocite[Definition 1.55]{HAC}
+The course widens that: whoever stores something sends a message to a later
+reader, and that reader can be the same person.
+The idea isn't ours.
+A common textbook describes disk encryption as
+\textcquote[Section 1.2]{KatzLindell2015}{the same party communicating with
+itself over time}.
+What is gained is that the questions for a protocol can be asked of a file:
+what does the receiver know already, who is in between, and can an old
+message be sent again?
+
+This lecture has three instances of it.
+In \cref{ex:later} a key is made from a password, and the later Alice has
+nothing but the password and what lies open on the disk.
+In \cref{ex:versions} an old version of a folder is shown again, and what
+gives it away is a number that the reader has kept.
+Between these two, more than one thing varies: who the reader is, oneself or
+somebody else, and whether the reader can ask the writer.
+The later Alice can't ask the earlier one, but Bob could call Alice.
+So the two aren't a clean contrast, and shouldn't be shown as one.
+What they share is that the storage in between can't be asked, and it is this
+that the password, the number and the kept root make up for.
+
+In \cref{ex:leaked} the difference between the two readers shows.
+Somebody who is both writer and reader can keep a digest, and then sees every
+change, also after the key has leaked.
+Another reader can do that only if the digest reaches them.
+
+The likeness has a limit, and \cref{sec:file} says so: the key for a call
+can be thrown away after it, but the key for stored data
+\textcquote{Schneier2010DataAtRest}{must exist as long as the encrypted data
+exists}.
+
+That this is a critical aspect, one that students lack and need, is
+posited.
+We have found no study of it so far.
+
+
+\section{Commitments (\cref{AppliedHashLOCommit})}
+\label{sec:design-commit}
+
+\AppliedHashLOCommit*
+
+\paragraph{Hiding protects against the one who receives the commitment,
+binding against the one who commits.}
+\emph{Offered:} in \cref{ex:phone} the server does both, and the students
+name them before they have names.
+\Cref{tab:cheat} in the notes is the contrast: the same game, where first
+the message can be read too early and then it can be changed too late.
+Between \cref{def:hiding} and \cref{def:binding} the adversary changes
+sides.
+\emph{Possible to learn:} yes.
+
+\paragraph{What hides a guessable message is a value that the receiver
+can't guess, not the hash function.}
+\emph{Offered:} a contrast in \cref{ex:commit-run}: the same choice, with a
+digest, with a longer digest, and with a random value.
+The bids in \cref{ex:bids} generalize it to a larger set of messages.
+\emph{Possible to learn:} yes.
+
+\paragraph{Each property rests on an assumption of its own, and a proof
+shows where it is used.}
+\emph{Offered:} a contrast between \cref{thm:hash-binding}, where collision
+resistance is enough, and \cref{ex:leaky}, where the same assumption isn't
+enough for the other property.
+\Cref{ex:where} varies one assumption at a time in Pedersen's commitment.
+\emph{Possible to learn:} yes.
+This aspect is posited; we know of no study.
+
+\paragraph{Hiding and binding can hold against different adversaries, and
+for different times.}
+\emph{Offered:} a contrast between \cref{thm:pedersen,thm:elgamal-commit}:
+the same bid in the same group, where one published number decides which
+half is safe from every computer.
+\Cref{ex:overtime-run} runs both in a group that is small enough to break.
+\Cref{tab:years} varies the time of the opening.
+\emph{Possible to learn:} yes.
+\Cref{ex:both,thm:both} show that the trade isn't an accident.
+The exception, where each party is in several places, is only told.
+
+
+\section{Stored passwords (\cref{AppliedHashLOPasswords})}
+\label{sec:design-passwords}
+
+\AppliedHashLOPasswords*
+
+\paragraph{A salt makes each member a case of their own.
+It isn't secret, and it doesn't slow a guess down.}
+\emph{Offered:} a contrast in \cref{ex:members-run}, in the notes: the same
+members and passwords, stored without a salt, with one salt for all, and
+with a salt each.
+In the room, \cref{tab:work} has the thief's work for the three.
+\emph{Possible to learn:} yes, for those who read the notes.
+This is the aspect with the best evidence that students lack it, see
+\cref{app:learners}.
+
+\paragraph{The time for a guess and the number of guesses decide
+together.}
+\emph{Offered:} a contrast in \cref{ex:cost-run}, in the notes: the same
+three passwords with a fast and a slow function.
+\emph{Possible to learn:} yes, in the notes.
+In the room it is a formula, and so only told.
+
+\paragraph{A thief can test a guess only because the list holds everything
+that the test needs.}
+\emph{Offered:} \cref{ex:outside} asks for a repair before
+\cref{def:keyed-hash} gives one.
+\Cref{ex:outside-run}, in the notes, is the contrast: the same members and the
+same guesses, without a key, with a key, and with a key that the thief has got.
+In the room, the last two rows of \cref{tab:work} show it.
+\emph{Possible to learn:} yes.
+The aspect is posited; we know of no study.
+
+\paragraph{The one who opens the file later has only what was kept.}
+\emph{Offered:} a contrast in \cref{ex:later}: the same password, checked by
+a website or used as a key for a file on a public disk.
+What varies is whether anybody stands between the guesser and the digest.
+\emph{Possible to learn:} yes.
+The aspect is posited, see \cref{sec:design-storage}.
+How a key is derived is only told, in the notes, where \cref{ex:backup} has one
+case: a short code and a fast function.
+
+
+\section{Logs and files (\cref{AppliedHashLOLogs})}
+\label{sec:design-logs}
+
+\AppliedHashLOLogs*
+
+\paragraph{Whoever can change a chain can recompute it.
+One digest kept elsewhere covers everything before it, and nothing after
+it.}
+\emph{Offered:} a contrast in \cref{ex:chain-run}, in the notes: the same
+log, where Mallory changes an entry, recomputes the rest, or adds an entry,
+checked against the log's own digests or against the one that Alice kept.
+In the room, \cref{ex:rewrite} asks for it with \cref{fig:chain}.
+\Cref{ex:merged} varies what stands before the first entry: nothing, or a fixed
+start value.
+\emph{Possible to learn:} yes, but the entries after the kept digest only for
+those who read the notes.
+
+\paragraph{A check shows that what is there is right, not that nothing is
+missing at the end.}
+\emph{Offered:} a contrast in \cref{ex:cutoff-run}, in the notes: the same
+server and the same break-in, with a code for each entry or with one running
+tag.
+\emph{Possible to learn:} yes, for those who read the notes.
+The aspect is posited.
+
+\paragraph{One digest and a few more are enough to check one part, from
+somebody one doesn't trust.}
+\emph{Offered:} a contrast in \cref{tab:keep}: the same film, where the
+receiver keeps one digest of all, one per piece, or the root of a tree.
+\Cref{ex:shorter} takes away one part of the construction, and the students
+find what breaks.
+\emph{Possible to learn:} yes.
+
+\paragraph{A signature or a root shows whose version it is, not that it is
+the newest, nor that others see the same.}
+\emph{Offered:} a contrast in \cref{ex:versions,ex:versions-run}: the same
+folder and the same storage, which answers right, mixed, old, or
+differently to two readers.
+What varies in the other direction is what the reader has kept, and whether
+two readers compare.
+\emph{Possible to learn:} yes.
+In \cref{ex:forks}, in the notes, what the two readers see is the same, and
+what varies is who has caused it.
+The aspect is posited, see \cref{sec:design-storage}.
+
+\paragraph{A digest that one has kept protects without a secret, and so it
+also protects when the key has leaked.}
+\emph{Offered:} a contrast in \cref{ex:leaked}, in the notes: the same file
+and the same change, first with the key safe and then with the key leaked,
+checked with a message authentication code and against a kept digest.
+\emph{Possible to learn:} yes, for those who read the notes.
+The aspect is posited.
+
+
+\section{A log that nobody is in charge of
+  (\cref{AppliedHashLOAgree})}
+\label{sec:design-agree}
+
+\AppliedHashLOAgree*
+
+\paragraph{A signature shows control of a key, not how many keys a person
+has.}
+\emph{Offered:} a contrast in \cref{tab:say}: the same register and the
+same Mallory, with turns that follow keys, computing power, deposited money
+or people.
+\Cref{ex:turns} asks first.
+In the notes, \cref{ex:accounts-run} contrasts one turn per account with
+turns by money, while Mallory divides the same money between more accounts.
+\emph{Possible to learn:} yes.
+
+\paragraph{The work is in finding, not in checking, and earlier tries
+don't help.}
+\emph{Offered:} in the notes, a contrast in \cref{ex:work-run}: the same 20
+blocks, with more and more zero bits, found and checked.
+\Cref{ex:rewrite-run} contrasts a change in the last block with the same
+change ten blocks back.
+\emph{Possible to learn:} yes, in the notes; in the room it is told.
+
+\paragraph{Two right blocks can follow the same block, so a rule is
+needed.}
+\emph{Offered:} a contrast in the notes, between the chain of
+\cref{fig:chain}, with one next entry, and \cref{fig:fork}, with two blocks at
+the same moment.
+In \cref{ex:same-moment} everybody is honest, so that the split can't be
+taken for an attack.
+\emph{Possible to learn:} yes, in the notes.
+In the room it is told with the figure; the exercise has a slide after the
+summary.
+
+\paragraph{The rule gives a probability, not a promise, and only under
+assumptions.}
+\emph{Offered:} \cref{ex:recurrence,thm:catchup}, where the share and the
+number of blocks can be varied in a formula, and \cref{ex:headstart}, which
+drops one of the assumptions.
+\emph{Possible to learn:} yes.
+This aspect is posited.
+
+\paragraph{Most of the power gives power over what is written and in which
+order, not over the keys of others.}
+\emph{Offered:} a contrast in \cref{ex:most}, in the notes, which keeps
+Mallory's share and her goal, the name that Bob has, and varies the plan: to
+write in his name, or to change what came first.
+\emph{Possible to learn:} yes, in the notes.
+
+\paragraph{With deposits, signing costs nothing.
+What holds back is a deposit that can be lost.}
+\emph{Offered:} a contrast in \cref{tab:deposit}: work, money that can't
+be lost, and money that is lost by whoever signs both blocks.
+\emph{Possible to learn:} yes, in the notes.
+In the room it isn't treated.
+
+
+\section{All at once}
+\label{sec:design-fusion}
+
+\Cref{ex:auction} is the fusion.
+The students design something: an auction in which nobody trusts the one
+who runs the storage.
+Commitments, a random value, signatures, a root and kept digests are all
+needed, the adversary is now the town and now another builder, and the time
+matters twice.
+The last question, if a block chain would help, has no answer in one word.
+Listen for what the students want to buy with it.
+\Cref{ex:quicker}, in the notes, puts a commitment and an open log together
+once more.
+
+
+\paragraph{A proof covers what the definition says, and nothing else.}
+\emph{Offered:} a contrast in \cref{ex:undercut}, in the notes: the same
+auction with two commitments that are both hiding and binding, where one of
+them breaks it.
+\emph{Possible to learn:} yes, in the notes.
+This aspect is posited.
+
+
+\section{Attacks on mistakes}
+\label{sec:design-attacks}
+
+Several constructions and arguments in the lecture are wrong on purpose.
+Each is a contrast where one line or one assumption is missing, and the
+repair puts back that one thing.
+Where a proof fails, the construction is repaired and not the claim, and the
+claim is then proved for what the students would build.
+A claim is made smaller only where nothing can be built: \cref{thm:both}, and
+what a server writes after somebody has taken it over.
+\Cref{tab:design-attacks} lists them.
+Those that have no time in the room have slides after the summary, for
+questions or if time is left.
+The programs that carry them out stand in \cref{app:attacks}, which the
+students have too.
+
+Three of them are the same mistake in different places, which generalizes it:
+nothing shows where one part of the input ends and the next begins.
+It is in the opening of any length, in \cref{ex:merged} and in
+\cref{ex:shorter}.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Attack & What is missing & Where \\
+    \midrule
+    \Cref{ex:leaky} & hiding, though it binds & room \\
+    \Cref{ex:outside} & something that the thief hasn't got & room \\
+    \Cref{ex:shorter} & the number of pieces in the root & room \\
+    \Cref{ex:versions} & what the reader keeps & room \\
+    \Cref{ex:pad} & binding, though it hides & extra slide \\
+    \Cref{sec:digest-proof} & a fixed length of the opening & extra slide \\
+    \Cref{sec:att-range} & a check of the range & notes \\
+    \Cref{sec:att-choice} & a check of $g$ and $h$ & notes \\
+    \Cref{ex:where} & one assumption at a time & extra slide \\
+    \Cref{ex:full-group} & a prime number of elements & extra slide \\
+    \Cref{sec:att-module} & a function that looks random & notes \\
+    \Cref{ex:merged} & a start value & extra slide \\
+    \Cref{sec:att-crooked} & the number of pieces in the root & notes \\
+    \Cref{ex:cutoff} & one tag for the whole log & notes \\
+    \Cref{sec:att-cutoff} & one rule at a time in the running tag & notes \\
+    \Cref{ex:headstart} & that she has found nothing yet & extra slide \\
+    \Cref{ex:undercut} & a definition that covers copies & extra slide \\
+    \Cref{ex:leaked} & a key that nobody else has & extra slide \\
+    \Cref{ex:forks} & somebody to compare with & extra slide \\
+    \Cref{ex:most} & nothing: what a majority can do & extra slide \\
+    \Cref{ex:quicker} & hiding what one is about to enter & notes \\
+    \bottomrule
+  \end{tabular}
+  \caption{The attacks, the one thing that is missing in each, and where they
+    stand.
+    All of them are in the notes.}
+  \label{tab:design-attacks}
+\end{table}
+
+
+\section{What is only told}
+\label{sec:design-told}
+
+Some things are told and not varied, because the time doesn't allow more
+and because nothing later depends on them: the parameters of password
+hashing, keys made from passwords, the night when a server is taken over
+(\cref{ex:night}), the other ways to give out turns, the numbers for
+electricity, and the commitments that use the speed of light.

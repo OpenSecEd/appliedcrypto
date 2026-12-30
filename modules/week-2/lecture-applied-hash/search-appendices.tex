@@ -1,0 +1,433 @@
+% The appendices that back what the lecture says about learners, about
+% block chains and about commitments that use the speed of light.  The
+% tables are copied from the search reports of 23, 24 and 29 December 2026.
+% The scholar sessions, not printed: tilkry-ca-gaps38 and tilkry-ca-topics
+% (learners); tilkry-bc-powpos, tilkry-bc-powpos-b and tilkry-bc-pox (block
+% chains); tilkry-deck-applied-hash-relativity, -salts, -logs and
+% -truncation.
+
+\chapter{How the claims are backed}
+\label{app:checking}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+The lecture makes three kinds of claims.
+
+Claims about how commitments, stored passwords, chains and trees work are
+settled by textbooks, standards and the papers that introduced them.
+Each is cited from a document that was opened and read, and the passage
+that supports it is quoted in the provenance block of its bibliography
+entry.
+For the RFCs, the RFC Editor's records were checked on 29 December 2026:
+none of those that we cite is replaced by a later one.
+Such claims have no appendix of their own.
+Two of them were still searched for in both directions, since they state
+that something can't be done or is needed: \cref{app:light} has
+commitments, and the last section of that appendix has salts and sealed
+logs.
+
+Claims about block chains in use, about what they cost, and about the many
+\enquote{proofs-of-something} say how the world is.
+They are backed in \cref{app:blockchains}.
+
+Claims about what learners find difficult stand in the margin notes for
+the teacher.
+They are backed in \cref{app:learners}.
+Some critical aspects have no study behind them that we know of.
+The notes and \cref{app:design} call them \emph{posited}.
+Among them is that storage is a message to a later reader, who can be the same
+person.
+
+What the lecture says about the systems IPFS and Certificate Transparency
+comes from their own documentation and standard, read on 29 December 2026.
+It says how they are meant to work, and not how well they do.
+
+All numbers in the examples come from the programs in this document, which
+were run when it was built.
+
+
+\chapter[What do learners misunderstand about salts, commitments and hash
+  trees?][Learners]{What do learners misunderstand about salts, commitments
+  and hash trees?}
+\label{app:learners}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+\Cref{sec:passwords} assumes that students don't see what a salt
+does,\autocite{Naiakshina2017Password} and \cref{sec:commit,sec:logs}
+assume that they don't see whom hiding and binding protect, and what one
+has to keep to check a part of something large.
+We ask whether there is evidence for this, or against it.
+
+\section{Method}
+
+The search was made on 23 December 2026 for the whole course, with the
+literature tool \texttt{scholar} and without a limit on the number of
+results, and it is reported in the course's overview of critical aspects.
+Two sessions concern this lecture.
+The first combined eight groups of concepts with
+words for misconceptions and understanding.
+\Cref{tab:learner-queries} has the two groups that concern hash functions.
+The second asked for the same concepts together
+with students and teaching, whatever the result; it has 2615 records, of
+which the 245 best placed were screened.
+For the first session all 623 titles were read, and the abstracts of about
+27 that could be about learners.
+A search by meaning, on hash functions, message authentication codes and
+salts, gave only constructions and overviews.
+The screening was done by an AI agent.
+For what learners believe about block chains, a query from the search in
+\cref{app:blockchains} was used (the row on misconceptions in
+\cref{tab:chain-queries}), and one search on the open web.
+
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{R{0.36\linewidth}rrrrr}
+    \toprule
+    Concepts & OpenAlex & Scopus & WoS & arXiv & S2 \\
+    \midrule
+    Hash functions, MACs & 23 & 17 & 5 & 1 & 31 \\
+    Password hashing, commitments, hash trees & 13 & 2 & 0 & 1 & 9 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Records from five databases for the two groups of concepts that
+    this lecture is about.
+    WoS is Web of Science and S2 is Semantic Scholar.}
+  \label{tab:learner-queries}
+\end{table}
+
+\section{Results}
+
+\paragraph{Salts and stored passwords.}
+In a laboratory study, 20 students of computer science wrote the part of a
+website that stores passwords.
+None of the ten who weren't asked for security stored them securely, and we
+count nine of the 20 who couldn't say what a salt
+is.\autocite[Section 4]{Naiakshina2017Password}
+Some took rules for good passwords, or an encrypted connection, for secure
+storage.
+Nearly all had a basic knowledge of hashing.
+In questions on Stack Overflow, those who asked about password hashing often
+didn't know what a salt is for.\autocite[Section IV]{Hazhirpasand2021Hurdles}
+Of 11\,748 Android applications that used cryptography, 1574 had a constant
+salt.\autocite[Section 6]{Egele2013Misuse}
+That shows mistakes in programs, and not what the programmers thought.
+Eight developers chose insecure values for the salt and the number of
+repetitions when they had no examples, according to the abstract of a study
+that we couldn't obtain in full.\autocite{Tupsamudre2020SAST}
+
+\paragraph{Commitments and hash trees.}
+We found no study of what learners find difficult.
+
+\paragraph{Block chains.}
+We found no study of students.
+In interviews with 29 users of cryptocurrencies, only a few could explain
+mining, and one took the puzzle for a decryption that gives access to the
+money.\autocite[Sections 4.2 and 4.3]{MaiEtAl2020}
+A paper on common myths names the belief that proof-of-work by itself makes
+everybody agree, with web pages as its
+evidence.\autocite[Section 3]{HylandEtAl2024}
+
+\section{Limitations}
+
+IEEE Xplore wasn't searched for salts, commitments and trees.
+The studies on salts are small, or concern programmers who chose to ask.
+That we found nothing on commitments means that these queries gave nothing.
+
+\section{Conclusion}
+
+There is evidence, from one small study of students and two of programmers,
+that what a salt does is often not understood.
+For commitments, hash trees and logs that nobody is in charge of, the
+lecture rests on our own analysis of the subject, and the exercises that
+come before the explanations are there partly to test it.
+
+\section{Future work}
+
+A search in IEEE Xplore remains to be done.
+The field lacks studies of how students understand commitments and
+hash trees; the answers to the exercises in this lecture could be a first
+one.
+
+
+\chapter[What do block chains in use rest on?][Block chains in use]{What do
+  block chains in use rest on, and what does it cost?}
+\label{app:blockchains}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+\Cref{sec:say,sec:work,sec:agree,sec:stake,sec:other} say that a turn for
+each key can't work,\autocite{Douceur2002} that proof-of-work and
+proof-of-stake tie turns to something scarce, and that each has limits.
+We ask, for each of these statements, what supports it, and what speaks
+against it or narrows it.
+
+\section{Method}
+
+The searches were made on 24 December 2026 with the literature tool
+\texttt{scholar}, in titles and abstracts and without a limit on the number
+of results.
+\Cref{tab:chain-queries} has the queries on proof-of-work and
+proof-of-stake, and \cref{tab:pox-queries} those on other proofs.
+The rows on majority attacks and on who gains from proof-of-stake were
+counter-searches.
+The queries on other proofs were worded without any expected result.
+
+\begin{table}
+  \centering
+  \footnotesize
+  \begin{fullwidth}
+  \begin{tabular}{@{}p{0.54\linewidth}rrrrrrr@{}}
+    \toprule
+    Query & OpenAlex & Scopus & WoS & S2 & arXiv & IEEE & DBLP \\
+    \midrule
+    (sybil OR \textquotedbl{}fake identities\textquotedbl{} OR pseudospoofing) AND (permissionless OR \textbf{W} OR nakamoto) & 245 & 149 & 102 & 186 & 50 & 304 & 9 \\
+    \addlinespace
+    \textbf{W} AND (\textquotedbl{}hash function\textquotedbl{} OR \textquotedbl{}hash functions\textquotedbl{} OR \textquotedbl{}random oracle\textquotedbl{}) AND (collision OR preimage OR \textquotedbl{}moderately hard\textquotedbl{} OR \textquotedbl{}memory-hard\textquotedbl{} OR \textquotedbl{}random oracle\textquotedbl{}) & 54 & 46 & 33 & 43 & 3 & 74 & 1 \\
+    \addlinespace
+    (bitcoin OR nakamoto OR \textbf{W}) AND (\textquotedbl{}common prefix\textquotedbl{} OR \textquotedbl{}chain quality\textquotedbl{} OR \textquotedbl{}honest majority\textquotedbl{} OR \textquotedbl{}network delay\textquotedbl{} OR \textquotedbl{}bounded delay\textquotedbl{} OR \textquotedbl{}heaviest chain\textquotedbl{} OR \textquotedbl{}longest chain\textquotedbl{}) & 269 & 204$^*$ & 149 & 246 & 82 & 281 & 8 \\
+    \addlinespace
+    (\textquotedbl{}selfish mining\textquotedbl{} OR \textquotedbl{}51\% attack\textquotedbl{} OR \textquotedbl{}51\% attacks\textquotedbl{} OR \textquotedbl{}majority attack\textquotedbl{}) AND \textbf{W} AND (\textquotedbl{}double spending\textquotedbl{} OR \textquotedbl{}double-spending\textquotedbl{} OR profitability OR profitable) & 82 & 71 & 54 & 63 & 15 & 39 & 0 \\
+    \addlinespace
+    \textbf{S} AND (\textquotedbl{}nothing at stake\textquotedbl{} OR \textquotedbl{}nothing-at-stake\textquotedbl{} OR \textquotedbl{}long range\textquotedbl{} OR \textquotedbl{}long-range\textquotedbl{} OR \textquotedbl{}weak subjectivity\textquotedbl{} OR \textquotedbl{}posterior corruption\textquotedbl{} OR slashing) & 116 & 77 & 57 & 96 & 36 & 41 & 9 \\
+    \addlinespace
+    (\textbf{S} OR ethereum) AND (\textquotedbl{}energy consumption\textquotedbl{} OR \textquotedbl{}electricity consumption\textquotedbl{} OR \textquotedbl{}carbon footprint\textquotedbl{} OR \textquotedbl{}energy use\textquotedbl{} OR \textquotedbl{}electricity use\textquotedbl{}) AND (\textbf{W} OR merge) & 346 & 217 & 112 & 229 & 25 & 213 & 1 \\
+    \addlinespace
+    \textbf{S} AND (centralization OR centralisation OR concentration OR \textquotedbl{}rich get richer\textquotedbl{} OR \textquotedbl{}wealth distribution\textquotedbl{}) & 454 & 133 & 84 & failed & 70 & 101 & 3 \\
+    \addlinespace
+    quantum AND (blockchain OR bitcoin OR cryptocurrency OR ethereum) AND (Grover OR mining OR miner OR miners OR \textbf{W}) & 432 & 291 & 117 & 253 & 49 & 242 & 14 \\
+    \addlinespace
+    (blockchain OR bitcoin OR cryptocurrency OR \textquotedbl{}proof of work\textquotedbl{} OR \textquotedbl{}proof of stake\textquotedbl{}) AND (misconception OR misconceptions OR \textquotedbl{}mental model\textquotedbl{} OR \textquotedbl{}mental models\textquotedbl{} OR misunderstanding OR misunderstandings) & 330 & 145 & 92 & 190 & 17 & 49 & 6 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The queries on proof-of-work and proof-of-stake, and the number
+    of records from each database.
+    An asterisk marks an answer that stayed incomplete by one record, and
+    \enquote{failed} a query that the database refused twice.
+    \textbf{W} stands for the ways to write proof-of-work and \textbf{S} for
+    those of proof-of-stake, with and without hyphens.}
+  \label{tab:chain-queries}
+  \end{fullwidth}
+\end{table}
+
+\begin{table}
+  \centering
+  \footnotesize
+  \begin{fullwidth}
+  \begin{tabular}{@{}p{0.54\linewidth}rrrrrrr@{}}
+    \toprule
+    Query & OpenAlex & Scopus & WoS & S2 & arXiv & IEEE & DBLP \\
+    \midrule
+    \textquotedbl{}proof-of-X\textquotedbl{} AND (\textbf{B} OR consensus) & 17 & 15 & 13 & 13 & 2 & 4 & 2 \\
+    \addlinespace
+    (SoK OR \textquotedbl{}systematization of knowledge\textquotedbl{} OR \textquotedbl{}systematisation of knowledge\textquotedbl{}) AND (consensus OR Sybil OR \textquotedbl{}leader election\textquotedbl{}) AND (\textbf{B} OR permissionless) & 42 & 43 & 23 & 38 & 16 & 22 & 8 \\
+    \addlinespace
+    Sybil AND (\textquotedbl{}leader election\textquotedbl{} OR \textquotedbl{}leader selection\textquotedbl{} OR \textquotedbl{}block proposer\textquotedbl{} OR \textquotedbl{}committee selection\textquotedbl{}) AND (\textbf{B} OR permissionless) & 28 & 21 & 14 & 25 & 4 & 53 & 0 \\
+    \addlinespace
+    \textquotedbl{}proof of burn\textquotedbl{} AND (\textbf{B} OR consensus) & 28 & 21 & 8 & 19 & 1 & 5 & 0 \\
+    \addlinespace
+    (\textquotedbl{}proof of space\textquotedbl{} OR \textquotedbl{}proofs of space\textquotedbl{} OR \textquotedbl{}proof of capacity\textquotedbl{} OR \textquotedbl{}proof of space-time\textquotedbl{} OR \textquotedbl{}proof of spacetime\textquotedbl{} OR \textquotedbl{}proof of replication\textquotedbl{}) & 154 & 121 & 79 & 321 & 43 & 36 & 42 \\
+    \addlinespace
+    (\textquotedbl{}proof of elapsed time\textquotedbl{} OR \textquotedbl{}proof of authority\textquotedbl{} OR \textquotedbl{}proof of history\textquotedbl{} OR \textquotedbl{}proof of personhood\textquotedbl{}) AND (attack OR attacks OR security OR Sybil) & 664 & 554$^*$ & 282 & 495 & 38 & 286 & 16 \\
+    \addlinespace
+    (\textquotedbl{}proof of useful work\textquotedbl{} OR \textquotedbl{}proofs of useful work\textquotedbl{}) & 1364 & 65 & 40 & 75 & 27 & 27 & 37 \\
+    \addlinespace
+    (\textquotedbl{}permissionless consensus\textquotedbl{} OR \textquotedbl{}permissionless blockchains\textquotedbl{}) AND (resource OR resources) & 89 & 42 & 27 & 75 & 20 & 23 & 3 \\
+    \addlinespace
+    (\textquotedbl{}Sybil attack\textquotedbl{} OR \textquotedbl{}Sybil attacks\textquotedbl{} OR \textquotedbl{}Sybil defense\textquotedbl{} OR \textquotedbl{}Sybil defence\textquotedbl{}) AND (\textquotedbl{}trusted certification\textquotedbl{} OR certification OR \textquotedbl{}central authority\textquotedbl{} OR \textquotedbl{}resource testing\textquotedbl{}) & 180 & 61 & 37 & 181 & 11 & 127 & 1 \\
+    \addlinespace
+    (\textquotedbl{}Sybil-resistant\textquotedbl{} OR \textquotedbl{}Sybil resistance\textquotedbl{} OR \textquotedbl{}Sybil-free\textquotedbl{} OR personhood) AND (credential OR credentials OR pseudonym OR pseudonyms) & 135 & 50 & 32 & 88 & 12 & 34 & 12 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The queries on other ways to give out turns, and the number of
+    records from each database.
+    An asterisk marks an answer that stayed incomplete by three records.
+    \textbf{B} stands for blockchain OR blockchains.}
+  \label{tab:pox-queries}
+  \end{fullwidth}
+\end{table}
+
+No record was formally screened.
+For the first set, a filter on words in the titles left 17 to 188 records
+for each query, whose titles were read, for the three largest only in part.
+For the second, titles were read and the central works opened.
+Two works that we cite weren't found by the queries but by a search by
+meaning, or were known beforehand.\autocite{deVries2023,Nakamoto2008}
+Twenty searches on the open web complemented this, mostly for the state of
+systems in use.
+All of this was done by an AI agent.
+
+\section{Results}
+
+\paragraph{One turn for each key.}
+Without somebody in charge, one person can always appear as several,
+except under assumptions that the author calls
+unrealistic.\autocite{Douceur2002}
+Later work on block chains takes this as its starting
+point.\autocite[Section 1]{BrownCohenEtAl2019}
+Defences are sorted into certification by somebody trusted and tests of
+resources.\autocite[Section 2.3]{Mohaisen2013}
+We found nothing against it.
+
+\paragraph{Proof-of-work.}
+With fewer than half of the computing power against it, and a network that is
+fast compared with the blocks, Bitcoin's protocol has been proved to give a
+stable log.\autocite{GarayEtAl2015}
+If messages can be delayed without a limit, it
+fails.\autocite[Section 1]{PassEtAl2017}
+So \enquote{an honest majority is enough} is too strong, and the text says
+what more is needed.
+Majority attacks have occurred on small chains, and as of February 2020 not on
+Bitcoin.\autocite[Section 1]{MorozEtAl2020}
+Whether one has occurred on Bitcoin since then wasn't checked, so the text
+doesn't say.
+\enquote{No shortcut} is also too strong, since one is
+known.\autocite{Hanke2016}
+
+\paragraph{Proof-of-stake.}
+A participant is drawn in proportion to money, and there are protocols with a
+proof.\autocite{KiayiasEtAl2017}
+Signing two chains costs nothing unless something is added,\autocite{BrownCohenEtAl2019}
+and Ethereum adds a deposit that can be
+destroyed.\autocite{EthereumPoS,EthereumPenalties}
+There are limits: such penalties reach their aim only if delays are bounded
+and the attacker has less than two thirds of the
+money,\autocite{BudishEtAl2024} and against old keys every such protocol with
+ordinary cryptography is
+vulnerable.\autocite{LewisPyeRoughgarden2023}
+Hence the sentence on newcomers.
+
+\paragraph{Electricity.}
+One study estimates that Ethereum's own demand for power fell by 99.84 to
+99.9996\,\%, and calls the effect on the world highly
+uncertain.\autocite{deVries2023}
+The text has both.
+
+\paragraph{Quantum computers.}
+The gain from Grover's algorithm in mining is estimated to be used up by
+error correction,\autocite[Section III-D]{BabbushEtAl2026} while signatures
+break, also those that are votes in
+Ethereum.\autocite[Section V-D]{BabbushEtAl2026}
+Several of the authors work for a company that builds quantum computers.
+
+\paragraph{Other proofs.}
+Each row in \cref{tab:other} rests on one or two works.
+For space there is a definition with a proof,\autocite{Dziembowski2015} and a
+proof that it isn't enough alone when participation
+varies.\autocite{Baig2026FC}
+For authority, the two main programs were attacked with one dishonest
+node.\autocite{Ekparinya2020}
+Proof-of-history is described by its own makers as no way to agree, but a way
+to be faster.\autocite{AnzaPoH2026}
+Whether it is still in use wasn't settled, so the text says nothing about
+that.
+That these proofs only decide who adds the next block is said by a paper on
+myths\autocite[Section 3]{HylandEtAl2024} and by Ethereum's own
+documentation.\autocite{EthereumDocs2026}
+
+\section{Limitations}
+
+The works were chosen by reading titles, so central works may be missing.
+Several sources are preprints or web pages of those who make the systems.
+The statements on systems in use hold for December 2026, or for the date that
+stands beside them.
+
+\section{Conclusion}
+
+Turns in a log that nobody is in charge of have to be tied to something
+scarce or to somebody trusted, and for proof-of-work and proof-of-stake there
+are both proofs that this works under stated conditions and known cases where
+the conditions fail.
+Three common sentences needed to be narrowed: that an honest majority is
+enough, that there is no shortcut, and that a deposit takes the place of
+work in every respect.
+
+\section{Future work}
+
+The records found should be screened formally before anybody claims that
+something doesn't exist.
+For the field, we found no study of what students believe about block chains.
+
+
+\chapter[Can a commitment both hide and bind unconditionally?][Commitments
+  and the speed of light]{Can a commitment both hide and bind
+  unconditionally?}
+\label{app:light}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+\Cref{thm:both} says that no commitment can be unconditionally hiding and
+unconditionally binding when the two parties only send messages to each
+other,\autocite[Section 12.3]{Thaler2022} and proves it.
+\Cref{sec:time} also says that the speed of light offers a way around
+it.\autocite{Kent1999}
+We ask whether the way around it holds, since many protocols with that aim
+have been broken.
+
+\section{Method}
+
+On 29 December 2026 we searched titles and abstracts with
+\texttt{scholar}, without a limit, for
+\enquote{relativistic bit commitment}, or \enquote{bit commitment} together
+with relativistic or relativity.
+The query requires no direction of the result.
+It gave 58 records in OpenAlex, 44 in Scopus, 49 in Web of Science, 61 in
+Semantic Scholar, 50 in arXiv and 1 in IACR's archive, together 90 works.
+All titles were read by an AI agent, and the works below were opened.
+
+\section{Results}
+
+Kent's protocol uses only ordinary messages, and is shown secure if each
+party has people in two separated places.\autocite{Kent1999}
+A commitment of this kind was held for 15 milliseconds between Geneva and
+Singapore,\autocite{LunghiEtAl2013} and later for 24 hours within
+Geneva.\autocite{VerbanisEtAl2016}
+Both papers say that it is impossible without the condition on places and
+times.
+Among the titles are attacks on other protocols: one from 2014 was broken in
+2023, and attacks on a version with many rounds match the limit that was
+already proved for it.
+We found none on Kent's.
+
+\section{Three smaller searches}
+
+On the same day we searched for work on salts, with \enquote{password hashing} or
+\enquote{password storage} together with salt, salts, salted or salting: 113
+works, whose titles were read.
+None speaks against the textbook's account.
+We also searched for sealed logs, with four names for secure logs
+together with forward security, truncation or key evolution: 47 titles.
+There we found attacks on some schemes, and on a program that many
+systems have,\autocite{DoerreOttenhues2025} which the text therefore mentions.
+For the end of a log we searched with the same names together with truncation,
+forward security or aggregate signatures: 81 works, whose titles were read, and
+the abstracts of those that mention truncation.
+None of those says that codes for each entry show it.
+A dissertation reviews the ways to detect it.\autocite{Hartung2020}
+Two papers on one running code for a whole log were then read in full.
+The first is the one that the dissertation says had the
+idea,\autocite{MaTsudik2007} and the second, from the same search, proves such a
+construction secure.\autocite{HiroseKuwakado2014}
+
+\section{Limitations}
+
+Only titles were screened, and the proofs in the papers weren't checked by us.
+A longer paper by the authors of the first running code, from 2009, couldn't be
+fetched and wasn't read.
+
+\section{Conclusion}
+
+A commitment can't be both when two parties, each in one place, only exchange
+messages; with several places and strict times it can, for as long as the
+exchange goes on.
+
+\section{Future work}
+
+The abstracts of the 90 works remain to be read.

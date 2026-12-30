@@ -1,0 +1,2303 @@
+% === provenance: BonehShoup2023 ===
+% CLAIM: The textbook's account of what this lecture teaches: a commitment
+%   hides from the receiver and binds the one who commits; a digest of the
+%   message and a random value is a commitment; encryption need not bind; a
+%   hash tree proves one item with log2 n digests; a salt is stored in the
+%   clear and stops work done in advance, not guessing; a slow hash function
+%   multiplies the attacker's work; the derivation of keys from a secret.
+% FOUND-VIA: the course's textbook, version 0.6 of January 2023 at
+%   https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf
+% FOUND-VIA (here): the same version, the sections named below read for this
+%   lecture
+% PICKED: the textbook of the course, free to read.
+% QUOTE (Definition 2.5): "A function f : Z≥1 → R is called negligible if for
+%   all c ∈ R>0 there exists"
+% QUOTE (Section 3.12, hiding): "The commitment string c reveals no information
+%   about the committed bit b."
+% QUOTE (Section 3.12, binding): "This ensures that once Bob commits to a bit b
+%   he can open it as b and nothing else."
+% QUOTE (Section 8.12, binding): "Once a commitment c is generated, Alice can
+%   only open it to a single message."
+% QUOTE (Section 8.12, Remark 8.1): "this construction may be completely
+%   insecure, and this is a common source of real-world implementation errors."
+% QUOTE (Section 8.12, the random value): "provided the set R is sufficiently
+%   large relative to the size of the output space Y of H"
+% QUOTE (Section 8.9): "This proof π contains exactly log2 n elements in Y."
+% QUOTE (Section 8.9, the shape): "For simplicity, let’s assume that n is a power
+%   of two (if not, one can pad with dummy elements to the closest power of two)."
+% QUOTE (Section 8.9, note 3): "read-only storage can be read, but not modified,
+%   by an adversary."
+% QUOTE (Section 8.10.1): "the solution that is adopted in practice is simply to
+%   hash the secret s"
+% QUOTE (Section 18.3.1): "About 4% of people use the password “123456”"
+% QUOTE (Section 18.3.1.2): "simply hashing passwords using SHA256 is the wrong
+%   way to protect a password database."
+% QUOTE (Section 18.3.1.2, quantum): "16 character passwords will be insecure
+%   once we have a quantum computer that is comparable in speed and size to a
+%   current classical computer."
+% QUOTE (Section 18.4.1): "This salt must be stored in the password file in the
+%   clear"
+% QUOTE (Section 18.4.1, limits): "While salts defend against preprocessing
+%   attacks, they do not prevent other attacks."
+% QUOTE (Section 18.4.3): "the adversary’s work to hash all words in the
+%   dictionary is increased by a factor of 10,000."
+% QUOTE (Section 18.4.4): "Hash functions that require a lot of memory are called
+%   memory-hard functions."
+% QUOTE (Section 8.12, Definition 8.8): "is secure if it is both hiding and
+%   binding"
+% QUOTE (Section 8.12, the auction): "If a participant does not open his or her
+%   commitment by a certain deadline, then their bid is discarded."
+% QUOTE (Section 8.12, malleability): "a commitment for m can be transformed into
+%   a commitment for"
+% QUOTE (Section 8.12, the digest): "can be shown to be non-malleable, when H is
+%   modeled as a random oracle"
+% QUOTE (Section 8.9, Theorem 8.8): "The Merkle hash tree scheme is a secure
+%   authenticated data structure scheme"
+% QUOTE (Section 8.10.5): "under reasonable assumptions about the compression
+%   function of H"
+% QUOTE (Section 8.10.2): "they are still only heuristic results that do not
+%   guarantee any security for systems built with any specific hash function"
+% VERIFIED: full-text (the cited sections); applies because these are
+%   definitions, theorems and the standard explanations of them.
+% COUNTER: scholar search '("password hashing" OR "password storage") AND (salt OR
+%   salts OR salted OR salting)' --in title-abstract -p openalex -p scopus -p wos
+%   -p s2 -p arxiv -p iacr (session tilkry-deck-applied-hash-salts) -- 113 works,
+%   titles read: none against the account; Farshim and Tessaro (2021, abstract)
+%   prove what the book expects for many users at once. The sentence on 16
+%   characters assumes a quantum computer as fast and as large as a computer
+%   today; NCSCGrover2024 says what that leaves out.
+% DATE: 2026-12-29
+@book{BonehShoup2023,
+  author = {Boneh, Dan and Shoup, Victor},
+  title  = {A Graduate Course in Applied Cryptography},
+  note   = {Version 0.6},
+  year   = {2023},
+  url    = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
+
+% === provenance: Kent1999 ===
+% CLAIM: If each party controls two separated places, a commitment can hide and
+%   bind unconditionally, by the limit that the speed of light sets.
+% FOUND-VIA: known item, retrieved by DOI 10.1103/PhysRevLett.83.1447; read as
+%   arXiv quant-ph/9810068v4
+% PICKED: the first protocol; says exactly which assumption it changes.
+% QUOTE (abstract): "We describe a new classical bit commitment protocol based on
+%   cryptographic constraints imposed by special relativity."
+% QUOTE (abstract, security): "is unconditionally secure against classical or
+%   quantum attacks."
+% QUOTE (Sec. 1): "each party controls two separated sites"
+% QUOTE (Sec. 1, one place each): "All standard classical bit commitment
+%   protocols are in principle insecure, though very good practical security can
+%   be attained."
+% VERIFIED: full-text; the arXiv version of 4 August 1999, introduction read,
+%   the proofs not checked.
+% COUNTER: scholar search '("relativistic bit commitment" OR ("bit commitment" AND
+%   (relativistic OR relativity)))' --in title-abstract -p openalex -p scopus -p
+%   wos -p s2 -p arxiv -p iacr (session tilkry-deck-applied-hash-relativity) -- 90
+%   works, titles read: attacks on other protocols (He 2023, on one of 2014;
+%   Bricout and Chailloux 2017, which match the known bound), none on this one.
+% DATE: 2026-12-29
+@article{Kent1999,
+  author     = {Kent, Adrian},
+  title      = {Unconditionally Secure Bit Commitment},
+  journal    = {Physical Review Letters},
+  volume     = {83},
+  number     = {7},
+  pages      = {1447--1450},
+  year       = {1999},
+  doi        = {10.1103/PhysRevLett.83.1447},
+  eprint     = {quant-ph/9810068},
+  eprinttype = {arxiv},
+}
+
+% === provenance: LunghiEtAl2013 ===
+% CLAIM: Such a commitment was carried out in practice between Geneva and
+%   Singapore, and could be held for 15 milliseconds.
+% FOUND-VIA: known item, retrieved by DOI 10.1103/PhysRevLett.111.180504; read as
+%   arXiv 1306.4801; returned by the session tilkry-deck-applied-hash-relativity
+% PICKED: an experiment over the longest distance on Earth's scale.
+% QUOTE (abstract): "By positioning agents in Geneva and Singapore, we obtained a
+%   commitment time of 15 ms."
+% QUOTE (abstract, condition): "when Alice and Bob split into several agents
+%   exchanging classical and quantum communication at times and locations
+%   suitably chosen to satisfy specific relativistic constraints."
+% VERIFIED: full-text; introduction read.
+% COUNTER: see Kent1999
+% DATE: 2026-12-29
+@article{LunghiEtAl2013,
+  author     = {Lunghi, T. and Kaniewski, J. and Bussières, F. and Houlmann, R.
+                and Tomamichel, M. and Kent, A. and Gisin, N. and Wehner, S. and
+                Zbinden, H.},
+  title      = {Experimental Bit Commitment Based on Quantum Communication and
+                Special Relativity},
+  journal    = {Physical Review Letters},
+  volume     = {111},
+  number     = {18},
+  eid        = {180504},
+  year       = {2013},
+  doi        = {10.1103/PhysRevLett.111.180504},
+  eprint     = {1306.4801},
+  eprinttype = {arxiv},
+}
+
+% === provenance: VerbanisEtAl2016 ===
+% CLAIM: A later experiment held a commitment for 24 hours, with the agents
+%   exchanging messages all the time.
+% FOUND-VIA: scholar search, see Kent1999 (session
+%   tilkry-deck-applied-hash-relativity)
+% PICKED: the longest time found; qualifies the 15 milliseconds.
+% QUOTE (abstract): "we report on the implementation of a 24-hour bit commitment
+%   based on timed high-speed optical communication and fast data processing
+%   only, with all agents located within the city of Geneva."
+% VERIFIED: full-text; the arXiv version, abstract and first page read. The
+%   protocol runs in many rounds: the agents must keep exchanging messages for as
+%   long as the commitment is to hold.
+% COUNTER: see Kent1999
+% DATE: 2026-12-29
+@article{VerbanisEtAl2016,
+  author     = {Verbanis, Ephanielle and Martin, Anthony and Houlmann, Raphaël and
+                Boso, Gianluca and Bussières, Félix and Zbinden, Hugo},
+  title      = {24-Hour Relativistic Bit Commitment},
+  journal    = {Physical Review Letters},
+  volume     = {117},
+  number     = {14},
+  eid        = {140506},
+  year       = {2016},
+  doi        = {10.1103/PhysRevLett.117.140506},
+  eprint     = {1605.07442},
+  eprinttype = {arxiv},
+}
+
+% === provenance: NISTSP80063B4 ===
+% CLAIM: The current guideline of NIST: passwords are to be salted and hashed
+%   with a function whose cost can be set, so that each guess is expensive.
+% FOUND-VIA: known item, https://doi.org/10.6028/NIST.SP.800-63B-4
+% PICKED: the current revision; it replaces SP 800-63B of 2017.
+% QUOTE (Sec. 3.1.1.2): "SHALL be salted and hashed using a suitable password
+%   hashing scheme."
+% QUOTE (Sec. 3.1.1.2, purpose): "Their purpose is to make each password guess
+%   more expensive for an attacker who has obtained a hashed password file"
+% QUOTE (Sec. 3.1.1.2, cost): "SHOULD be as high as practical without negatively
+%   impacting verifier performance."
+% QUOTE (Sec. 3.1.1.2, salt): "Both the salt value and the resulting hash SHALL be
+%   stored for each password."
+% QUOTE (Sec. 3.1.1.2, settings): "SHOULD be stored for each password to allow
+%   migration to new algorithms and work factors."
+% QUOTE (Sec. 3.1.1.2, the key): "perform an additional iteration of a keyed
+%   hashing or encryption operation using a secret key known only to the verifier"
+% QUOTE (Sec. 3.1.1.2, where): "stored separately from the hashed passwords"
+% QUOTE (Sec. 3.1.1.2, what it gives): "brute-force attacks on the hashed
+%   passwords are impractical as long as the secret key value remains secret"
+% QUOTE (App. A.2): "the current ability of attackers to compute many billions of
+%   hashes per second in an offline environment"
+% VERIFIED: full-text; Sec. 3.1.1.2 and appendix A read.
+% COUNTER: see BonehShoup2023
+% DATE: 2026-12-29
+@report{NISTSP80063B4,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Digital Identity Guidelines: Authentication and Authenticator
+                 Management},
+  type        = {NIST Special Publication},
+  number      = {800-63B-4},
+  institution = {National Institute of Standards and Technology},
+  year        = {2025},
+  doi         = {10.6028/NIST.SP.800-63B-4},
+}
+
+% === provenance: rfc9106 ===
+% CLAIM: Argon2 is a function for password hashing whose memory, number of passes
+%   and number of lanes can be set; Argon2id is the variant to choose if one does
+%   not know the difference.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc9106.txt
+% PICKED: the specification.
+% QUOTE (Sec. 1): "Argon2 has one primary variant, Argon2id, and two supplementary
+%   variants, Argon2d and Argon2i."
+% QUOTE (Sec. 3.1): "Secret value K is OPTIONAL."
+% QUOTE (Sec. 4, step 3): "If you do not know the difference between the types or
+%   you consider side-channel attacks to be a viable threat, choose Argon2id."
+% QUOTE (Sec. 4, second option): "Argon2id with t=3 iterations, p=4 lanes, m=2^(16)
+%   (64 MiB of RAM), 128-bit salt, and 256-bit tag size."
+% QUOTE (Sec. 4, step 7): "A length of 128 bits is sufficient for all
+%   applications"
+% VERIFIED: full-text; sections 1, 3.1 and 4 read.
+% COUNTER: the RFC Editor's record
+%   https://www.rfc-editor.org/rfc/rfc9106.json, for "obsoleted_by" and
+%   "updated_by" (29 December 2026) -- both are empty. Its own Sec. 7.2 gives
+%   the known trade-off attacks, which save a part of the memory and not all
+%   of it.
+% DATE: 2026-12-29
+@report{rfc9106,
+  author      = {Biryukov, Alex and Dinu, Daniel and Khovratovich, Dmitry and
+                 Josefsson, Simon},
+  title       = {Argon2 Memory-Hard Function for Password Hashing and
+                 Proof-of-Work Applications},
+  type        = {RFC},
+  number      = {9106},
+  institution = {IETF},
+  year        = {2021},
+  doi         = {10.17487/RFC9106},
+}
+
+% === provenance: rfc7914 ===
+% CLAIM: scrypt needs memory in order to reduce what an attacker gains from
+%   hardware of their own that makes many guesses side by side.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc7914.txt
+% PICKED: the specification of the function that the lecture's program runs.
+% QUOTE (Sec. 1): "The scrypt function aims to reduce the advantage that attackers
+%   can gain by using custom-designed parallel circuits for breaking
+%   password-based key derivation functions."
+% QUOTE (Sec. 1, on functions without it): "the cost of finding a password by
+%   using a brute-force attack implemented in hardware drops each year."
+% VERIFIED: full-text; sections 1 and 2 read.
+% COUNTER: the RFC Editor's record
+%   https://www.rfc-editor.org/rfc/rfc7914.json, for "obsoleted_by" and
+%   "updated_by" (29 December 2026) -- both are empty.
+% DATE: 2026-12-29
+@report{rfc7914,
+  author      = {Percival, Colin and Josefsson, Simon},
+  title       = {The scrypt Password-Based Key Derivation Function},
+  type        = {RFC},
+  number      = {7914},
+  institution = {IETF},
+  year        = {2016},
+  doi         = {10.17487/RFC7914},
+}
+
+% === provenance: rfc8018 ===
+% CLAIM: PBKDF2 repeats a fast function as many times as its iteration count
+%   says; a salt gives a password many possible keys, so that they cannot be
+%   computed in advance.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc8018.txt
+% PICKED: the specification.
+% QUOTE (Sec. 4.1): "It is difficult for an opponent to precompute all the keys,
+%   or even the most likely keys, corresponding to a dictionary of passwords."
+% QUOTE (Sec. 4.2): "An iteration count has traditionally served the purpose of
+%   increasing the cost of producing keys from a password, thereby also
+%   increasing the difficulty of attack."
+% QUOTE (Sec. 6.2.1): "may be conveyed to the party performing decryption"
+% VERIFIED: full-text; sections 4, 5.2 and 6.2 read.
+% COUNTER: the RFC Editor's record
+%   https://www.rfc-editor.org/rfc/rfc8018.json, for "obsoleted_by" and
+%   "updated_by" (29 December 2026) -- not obsoleted; updated by RFC 9579 and
+%   RFC 9879, which add file formats.
+% DATE: 2026-12-29
+@report{rfc8018,
+  author      = {Moriarty, Kathleen and Kaliski, Burt and Rusch, Andreas},
+  title       = {{PKCS} \#5: Password-Based Cryptography Specification Version
+                 2.1},
+  type        = {RFC},
+  number      = {8018},
+  institution = {IETF},
+  year        = {2017},
+  doi         = {10.17487/RFC8018},
+}
+
+% === provenance: ProvosMazieres1999 ===
+% CLAIM: bcrypt has a cost that can be raised as computers get faster.
+% FOUND-VIA: known item,
+%   https://www.usenix.org/legacy/events/usenix99/provos/provos.pdf
+% PICKED: the paper that introduced it.
+% QUOTE (Abstract): "cost of any secure password scheme must increase as hardware
+%   improves."
+% QUOTE (Sec. 4, the iterations): "called with the salt and then key for"
+% QUOTE (Sec. 4, the memory): "require 4 KB of"
+% VERIFIED: full-text; abstract, introduction and section 5 read.
+% COUNTER: see BonehShoup2023
+% DATE: 2026-12-29
+@inproceedings{ProvosMazieres1999,
+  author    = {Provos, Niels and Mazières, David},
+  title     = {A Future-Adaptable Password Scheme},
+  booktitle = {Proceedings of the {FREENIX} Track: 1999 {USENIX} Annual Technical
+               Conference},
+  year      = {1999},
+  publisher = {USENIX Association},
+  url       = {https://www.usenix.org/legacy/events/usenix99/provos/provos.pdf},
+}
+
+% === provenance: rfc5869 ===
+% CLAIM: HKDF makes keys from a secret that is hard to guess, in two steps, and
+%   is not meant for passwords, since it has no step that slows it down.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc5869.txt
+% PICKED: the specification.
+% QUOTE (Sec. 2.3 is the expansion; Sec. 1): "The second stage "expands" the key K
+%   into several additional pseudorandom keys (the output of the KDF)."
+% QUOTE (Sec. 4): "The extract step in HKDF can concentrate existing entropy but
+%   cannot amplify entropy."
+% QUOTE (Sec. 4, passwords): "a slowing down mechanism is not part of this
+%   specification."
+% VERIFIED: full-text; sections 1 to 4 read.
+% COUNTER: the RFC Editor's record
+%   https://www.rfc-editor.org/rfc/rfc5869.json, for "obsoleted_by" and
+%   "updated_by" (29 December 2026) -- both are empty.
+% DATE: 2026-12-29
+@report{rfc5869,
+  author      = {Krawczyk, Hugo and Eronen, Pasi},
+  title       = {{HMAC}-based Extract-and-Expand Key Derivation Function
+                 ({HKDF})},
+  type        = {RFC},
+  number      = {5869},
+  institution = {IETF},
+  year        = {2010},
+  doi         = {10.17487/RFC5869},
+}
+
+% === provenance: rfc9162 ===
+% CLAIM: A hash tree needs different computations for leaves and for inner nodes,
+%   otherwise a node could be passed off as a leaf; a consistency proof shows
+%   that an old tree is the beginning of a new one; a log that shows different
+%   trees to different clients is not caught by the standard's own mechanisms.
+% FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc9162.txt
+% PICKED: a standard that defines a hash tree and says why.
+% QUOTE (Sec. 2.1.1): "Note that the hash calculations for leaves and nodes
+%   differ; this domain separation is required to give second preimage
+%   resistance."
+% QUOTE (Sec. 2.1.1, the shape): "let k be the largest power of two smaller than
+%   n"
+% QUOTE (Sec. 4.9, what is signed): "tree_size is the number of entries currently
+%   in the log's Merkle Tree"
+% QUOTE (Sec. 2.1.4): "Merkle consistency proofs prove the append-only property
+%   of the tree."
+% QUOTE (Sec. 1): "it is necessary to treat each log as a trusted third party"
+% VERIFIED: full-text; sections 1, 2.1, 4.9, 4.10 and 11.3 read: the signature
+%   covers the tree head, with tree_size and the root hash.  Its status is
+%   experimental.
+% COUNTER: the RFC Editor's record
+%   https://www.rfc-editor.org/rfc/rfc9162.json, for "obsoleted_by" and
+%   "updated_by" (29 December 2026) -- both are empty.
+% DATE: 2026-12-29
+@report{rfc9162,
+  author      = {Laurie, Ben and Messeri, Eran and Stradling, Rob},
+  title       = {Certificate Transparency Version 2.0},
+  type        = {RFC},
+  number      = {9162},
+  institution = {IETF},
+  year        = {2021},
+  doi         = {10.17487/RFC9162},
+}
+
+% === provenance: SchneierKelsey1999 ===
+% CLAIM: A computer that replaces its key by the key's digest after each entry
+%   can protect the entries made before somebody took it over.
+% FOUND-VIA: known item, retrieved by DOI 10.1145/317087.317089; read as the
+%   authors' copy at schneier.com, since the publisher refused the download
+% PICKED: the scheme that later ones build on.
+% QUOTE (Sec. 1): "we do not want him to be able to alter or delete log entries
+%   made before time t"
+% QUOTE (Sec. 3, on the key): "one-way hash function, immediately after a log
+%   entry is written."
+% VERIFIED: full-text; the authors' copy, whose text has a few letters missing,
+%   sections 1 to 3 read; the journal's version not compared.
+% COUNTER: scholar search '("secure logging" OR "secure audit logs" OR
+%   "tamper-evident logging" OR "tamper-evident log") AND ("forward security" OR
+%   "forward-secure" OR truncation OR "key evolution")' --in title-abstract -p
+%   openalex -p scopus -p wos -p s2 -p arxiv -p iacr (session
+%   tilkry-deck-applied-hash-logs) -- attacks on schemes of others (Hartung 2017)
+%   and on one implementation, DoerreOttenhues2025, which the text cites.
+% DATE: 2026-12-29
+@article{SchneierKelsey1999,
+  author  = {Schneier, Bruce and Kelsey, John},
+  title   = {Secure Audit Logs to Support Computer Forensics},
+  journal = {ACM Transactions on Information and System Security},
+  volume  = {2},
+  number  = {2},
+  pages   = {159--176},
+  year    = {1999},
+  doi     = {10.1145/317087.317089},
+}
+
+% === provenance: Hartung2020 ===
+% CLAIM: To delete entries from the end of a log is called a truncation attack;
+%   codes for each entry and chains don't show it. Ma and Tsudik were the first
+%   to propose a way to detect it, by keeping one signature for the whole log.
+% FOUND-VIA: scholar search '("secure logging" OR "secure audit log" OR "secure
+%   audit logs" OR "tamper-evident log" OR "tamper-evident logging" OR "audit
+%   logging") AND ("truncation" OR "truncated" OR "tail cut" OR "forward-secure"
+%   OR "forward secure" OR "sequential aggregate")' --in title-abstract -p openalex
+%   -p scopus -p wos -p s2 -p arxiv (session
+%   tilkry-deck-applied-hash-truncation), 81 works
+% PICKED: a dissertation on exactly this question, open to read, which reviews the
+%   earlier schemes. The paper of Ma and Tsudik (10.1145/1502777.1502779) couldn't
+%   be fetched, so the text says what the dissertation says of it.
+% QUOTE (Sec. 1.1): "is called a truncation attack"
+% QUOTE (Sec. 1.2.1, chains): "This detects reordering attacks as well as deletions
+%   of log entries, except from the end of the log file (truncation attacks)."
+% QUOTE (Sec. 4.3): "the first to present a mechanism to detect truncations of log
+%   files"
+% QUOTE (Sec. 4.3, how): "keeping only a single signature for the entire log file"
+% QUOTE (Sec. 4.3, the limit): "this property does not hold for log entries signed
+%   in the break-in epoch"
+% VERIFIED: full-text; sections 1.1, 1.2 and 4.3 read.
+% COUNTER: scholar search, the query in FOUND-VIA (the same session) -- titles
+%   read, and the abstracts that mention truncation.
+%   None says that codes for each entry show it. Hartung et al. (2017, abstract)
+%   and this dissertation propose other ways to detect it.
+% DATE: 2026-12-29
+@thesis{Hartung2020,
+  author      = {Hartung, Gunnar Richard},
+  title       = {Advanced Cryptographic Techniques for Protecting Log Data},
+  type        = {phdthesis},
+  institution = {Karlsruher Institut für Technologie},
+  year        = {2020},
+  doi         = {10.5445/IR/1000117650},
+}
+
+% === provenance: MaTsudik2007 ===
+% CLAIM: The idea of one running code for a whole log, which shows a log that has
+%   been cut off, is theirs, also with a MAC; each new code is hashed together
+%   with the running one.
+% FOUND-VIA: citation chaining from Hartung2020, Sec. 4.3; metadata by DOI
+%   10.1109/SP.2007.18 at Crossref, full text through the university's network
+% PICKED: the paper that had the idea first, according to Hartung2020 and
+%   HiroseKuwakado2014.
+% QUOTE (Sec. 4): "We now present a trivial FssAgg MAC scheme."
+% QUOTE (Sec. 3, on forward-secure aggregation): "Note that the last property
+%   subsumes security against truncation or deletion attacks."
+% QUOTE (Sec. 7): "more careful formal treatment"
+% VERIFIED: full-text; sections 1 to 4 and 7 read.  The MAC version has no proof
+%   there.
+% COUNTER: see HiroseKuwakado2014
+% DATE: 2026-12-29
+@inproceedings{MaTsudik2007,
+  author    = {Ma, Di and Tsudik, Gene},
+  title     = {Extended Abstract: Forward-Secure Sequential Aggregate
+               Authentication},
+  booktitle = {2007 {IEEE} Symposium on Security and Privacy ({SP} '07)},
+  pages     = {86--91},
+  year      = {2007},
+  publisher = {IEEE},
+  doi       = {10.1109/SP.2007.18},
+}
+
+% === provenance: HiroseKuwakado2014 ===
+% CLAIM: A running code where each entry's MAC is computed over the code so far,
+%   with keys from a pseudorandom generator, is secure if the MAC and the
+%   generator are.
+% FOUND-VIA: scholar search '("secure logging" OR "secure audit logs" OR "secure
+%   log" OR "tamper-evident log") AND (truncation OR "forward security" OR
+%   "aggregate signatures")' (the session of Hartung2020)
+% PICKED: the paper that proves what MaTsudik2007 left open.
+% QUOTE (Abstract): "a generic construction with a MAC function and a pseudorandom
+%   generator is presented. It is also shown that the construction is secure if
+%   the underlying primitives are secure."
+% QUOTE (Sec. 3.1, on the end): "It cannot be detected without any kind of end
+%   marker."
+% VERIFIED: full-text; sections 1 to 4 read: Sec. 3.2 has the construction and
+%   Theorem 2 in Sec. 4 the reduction.
+% COUNTER: scholar search, the query in FOUND-VIA -- its titles have no attack on
+%   this construction. The abstract says of MaTsudik2007 that "the security of
+%   the scheme has not been confirmed", so the text credits them with the idea
+%   and this paper with the proof.
+% DATE: 2026-12-29
+@inproceedings{HiroseKuwakado2014,
+  author    = {Hirose, Shoichi and Kuwakado, Hidenori},
+  title     = {Forward-Secure Sequential Aggregate Message Authentication
+               Revisited},
+  booktitle = {Provable Security},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8782},
+  pages     = {87--102},
+  year      = {2014},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-12475-9_7},
+}
+
+% === provenance: SystemdJournalctl ===
+% CLAIM: journald replaces the key that seals its log every 15 minutes, unless
+%   another interval is chosen.
+% FOUND-VIA: known item, the source of the manual page at version 258,
+%   https://raw.githubusercontent.com/systemd/systemd/v258/man/journalctl.xml
+% PICKED: the program's own documentation.
+% QUOTE (--interval): "Specifies the change interval for the sealing key when
+%   generating an FSS key pair"
+% QUOTE (--interval, the time): "Defaults to 15min."
+% VERIFIED: full-text of the options for sealing.
+% COUNTER: read SystemdFsprg and the program that calls it for another time --
+%   none found, the interval is an argument.
+% DATE: 2026-12-29
+@online{SystemdJournalctl,
+  author  = {{The systemd project}},
+  title   = {journalctl},
+  url     = {https://github.com/systemd/systemd/blob/v258/man/journalctl.xml},
+  urldate = {2026-12-29},
+}
+
+% === provenance: SystemdFsprg ===
+% CLAIM: journald's next key state is the square of the last one, modulo a product
+%   of two primes, and the key is computed from the state.
+% FOUND-VIA: known item, the program at version 258,
+%   https://raw.githubusercontent.com/systemd/systemd/v258/src/libsystemd/sd-journal/fsprg.c
+% PICKED: the program itself.
+% QUOTE (the first lines): "(seekable) forward-secure pseudorandom generator"
+% QUOTE (FSPRG_Evolve): "sym_gcry_mpi_mulm(x, x, x, n);"
+% VERIFIED: full-text of the file; the code was read, not run.
+% COUNTER: searched the file for a hash of the state instead of a square -- the
+%   hash is used only to make numbers and keys from the state.
+% DATE: 2026-12-29
+@online{SystemdFsprg,
+  author  = {{The systemd project}},
+  title   = {fsprg.c},
+  url     = {https://github.com/systemd/systemd/blob/v258/src/libsystemd/sd-journal/fsprg.c},
+  urldate = {2026-12-29},
+}
+
+% === provenance: DoerreOttenhues2025 ===
+% CLAIM: The sealing of logs in journald, which works on this idea, had a mistake
+%   that let past entries be forged without being noticed; it is corrected since
+%   version 255 of systemd.
+% FOUND-VIA: scholar search, see SchneierKelsey1999 (session
+%   tilkry-deck-applied-hash-logs)
+% PICKED: a real program with the idea, and what went wrong in it.
+% QUOTE (Abstract): "In particular one vulnerability allows to forge arbitrary logs
+%   for past entries without the validation tool noticing any problem."
+% QUOTE (Abstract, the correction): "For all described vulnerabilities we provide
+%   patches, the two more serious ones are merged in systemd version 255."
+% VERIFIED: abstract only; the publisher and the preprint server refused the
+%   download. The statement in the text says no more than the abstract.
+% COUNTER: see SchneierKelsey1999
+% DATE: 2026-12-29
+@inproceedings{DoerreOttenhues2025,
+  author    = {Dörre, Felix and Ottenhues, Astrid},
+  title     = {Security Analysis of Forward Secure Log Sealing in Journald},
+  booktitle = {Applied Cryptography and Network Security},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {315--341},
+  year      = {2025},
+  doi       = {10.1007/978-3-031-95764-2_13},
+}
+
+% === provenance: ProGit ===
+% CLAIM: Git names each file by a digest of its contents and a header, and each
+%   commit names its parent commits.
+% FOUND-VIA: known item,
+%   https://git-scm.com/book/en/v2/Git-Internals-Git-Objects, read 29 December 2026
+% PICKED: the book that the Git project publishes.
+% QUOTE (Git Objects, files): "named with the SHA-1 checksum of the content and its
+%   header."
+% QUOTE (Git Objects, commits): "the parent commits if any"
+% VERIFIED: full-text; the section on objects read.
+% COUNTER: see GitHashTransition
+% DATE: 2026-12-29
+@book{ProGit,
+  author    = {Chacon, Scott and Straub, Ben},
+  title     = {Pro Git},
+  edition   = {2},
+  publisher = {Apress},
+  year      = {2014},
+  url       = {https://git-scm.com/book/en/v2/Git-Internals-Git-Objects},
+  urldate   = {2026-12-29},
+}
+
+% === provenance: GitHashTransition ===
+% CLAIM: Git's project calls SHA-1 weak after the collision of 2017 and chose
+%   SHA-256 as its successor.
+% FOUND-VIA: known item,
+%   https://git-scm.com/docs/hash-function-transition, read 29 December 2026
+% PICKED: the project's own document.
+% QUOTE (Background): "attack, but SHA-1 is still weak."
+% QUOTE (Selection of a New Hash): "In late 2018 the project picked SHA-256 as its
+%   successor hash."
+% VERIFIED: full-text of the page.
+% COUNTER: the project's page https://git-scm.com/docs/BreakingChanges, for
+%   "sha256" (29 December 2026) -- it plans SHA-256 as the default for new
+%   repositories, and has no plan to deprecate the format with SHA-1; the page
+%   cited says itself that Git detects the known attack, and the text says so
+%   too.
+% DATE: 2026-12-29
+@online{GitHashTransition,
+  author  = {{The Git project}},
+  title   = {hash-function-transition Documentation},
+  url     = {https://git-scm.com/docs/hash-function-transition},
+  urldate = {2026-12-29},
+}
+
+% === provenance: BEP3 ===
+% CLAIM: In BitTorrent's first version the file that starts a download lists the
+%   SHA-1 digest of each piece.
+% FOUND-VIA: known item, https://www.bittorrent.org/beps/bep_0003.html, read 29
+%   December 2026
+% PICKED: the specification.
+% QUOTE (pieces): "the SHA1 hash of the piece at the corresponding index."
+% VERIFIED: full-text of the page.
+% COUNTER: see BEP52
+% DATE: 2026-12-29
+@online{BEP3,
+  author  = {Cohen, Bram},
+  title   = {{BEP} 3: The {BitTorrent} Protocol Specification},
+  url     = {https://www.bittorrent.org/beps/bep_0003.html},
+  urldate = {2026-12-29},
+}
+
+% === provenance: BEP52 ===
+% CLAIM: BitTorrent's second version gives the root of a hash tree over each file
+%   instead, with SHA-256.
+% FOUND-VIA: known item, https://www.bittorrent.org/beps/bep_0052.html, read 29
+%   December 2026
+% PICKED: the specification.
+% QUOTE (pieces root): "the root hash of a merkle tree with a branching factor of
+%   2, constructed from 16KiB blocks of the file."
+% QUOTE (pieces root, function): "SHA2-256 is used as digest function for the
+%   merkle tree."
+% VERIFIED: full-text of the page. How many programs use the second version was
+%   not looked up.
+% COUNTER: the project's index https://www.bittorrent.org/beps/bep_0000.html,
+%   for the status of both versions (29 December 2026) -- version 1 (BEP 3) is
+%   among the final and active ones, version 2 (BEP 52) among the drafts; the
+%   text says that it is a draft.
+% DATE: 2026-12-29
+@online{BEP52,
+  author  = {Cohen, Bram},
+  title   = {{BEP} 52: The {BitTorrent} Protocol Specification v2},
+  url     = {https://www.bittorrent.org/beps/bep_0052.html},
+  urldate = {2026-12-29},
+}
+
+% === provenance: EthereumPenalties ===
+% CLAIM: In Ethereum a validator that signs two blocks for the same slot loses a
+%   part of its deposit and is removed; whoever includes the evidence is
+%   rewarded.
+% FOUND-VIA: known item,
+%   https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/,
+%   read 29 December 2026
+% PICKED: the project's own documentation, updated 28 September 2026.
+% QUOTE (Slashing): "By proposing and signing two different blocks for the same
+%   slot"
+% QUOTE (Slashing, small): "a single, isolated slashing event only burns a small
+%   portion of the validator's stake."
+% QUOTE (Rewards): "Block proposers can also increase their reward by including
+%   evidence of misbehavior by other validators in their proposed block."
+% VERIFIED: full-text of the page.
+% COUNTER: see LewisPyeRoughgarden2023
+% DATE: 2026-12-29
+@online{EthereumPenalties,
+  author  = {{ethereum.org}},
+  title   = {Proof-of-stake rewards and penalties},
+  url     = {https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: Pedersen1991 ===
+% CLAIM: Pedersen's commitment hides perfectly and binds only as long as the
+%   committer cannot compute a discrete logarithm.
+% FOUND-VIA: known item, retrieved by DOI 10.1007/3-540-46766-1_9
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: the paper that introduced the scheme and proves both properties.
+% QUOTE (Sec. 2, on whether an element is in the group): "It can easily be tested
+%   if"
+% QUOTE (Sec. 3, on h): "These elements can either be chosen by a trusted center,
+%   when the system is initialized, or by (some of) the participants using a
+%   coin-flipping protocol."
+% QUOTE (Sec. 3): "reveals no information about s, and that the committer cannot
+%   open a commitment to s as"
+% QUOTE (Theorem 3.1): "For any s"
+% QUOTE (Sec. 1): "the dealer can succeed in distributing incorrect shares, if he
+%   can solve the discrete logarithm problem"
+% QUOTE (Sec. 4.1, on Shamir's scheme): "shareholders get no (Shannon) information about s"
+% VERIFIED: full-text; Theorem 3.1 gives the discrete logarithm of h from two
+%   openings, and shows that the commitment is uniformly distributed.
+% COUNTER: scholar search '("commitment scheme" OR "zero-knowledge" OR "Fiat-Shamir")
+%   AND ("quantum random oracle" OR "quantum rewinding" OR "quantum insecure" OR
+%   "collapse-binding" OR "quantum insecurity")' -p openalex -p scopus -p arxiv -p
+%   iacr -p s2 -p wos (session tilkry-pq-commit-zk-mpc) -- nothing against the hiding
+%   property; Jakobsson2026PiB builds on it.
+% DATE: 2026-12-23
+@inproceedings{Pedersen1991,
+  author    = {Pedersen, Torben Pryds},
+  title     = {Non-Interactive and Information-Theoretic Secure Verifiable Secret
+               Sharing},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '91},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {576},
+  pages     = {129--140},
+  year      = {1992},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-46766-1_9},
+}
+
+% === provenance: Thaler2022 ===
+% CLAIM: A proof is sound against any prover, an argument only against bounded
+%   ones; a commitment cannot hide and bind statistically at once; statistical
+%   zero-knowledge proofs are unlikely for NP-complete problems, arguments are
+%   not limited in that way.
+% FOUND-VIA: known item: textbook, author's copy at
+%   people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf (version of 18 July
+%   2023)
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: textbook that states the whole trade-off.
+% QUOTE (Sec. 12.3): "it cannot be simultaneously statistically hiding and
+%   binding"
+% QUOTE (Sec. 11.2): "unlikely to exist for any NP-complete problems"
+% QUOTE (Sec. 11.1, note 133): "a proof satisfies statistical soundness, while
+%   an argument satisfies computational soundness"
+% QUOTE (Sec. 11.1, note 135): "is zero-knowledge so long as the hash family
+%   used to instantiate the random oracle satisfies a property called
+%   programmability"
+% QUOTE (Sec. 14.1): "Pedersen commitments are perfectly hiding and
+%   computationally binding"
+% VERIFIED: full-text of the author's version of 2023; sections 3, 11, 12 and 14
+%   read in part. Section numbers are those of that version.
+% COUNTER: scholar search '("computational zero-knowledge" OR
+%   "computational zero knowledge" OR "computationally hiding" OR
+%   "computational hiding") AND (lattice OR lattices OR "post-quantum" OR
+%   "in-the-head" OR quantum)' --in title-abstract -p openalex -p scopus
+%   -p wos -p s2 -p arxiv -p iacr (session tilkry-ac-hidebind) --
+%   a survey of the same limit is found in the session (certified everlasting
+%   zero knowledge for QMA, 2022), which says the same.
+% DATE: 2026-12-23
+@article{Thaler2022,
+  author  = {Thaler, Justin},
+  title   = {Proofs, Arguments, and Zero-Knowledge},
+  journal = {Foundations and Trends in Privacy and Security},
+  volume  = {4},
+  number  = {2--4},
+  pages   = {117--660},
+  year    = {2022},
+  doi     = {10.1561/3300000030},
+  url     = {https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf}
+}
+
+% === provenance: RuffingMalavolta2017 ===
+% CLAIM: The ElGamal commitment is the mirror image of Pedersen: perfectly
+%   binding, but hiding only while the decisional Diffie-Hellman problem is
+%   hard.
+% FOUND-VIA: scholar search '("statistically hiding" OR "computationally hiding"
+%   OR "statistical hiding" OR "perfectly hiding" OR "unconditionally hiding" OR
+%   "statistically binding" OR "computationally binding") AND (lattice OR
+%   lattices OR "post-quantum" OR quantum)' --in title-abstract -p openalex -p
+%   scopus -p wos -p s2 -p arxiv -p iacr (session tilkry-ac-hidebind)
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: puts the two commitments side by side with a quantum computer in mind.
+% QUOTE (Sec. 1, footnote): "The ElGamal commitment is actually even perfectly
+%   binding"
+% QUOTE (Sec. 1, on Fiat-Shamir): "computationally bounded attackers due to the
+%   hash function in the Fiat-Shamir transform"
+% QUOTE (Sec. 1, on privacy): "the privacy of individual commitments cannot be
+%   guaranteed if we assume that the underlying problem is not hard anymore"
+% VERIFIED: full-text; about money, where binding matters most, so it chooses
+%   the other side.
+% COUNTER: scholar search '("computational zero-knowledge" OR
+%   "computational zero knowledge" OR "computationally hiding" OR
+%   "computational hiding") AND (lattice OR lattices OR "post-quantum" OR
+%   "in-the-head" OR quantum)' --in title-abstract -p openalex -p scopus
+%   -p wos -p s2 -p arxiv -p iacr (session tilkry-ac-hidebind) --
+%   none against it.
+% DATE: 2026-12-23
+@inproceedings{RuffingMalavolta2017,
+  author    = {Ruffing, Tim and Malavolta, Giulio},
+  title     = {Switch Commitments: A Safety Switch for Confidential Transactions},
+  booktitle = {Financial Cryptography and Data Security},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2017},
+  pages     = {170--181},
+  doi       = {10.1007/978-3-319-70278-0_10}
+}
+
+% === provenance: Jakobsson2026PiB ===
+% CLAIM: Binding from Pedersen commitments is enough if it is needed only before a
+%   quantum computer exists; what they hide stays hidden also afterwards.
+% FOUND-VIA: scholar search '("zero-knowledge proof" OR "zero-knowledge proofs" OR
+%   "zero knowledge" OR "zk-SNARK" OR "zk-STARK") AND ("quantum adversary" OR "quantum
+%   adversaries" OR "quantum attack" OR "quantum attacks" OR "quantum-secure" OR
+%   "post-quantum security" OR "Shor")' -p openalex -p scopus -p arxiv -p iacr -p s2
+%   -p wos (session tilkry-pq-commit-zk-mpc)
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: the only work found that states the time aspect of the two properties; a
+%   preprint. The hiding property itself is Pedersen1991.
+% QUOTE (abstract): "the binding a VSS needs is required only at the moment of
+%   dealing, and this binding can be made before any CRQC exists"
+% QUOTE (Preliminaries): "it is perfectly hiding and computationally binding under
+%   DLP"
+% VERIFIED: full-text; both statements are about Pedersen commitments.
+% COUNTER: see Pedersen1991
+% DATE: 2026-12-23
+@report{Jakobsson2026PiB,
+  author      = {Jakobsson, Markus and Finlow-Bates, Keir},
+  title       = {Proof in a Bottle: Long-Lived Verifiable Secret Sharing via
+                 Pre-Quantum Commitment and Immutable Ledger Binding},
+  type        = {Preprint},
+  institution = {arXiv},
+  number      = {2607.13235},
+  year        = {2026},
+  url         = {https://arxiv.org/pdf/2607.13235},
+}
+
+% === provenance: Unruh2016Binding ===
+% CLAIM: Commitments built from hash functions like SHA-3 can bind also a quantum
+%   committer, but the usual definition of binding is too weak to show it.
+% FOUND-VIA: the counter-query of Pedersen1991 (session tilkry-pq-commit-zk-mpc)
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: refereed, and defines the notion that later works build on.
+% QUOTE (abstract): "We give simple constructions of collapse-binding commitments in
+%   the random oracle model, giving evidence that they can be realized from hash
+%   functions like SHA-3."
+% QUOTE (Sec. 1): "the adversary can open the commitment c to any message of his
+%   choosing, even if he learns that message only after committing"
+% VERIFIED: full-text; abstract and introduction read, proofs not checked.
+% COUNTER: see Pedersen1991
+% DATE: 2026-12-23
+@inproceedings{Unruh2016Binding,
+  author    = {Unruh, Dominique},
+  title     = {Computationally Binding Quantum Commitments},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2016},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {9666},
+  pages     = {497--527},
+  year      = {2016},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-662-49896-5_18},
+}
+
+% === provenance: Shor1997 ===
+% CLAIM: A quantum computer factors integers and computes discrete logarithms in
+%   polynomial time, with a small probability of error; no classical
+%   polynomial-time algorithm is known, but none is proved impossible.
+% FOUND-VIA: known item, the original paper; also returned by scholar search
+%   '(Shor OR "quantum algorithm" OR "quantum algorithms") AND ("polynomial time"
+%   OR "polynomial-time") AND (factoring OR factorization OR "discrete logarithm"
+%   OR "discrete logarithms" OR "elliptic curve" OR "elliptic curves")' (session
+%   tilkry-pq-shor-thm); read as arXiv quant-ph/9508027
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: the primary source, in the full version of 1997.
+% QUOTE (Abstract): "These algorithms take a number of steps polynomial in the input
+%   size, e.g., the number of digits of the integer to be factored."
+% QUOTE (Sec. 1): "Two number theory problems which have been studied extensively but
+%   for which no polynomial-time algorithms have yet been discovered are finding
+%   discrete logarithms and factoring integers"
+% QUOTE (Sec. 1, next sentences): "We show that these problems can be solved in
+%   polynomial time on a quantum computer with a small probability of error."
+% QUOTE (Sec. 6): "All we need is that we know the order of the generator, and that we
+%   can multiply and take inverses of elements in polynomial time."
+% VERIFIED: full-text; arXiv version of the SIAM paper read.
+% COUNTER: scholar search '("Shor algorithm" OR "Shor's algorithm" OR "Shor's
+%   factoring" OR "quantum factoring") AND (criticism OR incorrect OR flaw OR
+%   unproven OR heuristic OR "rigorous proof" OR "fails" OR limitations)' (session
+%   tilkry-pq-shor-thm) -- no refutation; Cai2024 qualifies it for gates with
+%   uncorrected noise; a preprint against it (arXiv 2510.06271) states itself that
+%   it has an error.
+% DATE: 2026-12-23
+@article{Shor1997,
+  author  = {Shor, Peter W.},
+  title   = {Polynomial-Time Algorithms for Prime Factorization and Discrete
+             Logarithms on a Quantum Computer},
+  journal = {SIAM Journal on Computing},
+  volume  = {26},
+  number  = {5},
+  pages   = {1484--1509},
+  year    = {1997},
+  doi     = {10.1137/S0097539795293172},
+  eprint  = {quant-ph/9508027},
+  eprinttype = {arxiv},
+}
+
+% === provenance: NCSCGrover2024 ===
+% CLAIM: When error correction and a limit on time are counted, the cost of
+%   Grover against AES comes close to that of a classical search, also for
+%   AES-128.
+% FOUND-VIA: known item, listed at NIST's Fifth PQC Standardization Conference;
+%   found by WebSearch and read at csrc.nist.gov, 2026-12-23
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: the only source read that costs error correction for AES-128, AES-192
+%   and AES-256; from a national agency, but a conference paper by its staff, not
+%   official guidance.
+% QUOTE (Sec. 1): "considering only the query cost can be misleading as it neglects
+%   overheads"
+% QUOTE (Sec. 2.3): "the total amount of work increases as more parallelisation is
+%   applied"
+% QUOTE (Sec. 5.5): "for near-term assumptions on maximum circuit depth and physical
+%   error rates, the error corrected costs of Grover appear close to the
+%   classical security levels."
+% QUOTE (Sec. 2.4, on 2^48): "which is approximately the number of 200ns cycles that can be
+%   completed in two years"
+% QUOTE (Sec. 6): "even for AES-128, the practical security impact of Grover with
+%   existing techniques on plausible near-term quantum hardware is limited."
+% VERIFIED: full-text; the PDF at csrc.nist.gov read. The authors sign as
+%   "Sarah D. and Peter C." Table 8, error rate 1e-4, AES-128: 2^128.7 scaled cycles at depth
+%   2^40, 2^120.9 at 2^48, 2^112.8 at 2^56 and 2^105.3 at 2^64. Table 1, 200 ns per cycle:
+%   2^56 is 457 years, 2^64 is 117 000. So "close" is true only up to about 2^48.
+% COUNTER: scholar search '(Grover OR "quadratic speedup" OR ...) AND
+%   ("fault-tolerant" OR "error correction" OR ...) AND (practical OR ...)'
+%   (session tilkry-pq-grover) -- none found that puts the error-corrected cost
+%   for AES-128 far below; the authors say that their estimates can be improved.
+% DATE: 2026-12-23
+@inproceedings{NCSCGrover2024,
+  author    = {{Sarah D.} and {Peter C.}},
+  title     = {On the practical cost of {Grover} for {AES} key recovery},
+  booktitle = {Fifth PQC Standardization Conference},
+  organization = {National Institute of Standards and Technology},
+  note      = {The authors are at the UK National Cyber Security Centre},
+  year      = {2024},
+  url       = {https://csrc.nist.gov/csrc/media/Events/2024/fifth-pqc-standardization-conference/documents/papers/on-practical-cost-of-grover.pdf},
+  urldate   = {2026-12-23},
+}
+
+% === provenance: NCSCUKNextSteps ===
+% CLAIM: The UK's NCSC says that symmetric algorithms with at least 128-bit keys
+%   can continue to be used.
+% FOUND-VIA: known item, white paper of the UK's National Cyber Security Centre;
+%   retrieved from ncsc.gov.uk, 2026-12-23
+% FOUND-VIA (here): copied from the lecture on quantum computers, whose
+%   appendix has the search
+% PICKED: official guidance of a national agency.
+% QUOTE (web page): "existing symmetric algorithms with at least 128-bit keys (such
+%   as AES) can continue to be used."
+% QUOTE (web page, next sentence): "The security of hash functions such as SHA-256 is
+%   also not significantly affected, and secure hash functions can also continue to be
+%   used."
+% VERIFIED: full-text; version 2.0 of 14 August 2024.
+% COUNTER: scholar search '("quantum attack" OR "quantum attacks" OR "quantum
+%   cryptanalysis" OR ...) AND (AES OR "symmetric cryptography" OR ...)'
+%   (session tilkry-pq-grover) -- no work found that breaks AES-128 in
+%   practice; ANSSI2023, BSITR021021 and CNSA2TLS advise or demand 256 bits;
+%   all are cited.
+% DATE: 2026-12-23
+% === provenance: NCSCUKNextSteps ===
+% CLAIM: Because storage costs money, the attack is likely to be worthwhile only
+%   for very high-value information; for signatures the concern is long-lived
+%   trust anchors.
+% FOUND-VIA: known item, white paper of the UK's National Cyber Security Centre;
+%   retrieved from ncsc.gov.uk, 2026-12-23
+% PICKED: an agency that states both the threat and its limit.
+% QUOTE (Understanding the threat, encryption): "Given the cost of storing vast amounts of
+%   old data for decades, such an attack is only likely to be worthwhile for very
+%   high-value information."
+% QUOTE (Understanding the threat, signatures): "This attack should be considered before a
+%   CRQC exists, particularly when deploying keys for high-value trust anchors
+%   that are intended to have a long operational lifetime."
+% QUOTE (section on hybrid schemes): "PQ/T hybrid schemes will be more complex to implement and
+%   maintain and will also be less efficient."
+% QUOTE (section on algorithms, hash-based signatures): "They are not suitable for general purpose
+%   use as the signatures are large and the algorithms are much slower than ML-DSA"
+% VERIFIED: full-text; version 2.0 of 14 August 2024.
+% COUNTER: scholar search '(<the words for the attack>) AND (feasibility OR cost
+%   OR storage OR economics OR evidence OR unlikely OR overstated)' (session
+%   tilkry-pq-hndl) -- a cost model finds storage trivial for a state
+%   (BlancoRomero2026HNDL); both are cited.
+% DATE: 2026-12-23
+@online{NCSCUKNextSteps,
+  author  = {{National Cyber Security Centre}},
+  title   = {Next steps in preparing for post-quantum cryptography},
+  version = {2.0},
+  date    = {2024-08-14},
+  url     = {https://www.ncsc.gov.uk/paper/next-steps-in-preparing-for-post-quantum-cryptography},
+  urldate = {2026-12-23},
+}
+
+% === provenance: NarayananEtAl2016 ===
+% CLAIM: A hash chain shows changes to somebody who holds the head;
+%   proof-of-work replaces picking a random node by picking in proportion to a
+%   resource; mining needs a puzzle-friendly, progress-free puzzle.
+% FOUND-VIA: known item, the standard textbook; authors' pre-publication draft
+%   of 9 February 2016 fetched with scholar pdf fetch --text from the URL below
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: textbook, the only source found that names the hash property needed
+%   for mining (puzzle friendliness) apart from collision resistance and hiding.
+% QUOTE (Sec. 1.2, p. 33 of the draft): "as long as we store the hash pointer at
+%   the head of the list in a place where the adversary cannot change it, the
+%   adversary will be unable to change any block without being detected."
+% QUOTE (Sec. 1.1, p. 29 of the draft): "there’s no solving strategy for this
+%   puzzle which is much better than just trying random values of x."
+% QUOTE (Sec. 2.4, p. 63 of the draft): "approximate the selection of a random
+%   node by instead selecting nodes in proportion to a resource that we hope that
+%   nobody can monopolize."
+% QUOTE (Sec. 8.5, p. 234 of the draft): "the details of the protocol are quite
+%   complicated and it has yet to be deployed successfully."
+% QUOTE (Sec. 8.1, p. 217 of the draft): "the odds of solving the puzzle must be
+%   independent of how much work you have already spent trying to solve it"
+% VERIFIED: full-text; draft of February 2016 read, not the printed book: page
+%   numbers and wording may differ in print.
+% COUNTER: scholar search '("proof of work" OR "proof-of-work" OR "proofs of
+%   work") AND ("hash function" OR "hash functions" OR "random oracle") AND
+%   (collision OR preimage OR "moderately hard" OR "memory-hard" OR "random
+%   oracle")' -p openalex -p scopus --in title-abstract -l 0 (session
+%   tilkry-bc-powpos), same query on -p wos -p s2 -p arxiv -p ieee -p dblp
+%   (session tilkry-bc-powpos-b) -- nothing refutes it; GarayEtAl2020 gives the
+%   formal version (three properties, with a modified protocol).
+% DATE: 2026-12-24
+@book{NarayananEtAl2016,
+  author    = {Narayanan, Arvind and Bonneau, Joseph and Felten, Edward and Miller, Andrew and Goldfeder, Steven},
+  title     = {Bitcoin and Cryptocurrency Technologies},
+  publisher = {Princeton University Press},
+  year      = {2016},
+  note      = {Draft of 9 February 2016},
+  url       = {https://d28rh4a8wq0iu5.cloudfront.net/bitcointech/readings/princeton_bitcoin_book.pdf},
+}
+
+% === provenance: HylandEtAl2024 ===
+% CLAIM: Hashes and signatures give tamper evidence but
+%   do not tell a client that it sees the right chain; that proof-of-X by itself
+%   solves consensus is a common misconception.
+% FOUND-VIA: scholar search '(blockchain OR bitcoin OR cryptocurrency OR "proof
+%   of work" OR "proof of stake") AND (misconception OR misconceptions OR "mental
+%   model" OR "mental models" OR misunderstanding OR misunderstandings)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b);
+%   read through the KTH tunnel at Springer
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: the only refereed source found that documents misconceptions about
+%   proof-of-X itself.
+% QUOTE (Sec. 7, Myth 5): "These guarantees are not sufficient for security to
+%   ensure, for example, that a client is observing the right blockchain version."
+% QUOTE (Sec. 3, Myth 1): "the proof-of-∗ mechanism cannot solve consensus but
+%   is instead a mechanism to enforce some of the consensus prerequisites"
+% QUOTE (Sec. 3): "As it is widely believed that proof-of-∗ protocols solve
+%   consensus"
+% VERIFIED: full-text; the authors document the belief with web pages
+%   (Wikipedia, Cointelegraph), not with a study of students.
+% COUNTER: scholar search '(blockchain OR bitcoin OR cryptocurrency OR "proof of
+%   work" OR "proof of stake") AND (misconception OR misconceptions OR "mental
+%   model" OR "mental models" OR misunderstanding OR misunderstandings)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) --
+%   no study of students' misconceptions about proof-of-work or proof-of-stake
+%   found.
+% DATE: 2026-12-24
+@incollection{HylandEtAl2024,
+  author    = {Hyland, David and Sousa, João and Voron, Gauthier and Bessani, Alysson and Gramoli, Vincent},
+  title     = {Ten Myths About Blockchain Consensus},
+  booktitle = {Blockchains},
+  series    = {Advances in Information Security},
+  number    = {105},
+  pages     = {3--24},
+  publisher = {Springer},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-32146-7_1},
+}
+
+% === provenance: Douceur2002 ===
+% CLAIM: Without a central authority one entity can always present several
+%   identities, except under unrealistic assumptions.
+% FOUND-VIA: known item, the paper that names the attack; also returned by
+%   scholar search '(sybil OR "fake identities" OR pseudospoofing) AND
+%   (permissionless OR "proof of work" OR "proof-of-work" OR nakamoto)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b)
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source of the term and of the impossibility argument.
+% QUOTE (Abstract): "without a logically centralized authority, Sybil attacks
+%   are always possible except under extreme and unrealistic assumptions of
+%   resource parity and coordination among entities."
+% VERIFIED: full-text; 2002, on peer-to-peer systems in general, before block
+%   chains.
+% COUNTER: scholar search '(sybil OR "fake identities" OR pseudospoofing) AND
+%   (permissionless OR "proof of work" OR "proof-of-work" OR nakamoto)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) --
+%   proposals for identity by biometrics or trusted hardware exist (e.g. Humanode,
+%   10.1145/3634814.3634843, title only); they add an authority or device to
+%   trust, so the claim says "with no authority". No refutation among the titles
+%   screened.
+% DATE: 2026-12-24
+@inproceedings{Douceur2002,
+  author    = {Douceur, John R.},
+  title     = {The Sybil Attack},
+  booktitle = {Peer-to-Peer Systems},
+  pages     = {251--260},
+  publisher = {Springer},
+  year      = {2002},
+  doi       = {10.1007/3-540-45748-8_24},
+}
+
+% === provenance: Nakamoto2008 ===
+% CLAIM: Bitcoin's paper: search for a nonce that gives a hash with enough
+%   zero bits, one hash to verify, follow the "longest" chain, which the paper
+%   equates with the most work.
+% FOUND-VIA: known item, the original paper, scholar pdf fetch --text
+%   https://bitcoin.org/bitcoin.pdf
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source.
+% QUOTE (Sec. 4): "The average work required is exponential in the number of
+%   zero bits required and can be verified by executing a single hash."
+% QUOTE (Sec. 4, on votes): "If the majority were based on
+%   one-IP-address-one-vote, it could be subverted by anyone able to allocate many
+%   IPs."
+% QUOTE (Sec. 4, on the chain): "The majority decision is represented by the
+%   longest chain, which has the greatest proof-of-work effort invested in it."
+% QUOTE (Sec. 11): "qz = probability the attacker will ever catch up from z blocks
+%   behind"
+% QUOTE (Sec. 11, the approximation): "the attacker's potential progress will be
+%   a Poisson distribution with expected value"
+% QUOTE (Sec. 11, the table for P < 0.001): "q=0.30 z=24"
+% QUOTE (Sec. 11, what the recipient waits for): "The recipient waits until the
+%   transaction has been added to a block and z blocks have been linked after it."
+% QUOTE (Sec. 5): "Nodes always consider the longest chain to be the correct
+%   one"
+% VERIFIED: full-text; the paper requires zero bits, the software a value below
+%   a target.
+% COUNTER: scholar search '(bitcoin OR nakamoto OR "proof of work" OR
+%   "proof-of-work") AND ("common prefix" OR "chain quality" OR "honest majority"
+%   OR "network delay" OR "bounded delay" OR "heaviest chain" OR "longest chain")'
+%   -p openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos),
+%   same query on -p wos -p s2 -p arxiv -p ieee -p dblp (session
+%   tilkry-bc-powpos-b) -- "longest" is imprecise when the difficulty varies:
+%   BonneauEtAl2015, GarayEtAl2015, BitcoinCore.
+% DATE: 2026-12-24
+@misc{Nakamoto2008,
+  author = {Nakamoto, Satoshi},
+  title  = {Bitcoin: A Peer-to-Peer Electronic Cash System},
+  year   = {2008},
+  url    = {https://bitcoin.org/bitcoin.pdf},
+}
+
+% === provenance: Hanke2016 ===
+% CLAIM: A shortcut in how SHA-256 is computed makes Bitcoin mining
+%   about 20 % cheaper.
+% FOUND-VIA: known item, the original description of AsicBoost, arXiv 1604.00575
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source; the concrete exception to "no shortcut".
+% QUOTE (Abstract): "AsicBoost is a method to speed up Bitcoin mining by a
+%   factor of approximately 20%."
+% VERIFIED: full-text; a white paper by the inventor, not refereed.
+% COUNTER: scholar search '("proof of work" OR "proof-of-work" OR "proofs of
+%   work") AND ("hash function" OR "hash functions" OR "random oracle") AND
+%   (collision OR preimage OR "moderately hard" OR "memory-hard" OR "random
+%   oracle")' -p openalex -p scopus --in title-abstract -l 0 (session
+%   tilkry-bc-powpos), same query on -p wos -p s2 -p arxiv -p ieee -p dblp
+%   (session tilkry-bc-powpos-b) -- this paper is itself the counter-evidence:
+%   a real shortcut of about 20 % in hardware cost, so "no shortcut" means no
+%   significant one.
+% DATE: 2026-12-24
+@online{Hanke2016,
+  author     = {Hanke, Timo},
+  title      = {AsicBoost: A Speedup for Bitcoin Mining},
+  year       = {2016},
+  eprint     = {1604.00575},
+  eprinttype = {arxiv},
+  url        = {https://arxiv.org/pdf/1604.00575},
+}
+
+% === provenance: GarayEtAl2015 ===
+% CLAIM: With less than half of the hashing power against it and a network
+%   much faster than the block rate, Bitcoin's backbone gives persistence and
+%   liveness; the bound falls when the network is slow.
+% FOUND-VIA: known item, 10.1007/978-3-662-46803-6_10; also returned by scholar
+%   search '(bitcoin OR nakamoto OR "proof of work" OR "proof-of-work") AND
+%   ("common prefix" OR "chain quality" OR "honest majority" OR "network delay" OR
+%   "bounded delay" OR "heaviest chain" OR "longest chain")' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b)
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source of persistence and liveness.
+% QUOTE (Abstract): "proving them secure assuming high network synchronicity and
+%   that the adversary’s hashing power is strictly less than 1/2, while the
+%   adversarial bound needed for security decreases as the network
+%   desynchronizes."
+% QUOTE (Sec. 1): "once a transaction goes more than k blocks “deep” into the
+%   blockchain of one honest player, then it will be included in every honest
+%   player’s blockchain with overwhelming probability"
+% QUOTE (Sec. 1, limits): "they do not guarantee that miners are properly
+%   incentivized to carry out the backbone protocol"
+% VERIFIED: full-text; fixed number of players, fixed difficulty, synchronous
+%   rounds, random oracle.
+% COUNTER: scholar search '("selfish mining" OR "51% attack" OR "51% attacks" OR
+%   "majority attack") AND ("proof of work" OR "proof-of-work") AND ("double
+%   spending" OR "double-spending" OR profitability OR profitable)' -p openalex -p
+%   scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p
+%   wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- incentives
+%   (EyalSirer2014, SapirshteinEtAl2017) and real majority attacks (MorozEtAl2020)
+%   qualify it; both lie outside its assumption.
+% DATE: 2026-12-24
+@inproceedings{GarayEtAl2015,
+  author    = {Garay, Juan and Kiayias, Aggelos and Leonardos, Nikos},
+  title     = {The Bitcoin Backbone Protocol: Analysis and Applications},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2015},
+  pages     = {281--310},
+  publisher = {Springer},
+  year      = {2015},
+  doi       = {10.1007/978-3-662-46803-6_10},
+}
+
+% === provenance: PassEtAl2017 ===
+% CLAIM: The guarantee needs an upper bound on the network delay and a
+%   puzzle hard enough for it; without a bound a small attacker breaks
+%   consistency.
+% FOUND-VIA: known item, 10.1007/978-3-319-56614-6_22; also returned by scholar
+%   search '(bitcoin OR nakamoto OR "proof of work" OR "proof-of-work") AND
+%   ("common prefix" OR "chain quality" OR "honest majority" OR "network delay" OR
+%   "bounded delay" OR "heaviest chain" OR "longest chain")' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b)
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source for the delay assumption.
+% QUOTE (Sec. 1): "in a fully asynchronous setting, where an adversary can
+%   arbitrarily delay messages, consistency cannot be satisfied"
+% QUOTE (Abstract): "assuming that the computational puzzle is modeled as a
+%   random oracle"
+% VERIFIED: full-text.
+% COUNTER: see GarayEtAl2015
+% DATE: 2026-12-24
+@inproceedings{PassEtAl2017,
+  author    = {Pass, Rafael and Seeman, Lior and Shelat, Abhi},
+  title     = {Analysis of the Blockchain Protocol in Asynchronous Networks},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2017},
+  pages     = {643--673},
+  publisher = {Springer},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-56614-6_22},
+}
+
+% === provenance: MorozEtAl2020 ===
+% CLAIM: Majority attacks have happened, on small chains such as
+%   Bitcoin Gold (May 2018, over 17 million dollars) and Ethereum Classic (January
+%   2019), and not on Bitcoin (as of February 2020).
+% FOUND-VIA: known item, arXiv 2002.10736, a compilation of observed
+%   double-spend attacks
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: the only source opened that lists the attacks with dates and amounts.
+% QUOTE (Sec. 1): "attacks have occurred on low-PoW chains such as Bitcoin Gold
+%   but not high-PoW chains such as Bitcoin."
+% QUOTE (Sec. 4.1): "By far the largest known group of double-spend attacks
+%   (totaling over $17 million) occurred on the Bitcoin Gold (BTG) network between
+%   May 16 2018 and May 19 2018"
+% QUOTE (Sec. 1, footnote 1): "it is in fact the chain with the most
+%   Proof-of-Work as measured by the software"
+% VERIFIED: full-text; preprint; state of February 2020. That Bitcoin has not
+%   been attacked since was not checked.
+% COUNTER: scholar search '("selfish mining" OR "51% attack" OR "51% attacks" OR
+%   "majority attack") AND ("proof of work" OR "proof-of-work") AND ("double
+%   spending" OR "double-spending" OR profitability OR profitable)' -p openalex -p
+%   scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p
+%   wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- LeeKim2026
+%   for 2025; no source found on a majority attack on Bitcoin.
+% DATE: 2026-12-24
+@online{MorozEtAl2020,
+  author     = {Moroz, Daniel J. and Aronoff, Daniel J. and Narula, Neha and Parkes, David C.},
+  title      = {Double-Spend Counterattacks: Threat of Retaliation in Proof-of-Work Systems},
+  year       = {2020},
+  eprint     = {2002.10736},
+  eprinttype = {arxiv},
+  url        = {https://arxiv.org/pdf/2002.10736},
+}
+
+% === provenance: KiayiasEtAl2017 ===
+% CLAIM: In proof-of-stake a stakeholder is picked at random in proportion
+%   to stake; Ouroboros gets the randomness from joint coin flipping and is proved
+%   secure under honest majority of stake, synchrony and availability.
+% FOUND-VIA: known item, 10.1007/978-3-319-63688-7_12
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source, describes itself as the first proof-of-stake protocol
+%   with rigorous guarantees.
+% QUOTE (Sec. 1): "they instead run a process that randomly selects one of them
+%   proportionally to the stake that each possesses according to the current
+%   blockchain ledger."
+% QUOTE (Sec. 1, on randomness): "an adversary controlling a set of stakeholders
+%   may attempt to simulate the protocol execution trying different sequences of
+%   stakeholder participants so that it finds a protocol continuation that favors
+%   the adversarial stakeholders."
+% QUOTE (Sec. 1, the assumptions): "the network is synchronous in the sense that
+%   an upper bound can be determined"
+% VERIFIED: full-text.
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake") AND ("nothing
+%   at stake" OR "nothing-at-stake" OR "long range" OR "long-range" OR "weak
+%   subjectivity" OR "posterior corruption" OR slashing)' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- BrownCohenEtAl2019
+%   (incentives) and LewisPyeRoughgarden2023 (long-range attacks) limit it.
+% DATE: 2026-12-24
+@inproceedings{KiayiasEtAl2017,
+  author    = {Kiayias, Aggelos and Russell, Alexander and David, Bernardo and Oliynykov, Roman},
+  title     = {Ouroboros: A Provably Secure Proof-of-Stake Blockchain Protocol},
+  booktitle = {Advances in Cryptology -- CRYPTO 2017},
+  pages     = {357--388},
+  publisher = {Springer},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-63688-7_12},
+}
+
+% === provenance: EthereumPoS ===
+% CLAIM: What replaces the cost of work in Ethereum is a deposit that can be
+%   destroyed, for example for proposing two blocks in one slot; reverting a
+%   finalised block costs at least one third of all staked ether.
+% FOUND-VIA: known item, Ethereum's own documentation, fetched 24 December 2026
+%   (page updated 7 October 2026)
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: the system's own description of slashing and finality.
+% QUOTE (What is proof-of-stake): "Proof-of-stake is a way to prove that
+%   validators have put something of value into the network that can be destroyed
+%   if they act dishonestly."
+% QUOTE (Finality): "To revert a finalized block, an attacker would commit to
+%   losing at least one-third of the total supply of staked ETH."
+% VERIFIED: full-text of the page; the formal claim is the accountable safety of
+%   Casper (arXiv 1710.09437, opened).
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake") AND ("nothing
+%   at stake" OR "nothing-at-stake" OR "long range" OR "long-range" OR "weak
+%   subjectivity" OR "posterior corruption" OR slashing)' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- BudishEtAl2024:
+%   slashing reaches its aim only if delays are bounded and the adversary has less
+%   than two thirds; SchwarzSchillingEtAl2021: attacks on the 2021 design.
+% DATE: 2026-12-24
+@online{EthereumPoS,
+  author  = {{ethereum.org}},
+  title   = {Proof-of-stake ({PoS})},
+  year    = {2026},
+  url     = {https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/},
+  urldate = {2026-12-24},
+}
+
+% === provenance: EthereumWeakSubjectivity ===
+% CLAIM: In Ethereum's proof-of-stake a new node, or one long offline, needs
+%   a recent checkpoint from somebody it trusts.
+% FOUND-VIA: known item, Ethereum's own documentation, fetched 24 December 2026
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: the system says this about itself, against its own interest.
+% QUOTE (What problems does weak subjectivity solve): "Subjectivity is inherent
+%   to proof-of-stake blockchains because selecting the correct chain from
+%   multiple forks is done by counting historical votes."
+% QUOTE (How weak): "the requirement for a recent state (weak subjectivity
+%   checkpoint) from a trusted source to sync from."
+% VERIFIED: full-text of the page; the section names are approximate. The page
+%   speaks of proof-of-stake in general; that is too wide.
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake") AND ("nothing
+%   at stake" OR "nothing-at-stake" OR "long range" OR "long-range" OR "weak
+%   subjectivity" OR "posterior corruption" OR slashing)' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) --
+%   BadertscherEtAl2018: a protocol where newcomers need only the genesis block,
+%   so the claim is narrowed to Ethereum.
+% DATE: 2026-12-24
+@online{EthereumWeakSubjectivity,
+  author  = {{ethereum.org}},
+  title   = {Weak subjectivity},
+  year    = {2026},
+  url     = {https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/weak-subjectivity/},
+  urldate = {2026-12-24},
+}
+
+% === provenance: LewisPyeRoughgarden2023 ===
+% CLAIM: Every proof-of-stake protocol that uses only ordinary
+%   (time-malleable) cryptography is vulnerable to long-range attacks, even with a
+%   synchronous network; a proof-of-work protocol needs no knowledge of who takes
+%   part.
+% FOUND-VIA: known item, the framework behind BudishEtAl2024, whose reference
+%   list it is in; arXiv 2304.14701v5
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: the general theorem, stronger than the survey.
+% QUOTE (Abstract): "every proof-of-stake state machine replication protocol
+%   that uses only time-malleable cryptographic primitives is vulnerable to
+%   long-range attacks."
+% QUOTE (Abstract, on proof-of-work): "A protocol has no knowledge about current
+%   participation. Proof-of-work protocols are typically interpreted as operating
+%   in this setting."
+% VERIFIED: full-text; preprint, version of March 2024.
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake") AND
+%   ("nothing at stake" OR "nothing-at-stake" OR "long range" OR "long-range"
+%   OR "weak subjectivity" OR "posterior corruption" OR slashing)' -p openalex
+%   -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same query
+%   on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) --
+%   nothing against this result, which is the general form; later defences
+%   (e.g. checkpoints in Bitcoin, 10.1145/3560829.3563563) seen in title only.
+% DATE: 2026-12-24
+@online{LewisPyeRoughgarden2023,
+  author     = {Lewis-Pye, Andrew and Roughgarden, Tim},
+  title      = {Permissionless Consensus},
+  year       = {2023},
+  eprint     = {2304.14701},
+  eprinttype = {arxiv},
+  url        = {https://arxiv.org/pdf/2304.14701},
+}
+
+% === provenance: deVries2023 ===
+% CLAIM: The change on 15 September 2022 likely cut Ethereum's power demand
+%   by 99.84 % to 99.9996 %; the global saving is highly uncertain because the
+%   graphics cards could be used for other things.
+% FOUND-VIA: known item, 10.1016/j.patter.2022.100633, met in the reference
+%   lists on the Merge; ranked second by the check by meaning. Not returned by the
+%   scholar query P5a
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: refereed, gives a range and its limits, by a known critic of
+%   proof-of-work.
+% QUOTE (Summary): "The Ethereum network likely reduced its power demand by
+%   99.84% to 99.9996% as a result of this change."
+% QUOTE (section on the global effect): "the global reduction in electricity
+%   consumption as a result of The Merge is highly uncertain."
+% VERIFIED: full-text (Europe PMC's text, no page numbers); data of autumn 2022.
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake" OR ethereum)
+%   AND ("energy consumption" OR "electricity consumption" OR "carbon footprint"
+%   OR "energy use" OR "electricity use") AND ("proof of work" OR "proof-of-work"
+%   OR merge)' -p openalex -p scopus --in title-abstract -l 0 (session
+%   tilkry-bc-powpos), same query on -p wos -p s2 -p arxiv -p ieee -p dblp
+%   (session tilkry-bc-powpos-b) -- no source found that denies the reduction; the
+%   criticism concerns the size for proof-of-stake (PankovskaEtAl2024) and the
+%   global effect (this paper).
+% DATE: 2026-12-24
+@article{deVries2023,
+  author  = {de Vries, Alex},
+  title   = {Cryptocurrencies on the road to sustainability: Ethereum paving the way for Bitcoin},
+  journal = {Patterns},
+  volume  = {4},
+  number  = {1},
+  pages   = {100633},
+  year    = {2023},
+  doi     = {10.1016/j.patter.2022.100633},
+}
+
+% === provenance: MaiEtAl2020 ===
+% CLAIM: In interviews with 29 users of cryptocurrencies only a
+%   few could explain mining, and one took the puzzle for decryption that the
+%   receiver must do to reach the money.
+% FOUND-VIA: scholar search '(blockchain OR bitcoin OR cryptocurrency OR "proof
+%   of work" OR "proof of stake") AND (misconception OR misconceptions OR "mental
+%   model" OR "mental models" OR misunderstanding OR misunderstandings)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b);
+%   read at usenix.org
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: the only empirical study of users' mental models found that touches
+%   mining.
+% QUOTE (Sec. 4.2): "only a few participants knew how fees are actually
+%   calculated and could give a correct explanation of the mining process."
+% QUOTE (Sec. 4.3): "One participant argued that the cryptographic puzzle or
+%   hashing is an en-/decryption operation necessary to get access to the money
+%   which was sent."
+% VERIFIED: full-text; users, not students; qualitative, N = 29.
+% COUNTER: scholar search '(blockchain OR bitcoin OR cryptocurrency OR "proof of
+%   work" OR "proof of stake") AND (misconception OR misconceptions OR "mental
+%   model" OR "mental models" OR misunderstanding OR misunderstandings)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) --
+%   no study of students found.
+% DATE: 2026-12-24
+@inproceedings{MaiEtAl2020,
+  author    = {Mai, Alexandra and Pfeffer, Katharina and Gusenbauer, Matthias and Weippl, Edgar and Krombholz, Katharina},
+  title     = {User Mental Models of Cryptocurrency Systems: A Grounded Theory Approach},
+  booktitle = {Sixteenth Symposium on Usable Privacy and Security (SOUPS 2020)},
+  year      = {2020},
+  url       = {https://www.usenix.org/system/files/soups2020-mai.pdf},
+}
+
+% === provenance: BrownCohenEtAl2019 ===
+% CLAIM: Picking a random participant fails because identities are free,
+%   so the choice must be Sybil-proof; proof-of-stake has no inherent resource
+%   cost to deviating (nothing at stake).
+% FOUND-VIA: scholar search '(bitcoin OR nakamoto OR "proof of work" OR
+%   "proof-of-work") AND ("common prefix" OR "chain quality" OR "honest majority"
+%   OR "network delay" OR "bounded delay" OR "heaviest chain" OR "longest chain")'
+%   -p openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos),
+%   same query on -p wos -p s2 -p arxiv -p ieee -p dblp (session
+%   tilkry-bc-powpos-b); read as arXiv 1809.06528
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: states the organising idea of the lecture in one paragraph, and is the
+%   formal counter-evidence against longest-chain proof-of-stake.
+% QUOTE (Sec. 1): "users can freely create many “Sybils,” making a uniformly
+%   random participant simply the participant who successfully created the most
+%   IDs. One of the key ingredients in successful cryptocurrencies is a random
+%   selection process that is Sybil-proof."
+% QUOTE (Abstract): "exactly because Proof-of-Stake is wasteless, there is no
+%   inherent resource cost to deviating (commonly referred to as the
+%   “Nothing-at-Stake” problem)."
+% VERIFIED: full-text; arXiv version. The barriers concern longest-chain
+%   protocols and participants who follow their gain.
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake") AND ("nothing
+%   at stake" OR "nothing-at-stake" OR "long range" OR "long-range" OR "weak
+%   subjectivity" OR "posterior corruption" OR slashing)' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- slashing answers
+%   part of it (BudishEtAl2024); the barriers are the counter-evidence themselves.
+% DATE: 2026-12-24
+@inproceedings{BrownCohenEtAl2019,
+  author    = {Brown-Cohen, Jonah and Narayanan, Arvind and Psomas, Alexandros and Weinberg, S. Matthew},
+  title     = {Formal Barriers to Longest-Chain Proof-of-Stake Protocols},
+  booktitle = {Proceedings of the 2019 ACM Conference on Economics and Computation},
+  pages     = {459--473},
+  year      = {2019},
+  doi       = {10.1145/3328526.3329567},
+  url       = {https://arxiv.org/pdf/1809.06528},
+}
+
+% === provenance: BabbushEtAl2026 ===
+% CLAIM: Mining with Grover is not a practical threat: error correction eats
+%   the gain and the search does not parallelise well. The signatures are the
+%   problem: in Ethereum also those of the consensus (BLS on BLS12-381), where
+%   control of more than two thirds of the stake lets an attacker finalise
+%   inconsistent chains. (The course's bibliography uses the same work for the
+%   cost of breaking secp256k1: fewer than half a million physical qubits,
+%   minutes.)
+% FOUND-VIA: known item from the course's lecture on quantum computers; the
+%   sections on mining and on Ethereum's consensus read anew. Query of the topic:
+%   scholar search '(quantum) AND (blockchain OR bitcoin OR cryptocurrency OR
+%   ethereum) AND (Grover OR mining OR miner OR miners OR "proof of work" OR
+%   "proof-of-work")' -p openalex -p scopus --in title-abstract -l 0 (session
+%   tilkry-bc-powpos), same query on -p wos -p s2 -p arxiv -p ieee -p dblp
+%   (session tilkry-bc-powpos-b)
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: refereed (PRX Quantum), the most recent estimate, treats mining and
+%   stake in one work.
+% QUOTE (Sec. III-D): "Grover-based attacks on Bitcoin mining are not
+%   practically relevant for two reasons."
+% QUOTE (Sec. III-D, continued): "the quadratic quantum speedup from Grover’s
+%   algorithm is all but consumed by the overheads of quantum error correction"
+% QUOTE (Sec. V-D): "the consensus layer of Ethereum should be considered
+%   at-rest vulnerable to the same first-generation CRQCs"
+% QUOTE (Sec. V-D, the thresholds): "If more than two thirds of validators are
+%   compromised, the attacker can finalize inconsistent chains."
+% VERIFIED: full-text; arXiv version 2 of April 2026. Several authors work for a
+%   company that builds quantum computers; machines of this size do not exist.
+% COUNTER: scholar search '(quantum) AND (blockchain OR bitcoin OR
+%   cryptocurrency OR ethereum) AND (Grover OR mining OR miner OR miners OR
+%   "proof of work" OR "proof-of-work")' -p openalex -p scopus --in
+%   title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p s2
+%   -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- Sattath (2020)
+%   argues that quantum miners give more forks; this work says that such
+%   mining is far off.
+% DATE: 2026-12-24
+@article{BabbushEtAl2026,
+  author  = {Babbush, Ryan and Zalcman, Adam and Gidney, Craig and Broughton, Michael and
+             Khattar, Tanuj and Neven, Hartmut and Bergamaschi, Thiago and Drake, Justin
+             and Boneh, Dan},
+  title   = {Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities:
+             Resource Estimates and Mitigations},
+  journal = {PRX Quantum},
+  volume  = {7},
+  number  = {3},
+  year    = {2026},
+  doi     = {10.1103/j3xf-bw18},
+  eprint  = {2603.28846},
+  url     = {https://arxiv.org/pdf/2603.28846v2},
+  eprinttype = {arxiv},
+}
+
+% === provenance: BudishEtAl2024 ===
+% CLAIM: Slashing can make an attack expensive for the attacker alone only
+%   if delays are bounded and the adversary has less than two thirds of the stake;
+%   no longest-chain protocol, with work or stake, has this property against half
+%   of the resources.
+% FOUND-VIA: scholar search '(sybil OR "fake identities" OR pseudospoofing) AND
+%   (permissionless OR "proof of work" OR "proof-of-work" OR nakamoto)' -p
+%   openalex -p scopus --in title-abstract -l 0 (session tilkry-bc-powpos), same
+%   query on -p wos -p s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b);
+%   read as arXiv 2405.09173
+% FOUND-VIA (here): from the search on block chains made for this lecture, see
+%   the appendix on block chains
+% PICKED: refereed (EC 2024), compares proof-of-work and proof-of-stake with
+%   slashing in one model.
+% QUOTE (Abstract): "slashing in a proof-of-stake protocol cannot achieve its
+%   intended purpose if message delays cannot be bounded a priori."
+% QUOTE (Abstract, the positive result): "there is a proof-of-stake protocol
+%   with slashing that, provided the adversary controls less than two-thirds of
+%   the overall stake, satisfies the EAAC property."
+% VERIFIED: full-text; arXiv version of June 2024.
+% COUNTER: scholar search '("proof of stake" OR "proof-of-stake") AND ("nothing
+%   at stake" OR "nothing-at-stake" OR "long range" OR "long-range" OR "weak
+%   subjectivity" OR "posterior corruption" OR slashing)' -p openalex -p scopus
+%   --in title-abstract -l 0 (session tilkry-bc-powpos), same query on -p wos -p
+%   s2 -p arxiv -p ieee -p dblp (session tilkry-bc-powpos-b) -- itself two-sided;
+%   AbellanAlvarezEtAl2024 judges that proof-of-work has the strongest formal
+%   guarantees.
+% DATE: 2026-12-24
+@inproceedings{BudishEtAl2024,
+  author    = {Budish, Eric and Lewis-Pye, Andrew and Roughgarden, Tim},
+  title     = {The Economic Limits of Permissionless Consensus},
+  booktitle = {Proceedings of the 25th ACM Conference on Economics and Computation},
+  pages     = {704--731},
+  year      = {2024},
+  doi       = {10.1145/3670865.3673548},
+  url       = {https://arxiv.org/pdf/2405.09173},
+}
+
+% === provenance: Dziembowski2015 ===
+% CLAIM: A proof of space has a formal definition and a security proof in the random oracle model, and is built from a Merkle tree and a hard-to-pebble graph.
+% FOUND-VIA: scholar session tilkry-bc-pox: scholar search '("proof of space" OR "proofs of space" OR "proof of capacity" OR "proof of space-time" OR "proof of spacetime" OR "proof of replication")' (same providers) --in title-abstract -l 0
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source of the definition.
+% QUOTE (Abstract): "a service requestor must dedicate a significant amount of disk space as opposed to computation. We construct secure PoS schemes in the random oracle model (with one additional mild assumption required for the proof to go through), using graphs with high “pebbling complexity” and Merkle hash-trees."
+% VERIFIED: full-text; abstract, section 1 and the hash-tree commitment part read.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("proof of space" OR "proofs of space" OR "proof of capacity" OR "proof of space-time" OR "proof of spacetime" OR "proof of replication")' (same providers) --in title-abstract -l 0 -- found Baig2026FC: the primitive is secure, but a longest-chain block chain from it alone is not; the claim is limited to the primitive.
+% DATE: 2026-12-24
+@inproceedings{Dziembowski2015,
+  author = {Dziembowski, Stefan and Faust, Sebastian and Kolmogorov, Vladimir and Pietrzak, Krzysztof},
+  title = {Proofs of Space},
+  booktitle = {Advances in Cryptology -- CRYPTO 2015},
+  series = {Lecture Notes in Computer Science},
+  volume = {9216},
+  pages = {585--605},
+  year = {2015},
+  publisher = {Springer},
+  doi = {10.1007/978-3-662-48000-7_29},
+}
+
+% === provenance: Baig2026FC ===
+% CLAIM: Proof of space alone cannot secure a longest-chain block chain when participation varies; an additional primitive, such as the verifiable delay function in Chia, is needed.
+% FOUND-VIA: scholar session tilkry-bc-pox: scholar search '("proof of space" OR "proofs of space" OR "proof of capacity" OR "proof of space-time" OR "proof of spacetime" OR "proof of replication")' (same providers) --in title-abstract -l 0
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: the impossibility result; the strongest counter-evidence to "just replace work with space".
+% QUOTE (Abstract): "In this work, we prove that without additional assumptions no such protocol exists."
+% QUOTE (Abstract, quote 2): "The Chia network in addition to PoSpace uses a verifiable delay function. Our bounds show that an additional primitive like that is necessary."
+% VERIFIED: full-text; published version and arXiv 2505.14891 opened, introduction read.
+% COUNTER: see Dziembowski2015
+% DATE: 2026-12-24
+@inproceedings{Baig2026FC,
+  author = {Baig, Mirza Ahad and Pietrzak, Krzysztof},
+  title = {On the (in)security of Proofs-of-Space Based Longest-Chain Blockchains},
+  booktitle = {Financial Cryptography and Data Security (FC 2025)},
+  series = {Lecture Notes in Computer Science},
+  volume = {15752},
+  pages = {127--142},
+  year = {2026},
+  publisher = {Springer},
+  doi = {10.1007/978-3-032-07035-7_8},
+}
+
+% === provenance: Mohaisen2013 ===
+% CLAIM: Defences divide into trusted certification and resource testing (with social graphs as a third strand, placed under resource testing).
+% FOUND-VIA: WebSearch "Levine Shields Margolin "A Survey of Solutions to the Sybil Attack" trusted certification resource testing pdf" (2026-12-24)
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: states the two families in words; Levine et al. 2006, the older survey, could not be opened.
+% QUOTE (§2.3): "the defenses we survey in this paper include two major and broad categories of techniques: trusted certification and resource testing categories"
+% QUOTE (§1): "We identify three major veins of literature work to defend against the attack: using trusted certification, using resources testing, and using social networks."
+% VERIFIED: full-text; sections 1 to 4 read.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("Sybil attack" OR "Sybil attacks" OR "Sybil defense" OR "Sybil defence") AND ("trusted certification" OR certification OR "central authority" OR "resource testing")' (same providers) --in title-abstract -l 0 -- the same survey also counts three strands; the claim says two main families and names the third.
+% DATE: 2026-12-24
+@misc{Mohaisen2013,
+  author = {Mohaisen, Aziz and Kim, Joongheon},
+  title = {The {Sybil} Attacks and Defenses: A Survey},
+  year = {2013},
+  eprint = {1312.6349},
+  eprinttype = {arXiv},
+  url = {https://arxiv.org/pdf/1312.6349},
+}
+
+% === provenance: Borge2017 ===
+% CLAIM: Proof of personhood gives each person one anonymous token, and one vote; the token issuers must be trusted (at least one honest organiser and server).
+% FOUND-VIA: known item, retrieved by DOI; author copy https://bford.info/pub/dec/pop.pdf; cited in Siddarth2020 (found by scholar session tilkry-bc-pox: scholar search '("proof of elapsed time" OR "proof of authority" OR "proof of history" OR "proof of personhood") AND (attack OR attacks OR security OR Sybil)' (same providers) --in title-abstract -l 0)
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: primary source of the term, and it applies it to choosing who makes the next block.
+% QUOTE (Abstract): "a mechanism that binds physical entities to virtual identities in a way that enables accountability while preserving anonymity"
+% QUOTE (§III-A): "attendees trust only that at least one organizer and one conode is trustworthy"
+% VERIFIED: full-text; all four pages opened, sections I to III read; a workshop paper without a security proof.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("Sybil-resistant" OR "Sybil resistance" OR "Sybil-free" OR personhood) AND (credential OR credentials OR pseudonym OR pseudonyms)' (same providers) --in title-abstract -l 0 -- limits found: Siddarth2020 (keys can be sold), Adler2024 (transfer and theft); included in the claim about what must be trusted.
+% DATE: 2026-12-24
+@inproceedings{Borge2017,
+  author = {Borge, Maria and Kokoris-Kogias, Eleftherios and Jovanovic, Philipp and Gasser, Linus and Gailly, Nicolas and Ford, Bryan},
+  title = {Proof-of-Personhood: Redemocratizing Permissionless Cryptocurrencies},
+  booktitle = {2017 IEEE European Symposium on Security and Privacy Workshops (EuroS\&PW)},
+  pages = {23--26},
+  year = {2017},
+  doi = {10.1109/EuroSPW.2017.46},
+  url = {https://bford.info/pub/dec/pop.pdf},
+}
+
+% === provenance: Siddarth2020 ===
+% CLAIM: Proof of personhood asks for identities that are unique and singular; Sybil resistance, self-sovereignty and privacy pull against each other.
+% FOUND-VIA: scholar session tilkry-bc-pox: scholar search '("proof of elapsed time" OR "proof of authority" OR "proof of history" OR "proof of personhood") AND (attack OR attacks OR security OR Sybil)' (same providers) --in title-abstract -l 0
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: peer-reviewed review of the systems, with the requirements.
+% QUOTE (Proof of Personhood Protocols): "unique, so that no two people should have the same identifier, and (ii) singular, so that one person should not be able to obtain more than one identifier"
+% QUOTE (A Review of Existing Efforts): "one could sell their private key"
+% VERIFIED: full-text; introduction, definition and the Idena part read; the last quote is from the passage on collusion.
+% COUNTER: see Borge2017
+% DATE: 2026-12-24
+@article{Siddarth2020,
+  author = {Siddarth, Divya and Ivliev, Sergey and Siri, Santiago and Berman, Paula},
+  title = {Who Watches the Watchmen? {A} Review of Subjective Approaches for {Sybil}-Resistance in Proof of Personhood Protocols},
+  journal = {Frontiers in Blockchain},
+  volume = {3},
+  pages = {590171},
+  year = {2020},
+  doi = {10.3389/fbloc.2020.590171},
+}
+
+% === provenance: Adler2024 ===
+% CLAIM: A personhood credential needs a limit of one credential per person and issuer, and pseudonyms that are unlinkable between services.
+% FOUND-VIA: scholar session tilkry-bc-pox: scholar search '("Sybil-resistant" OR "Sybil resistance" OR "Sybil-free" OR personhood) AND (credential OR credentials OR pseudonym OR pseudonyms)' (same providers) --in title-abstract -l 0
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: the clearest statement of the two requirements; a preprint, so Crites2025 is the peer-reviewed definition.
+% QUOTE (Executive Summary): "The issuer of a PHC gives at most one credential to an eligible person."
+% QUOTE (Executive Summary, quote 2): "PHCs let a user interact with services anonymously through a service-specific pseudonym"
+% QUOTE (ecosystem design goals): "When there are large incentives for theft or sale of credentials, a credential’s signal of real personhood erodes over time."
+% VERIFIED: full-text; executive summary and section 3 read.
+% COUNTER: see Borge2017
+% DATE: 2026-12-24
+@misc{Adler2024,
+  author = {Adler, Steven and Hitzig, Zo{\"e} and Jain, Shrey and others},
+  title = {Personhood credentials: Artificial intelligence and the value of privacy-preserving tools to distinguish who is real online},
+  year = {2024},
+  eprint = {2408.07892},
+  eprinttype = {arXiv},
+  url = {https://arxiv.org/pdf/2408.07892},
+  note = {Preprint},
+}
+
+% === provenance: Ekparinya2020 ===
+% CLAIM: Proof of authority restricts block creation to known nodes, so there is no open Sybil problem to solve; one malicious sealer could double-spend in the two main implementations.
+% FOUND-VIA: WebSearch "The Attack of the Clones Against Proof-of-Authority Ekparinya Gramoli Jourjon NDSS 2020 pdf" (2026-12-24)
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: peer-reviewed definition and attack in one source.
+% QUOTE (§I): "creation of a block to a fixed set of n authority nodes, called sealers"
+% QUOTE (Abstract): "Despite their wide adoption, these protocols were not proved correct."
+% VERIFIED: full-text; NDSS version, abstract and section I read.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("proof of elapsed time" OR "proof of authority" OR "proof of history" OR "proof of personhood") AND (attack OR attacks OR security OR Sybil)' (same providers) --in title-abstract -l 0 -- the paper itself proposes counter-measures; the attack concerns Aura and Clique, not every permissioned protocol.
+% DATE: 2026-12-24
+@inproceedings{Ekparinya2020,
+  author = {Ekparinya, Parinya and Gramoli, Vincent and Jourjon, Guillaume},
+  title = {The Attack of the Clones Against Proof-of-Authority},
+  booktitle = {Network and Distributed System Security Symposium (NDSS)},
+  year = {2020},
+  doi = {10.14722/ndss.2020.24082},
+  url = {https://www.ndss-symposium.org/wp-content/uploads/2020/02/24082.pdf},
+}
+
+% === provenance: Karantias2020 ===
+% CLAIM: Proof of burn has a formal definition as a primitive (coins are destroyed verifiably); its use as consensus is similar to proof-of-stake and is not what the paper proves.
+% FOUND-VIA: scholar session tilkry-bc-pox: scholar search '"proof of burn" AND (blockchain OR blockchains OR consensus)' (same providers) --in title-abstract -l 0
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: the first cryptographic definition.
+% QUOTE (Abstract): "we put forth the first cryptographic definition of what a proof-of-burn protocol is"
+% QUOTE (§1): "Such protocols have been used as a consensus mechanism similar to proof-of-stake"
+% VERIFIED: full-text; author version from Edinburgh, abstract and section 1 read.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '"proof of burn" AND (blockchain OR blockchains OR consensus)' (same providers) --in title-abstract -l 0 -- no security proof of a proof-of-burn consensus protocol among the 37 titles read.
+% DATE: 2026-12-24
+@inproceedings{Karantias2020,
+  author = {Karantias, Kostis and Kiayias, Aggelos and Zindros, Dionysis},
+  title = {Proof-of-Burn},
+  booktitle = {Financial Cryptography and Data Security (FC 2020)},
+  series = {Lecture Notes in Computer Science},
+  volume = {12059},
+  pages = {523--540},
+  year = {2020},
+  publisher = {Springer},
+  doi = {10.1007/978-3-030-51280-4_28},
+}
+
+% === provenance: Fitzi2022 ===
+% CLAIM: Proof of useful work keeps the same resource (computation); in 2022 the authors of a construction with a security analysis wrote that a convincingly secure one was still lacking.
+% FOUND-VIA: known item, retrieved by DOI; https://link.springer.com/content/pdf/10.1007/978-3-031-15979-4_12.pdf through the KTH tunnel
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: peer-reviewed construction with a proof, at CRYPTO.
+% QUOTE (Abstract): "to this day, the concept still lacks a convincingly secure realization"
+% VERIFIED: full-text; abstract and introduction read.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("proof of useful work" OR "proofs of useful work")' (same providers) --in title-abstract -l 0 -- Dikshit et al. 2025 (abstract only, see DROPPED) report over 50 constructions with recurring shortcomings; supports leaving it out.
+% DATE: 2026-12-24
+@inproceedings{Fitzi2022,
+  author = {Fitzi, Matthias and Kiayias, Aggelos and Panagiotakos, Giorgos and Russell, Alexander},
+  title = {Ofelimos: Combinatorial Optimization via Proof-of-Useful-Work},
+  booktitle = {Advances in Cryptology -- CRYPTO 2022},
+  series = {Lecture Notes in Computer Science},
+  volume = {13508},
+  pages = {339--369},
+  year = {2022},
+  publisher = {Springer},
+  doi = {10.1007/978-3-031-15979-4_12},
+}
+
+% === provenance: AnzaPoH2026 ===
+% CLAIM: Proof of history is a clock, not a consensus or Sybil resistance mechanism.
+% FOUND-VIA: WebSearch "Solana documentation "Proof of History" "not a consensus" clock before consensus proof of stake" (2026-12-24); page opened with curl
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: documentation by the developers of the validator software: the inventors' own classification.
+% QUOTE (Relationship to Consensus Mechanisms): "Proof of History is not a consensus mechanism, but it is used to improve the performance of Solana's Proof of Stake consensus."
+% VERIFIED: full-text; page read 2026-12-24.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("proof of elapsed time" OR "proof of authority" OR "proof of history" OR "proof of personhood") AND (attack OR attacks OR security OR Sybil)' (same providers) --in title-abstract -l 0 -- Lashkari and Musilek 2021 list it among consensus mechanisms; the developers' statement decides.
+% DATE: 2026-12-24
+@online{AnzaPoH2026,
+  author = {{Anza}},
+  title = {Synchronization (Agave validator documentation)},
+  year = {2026},
+  url = {https://docs.anza.xyz/consensus/synchronization},
+  urldate = {2026-12-24},
+}
+
+% === provenance: Chen2017 ===
+% CLAIM: Proof of elapsed time rests on trusted hardware; compromising a vanishing fraction of the nodes is enough to take over.
+% FOUND-VIA: WebSearch "On Security Analysis of Proof-of-Elapsed-Time PoET Chen Xu Shah Gao Lu Shi pdf; Hyperledger Sawtooth archived status" (2026-12-24); full text through the KTH tunnel
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: the peer-reviewed security analysis of the scheme.
+% QUOTE (Abstract): "fraction of the participating nodes, which is very small when n is relatively large"
+% QUOTE (§1): "SGX helps the node creating the block to generate a proof of the waiting time."
+% VERIFIED: full-text; abstract, section 1 and theorems 4 and 5 read (fraction of order log log n / log n).
+% COUNTER: scholar session tilkry-bc-pox: scholar search '("proof of elapsed time" OR "proof of authority" OR "proof of history" OR "proof of personhood") AND (attack OR attacks OR security OR Sybil)' (same providers) --in title-abstract -l 0 -- Xiao et al. 2020 report tolerance up to 50 percent of the enclaves, under another model; both show that the trust is in the hardware.
+% DATE: 2026-12-24
+@inproceedings{Chen2017,
+  author = {Chen, Lin and Xu, Lei and Shah, Nolan and Gao, Zhimin and Lu, Yang and Shi, Weidong},
+  title = {On Security Analysis of Proof-of-Elapsed-Time ({PoET}\@)},
+  booktitle = {Stabilization, Safety, and Security of Distributed Systems (SSS 2017)},
+  series = {Lecture Notes in Computer Science},
+  volume = {10616},
+  pages = {282--297},
+  year = {2017},
+  publisher = {Springer},
+  doi = {10.1007/978-3-319-69084-1_19},
+}
+
+% === provenance: EthereumDocs2026 ===
+% CLAIM: In plain words: proof-of-work and proof-of-stake are Sybil resistance mechanisms and block author selectors, not consensus protocols.
+% FOUND-VIA: WebSearch "ethereum.org consensus mechanisms "Sybil resistance" "proof-of-work and proof-of-stake" "not consensus protocols" chain selection rule" (2026-12-24); page opened with curl
+% FOUND-VIA (here): from the search on other proofs made for this lecture, see
+%   the appendix on block chains
+% PICKED: the clearest wording for a slide, from the documentation of a system that uses the division; not peer-reviewed.
+% QUOTE (Sybil resistance & chain selection): "Proof-of-work and proof-of-stake alone are not consensus protocols, but they are often referred to as such for simplicity. They are actually Sybil resistance mechanisms and block author selectors; they are a way to decide who is the author of the latest block."
+% VERIFIED: full-text; page read 2026-12-24, page update shown as April 22, 2026.
+% COUNTER: scholar session tilkry-bc-pox: scholar search '(SoK OR
+%   "systematization of knowledge" OR "systematisation of knowledge") AND
+%   (consensus OR Sybil OR "leader election") AND (blockchain OR blockchains
+%   OR permissionless)' (same providers) --in title-abstract -l 0 -- surveys
+%   that call proof-of-X itself consensus (Bano2017) differ in words, none
+%   refutes the separation; none found that solves the problem without
+%   resources.
+% DATE: 2026-12-24
+@online{EthereumDocs2026,
+  author = {{ethereum.org}},
+  title = {Consensus mechanisms},
+  year = {2026},
+  url = {https://ethereum.org/developers/docs/consensus-mechanisms/},
+  urldate = {2026-12-24},
+}
+
+% === provenance: Naiakshina2017Password ===
+% CLAIM: None of the 10 computer science students who were not told to store
+%   passwords securely did so; nine of the 20 participants could not define a
+%   salt, and some took password rules or encrypted transmission for secure
+%   storage.
+% FOUND-VIA: citation chaining: named in the abstract of the 2019 study with
+%   freelancers (DOI 10.1145/3290605.3300370), which the session
+%   tilkry-ca-topics returned; read as arXiv 1708.08759.
+% FOUND-VIA (here): copied from the overview of critical aspects
+% PICKED: The only study found that interviews students of computer science
+%   about hashing and salts.
+% QUOTE (Section 4, priming vs. non-priming): "None of the 10 non-primed
+%   participants implemented a secure solution."
+% QUOTE (Section 4, hashing): "With the exception of SP3 and JN1, all
+%   participants presented at least a basic knowledge of hashing."
+% QUOTE (Section 4, hashing and salting): "did not know the definition of
+%   salting."
+% QUOTE (Section 4.7): "some stated that the passwords need to have certain
+%   constraints and be validated for security"
+% QUOTE (Section 4.7, SSL): "I assumed that the connection will be a secure
+%   connection like with an HTTPS connection, so everything should come
+%   encrypted."
+% VERIFIED: full-text (arXiv version); applies because the participants are
+%   students and the interviews ask what they know. The nine are counted from
+%   the participants that the paper lists. A task in a laboratory, 20 persons.
+% COUNTER: scholar search '("password hashing" OR "password storage" OR
+%   "password security" OR "Merkle tree" OR "hash function" OR hashing) AND
+%   (students OR student OR developers OR users) AND (misconception OR
+%   misconceptions OR "mental model" OR "mental models" OR misunderstanding OR
+%   misunderstandings)' -l 0 -n tilkry-ca-topics --group support, on openalex
+%   and scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. --
+%   it returned studies with freelancers and employees that point the same way
+%   (abstracts only, not cited), and nothing that finds the opposite.
+% DATE: 2026-12-23
+@inproceedings{Naiakshina2017Password,
+  author       = {Naiakshina, Alena and Danilova, Anastasia and Tiefenau, Christian and Herzog, Marco and Dechand, Sergej and Smith, Matthew},
+  title        = {Why Do Developers Get Password Storage Wrong?},
+  booktitle    = {Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security},
+  publisher    = {ACM},
+  pages        = {311--328},
+  year         = {2017},
+  doi          = {10.1145/3133956.3134082},
+}
+
+% === provenance: Egele2013Misuse ===
+% CLAIM: Of 11,748 Android applications that used cryptography, 88 % broke at
+%   least one of six rules; 7,656 used ECB, mostly through the default of the
+%   library, 1,932 a constant initialisation vector, 1,574 a static salt and
+%   1,629 a fixed seed for the random number generator.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR crypto OR
+%   encryption) AND (developer OR developers OR programmer OR programmers) AND
+%   (API OR APIs OR library OR libraries) AND (misuse OR misuses OR usability
+%   OR mistakes OR struggle OR struggles OR challenges OR understanding)' -l 0
+%   -n tilkry-ca-developers --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: an
+%   author's page at UCSB.
+% FOUND-VIA (here): copied from the overview of critical aspects
+% PICKED: Counts exactly the errors (ECB, constant IV, constant key) that the
+%   topic is about.
+% QUOTE (abstract): "10,327 out of 11,748 applications that use cryptographic
+%   APIs – 88% overall – make at least one mistake."
+% QUOTE (Section 6): "This was the most frequent rule violated, with 7,656
+%   total apps violating this rule at least once."
+% QUOTE (Table 2, caption): "Violations of cryptographic security rules"
+% QUOTE (Section 6, cause): "The primary cause of ECB mode was developers
+%   using the default values in the BouncyCastle security provider."
+% VERIFIED: full-text; applies because the rules are those of the topic. Code,
+%   not thinking: a default explains most ECB. Data from 2013.
+% COUNTER: scholar search '(cryptography OR cryptographic OR crypto) AND
+%   (developer OR developers OR programmer OR programmers) AND ("Stack
+%   Overflow" OR interview OR interviews OR survey OR "user study" OR
+%   questionnaire OR experiment)' -l 0 -n tilkry-ca-developers --group
+%   support, on openalex and scopus (--in title-abstract), wos (as TS=),
+%   arxiv, s2; 2026-12-23. -- it returned Acar2017Usability; that study and
+%   the default named in the paper itself qualify any reading as a
+%   misconception.
+% DATE: 2026-12-23
+@inproceedings{Egele2013Misuse,
+  author       = {Egele, Manuel and Brumley, David and Fratantonio, Yanick and Kruegel, Christopher},
+  title        = {An empirical study of cryptographic misuse in android applications},
+  booktitle    = {Proceedings of the 2013 ACM SIGSAC conference on Computer \& communications security - CCS '13},
+  publisher    = {ACM Press},
+  pages        = {73--84},
+  year         = {2013},
+  doi          = {10.1145/2508859.2516693},
+}
+
+% === provenance: Tupsamudre2020SAST ===
+% CLAIM: Eight developers who replaced an insecure way to store passwords
+%   chose insecure values for the salt, the number of iterations and the key
+%   length when they had no examples.
+% FOUND-VIA: scholar search '("key length" OR "key size" OR "brute force" OR
+%   "brute-force" OR "exhaustive search") AND (encryption OR cipher OR ciphers
+%   OR cryptography) AND (student OR students OR learners OR misconception OR
+%   misconceptions OR perceptions)' -l 0 -n tilkry-ca-gaps12 --group bare, on
+%   openalex and scopus (--in title-abstract), wos (as TS=), arxiv, s2;
+%   2026-12-23.
+% FOUND-VIA (here): copied from the overview of critical aspects
+% PICKED: Data from developers on the parameters of password hashing, which
+%   the other studies found do not vary.
+% QUOTE (Abstract): "in the absence of specific examples, developers choose
+%   insecure values for PBKDF2 parameters (salt, iteration count, key length)"
+% VERIFIED: abstract only, corroboration; the full text was not obtained.
+%   Eight developers, and choices in code are weak evidence of what they
+%   think.
+% COUNTER: see Naiakshina2017Password
+% DATE: 2026-12-23
+@inproceedings{Tupsamudre2020SAST,
+  author       = {Tupsamudre, Harshal and Sahu, Monika and Vidhani, Kumar and Lodha, Sachin},
+  title        = {Fixing the Fixes: Assessing the Solutions of {SAST} Tools for Securing Password Storage},
+  booktitle    = {Financial Cryptography and Data Security},
+  series       = {Lecture Notes in Computer Science},
+  publisher    = {Springer},
+  pages        = {192--206},
+  year         = {2020},
+  doi          = {10.1007/978-3-030-54455-3_14},
+  abstract     = {We conduct a study with 8 developers where each of them attempted to replace insecure SHA-1 based password storage implementation with PBKDF2 solution recommended by the surveyed tools. The study results show that, in the absence of specific examples, developers choose insecure values for PBKDF2 parameters (salt, iteration count, key length). Thus, although the use of PBKDF2 is in adherence with the tool requirements, the resulting password storage code may not be secure in practice.},
+}
+
+% === provenance: Hazhirpasand2021Hurdles ===
+% CLAIM: Among 383 Stack Overflow posts on cryptography read by hand, many
+%   showed missing knowledge of fundamentals; in the topic on programming
+%   issues, 31 % of the posts were about AES, such as modes and key sizes;
+%   those who asked about password hashing often did not know what a salt
+%   does.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR crypto OR
+%   encryption) AND (developer OR developers OR programmer OR programmers) AND
+%   (API OR APIs OR library OR libraries) AND (misuse OR misuses OR usability
+%   OR mistakes OR struggle OR struggles OR challenges OR understanding)' -l 0
+%   -n tilkry-ca-developers --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: arXiv
+%   2108.07141.
+% FOUND-VIA (here): copied from the overview of critical aspects
+% PICKED: Reads the questions that developers ask, so it comes closer to
+%   understanding than counts of misuse in code.
+% QUOTE (abstract): "a distinct lack of knowledge in understanding the
+%   fundamental concepts, e.g., OpenSSL, public-key cryptography or password
+%   hashing"
+% QUOTE (Section IV, topic two): "In 31% of the posts developers discussed
+%   issues related to the AES algorithm such as different encryption modes
+%   (e.g., CBC and ECB) and key sizes (e.g., 128, 192, and 256-bit)."
+% QUOTE (Section IV, password hashing): "Users lacked the required knowledge
+%   as to what salt is and how salt can maximize the security of a hash."
+% VERIFIED: full-text (arXiv version); applies because the posts were read and
+%   coded. Those who ask are self-selected, and questions about modes show a
+%   topic, not a misconception.
+% COUNTER: scholar search '(cryptography OR cryptographic OR crypto) AND
+%   (developer OR developers OR programmer OR programmers) AND ("Stack
+%   Overflow" OR interview OR interviews OR survey OR "user study" OR
+%   questionnaire OR experiment)' -l 0 -n tilkry-ca-developers --group
+%   support, on openalex and scopus (--in title-abstract), wos (as TS=),
+%   arxiv, s2; 2026-12-23. -- it returned Acar2017Usability, where the library
+%   explains part of the errors, cited beside this.
+% DATE: 2026-12-23
+@inproceedings{Hazhirpasand2021Hurdles,
+  author       = {Hazhirpasand, Mohammadreza and Nierstrasz, Oscar and Shabani, Mohammadhossein and Ghafari, Mohammad},
+  title        = {Hurdles for Developers in Cryptography},
+  booktitle    = {2021 IEEE International Conference on Software Maintenance and Evolution (ICSME)},
+  publisher    = {IEEE},
+  pages        = {659--663},
+  year         = {2021},
+  doi          = {10.1109/icsme52107.2021.00076},
+}
+
+% === provenance: KatzLindell2015 ===
+% CLAIM: Encrypting a file for oneself is communication of one party with itself
+%   over time, with the disk as the channel.
+% FOUND-VIA: known item, a standard textbook; read in
+%   the second edition.
+% PICKED: a widely used textbook that says it in plain words.
+% QUOTE (Section 1.2, p. 5): "the same party communicating with itself over time."
+% QUOTE (Section 1.2, p. 6): "The hard drive here serves as the communication channel on which an attacker might eavesdrop"
+% QUOTE (Section 1.2, p. 6, on the key): "still needs a secure and reliable way to remember/store the key for use at a later point in time."
+% VERIFIED: full-text of Section 1.2, on 2026-12-29.  It doesn't call this a
+%   protocol, and the lecture says that this is our wider use of the word.
+% COUNTER: read HAC, Definition 1.55, for the usual definition of a protocol --
+%   it asks for two or more entities, and the design appendix quotes it.
+% DATE: 2026-12-29
+@book{KatzLindell2015,
+  author    = {Katz, Jonathan and Lindell, Yehuda},
+  title     = {Introduction to Modern Cryptography},
+  edition   = {2},
+  publisher = {Chapman and Hall/CRC},
+  year      = {2014},
+  doi       = {10.1201/b17668}
+}
+
+% === provenance: HAC ===
+% CLAIM: The usual definition of a protocol asks for two or more entities.
+% FOUND-VIA: known item: chapter 1 of the handbook, from the authors' page,
+%   https://cacr.uwaterloo.ca/hac/about/chap1.pdf
+% PICKED: a standard handbook, free to read, with the definition as a numbered
+%   statement.
+% QUOTE (Definition 1.55): "actions required of two or more entities to achieve"
+% VERIFIED: full-text of the definition and the remarks after it.
+% COUNTER: KatzLindell2015, Section 1.2 -- speaks of one party that communicates
+%   with itself, but doesn't call it a protocol; the design appendix says so.
+% DATE: 2026-12-29
+@book{HAC,
+  author    = {Menezes, Alfred J. and van Oorschot, Paul C. and Vanstone, Scott
+               A.},
+  title     = {Handbook of Applied Cryptography},
+  publisher = {CRC Press},
+  year      = {1996},
+  url       = {https://cacr.uwaterloo.ca/hac/},
+}
+
+% === provenance: SUNDR2004 ===
+% CLAIM: Without a trusted party on line, fork consistency is the strongest
+%   integrity notion possible: the storage can hide users' changes from each
+%   other, and this shows once they see each other's later changes.
+% FOUND-VIA: known item; also asked by topic: scholar search "fork consistency
+%   untrusted storage rollback" -n tilkry-folder-fork; full text
+%   https://www.usenix.org/legacy/event/osdi04/tech/full_papers/li_j/li_j.pdf
+% PICKED: the system paper that states the limit in plain words; the formal
+%   treatment (doi 10.1145/571825.571840) could not be opened.
+% QUOTE (section 3.2): "Fork consistency is the strongest notion of integrity possible without on-line trusted parties."
+% QUOTE (section 3.2, end of first paragraph): "if A and B ever communicate or see each other's future file system operations, they can detect the attack"
+% VERIFIED: full-text; sections 1, 3 and 8 read.
+% COUNTER: scholar search "stale data attack detection untrusted cloud storage
+%   clients" -n tilkry-folder-fork -- later work (for example 10.1137/090751062,
+%   title only) goes on from it. A trusted device with a counter changes the
+%   premise: 10.1145/1314354.1314364, abstract read, detects forks at once.
+% DATE: 2026-12-29
+@inproceedings{SUNDR2004,
+  author    = {Li, Jinyuan and Krohn, Maxwell and Mazi{\`e}res, David and Shasha, Dennis},
+  title     = {Secure Untrusted Data Repository ({SUNDR}\@)},
+  booktitle = {6th Symposium on Operating Systems Design and Implementation (OSDI 04)},
+  year      = {2004},
+  url       = {https://www.usenix.org/legacy/event/osdi04/tech/full_papers/li_j/li_j.pdf},
+}
+
+% === provenance: IPFSMerkleDAG ===
+% CLAIM: In IPFS the identifier of a file or folder comes from its digest, and a
+%   folder's from the identifiers of what is in it.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/merkle-dag/ (source on GitHub)
+% PICKED: the project's own documentation.
+% QUOTE (second paragraph): "each node has an identifier, and this is the result of hashing the
+%   node's contents"
+% QUOTE (on changes): "Any change in a node would alter its identifier and thus
+%   affect all the ascendants in the DAG"
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: read https://docs.ipfs.tech/concepts/content-addressing/ -- the
+%   identifier also holds the format and the name of the hash function, and
+%   large files are cut into blocks, so it isn't the digest of the file itself;
+%   the text says "is made from its digest".
+% DATE: 2026-12-29
+@online{IPFSMerkleDAG,
+  author  = {{IPFS}},
+  title   = {Merkle Directed Acyclic Graphs ({DAG}s)},
+  url     = {https://docs.ipfs.tech/concepts/merkle-dag/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPNSDocs ===
+% CLAIM: A reader of an IPNS name can get a valid but old record.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/ipns/ (source on GitHub)
+% PICKED: the project's own documentation.
+% QUOTE (Tradeoffs between consistency vs. availability): "Availability means resolving to a valid IPNS record, at the cost of potentially resolving to an outdated record."
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: scholar search "IPNS mutable names stale records" -n tilkry-folder-ipfs
+%   -- nothing against it.
+% DATE: 2026-12-29
+@online{IPNSDocs,
+  author  = {{IPFS}},
+  title   = {InterPlanetary Name System ({IPNS})},
+  url     = {https://docs.ipfs.tech/concepts/ipns/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPNSRecord ===
+% CLAIM: An IPNS name is made from a public key; the signed record holds a value, a
+%   sequence number and an expiry time; the highest sequence number is the newest.
+% FOUND-VIA: https://specs.ipfs.tech/ipns/ipns-record/ (source on GitHub, dated
+%   2025-02-28)
+% PICKED: the specification.
+% QUOTE (Introduction): "a name is simply the hash of a public key"
+% QUOTE (Overview): "records can be compared using the sequence number, in order to obtain the most recent one"
+% VERIFIED: full-text of the specification, 2026-12-29. For Ed25519 the key itself
+%   is put in the name ("identity").
+% COUNTER: read the verification steps -- they check signature and expiry, and none
+%   compares with an earlier record that the reader has seen.
+% DATE: 2026-12-29
+@online{IPNSRecord,
+  author  = {Santos, Vasco and Allen, Steve and Rataj, Marcin and Dias, Henrique and Eggert, Gus},
+  title   = {{IPNS} Record and Protocol},
+  date    = {2025-02-28},
+  url     = {https://specs.ipfs.tech/ipns/ipns-record/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: Marton2015 ===
+% CLAIM: Contrast must be experienced simultaneously (instances
+%   juxtaposed), not reconstructed from memory, for the varying aspect to
+%   be discerned.
+% FOUND-VIA: known item, the primary book on variation theory; backed first in
+%   Algoritmiskt tänkande (modules/computational-thinking/slides/ltnotes.bib)
+%   and then in the intropy deck on files (modules/files/slides/ltnotes.bib).
+% FOUND-VIA (here): copied with its provenance on 29 December 2026 from the
+%   introduction lecture, which has it from the deck on security in introllm
+%   and the background chapter on quantum computers; cited for pp. 45-47, not
+%   read again.
+% PICKED: the primary book-length statement of variation theory's
+%   necessary conditions, used course-wide in ltnotes.
+% QUOTE (pp. 45--47): "if you cannot see the greenness of any of three
+%   green, though otherwise different, things, you cannot see what they
+%   have in common, either" (p. 46); of two teachers juxtaposing objects,
+%   "[o]ne is betting on induction, the other on contrast. The latter
+%   wins" (p. 47); discernment comes from "the simultaneous experience of
+%   things that differ in color but are the same otherwise" (p. 46).
+% VERIFIED: full-text, on 2026-09-04 for an earlier deck and not again
+%   for this lecture, which cites the same pages for the same claims:
+%   re-read in the user's own copy of the
+%   book on the reMarkable (/VT/NCoL/Necessary Conditions of Learning);
+%   the three pp. 45--47 quotes stand on printed pp. 46 ("if you cannot
+%   see the greenness ..."; "the simultaneous experience of things that
+%   differ in color but are the same otherwise") and 47 ("[o]ne is betting
+%   on induction, the other on contrast. The latter wins"), read off the
+%   running heads.  The same page (46) adds that which arrangement counts
+%   as contrast depends on the object of learning -- "we have to see this
+%   question from the point of view of what is to be learned".  Where a
+%   deck cites p. 13, that sentence is confirmed too ("the more clearly
+%   the teacher tells the students what is to be done, the less chance
+%   the students get to make the necessary distinctions"), framed by
+%   Brousseau's didactic contract and stated for teacher and students
+%   alike.
+%   Routledge lists the print year as 2014; 2015 is kept for the sake of the
+%   key, which other decks use too.
+% COUNTER: scholar search '"variation theory" learning contrast
+%   generalisation critique' and '"variation theory" learning criticism
+%   limitations' -n variation-theory-counter -l 0 -p openalex -p wos
+%   -p scopus -p s2 (2026-11-27, through the KTH tunnel) -- 408 unique
+%   records, NOT screened: design.tex attributes its method of analysis
+%   to this book and does not claim that the method is better than
+%   another, so no claim in the notes rests on the outcome.  One s2 cell
+%   failed (rate limited); the log is
+%   literature-search/variation-theory-counter.log.
+% DATE: 2026-07-20
+@book{Marton2015,
+  author    = {Marton, Ference},
+  title     = {Necessary Conditions of Learning},
+  publisher = {Routledge},
+  address   = {London},
+  year      = {2015},
+  isbn      = {978-0-415-739139}
+}
+
+% === provenance: Schneier2010DataAtRest ===
+% CLAIM: Stored data differs from a call in one way: the key can't be thrown
+%   away while somebody is still to read the data.
+% FOUND-VIA: WebSearch "Schneier Applied Cryptography "Encrypting Data for
+%   Storage" Alice Bob future time fundamentally different", 2026-12-29, then
+%   the blog post itself
+% FOUND-VIA (here): the same post, read again for this lecture, 2026-12-29
+% PICKED: the only source found that has both the likeness between storing and
+%   sending and the argument against it.
+% QUOTE (paragraph on modern networks): "Any encryption keys must exist as long
+%   as the encrypted data exists."
+% QUOTE (same paragraph): "Encryption keys can be ephemeral"
+% VERIFIED: full-text (the post of 30 June 2010); an expert's argument, not a
+%   study.
+% COUNTER: scholar search on storage and communication as protocols, on
+%   openalex, scopus, wos, arxiv, s2, 2026-12-29 -- no abstract takes up the
+%   argument; files that are already deleted can be protected after a leak, so
+%   the text says "at least if somebody is to read it".
+% DATE: 2026-12-29
+@online{Schneier2010DataAtRest,
+  author  = {Schneier, Bruce},
+  title   = {Data at Rest vs. Data in Motion},
+  year    = {2010},
+  date    = {2010-06-30},
+  url     = {https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html},
+  urldate = {2026-12-29}
+}
+
+% === provenance: PijnenburgPoettering2020 ===
+% CLAIM: There is a formal treatment of encryption to oneself, and it says
+%   that a stronger security model is possible than between two parties:
+%   whoever is both can keep a hash of what was stored, and then see changes
+%   even if the key has leaked.
+% FOUND-VIA (here): copied from the course's search on storage as a protocol;
+%   opened again for this lecture, and the last two quotations taken from the
+%   full version
+% FOUND-VIA: scholar search '(storage OR "stored data" OR "data at rest" OR
+%   "disk encryption" OR "file encryption") AND ("future self" OR "with
+%   oneself" OR "with itself" OR "with himself" OR "with herself" OR "to
+%   oneself" OR "to yourself" OR "to itself over time" OR "same party" OR
+%   "over time to itself") AND (encryption OR cryptography OR cryptographic OR
+%   security)' -l 0 -n tilkry-protocol-subject, on openalex, scopus, wos,
+%   arxiv, s2, 2026-12-29; full text from https://zenodo.org/records/4146854
+% PICKED: the only research paper found that makes sender = receiver the
+%   object of study.
+% QUOTE (abstract): "where encryptor and decryptor coincide and constitute the
+%   only entity holding keys."
+% QUOTE (Section 1): "We point out, however, that for outsourced storage a
+%   stronger corruption model is both feasible and preferable."
+% QUOTE (Section 1, related work): "While we are not aware of any former
+%   systematic treatment of the encrypt-to-self (ETS) primitive"
+% QUOTE (Section 1, two parties): "Once any party is corrupted, any past or
+%   future ciphertext can be decrypted and ciphertexts can be forged for any
+%   message"
+% QUOTE (Section 1, oneself): "even if the device is corrupted and its keys
+%   became public, all successfully decrypted ciphertexts are necessarily
+%   authentic"
+% VERIFIED: full-text (abstract and introduction of the full version); applies
+%   because it defines the setting by who the parties are. It calls it a
+%   primitive, not a protocol.
+% COUNTER: scholar search '("disk encryption" OR "storage encryption" OR
+%   "encrypted storage" OR "secure storage") AND (differs OR different OR
+%   difference OR differences OR unlike) AND (communication OR communications
+%   OR network OR networks OR channel OR channels OR transit) AND (encryption
+%   OR cryptographic OR cryptography)' -l 0 -n tilkry-protocol-subject, on
+%   openalex, scopus, wos, arxiv, s2, 2026-12-29 -- nothing against it. It is
+%   itself the counter-evidence to "oneself is just another receiver". The
+%   five works that cite it in OpenAlex, read by title, are about storage
+%   systems and passwords.
+% DATE: 2026-12-29
+@inproceedings{PijnenburgPoettering2020,
+  author    = {Pijnenburg, Jeroen and Poettering, Bertram},
+  title     = {Encrypt-to-Self: Securely Outsourcing Storage},
+  booktitle = {Computer Security -- ESORICS 2020},
+  publisher = {Springer},
+  pages     = {635--654},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-58951-6_31}
+}
