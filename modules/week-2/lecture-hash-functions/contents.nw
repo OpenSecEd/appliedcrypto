@@ -1,0 +1,3184 @@
+\mode*
+
+\section{A file in somebody else's hands}
+\label{sec:open}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{HashLOChoose,HashLOProperty}.
+
+  \Cref{ex:hospital} is the pre-test of the whole lecture, and it is
+  asked before anything is told.
+  It names no mechanism and no adversary, so that the answers show
+  whether the students reach for encryption, for a digest or for a key.
+  Collect the answers on the board without judging them:
+  \cref{sec:ways} sorts them, and \cref{sec:fusion} comes back to the
+  question.
+  This is also the place to show what the first attempts at the quiz
+  say.
+}%
+Start with a problem, before any of the tools that this lecture is about.
+
+\begin{frame}
+  \begin{exercise}[A hospital's test results]\label{ex:hospital}
+    A hospital stores its test results with an outside company.
+    The hospital wants to notice if the company changes a result.
+    What can the hospital do, and why does it work?
+  \end{exercise}
+\end{frame}
+
+Keep your answer.
+A common first answer is to encrypt the results.
+The lecture \emph{Ciphers} showed why that is not enough: whoever holds
+a ciphertext can change it, and some ciphers even let them change it in
+a way that they choose.
+Encryption is made to keep a text secret, and here the hospital doesn't
+ask for secrecy at all.
+It asks to \emph{notice changes}, which is the goal called
+\emph{integrity}.\autocite{rfc4949}
+Authenticated encryption does notice them, but only because it holds more
+than a cipher: a tool of the kind that we study here.
+There are two such tools, hash functions and message authentication
+codes.
+
+
+\section{Hash functions}
+\label{sec:hash}
+
+A hash function takes a message of any length and gives a short value of
+a fixed length, called the message's
+\emph{digest}.\autocite[Chapter 8]{BonehShoup2023}
+The standard for SHA-256 calls it the message
+digest.\autocite[Section 1]{FIPS180-4}
+SHA-256 is the one that you are most likely to meet.
+It gives digests of 256 bits, 32 bytes, for any message shorter than
+$2^{64}$ bits.\autocite[Section 1]{FIPS180-4}
+Before we say what a hash function must do to be useful, we compare it
+with what you already know.
+
+\subsection{Digest and ciphertext}
+\label{sec:digest}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOChoose}.
+
+  \textbf{Critical aspect}: no key turns a digest back into its input;
+  one can only compare guesses.
+  In a study of 25 students, students conflated hashing and
+  encryption, among other concepts \parencite{Thompson2018Misconceptions};
+  how many did is not reported.
+  It is the only aspect of this lecture with a known misconception.
+
+  The earlier course has covered this, so \cref{ex:digest} is in the notes
+  only.
+  In the room, show \cref{ex:digest-run}; the slide asks which of the lines
+  somebody without the key could have computed.
+  Don't talk about guessing yet: that is what \cref{ex:numbers} is for.
+}%
+Here is the same message treated in two ways.
+
+\begin{exercise}[The same message, twice]\label{ex:digest}
+  Alice takes the message \enquote{Dinner at seven.}
+  She encrypts it with a one-time pad, and she also computes its
+  SHA-256 digest.
+  Who can get the message back from the ciphertext, and with what?
+  Who can get it back from the digest, and with what?
+\end{exercise}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:digest-run}.
+  \textbf{What varies}: what is done to the message (encrypted or
+  hashed), and then the length of the message.
+  \textbf{What stays invariant}: the message, in the first round, and the
+  hash function in both.
+  The second message makes the fixed length visible: a ciphertext grows
+  with the message, a digest doesn't.
+}%
+A short program does both, for the message of \cref{ex:digest} and for a
+longer one.
+The one-time pad adds a random key of the same length as the message with
+\emph{exclusive or}, bit by bit, as in the lecture \emph{Ciphers}.
+
+<<[[digest.py]]>>=
+import hashlib
+import random
+
+MESSAGES = [
+    b"Dinner at seven.",
+    b"Dinner at seven, at the harbour, by the boats.",
+]
+
+rng = random.Random(2027)  # fixed only to fix the output
+
+
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+@
+
+A real one-time pad must take its key from a generator made for
+cryptography, such as Python's [[secrets]] module, and not from
+[[random]], which is made for simulation.\autocite{PythonSecrets}
+The key here comes from [[random]] with a fixed start, only so that the
+output in these notes stays the same from one build to the next.
+For each message the program encrypts, decrypts with the key and
+computes the digest:
+
+<<[[digest.py]]>>=
+for message in MESSAGES:
+    key = rng.randbytes(len(message))
+    ciphertext = xor(message, key)
+    digest = hashlib.sha256(message).digest()
+    print("message:   ", len(message), "bytes")
+    print("ciphertext:", len(ciphertext), "bytes")
+    print("key gives: ", xor(ciphertext, key))
+    print("digest:    ", len(digest), "bytes,", digest.hex()[:16])
+@
+
+It prints the first eight bytes of each digest, as 16 hexadecimal digits.
+
+\begin{frame}[fragile]
+  \begin{example}[Encrypted and hashed]\label{ex:digest-run}
+    The program prints four lines for each message.
+    \only<presentation>{Which of them could somebody without the key have
+    computed?}
+    \runpython[showcommand, chdir]{examples/digest.py}
+  \end{example}
+\end{frame}
+
+The ciphertext is as long as the message, and the key turns it back.
+That is the point of a cipher: whoever has the key gets the message, and
+nobody else does.
+
+The digest is 32 bytes whether the message is 16 or 46 bytes long.
+There was no key in the computation, and there is no key that turns the
+digest back.
+SHA-256 is a keyless function: its description is fully public, and
+anybody can evaluate it.\autocite[Chapter 8]{BonehShoup2023}
+So nothing corresponds to decrypting, not even for those who made the hash
+function.
+What anybody can do is to \emph{check}: if you have a file, compute its digest
+and compare.
+If the two digests are equal, it is almost certainly the same file.
+That is what makes a digest useful: you can check a file without having kept a
+copy of it.
+
+\begin{frame}
+  \begin{definition}[Hash function]
+    A \emph{hash function} maps a message of any length to a digest of
+    a fixed length.
+    It has no key: anybody can compute the digest of any message.
+    No key or other secret turns a digest back into its message, but
+    whoever has a file can check if it has the digest.
+  \end{definition}
+\end{frame}
+
+The definition says what a hash function is, not yet what it must make
+hard.
+That depends on how it is used, and is the subject of the rest of this
+section.
+Hash functions that are not made for security also exist.
+Python's built-in [[hash]], for example, gives integers that are used
+\textcquote{PythonHash}{to quickly compare dictionary keys during a
+dictionary lookup}, and nothing about it needs to be hard for an
+adversary.
+When we say hash function in this course we mean a cryptographic one.
+
+
+\subsection{What one-wayness protects}
+\label{sec:one-way}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProperty}.
+
+  \textbf{Critical aspect}: one-wayness protects only inputs that can't
+  be guessed.
+  A digest of a guessable input is as good as the input itself, whatever
+  the length of the digest.
+  This is posited; the course's search found no study of what learners
+  believe here (\cref{app:checking}).
+
+  \textbf{Try first}: \cref{ex:numbers} names no attack.
+  Some students will say that SHA-256 can't be reversed and stop there;
+  that is the answer the program contrasts with.
+}%
+Messaging apps want to tell you which of your contacts also use the app.
+For that, the app sends the telephone numbers in your address book to
+the service.
+Some services have tried to protect the numbers by sending only their
+digests.\autocite[Section I]{Hagen2021Contacts}
+
+\begin{frame}
+  \begin{exercise}[A digest of a telephone number]\label{ex:numbers}
+    A service receives the SHA-256 digest of a telephone number, but not
+    the number itself.
+    Can the service find the number?
+    Would it be different if the digest were of a random key of 16 bytes?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:numbers-run} and the
+  text after it.
+  \textbf{What varies}: the set that the input comes from (one series of
+  telephone numbers, all numbers, random keys of 128 bits).
+  \textbf{What stays invariant}: the hash function, the digest length and
+  the attack, which is to try every candidate.
+  \textbf{Generalization}: the number of guesses depends on the inputs,
+  not on the digest, so a longer digest doesn't help.
+}%
+The service doesn't have to invert anything.
+It can \emph{guess}.
+If it has a file it can check it, and it can check a telephone number in the
+same way.
+So it goes through the numbers that exist, computes the digest of each, and
+compares.
+The program does that for one series.
+The number that it looks for, 070-1740635, is one of those that the
+Swedish telecom regulator has set aside for use in books and films, so it
+belongs to nobody.\autocite{PTS2026Fiction}
+
+<<[[contacts.py]]>>=
+import hashlib
+import time
+
+received = hashlib.sha256(b"070-1740635").hexdigest()
+@
+
+The service knows only [[received]].
+It tries the 100\,000 numbers that begin with 070-17, in order, and
+counts its guesses:
+
+<<[[contacts.py]]>>=
+def search():
+    """Return the number, and how many guesses it took."""
+    for n in range(100_000):
+        guess = f"070-17{n:05}".encode()
+        if hashlib.sha256(guess).hexdigest() == received:
+            return guess.decode(), n + 1
+
+
+number, guesses = search()
+print("the number is", number, "after", guesses, "guesses")
+@
+
+To say how fast it is, it does the search five times and takes the best.
+It counts only the time that the processor spends on this program, so that
+other programs disturb the measurement less:
+
+<<[[contacts.py]]>>=
+rounds = []
+for _ in range(5):
+    start = time.process_time()
+    search()
+    rounds.append(time.process_time() - start)
+
+rate = int(guesses / min(rounds))
+print(f"more than 10^{len(str(rate)) - 1} guesses per second")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Guessing the number]\label{ex:numbers-run}
+    The program finds the number and says how fast it guessed:
+    \runpython[showcommand, chdir]{examples/contacts.py}
+  \end{example}
+\end{frame}
+
+The rate is that of the computer that built these notes, in Python, on one
+processor core, and it varies from one computer to another.
+It finds a number of the series in seconds.
+Numbers written like 070-1740635, with seven digits after the first
+three, are ten million in each series.
+Sweden has five series for mobile telephones, 070, 072, 073, 076 and
+079, and since October 2026 some that begin with
+078.\autocite[Section 4.8.5]{PTS2026Numbering}
+The five are fifty million numbers, and at $10^5$ guesses per second they
+take about eight minutes.
+Programs made for guessing do far better.
+A study of contact discovery measured it for the mobile numbers of the
+whole world, and reports that the digests can be reversed in
+\textcquote[Section I]{Hagen2021Contacts}{just 0.1 ms amortized time per
+hash using a lookup database or 57 ms when brute-forcing}.
+They measured with SHA-1, but by the argument that follows, the choice of
+hash function hardly matters.
+What is needed instead of a digest is a protocol for \emph{private set
+intersection}, where two parties find what stands in both their lists, and
+nothing else is revealed about the lists.\autocites[Section
+12.9]{BonehShoup2023}[Section VII-A]{Hagen2021Contacts}
+
+Now the other half of \cref{ex:numbers}.
+A random key of 16 bytes has 128 bits, and can be any of $2^{128} \approx 3.4
+\cdot 10^{38}$ values.
+At a million guesses per second, trying half of them would take about
+$5 \cdot 10^{24}$ years.
+Even a million computers that each do a million million guesses per
+second would need more than a million million years.
+For the hash function nothing changed between the two cases: the same
+function and the same 256-bit digest.
+What changed is the number of inputs that are possible.
+
+\begin{frame}
+  \begin{remark}[What decides the work]
+    To find the input of a digest, an adversary can try the possible
+    inputs one by one.
+    The work depends on how many inputs are possible, not on the length of
+    the digest.
+    A longer digest doesn't protect a telephone number.
+  \end{remark}
+\end{frame}
+
+A hash function that is good in this way is called \emph{one-way}: given a
+digest, it is hard to find any input that gives it.
+To make that exact we use a game, as for ciphers.
+An adversary is given something, answers, and wins or loses.
+Its \emph{advantage} says how well it does, and the promise is that no
+adversary that somebody can afford to run does well.
+
+\begin{frame}
+  \begin{definition}[One-way, or preimage resistant]\label{def:ow}
+    Let \(M\) be a finite set of messages.
+    A message \(m\) is drawn at random from \(M\), and the adversary \(A\)
+    gets its digest \(H(m)\).
+
+    \(A\) answers with a message \(m'\) in \(M\), and wins if
+    \(H(m') = H(m)\).
+    Such an \(m'\) is called a \emph{preimage} of the digest.
+    The advantage \(\adv_{\textnormal{OW}}(A)\) is the probability that \(A\)
+    wins.
+
+    \(H\) is \emph{one-way} on \(M\) if the advantage is negligible for
+    every \(A\) that somebody could afford to run.\autocite[Definition
+    8.6]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+\emph{Negligible} means so small that it doesn't matter in practice.
+Exactly, it is below \(1/n^c\) for every \(c\), once the length \(n\) is large
+enough.\autocite[Definition 2.5]{BonehShoup2023}
+Here \(n\) is the length of the digest.
+SHA-256 has one fixed length, and there we have to say instead how much
+advantage an adversary gets for how much work.
+
+The preimage doesn't have to be \(m\) itself: any message that gives the
+digest counts.
+
+The definition speaks of a set \(M\), and that is where the telephone
+numbers went wrong.
+If \(M\) is a series of telephone numbers, then the program in
+\cref{ex:numbers-run} is an adversary that always wins: its advantage is 1.
+Whoever tries \(q\) messages from \(M\) meets \(m\) with probability
+\(q/|M|\), whatever the hash function does.
+So for an input that can be guessed, no hash function can be one-way.
+
+Passwords are the most important inputs that people can guess, and what
+can be done for them is the subject of the lecture \emph{Applied hash
+functions}.
+
+
+\subsection{Collision resistance}
+\label{sec:collision}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProperty}.
+
+  \textbf{Critical aspect}: collisions always exist; the question is
+  whether anybody can find one.
+  A novice tends to read \enquote{collision resistant} as \enquote{has no
+  collisions}, which no function from long messages to short digests can
+  be.
+  This is posited, not taken from a study (\cref{app:checking}).
+
+  \textbf{Try first}: \cref{ex:pairs} asks for a count before it asks for
+  a pair, so that existence and finding come apart.
+}%
+A hash function gives the same short digest for messages of any length.
+That has a consequence, which you can find by counting.
+
+\begin{frame}
+  \begin{exercise}[Two messages, one digest]\label{ex:pairs}
+    Take a hash function whose digests have only 16 bits.
+    How many different digests are there?
+    Must there be two different messages with the same digest?
+    How would you find two?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:pairs-run} and
+  \cref{ex:md5-run}.
+  \textbf{What varies}: the hash function (16 bits of SHA-256, SHA-256,
+  MD5).
+  \textbf{What stays invariant}: the count, which says for all three that
+  pairs exist, and the question whether anybody can find one.
+}%
+With 16 bits one can write 65\,536 different digests.
+Among any 65\,537 different messages, two must have the same digest,
+since there are not enough digests to go round.
+So whoever hashes 65\,537 messages has found a
+pair.\autocite[Section 8.3]{BonehShoup2023}
+
+We can try it.
+The program keeps the first 16 bits of the SHA-256 digest, and hashes one
+message after another until two have the same digest:
+
+<<[[pairs.py]]>>=
+import hashlib
+
+
+def short_hash(message, bits):
+    """Return the first `bits` bits of the SHA-256 digest."""
+    digest = hashlib.sha256(message).digest()
+    return int.from_bytes(digest, "big") >> (256 - bits)
+
+
+seen = {}
+attempt = 0
+while True:
+    attempt += 1
+    message = f"Meeting moved to room {attempt}".encode()
+    digest = short_hash(message, 16)
+    if digest in seen:
+        break
+    seen[digest] = message
+
+print(seen[digest], "and")
+print(message, "both give", f"{digest:04x}")
+print("found after", attempt, "attempts")
+@
+
+\begin{frame}[fragile]
+  \begin{example}[A pair for 16 bits]\label{ex:pairs-run}
+    The program prints the pair that it finds:
+    \runpython[showcommand, chdir]{examples/pairs.py}
+  \end{example}
+\end{frame}
+
+It didn't need 65\,537 messages, only a few hundred.
+\Cref{sec:work} explains why.
+
+Now SHA-256 itself.
+There are $2^{256}$ digests, and far more possible messages: already the
+messages of 33 bytes are $2^{264}$, and SHA-256 takes any message shorter
+than $2^{64}$ bits.
+So SHA-256 has collisions too, in fact a vast number of them.
+And yet nobody is known to have found a single one.
+We searched for one in the literature on 29 December
+2026\ifbool{ltnote}{ (\cref{app:sha256})}{}.
+Whether a hash function is collision resistant is not about whether
+collisions exist.
+It is about whether anybody can \emph{find} one.
+
+For some older hash functions people can.
+MD5 has digests of 128 bits, and a report from 2007 says that a
+collision for it takes ten seconds or less on an ordinary computer of
+that time.\autocite[Section 2.1]{rfc6151}
+The program shows two texts from the documentation of HashClash, Marc
+Stevens's tools for attacks on MD5:\autocite{Stevens2026HashClash}
+
+<<[[md5pair.py]]>>=
+import hashlib
+
+COMMON = b"cKSMd5zYpgqf1YRDhkmxHkhPWptrkoyz28wnI9V0aHeAuaKnak"
+FIRST = b"TEXTCOLLBYfGiJUETHQ4hA" + COMMON
+SECOND = b"TEXTCOLLBYfGiJUETHQ4hE" + COMMON
+
+print("same text:", FIRST == SECOND)
+print("MD5:    ", hashlib.md5(FIRST).hexdigest())
+print("MD5:    ", hashlib.md5(SECOND).hexdigest())
+print("SHA-256:", hashlib.sha256(FIRST).hexdigest()[:32])
+print("SHA-256:", hashlib.sha256(SECOND).hexdigest()[:32])
+@
+
+\begin{frame}[fragile]
+  \begin{example}[A pair for MD5]\label{ex:md5-run}
+    The two texts differ in one letter, an A and an
+    E:\autocite{Stevens2026HashClash}
+    \runpython[showcommand, chdir]{examples/md5pair.py}
+  \end{example}
+\end{frame}
+
+The two texts have the same MD5 digest, and different SHA-256 digests.
+The pair is not luck: it was computed, by an attack that uses how MD5 is
+built.
+That is why MD5 \textcquote[Section 2]{rfc6151}{is no longer acceptable
+where collision resistance is required such as digital signatures}.
+We return to what such a pair can be used for in \cref{sec:given}.
+
+\begin{frame}
+  \begin{definition}[Collision resistance]\label{def:cr}
+    Two different messages with the same digest are a \emph{collision}.
+
+    The adversary \(A\) knows the hash function \(H\), as everybody does,
+    and is given nothing more.
+    \(A\) answers with two messages, and wins if they are a collision of
+    \(H\).
+    The advantage \(\adv_{\textnormal{CR}}(A)\) is the probability that \(A\)
+    wins.
+
+    \(H\) is \emph{collision resistant} if the advantage is negligible for
+    every \(A\) that somebody could write down and afford to
+    run.\autocite[Attack Game 8.1 and Definition 8.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+Read the definition word by word.
+It doesn't say that there are no collisions: we have seen that there
+always are.
+It says that nobody can \emph{find} one.
+A hash function stops being collision resistant on the day that somebody
+can find collisions fast, as happened to MD5.
+
+Why does it say \enquote{write down}?
+There is a very short program that always wins: it prints a collision of
+SHA-256 and stops.
+Such a program exists, since the collision does.
+But nobody knows what it should print.
+The textbook meets this problem by letting \(H\) depend on a parameter
+that is drawn first, so that no single collision can be prepared for all of
+them.\autocite[Section 8.1]{BonehShoup2023}
+For a fixed function such as SHA-256, we talk about the programs that
+people can write, in this game and in all the other games of the lecture.
+The proofs in this lecture are fine with that: each of them takes a
+program that somebody has, and shows how to write another.
+
+
+\subsection{The work of an attack}
+\label{sec:work}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOWork}.
+
+  \textbf{Critical aspect}: finding any two inputs with the same digest is
+  far less work than hitting a given digest.
+  \Cref{ex:pairs-run} has just shown it without explaining it.
+
+  \textbf{Try first}: \cref{ex:attempts} lets the students find the bound
+  themselves.
+  It doesn't say that one should count pairs, since that is the discovery.
+  Give them three minutes in pairs, and say \enquote{count the pairs} after
+  two, if nobody has.
+}%
+\Cref{ex:pairs-run} found a pair after a few hundred messages, although
+there are 65\,536 digests.
+Why so few?
+
+\begin{frame}
+  \begin{exercise}[A few hundred attempts]\label{ex:attempts}
+    There are 65\,536 digests of 16 bits, but the program found two messages
+    with the same digest after a few hundred attempts.
+    Suppose that each new message gets a random digest of \(n\) bits.
+    \begin{enumerate}
+      \item You want a message with the same digest as one that somebody else
+        has chosen.
+        About how many must you try?
+      \item You are content with any two of your own that have the same digest.
+        About how many now?
+        Why isn't it the same number?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Each message hits the given digest with probability \(2^{-n}\), so \(q\)
+messages do it with probability at most \(q/2^n\).
+For a good chance, \(q\) must be about \(2^n\).
+
+In the second case, count the pairs.
+All your own messages are compared with each other.
+Among \(q\) messages there are \(q(q-1)/2\) pairs, and each has the same digest
+with probability
+\(2^{-n}\).
+When \(q\) is about \(2^{n/2}\), there are about half as many pairs as
+digests, and a collision has become likely.
+
+\begin{frame}
+  \begin{theorem}[Attacks on every hash function]\label{thm:birthday}
+    Suppose that different messages get digests of \(n\) bits that are drawn
+    at random, independently of each other.
+    \begin{description}
+      \item[One target] The probability that one of \(q\) messages gets the
+        digest of a given other message is at most \(q/2^n\).
+      \item[Any pair] The probability \(p\) that two of \(q\) different
+        messages get the same digest satisfies
+        \[
+          1 - e^{-q(q-1)/2^{n+1}} \le p \le \frac{q(q-1)}{2^{n+1}} .
+        \]
+    \end{description}
+  \end{theorem}
+\end{frame}
+
+\begin{proof}
+  The upper bounds are what we have just counted: the probability that at
+  least one of several events happens is at most the sum of their
+  probabilities.
+  For one target there are \(q\) events with probability \(2^{-n}\) each,
+  and for any pair there are \(q(q-1)/2\).
+
+  For the lower bound, let the messages come one at a time.
+  Suppose that the first \(i\) messages have got \(i\) different digests.
+  Then the next one avoids them all with probability \(1 - i/2^n\).
+  Since \(1 - x \le e^{-x}\) for every \(x\), the probability that all
+  \(q\) messages get different digests is
+  \[
+    \prod_{i=0}^{q-1} \left(1 - \frac{i}{2^n}\right)
+    \le \prod_{i=0}^{q-1} e^{-i/2^n}
+    = e^{-(0 + 1 + \dots + (q-1))/2^n}
+    = e^{-q(q-1)/2^{n+1}} .
+  \]
+  So \(p\) is at least one minus this.
+  (If \(q > 2^n + 1\), some factors are negative, but then two digests are
+  equal for sure, and the bound holds too.)
+\end{proof}
+
+A program has compared these bounds with the exact probabilities for short
+digests (\cref{sec:check-birthday}).
+
+With \(q = 2^{n/2}\) the lower bound is about \(1 - e^{-1/2} \approx 0.39\),
+and with twice as many messages about \(1 - e^{-2} \approx 0.86\).
+In the other direction, with a thousandth of \(2^{n/2}\) messages the
+upper bound is one in two million.
+So \(2^{n/2}\) is where it happens.
+The theorem is of two kinds at once: the lower bound says that an attack works,
+and the upper bounds say that no attack of this sort does better.
+This is called the \emph{birthday attack}, after the puzzle about two
+people in the same room who have the same
+birthday.\autocite[Section 8.3 and Appendix B.1]{BonehShoup2023}
+
+The theorem is about random digests.
+SHA-256 isn't random, it is a fixed function, so for a real hash function
+this is an estimate and not a proof.
+A function that spreads its digests unevenly is worse: then collisions come
+sooner.\autocite[Corollary B.2]{BonehShoup2023}
+We can look at how well the estimate fits.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, then generalization, in
+  \cref{ex:attempts-run,tab:work}.
+  \textbf{What varies}: first the task (one target or any pair), then the
+  digest length.
+  \textbf{What stays invariant}: the hash function, the messages tried
+  and, within a row, the length.
+  \textbf{Generalization}: the pattern $2^n$ against $2^{n/2}$, carried
+  to real digest lengths in \cref{tab:work}.
+
+  The program is evidence that the estimate fits for short digests.
+  The argument is \cref{thm:birthday}; say which is which.
+  The slide with its output stands after the summary, since
+  \cref{ex:pairs-run} has already shown one case.
+}%
+The program counts both, for several lengths.
+It uses the same [[short_hash]] as [[pairs.py]], and makes a new message
+for each attempt:
+
+<<[[attempts.py]]>>=
+import hashlib
+import statistics
+
+
+def short_hash(message, bits):
+    """Return the first `bits` bits of the SHA-256 digest."""
+    digest = hashlib.sha256(message).digest()
+    return int.from_bytes(digest, "big") >> (256 - bits)
+
+
+def messages(trial):
+    """Yield the messages of one trial: a new message each time."""
+    attempt = 0
+    while True:
+        attempt += 1
+        yield f"trial {trial}, attempt {attempt}".encode()
+@
+
+To hit a target, it computes the digest of a target message and tries
+messages until one has the same digest.
+To find any pair, it remembers every digest that it has seen and stops
+when one comes again:
+
+<<[[attempts.py]]>>=
+def hit_target(bits, trial):
+    """Count the attempts until one hits the digest of a target."""
+    target = short_hash(f"target {trial}".encode(), bits)
+    for attempt, message in enumerate(messages(trial), start=1):
+        if short_hash(message, bits) == target:
+            return attempt
+
+
+def any_pair(bits, trial):
+    """Count the attempts until two messages have the same digest."""
+    seen = set()
+    for attempt, message in enumerate(messages(trial), start=1):
+        digest = short_hash(message, bits)
+        if digest in seen:
+            return attempt
+        seen.add(digest)
+@
+
+The number of attempts varies much from one trial to the next, so the
+program takes the average of 30 trials.
+It hits a target only for the short digests, since for 24 bits that would
+take millions of attempts per trial:
+
+<<[[attempts.py]]>>=
+TRIALS = 30
+
+
+def average(count, bits):
+    """Average the attempts that `count` needs over the trials."""
+    return statistics.mean(count(bits, t) for t in range(TRIALS))
+
+
+print("bits  any pair  one target")
+for bits in [8, 16, 24]:
+    line = f"{bits:4}  {average(any_pair, bits):8,.0f}"
+    if bits <= 16:
+        line += f"  {average(hit_target, bits):10,.0f}"
+    print(line)
+@
+
+\begin{example}[Counting the attempts]\label{ex:attempts-run}
+  The program prints the averages:
+  \runpython[showcommand, chdir, timeout=300]{examples/attempts.py}
+\end{example}
+
+For one target we expect $2^n$ attempts on average: 256 for 8 bits and
+65\,536 for 16.
+The averages of the program land near those numbers, though not on them,
+since 30 trials of something that varies this much give only an
+estimate.
+For any pair, each step of 8 bits makes the work about 16 times larger, and
+not 256 times.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \begin{tabular}{rrrl}
+      \toprule
+      Digest & One target & Any pair & Example \\
+      \midrule
+      8 bits & $2^{8}$ & $2^{4}$ & [[attempts.py]] \\
+      16 bits & $2^{16}$ & $2^{8}$ & [[pairs.py]] \\
+      160 bits & $2^{160}$ & $2^{80}$ & SHA-1 \\
+      256 bits & $2^{256}$ & $2^{128}$ & SHA-256 \\
+      \bottomrule
+    \end{tabular}
+    \caption{The work of the two attacks that work against any hash
+      function, counted in evaluations of the hash function.
+      An attack on a particular function can do better, as for MD5 and
+      SHA-1.}
+    \label{tab:work}
+  \end{table}
+\end{frame}
+
+These are the generic attacks, which use nothing about the hash function
+but its digest length.
+For SHA-256, $2^{128}$ evaluations for a collision are out of reach, and
+$2^{256}$ for a given digest even more so.
+If nobody should find a collision with more than probability $2^{-80}$
+after $2^{80}$ evaluations, a digest of 240 bits is
+enough.\autocite[Section 8.3]{BonehShoup2023}
+By \cref{thm:birthday} the probability is at most $2^{160}/2^{n+1}$, and for
+$n = 240$ that is $2^{-81}$.
+Attacks that use how a function is built can do better, and then the
+table only gives an upper bound.
+MD5's collisions take seconds, and the first collision for SHA-1, in
+2017, took the equivalent of $2^{63.1}$ evaluations of its compression
+function instead of $2^{80}$.\autocite[Abstract]{Stevens2017SHAttered}
+
+One more thing makes the birthday attack dangerous: it needs nothing from
+anybody.
+No key is involved, nobody has to answer a question, and the work can be
+done in advance, offline and on as many computers as the adversary can
+get.\autocite[Section 6]{rfc2104}
+
+\leavevmode\ltnote{%
+  The wording follows the course's claims ledger for quantum
+  statements: same primitive and goal, the adversary's computer varies.
+  Avoid saying that SHA-256 has \enquote{128-bit quantum security}
+  without saying what is counted.
+  The slide stands after the summary.
+}%
+Quantum computers do little to SHA-256.
+Finding a preimage is a search, and a quantum computer can search with
+Grover's algorithm in about the square root of the number of evaluations that
+an ordinary computer needs, here about $2^{128}$ instead of
+$2^{256}$.\autocite{Grover1996}
+The evaluations must be done one after another, and $S$ machines that
+share the search are only $\sqrt{S}$ times
+faster.\autocite{Zalka1999}
+Each step must also be protected against errors.
+With that, the cost of the search is about $2^{166}$ basic steps, which the
+authors call logical-qubit-cycles.\autocite{AmyEtAl2017}
+It is a measure of cost and not of time.
+For collisions the figure $2^{n/3}$ is often
+quoted,\autocite{BHT1998} but it needs a memory of the same size, and
+counted in hardware and time it is no better than the attack with ordinary
+computers.\autocite{Bernstein2009}
+The British cyber security centre says that SHA-256
+\textcquote{NCSCUKNextSteps}{is also not significantly affected} by
+quantum computers.
+We return to quantum computers in the lecture \emph{Quantum computers and
+post-quantum cryptography}.
+
+A model where digests are drawn at random, and every party can only ask for
+them, is called the \emph{random oracle model}.
+It is a heuristic: a proof in it says what would hold if the hash
+function were random, and doesn't guarantee anything for a particular
+hash function.\autocite[Section 8.10.2]{BonehShoup2023}
+
+
+\subsection{What the adversary is given}
+\label{sec:given}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProperty}.
+
+  \textbf{Critical aspect}: what the adversary is given, and what she may
+  choose, decides which property an application relies on.
+
+  \textbf{Try first}: \cref{ex:ballot} gives three Mallorys and asks what
+  each must find, before any of the three properties has a name.
+  The names are given in \cref{tab:given} and the definitions after it.
+}%
+So far we have met two tasks: finding an input for a given digest, and
+finding any two inputs with the same digest.
+Which of them an adversary has to solve depends on the situation.
+Here is one, from an election.
+
+\begin{frame}
+  \begin{exercise}[A ballot paper]\label{ex:ballot}
+    An election authority makes the file of the ballot paper that voters
+    will see on screen, and publishes its SHA-256 digest.
+    The voting app shows a ballot paper only if its digest is the
+    published one.
+    Mallory wants the app to show a ballot paper of her own.
+    What must she find if
+    \begin{enumerate}
+      \item she has only the published digest, and the file stays secret
+        until election day;
+      \item she has the authority's file;
+      \item she works at the printer's, and makes the file that the
+        authority publishes the digest of?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:given}.
+  \textbf{What varies}: what Mallory has at the start and what she may
+  choose.
+  \textbf{What stays invariant}: the hash function, the ballot paper, the
+  published digest and the check that the app makes.
+  The third row is the one to dwell on: Mallory's two files are both her
+  own, which is why a collision is enough.
+}%
+In the first case, Mallory must find a file of her own whose digest is the
+published one, knowing nothing else.
+That is a preimage.
+Together with the authority's file it would be a collision, so collision
+resistance stops her, however the ballot paper looks.
+This isn't quite the game in \cref{def:ow}, where the message is drawn at
+random, and where the message itself is a winning answer too.
+If she can guess the authority's file, as the service guessed the number, she
+is in the second case: what she has guessed is the authority's ballot paper,
+not one of her own.
+In the second case, she knows the file and must find a \emph{different}
+file with the same digest.
+That is a second preimage.
+In the third case, she makes both files herself: a fair ballot paper,
+which she hands over, and her own, which has the same digest.
+The authority publishes the digest of the fair one, and it fits her own just as
+well.
+She needs a collision, and by \cref{sec:work} that is far less work than
+in the other two cases.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      Mallory has & She must find & It is called \\
+      \midrule
+      the digest & a file of her own with it & a preimage \\
+      the file & another file with its digest & a second preimage \\
+      the choice & two files, one digest & a collision \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same ballot paper and the same published digest.
+      What Mallory has, and what she may choose, decides what she has to
+      find.}
+    \label{tab:given}
+  \end{table}
+\end{frame}
+
+The second case gets a game of its own.
+
+\begin{frame}
+  \begin{definition}[Second-preimage resistance]\label{def:spr}
+    Let \(M\) be a finite set of messages.
+    A message \(m\) is drawn at random from \(M\), and the adversary \(A\)
+    gets \(m\) itself.
+
+    \(A\) answers with a message \(m'\) in \(M\), and wins if
+    \(m' \ne m\) and \(H(m') = H(m)\).
+    The advantage \(\adv_{\textnormal{SPR}}(A)\) is the probability that \(A\)
+    wins.
+
+    \(H\) is \emph{second-preimage resistant} on \(M\) if the advantage is
+    negligible for every \(A\) that somebody could afford to
+    run.\autocite[Definition 8.6]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+Compare the three games, \cref{def:ow,def:cr,def:spr}.
+The adversary gets a digest, or a message, or nothing, and what counts as
+winning is adjusted to that.
+The question to ask of an application is not whether the hash function
+is secure, but what the adversary gets and what she may choose.
+The first property is also called \emph{preimage resistance}.
+
+One detail matters when we use the games in \cref{def:ow,def:spr}.
+The message in them is drawn at random, and the authority's ballot paper is
+not random.
+So for a file that somebody has written, the safe argument uses collision
+resistance.
+Whoever finds a file of her own with the published digest has, together with
+the authority's file, a collision, however the authority's file came to be.
+We make that argument exact in \cref{thm:address}.
+
+\paragraph{Real collisions.}
+
+The third case is not made up.
+MD5 and SHA-1 both have collision attacks that work in practice, and each
+was used against a real system.
+
+For MD5 the attacks can also take two \emph{different} beginnings of the
+adversary's choice, and append something to each so that the digests become
+equal.
+This is called a \emph{chosen-prefix
+collision}.\autocite[Section 1]{Leurent2020Shambles}
+A \emph{certificate} is a signed statement that a key belongs to a certain
+website or person.\autocite{rfc4949}
+In 2008, researchers used such a collision to make two certificates with the
+same MD5 digest.
+A company that signs certificates for the web signed the first, an ordinary
+one for a website.
+The signature was also valid for the second, which let the researchers sign
+certificates of their own, as if they were such a
+company.\autocite[Abstract]{Stevens2012ChosenPrefix}
+In 2012, the malware Flame used a variant of the same attack to pass
+itself off as a signed Windows
+update.\autocite[Section 1.2]{Stevens2013Counter}
+
+SHA-1 has digests of 160 bits, so the generic attack takes about
+$2^{80}$ evaluations.
+The first collision for SHA-1 was published in 2017: two PDF documents
+with different content and the same
+digest.\autocite[Abstract]{Stevens2017SHAttered}
+In 2020 came a chosen-prefix collision, for which the authors estimated
+the cost at \textcquote[Abstract]{Leurent2020Shambles}{US\$ 45k} with
+rented graphics cards.
+They used it to make two certificates for keys in PGP, with different names and
+the same SHA-1 digest, so that a signature on one is valid for the other.
+
+Note what these attacks need.
+In each case the adversary wrote both of the colliding messages.
+None of them matches a file that somebody else has written, and none of
+them inverts a digest.
+For MD5 the best published preimage attack takes $2^{123.4}$ operations,
+still far out of reach.\autocite[Section 2.2]{rfc6151}
+The textbook says that SHA-1 \textcquote[Section 8.11.1]{BonehShoup2023}{is
+believed to be 2nd-preimage resistant even though SHA1 is not collision
+resistant}.
+So a broken collision resistance hurts exactly the applications where
+the adversary may choose what is hashed: the third row of
+\cref{tab:given}.
+
+NIST deprecated SHA-1 in 2011 and disallowed it for digital signatures
+at the end of 2013.\autocite{NISTHashFunctions}
+In December 2022 it announced that SHA-1
+\textcquote{NISTRetiresSHA1}{should be phased out by Dec. 31, 2030}, and
+that SHA-1 may until then still be used for, among other things,
+message authentication codes made with HMAC.\autocite{NISTHashPolicy}
+We return to why HMAC is less affected in \cref{sec:hmac}.
+
+
+\subsection{How the properties relate}
+\label{sec:relate}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProve}.
+
+  \textbf{Critical aspect}: that one property gives another is a claim
+  that can be proved or refuted.
+  The implications are stated with their conditions, because without them
+  the statement is a common one and wrong: one-wayness follows only for
+  functions that compress \parencite{RogawayShrimpton2004}.
+
+  \textbf{Try first}: \cref{ex:altered}, after \cref{thm:crspr} has shown
+  what a proof of an implication looks like.
+}%
+The rows of \cref{tab:given} get harder for Mallory from the bottom up.
+One would expect that a hash function that resists the easiest attack
+resists the others too.
+For the last two rows that can be proved.
+
+\begin{frame}
+  \begin{theorem}[From collisions to second preimages]\label{thm:crspr}
+    Let \(A\) play the second-preimage game against \(H\).
+    Then there is a \(B\) that plays the collision game against \(H\), with
+    the work of \(A\) and of drawing one message, such
+    that\autocite[Section 8.11.1]{BonehShoup2023}
+    \[
+      \adv_{\textnormal{SPR}}(A) = \adv_{\textnormal{CR}}(B) .
+    \]
+    So a collision-resistant hash function is second-preimage resistant.
+  \end{theorem}
+  \begin{proof}
+    \(B\) draws \(m\) at random from \(M\), gives it to \(A\), gets
+    \(m'\), and answers with \(m\) and \(m'\).
+    These two are a collision exactly when \(m' \ne m\) and
+    \(H(m') = H(m)\), that is, when \(A\) wins.
+  \end{proof}
+\end{frame}
+
+This is a \emph{reduction}: we turned somebody else's adversary into one of
+our own.
+If nobody can have a good \(B\), then nobody can have a good \(A\).
+
+What about the other direction, and what about one-wayness?
+To show that a property does \emph{not} follow, one hash function is
+enough, if it has the one property and lacks the other.
+
+\begin{frame}
+  \begin{exercise}[Two altered hash functions]\label{ex:altered}
+    \(H\) is one-way, second-preimage resistant and collision resistant.
+    Somebody makes two others from it:
+    \begin{itemize}
+      \item \(G\) takes away the last bit of the message, and gives the
+        digest that \(H\) gives for the rest;
+      \item \(F\) is the same as \(H\), except for one message: \(F\) gives
+        \enquote{walk} the digest that \(H\) gives \enquote{stop}.
+    \end{itemize}
+    Which of the three properties does \(G\) still have, and which does
+    \(F\) have?
+    For each property that is lost, give an adversary that wins.
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:altered,tab:altered}.
+  \textbf{What varies}: how \(H\) is altered, and then the property that we
+  ask about.
+  \textbf{What stays invariant}: the good hash function \(H\) that both
+  start from, and the three games.
+
+  Listen for the argument that \(F\) can't be second-preimage resistant
+  since \enquote{stop} has a second preimage.
+  It has, but the game draws the message at random.
+  Let two pairs compare their adversaries before you show the table.
+}%
+For \(G\) one can change the last bit of any message and get the same
+digest.
+That is a second preimage for every message, and a collision.
+But a digest of \(G\) is as hard to turn back as one of \(H\).
+
+For \(F\) everybody knows a collision, \enquote{stop} and \enquote{walk}.
+But that is of no use to somebody who has been given a random message.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}lccl@{}}
+      \toprule
+      & \(G\) & \(F\) & An answer that wins \\
+      \midrule
+      One-way & yes & yes & \\
+      Second-preimage resistant & no & yes &
+        \(G\): change the last bit of \(m\) \\
+      Collision resistant & no & no &
+        \(F\): answer \enquote{stop} and \enquote{walk} \\
+      \bottomrule
+    \end{tabular}
+    \caption{The two altered hash functions.
+      \(G\) shows that one-wayness doesn't give second-preimage resistance,
+      and \(F\) that second-preimage resistance doesn't give collision
+      resistance.}
+    \label{tab:altered}
+  \end{table}
+\end{frame}
+
+The games can also be played, with SHA-256 as \(H\).
+The program is explained in \cref{sec:attack-altered}.
+
+\begin{example}[The altered functions]\label{ex:altered-run}
+  Two adversaries play the second-preimage game a thousand times against
+  \(H\), \(G\) and \(F\):
+  \runpython[showcommand, chdir, timeout=300]{examples/altered.py}
+\end{example}
+
+The adversary that changes the last bit always wins against \(G\).
+The one that answers \enquote{walk} has a collision of \(F\) to go by, and
+that doesn't help it in this game.
+A thousand games prove nothing about other adversaries.
+
+The three times \enquote{yes} in \cref{tab:altered} also need an argument,
+and it is a reduction again.
+
+\begin{theorem}[What the altered functions keep]\label{thm:keep}
+  Let \(M\) be a finite set of messages, with \enquote{stop} and
+  \enquote{walk} among them.
+  In the games against \(G\), let the messages be a message from \(M\)
+  followed by one bit.
+  In all other games, let them be the messages in \(M\).
+  \begin{enumerate}
+    \item For each \(A\) in the one-way game against \(G\) there is a
+      \(B\) in the one-way game against \(H\) with
+      \(\adv_{\textnormal{OW}}(A) = \adv_{\textnormal{OW}}(B)\).
+    \item For each \(A\) in the one-way game against \(F\) there is a
+      \(B\) in the one-way game against \(H\) with
+      \(\adv_{\textnormal{OW}}(A) \le \adv_{\textnormal{OW}}(B) + 1/|M|\).
+    \item For each \(A\) in the second-preimage game against \(F\) there is
+      a \(B\) in the second-preimage game against \(H\) with
+      \(\adv_{\textnormal{SPR}}(A) \le \adv_{\textnormal{SPR}}(B) + 2/|M|\).
+  \end{enumerate}
+  In each case \(B\) does the work of \(A\) and next to nothing more.
+\end{theorem}
+
+\begin{proof}
+  1. A random message for \(G\) is a random \(m\) in \(M\) and a random
+  bit, and its digest is \(H(m)\).
+  So \(B\) gives the digest that it has got to \(A\), and takes away the
+  last bit of the answer.
+  If \(A\) wins, then \(H\) gives what is left the right digest, and
+  \(B\) wins; if \(A\) doesn't win, neither does \(B\).
+
+  2. and 3.
+  In both games \(B\) gives \(A\) what it has got itself.
+  If \(A\) answers \enquote{walk}, then \(B\) answers \enquote{stop},
+  since that is the message that \(H\) gives the digest
+  \(F(\text{walk})\).
+  Any other answer \(B\) passes on, since \(F\) and \(H\) agree on it.
+  In both cases \(B\)'s answer has under \(H\) the digest that \(A\)'s
+  answer has under \(F\).
+
+  In game 2, suppose that the message \(m\) that was drawn isn't
+  \enquote{walk}.
+  Then \(F(m) = H(m)\), so \(A\) gets exactly what it should get, and if
+  \(A\) wins, so does \(B\).
+  The probability that \(m\) is \enquote{walk} is \(1/|M|\).
+
+  In game 3, suppose that \(m\) is neither \enquote{stop} nor
+  \enquote{walk}.
+  Again \(F(m) = H(m)\), so if \(A\) wins, then \(B\)'s answer has the right
+  digest.
+  It is also different from \(m\): either it is \enquote{stop}, which
+  \(m\) isn't, or it is \(A\)'s own answer, which is different from \(m\)
+  since \(A\) won.
+  The probability that \(m\) is one of the two is \(2/|M|\).
+\end{proof}
+
+When \(M\) is large, \(1/|M|\) and \(2/|M|\) are negligible, and the
+properties are kept.
+The textbook has the example \(G\),\autocite[Section
+8.11.1]{BonehShoup2023} and the function \(F\) is a variant of one by
+\textcite[Figure 3]{RogawayShrimpton2004}.
+In real life, SHA-1 is an example of the second (\cref{sec:given}).
+
+\(F\) also shows why it matters that the message in the game is drawn at
+random.
+The one message \enquote{walk} has a second preimage that everybody knows.
+The textbook points out the same thing: a second preimage may be hard to find
+for a random file and still easy for a particular
+one.\autocite[Section 8.11.1]{BonehShoup2023}
+
+One question is left: does collision resistance give one-wayness?
+
+\leavevmode\ltnote{%
+  \Cref{ex:identity} is in the notes only.
+  In the room, ask the question above, and when somebody says yes, write
+  \(I(m) = m\) on the board and ask again.
+}%
+Here is a function to try it on.
+
+\begin{exercise}[The identity function]\label{ex:identity}
+  Take the function $I(m) = m$, which returns its input.
+  Does it have collisions?
+  Is it second-preimage resistant?
+  Is it one-way?
+\end{exercise}
+
+The identity function has no collisions at all, since different inputs
+give different outputs.
+So nobody can find a collision, and nobody can find a second preimage
+either.
+But it is not one-way: the \enquote{digest} is the input.
+So collision resistance does \emph{not} give one-wayness in general.
+
+But the identity function isn't what we call a hash function.
+It doesn't make anything shorter.
+
+\begin{frame}
+  \begin{theorem}[When one-wayness follows]\label{thm:compress}
+    Let \(H\) map messages in \(M\) to digests in \(T\).
+    Let \(A\) play the one-way game against \(H\).
+    Then there is a \(B\) that plays the second-preimage game against
+    \(H\), with the work of \(A\) and one digest, such that
+    \[
+      \adv_{\textnormal{OW}}(A) \le
+      \adv_{\textnormal{SPR}}(B) + \frac{|T|}{|M|} .
+    \]
+  \end{theorem}
+\end{frame}
+
+\begin{proof}
+  \(B\) gets \(m\), computes \(H(m)\), gives it to \(A\), and passes on
+  the answer \(m'\).
+  \(A\) gets exactly what it gets in the one-way game.
+  When \(A\) wins, \(H(m') = H(m)\), and then \(B\) wins too, unless
+  \(m' = m\).
+  So we have to show that \(A\) wins with \(m' = m\) with probability at
+  most \(|T|/|M|\).
+
+  Let us first suppose that \(A\) draws no random numbers.
+  Then its answer depends only on the digest that it gets.
+  So for each digest in \(T\) there is one answer, and \(m' = m\) can hold
+  for at most one message with that digest.
+  In all, it can hold for at most \(|T|\) of the \(|M|\) messages, and
+  \(m\) is drawn at random among them.
+
+  If \(A\) draws random numbers, the same holds for each value of them,
+  and so also for the average.
+\end{proof}
+
+This is a reduction too, and promises security on a condition.
+It is a version of a theorem by \textcite[Theorem
+7]{RogawayShrimpton2004}, whose bound has \(B\)'s advantage twice, so ours is a
+little better.
+For very small sets, a program has tried this theorem and \cref{thm:keep}
+on all hash functions and all adversaries that draw no random numbers
+(\cref{sec:check-relate}).
+
+For SHA-256 on messages of 64 bytes, \(|T|/|M| = 2^{256}/2^{512} =
+2^{-256}\), and the last term doesn't matter.
+\(M\) is the set that the message is drawn from, and the condition is on it
+rather than on the function.
+For keys of 128 bits, \(|T|/|M| = 2^{256}/2^{128}\) is larger than 1, and the
+theorem says nothing.
+That such a key can't be found from its digest is an assumption of its own
+about SHA-256.
+For the identity function \(|T|/|M| = 1\), and the theorem says nothing.
+Between them is a function that makes the message only a little shorter.
+\textcite{RogawayShrimpton2004} found that it depends on just this: they
+have shown the implication \textcquote[Section 5]{RogawayShrimpton2004}{for
+hash functions that are substantially compressing \textelp{} while we have
+given a non-result if the hash function is length-preserving,
+length-increasing, or it compresses just a little}.
+
+Could we do without the condition, for a function that gives short digests of
+messages of any length?
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast with \cref{ex:identity}.
+  \textbf{What varies}: the set that the message is drawn from.
+  \textbf{What stays invariant}: the function, and that it is collision
+  resistant.
+  The exercise is in the notes only.
+}%
+Here is one to judge.
+
+\mode<all>{%
+\newcommand{\exwritesout}{%
+  \begin{exercise}[Short messages written out]\label{ex:writes-out}
+    The function \(E\) gives digests of 33 bytes.
+    If the message is shorter than 32 bytes, the digest is a byte 0 and then
+    the message itself, filled up to 32 bytes in a way that can be undone.
+    Otherwise the digest is a byte 1 and then the SHA-256 digest.
+
+    Which of the three properties does \(E\) have, if SHA-256 has them all?
+    Does it matter which set the message is drawn from?
+  \end{exercise}}
+}
+\mode<article>{\exwritesout}
+
+Two short messages never have the same digest, since they are written out, and
+a short and a long one differ in the first byte.
+So a collision of \(E\) is a collision of SHA-256, and \(E\) is as collision
+resistant.
+By \cref{thm:crspr} it is second-preimage resistant too, on every set.
+
+For messages of 64 bytes it is also one-way, by \cref{thm:compress}, since
+\(|T|/|M| = 2^{264}/2^{512}\).
+But the digest of a short message says what the message was.
+\Cref{sec:attack-writesout} has the program:
+
+\begin{example}[Reading the digest]\label{ex:writes-out-run}
+  We take a telephone number, a random key of 16 bytes and a page of 3000
+  random bytes, and read what stands in their digests:
+  \runpython[showcommand, chdir]{examples/writesout.py}
+\end{example}
+
+So collision resistance alone doesn't protect a key, however random it is, and
+no proof can do without the condition on the set.
+Nobody would build \(E\) for real.
+But if you need a digest to hide a key, then that is what you have to ask of
+the hash function.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \input{figs/relations.tex}
+    \caption{Which property gives which.
+      Each arrow is a theorem, and each arrow that is crossed out has a
+      counterexample.
+      The dashed arrow needs many more messages than digests.}
+    \label{fig:relations}
+  \end{figure}
+\end{frame}
+
+\Cref{fig:relations} collects what we have shown.
+So if you may choose which property to ask of a hash function, ask for
+collision resistance: it gives second-preimage resistance always, and
+one-wayness for messages that are drawn from a set much larger than the set of
+digests.
+And if you have to rely on a function that has lost it, such as SHA-1, you
+need an argument that the application uses only one of the others.
+
+
+\subsection{How a hash function is built}
+\label{sec:inside}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProve}.
+
+  \textbf{Critical aspect}: a reduction turns somebody else's adversary
+  into one's own.
+  In \cref{thm:crspr} that took one line.
+  Here one has to search for the collision.
+
+  \textbf{Try first}: \cref{ex:last-step} asks only about the last step.
+  When the students have the two cases there, the rest of the proof is the
+  same question again, one block earlier.
+  Do it on the board with \cref{fig:chain}, from right to left.
+
+  The break comes after \cref{fig:chain}, so the second half starts with
+  \cref{ex:last-step}.
+}%
+A hash function must take messages of any length.
+It is hard enough to design a function that is collision resistant for
+short inputs of one fixed length.
+So can we build the long one from the short one, and be sure that it is
+collision resistant too?
+
+SHA-256 cuts the message into blocks of 512
+bits\autocite[Section 1]{FIPS180-4} and treats them one after another.
+It keeps a \emph{state} of 256 bits, which starts at a fixed value.
+That value is called IV, as in CBC mode, but here it is the same for all
+messages, and public.
+For each block, a \emph{compression function} takes the state and the
+block, and returns a new state.
+The digest is the last state.\autocite[Section 6.2]{FIPS180-4}
+
+Before the message is cut, it is \emph{padded}: a single one bit, then
+zero bits, and at the end the length of the message in 64 bits, so that
+the whole is a multiple of the block
+length.\autocite[Section 5.1.1]{FIPS180-4}
+
+\begin{frame}
+  \begin{definition}[Merkle--Damgård]\label{def:chain}
+    Let \(h\) be a \emph{compression function}: it takes a state of \(n\)
+    bits and a block, and gives a new state of \(n\) bits.
+
+    To hash a message, add the padding, which ends with the length of the
+    message, and cut the result into blocks \(p_1, \dots, p_s\).
+    Start from a fixed state \(t_0 = \mathit{IV}\), and compute
+    \[
+      t_i = h(t_{i-1}, p_i) \quad \text{for } i = 1, \dots, s .
+    \]
+    The digest is \(H(m) = t_s\).\autocite[Section 8.4]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \input{figs/chain.tex}
+    \caption{A Merkle--Damgård hash function for a message that fills three
+      blocks together with its padding.
+      The last block holds the length of the message.}
+    \label{fig:chain}
+  \end{figure}
+\end{frame}
+
+MD5, SHA-1 and SHA-2, the family that SHA-256 belongs to, are built in
+this way.\autocite[Table 8.1]{BonehShoup2023}
+In SHA-256 and SHA-512 the digest is the whole last state.
+SHA-224, SHA-384, SHA-512/224 and SHA-512/256 give out only a part of
+it,\autocite[Sections 6.3 and 6.5 to 6.7]{FIPS180-4} so \cref{def:chain}
+doesn't describe them exactly.
+
+\begin{frame}
+  \begin{exercise}[The last step]\label{ex:last-step}
+    Somebody has found two different messages with the same SHA-256 digest,
+    and shows them to you.
+    Look at the last step of the two computations.
+    What goes in, and what comes out?
+    Have you found a collision of the compression function \(h\)?
+  \end{exercise}
+\end{frame}
+
+The same state comes out of the last step in both computations.
+If different things went in, a state or a block, then we have two inputs
+to \(h\) with the same output, which is a collision of \(h\).
+If the same state and the same block went in, then the step before gave the
+same state in both computations, and we can ask the same question about
+that step.
+
+\begin{frame}
+  \begin{theorem}[Collision resistance is kept]\label{thm:md}
+    Let \(H\) be a Merkle--Damgård hash function, built from \(h\).
+    Whoever has a collision of \(H\) finds one of \(h\) by computing the two
+    digests once more.
+    So from each \(A\) in the collision game against \(H\) we can write a
+    \(B\) in the one against \(h\) such that\autocite[Theorem
+    8.3]{BonehShoup2023}
+    \[
+      \adv_{\textnormal{CR},H}(A) \le \adv_{\textnormal{CR},h}(B) .
+    \]
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}[Sketch]
+      Walk backwards from the last step.
+      \begin{description}
+        \item[Different inputs] They are a collision of \(h\).
+        \item[Equal inputs] The lengths are equal too. Go one step back.
+      \end{description}
+      If it never stops, all blocks are equal, and so are the messages.
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  Let \(m \ne m'\) be the two messages with \(H(m) = H(m')\).
+  Write \(p_1, \dots, p_s\) and \(p'_1, \dots, p'_{s'}\) for their blocks
+  after the padding, and \(t_i\) and \(t'_i\) for the states.
+
+  The two digests are equal, so
+  \[
+    h(t_{s-1}, p_s) = h(t'_{s'-1}, p'_{s'}) .
+  \]
+  If \((t_{s-1}, p_s) \ne (t'_{s'-1}, p'_{s'})\), these two are a collision
+  of \(h\), and we are done.
+
+  Otherwise \(p_s = p'_{s'}\).
+  The last block ends with the length of the message, so the two messages
+  have the same length.
+  Then they also have the same number of blocks, \(s = s'\).
+
+  Now we know that \(t_{s-1} = t'_{s-1}\), that is,
+  \[
+    h(t_{s-2}, p_{s-1}) = h(t'_{s-2}, p'_{s-1}) .
+  \]
+  Again, either the inputs are different and we have a collision of \(h\),
+  or \(p_{s-1} = p'_{s-1}\) and \(t_{s-2} = t'_{s-2}\), and we go one
+  step further back.
+
+  This ends at the latest at the first block.
+  If we haven't found a collision there, then \(p_i = p'_i\) for all
+  \(i\).
+  But then the padded messages are equal, and so are the messages, since the
+  padding can be taken away in only one way.
+  We started from two different messages, so this can't happen.
+
+  \(B\) runs \(A\) and does this with its answer.
+  Whenever \(A\) wins, \(B\) wins.
+\end{proof}
+
+The walk is an algorithm, and \cref{sec:check-chain} has it as a program,
+tried on all compression functions of a very small size.
+
+What have we gained?
+The theorem is a reduction, so it promises security on a condition.
+It doesn't say that SHA-256 is collision resistant.
+It says that if its compression function is, then so is SHA-256.
+There is less to examine: a function with one fixed input length instead
+of one for all messages.
+That is an assumption, and it can turn out to be wrong, as it did for MD5.
+
+Other properties aren't kept as well: for a message of about \(2^{n/2}\)
+blocks, a second preimage takes only about \(2^{n/2}\) evaluations and not
+\(2^n\), if
+\(h\) is of the kind that SHA-256 has, though a message for SHA-256 can't be as
+long as that.\autocite[Sections 8.5.2 and 8.6, and Exercises 8.15 and
+8.16]{BonehShoup2023}
+
+\mode<all>{%
+\newcommand{\exnolength}{%
+  \begin{exercise}[Without the length]\label{ex:no-length}
+    Somebody finds it unnecessary to put the length of the message in the
+    padding of a Merkle--Damgård hash function, and pads with a one bit and
+    zero bits only.
+    Which step of the proof\only<article>{ of \cref{thm:md}} fails?
+    What could two messages with the same digest look like, if nobody can find
+    a collision of \(h\)?
+  \end{exercise}}
+}
+\mode<article>{\exnolength}
+
+\leavevmode\ltnote{%
+  \Cref{ex:no-length} asks for the assumption that a step uses, by taking it
+  away.
+  It is not in the time plan, and its slide stands after the summary.
+  If there is time, ask in the room, right after the proof, where the length
+  was used.
+}%
+The step that fails is the one from equal last blocks to equal lengths.
+Without it, one message may have more blocks than the other.
+We can still walk backwards, but the shorter message comes to its start
+first.
+There its state is \(\mathit{IV}\), and so the longer computation has come
+to \(\mathit{IV}\) too, in the middle of the message.
+
+So suppose that somebody knows a block \(x\) with
+\(h(\mathit{IV}, x) = \mathit{IV}\).
+Then \(m\) and \(x \| m\) have the same digest for every message \(m\),
+since after \(x\) the computation is back where it started.
+In these two computations, no two different inputs to \(h\) need to give the
+same output: \(x\) is found by hitting a given value, and that isn't a
+collision.
+With the length in the padding, the last blocks of \(m\) and \(x \| m\) are
+different, and the attack is gone.
+
+\begin{example}[A block that changes nothing]\label{ex:nolength-run}
+  A Merkle--Damgård hash function with states of 16 bits.
+  The program in \cref{sec:attack-nolength} finds a block that leads from
+  \(\mathit{IV}\) back to \(\mathit{IV}\), and puts it in front of a thousand
+  random messages:
+  \runpython[showcommand, chdir, timeout=300]{examples/nolength.py}
+\end{example}
+
+Without the length, every message keeps its digest.
+So one search gives a second preimage for every message.
+With the length, the block is worth nothing.
+
+\paragraph{Another design.}
+SHA-3 is built differently, as a \emph{sponge}: a part of its state is never
+given out.\autocite[Section 8.8.1]{BonehShoup2023}
+NIST standardized it in 2015 to supplement SHA-2, not to replace
+it.\autocite[Section 1]{FIPS202}
+For a new design, SHA-256 or SHA-3 are the usual choices.
+MD5 and SHA-1 should not be used where collision resistance is
+needed.\autocites[Section 2]{rfc6151}{NISTRetiresSHA1}
+
+\paragraph{How well does SHA-256 stand?}
+No collision and no preimage is known for the full SHA-256 as of December
+2026.
+Attacks exist for versions of SHA-256 with fewer than its 64 steps: the
+first practical collision for 31 steps was published in
+2024,\autocite{Li2024SHA256} and preimage attacks reach 47 steps in
+theory.\autocite{Guo2026DualSync}
+We searched for newer results on 29 December
+2026\ifbool{ltnote}{ (\cref{app:sha256})}{}.
+
+
+\section{Message authentication codes}
+\label{sec:mac}
+
+A digest lets anybody check a file against it.
+That is its strength and, as we will see now, its weakness.
+
+\subsection{Ways to protect a file}
+\label{sec:ways}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOChoose}.
+
+  \textbf{Critical aspect}: without a secret, the adversary can compute
+  the check value too.
+
+  \textbf{Try first}: \cref{ex:proposals}.
+  It takes up the answers to \cref{ex:hospital}, which are still on the
+  board: which of the three proposals did we have?
+  Ask for each proposal what the company has to do, before you show
+  \cref{tab:ways}.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:proposals,tab:ways}.
+  \textbf{What varies}: where the check value is kept, and whether a key goes
+  into it; in the answer to the first also the hash function.
+  \textbf{What stays invariant}: the hospital, the result, the company's
+  change and the hospital's check.
+}%
+Back to the hospital of \cref{ex:hospital}, with the first of the two tools in
+hand.
+
+\begin{frame}
+  \begin{exercise}[Three proposals]\label{ex:proposals}
+    The hospital\only<article>{ of \cref{ex:hospital}} has three proposals:
+    \begin{enumerate}
+      \item store the SHA-256 digest of each result with the company, beside
+        the result;
+      \item keep the digests at the hospital;
+      \item store a tag beside each result, computed from the result with a
+        key that only the hospital has.
+    \end{enumerate}
+    What must the company do in each case to change a result without being
+    noticed?
+  \end{exercise}
+\end{frame}
+
+In the first case the company changes the result, computes the SHA-256 digest
+of what it has written, and puts it in place of the old one.
+The hospital computes the digest of what it gets back, finds the same one
+beside it, and is satisfied.
+Nothing had to be broken: computing a digest is what everybody can do.
+A longer digest changes nothing, since the company computes that one too.
+
+In the second case the company can't change the digest.
+It must find another result with the same digest as the one that it has: a
+second preimage.
+SHA-256 makes that infeasible.
+
+In the third case it must compute a valid tag for its own version without the
+key, which a good tag function makes infeasible.
+The tags may be stored at the company, with the results.
+
+It is the same with a file that is sent.
+A digest that comes the same way as the file can be replaced together with it.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      The check value & The adversary must & Works \\
+      \midrule
+      digest, beside the file & compute a digest & no \\
+      digest, kept elsewhere & find a second preimage & yes \\
+      tag with a key & forge a tag & yes \\
+      \bottomrule
+    \end{tabular}
+    \caption{Three ways to protect the same file against the same change.
+      A digest that travels or is stored with the file protects nothing,
+      whatever the hash function.
+      It works if it is kept, or comes by a way, where the adversary can't
+      change it, or if a key that the adversary doesn't have goes into the
+      check value.}
+    \label{tab:ways}
+  \end{table}
+\end{frame}
+
+This is the principle that the textbook states at the start of its
+chapter on message integrity: it
+\textcquote[Chapter 6]{BonehShoup2023}{requires that the sending party
+has a secret key unknown to the adversary}.
+Without one, \textcquote[Chapter 6]{BonehShoup2023}{the adversary has
+enough information to compute tags for arbitrary messages of its
+choice}.
+A digest does help, but only if it is kept where the adversary can't change it,
+or moved in such a way: by a telephone call, at a meeting, or on a printed
+page.
+
+\begin{frame}
+  \begin{definition}[Message authentication code]\label{def:mac-words}
+    A \emph{message authentication code}, or MAC, computes a short
+    \emph{tag} \(t\) from a key \(k\) and a message \(m\).
+    Whoever has the key can compute the tag of \(m\) again, and compare.
+    If it is the same, the tag is \emph{valid} for
+    \(m\).\autocite[Section 6.1]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+There are also codes where one message has many valid tags, but we only use
+those with one.
+
+
+\subsection{What a valid tag shows}
+\label{sec:tag}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{HashLOProve,HashLOChoose}.
+
+  Before you show \cref{def:mac}, ask what the adversary should be allowed
+  to do.
+  Compare with the chosen-plaintext game in the lecture \emph{Ciphers}:
+  there she could get any message encrypted, here she can get any message
+  tagged.
+}%
+What should a good code promise?
+Mallory has usually seen many messages with their tags, and sometimes she
+can choose what the messages say: she fills in a form, and somebody with the
+key stores it and tags it.
+So we let the adversary choose them all.
+
+\begin{frame}
+  \begin{definition}[Secure MAC]\label{def:mac}
+    A random key is drawn.
+    The adversary \(A\) hands over messages, one at a time, and gets the
+    tag of each.
+    In the end it hands in one more message, which it hasn't handed over
+    before, and a tag.
+
+    \(A\) wins if the tag is valid for that message, and
+    \(\adv_{\textnormal{MAC}}(A)\) is the probability that it wins.
+    The MAC is \emph{secure} if the advantage is negligible for every
+    \(A\) that somebody could afford to run.\autocite[Attack Game 6.1 and
+    Definition 6.2]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+The adversary wins with any new message, however meaningless.
+This is a lot to give her, and that is the point.
+A MAC that is secure in this sense protects any message, whatever the
+messages look like and whatever the adversary manages to get tagged.
+In the textbook's words, MACs that are secure in this sense
+\textcquote[Section 6.1]{BonehShoup2023}{are said to be existentially
+unforgeable under a chosen message attack}.
+\emph{Existentially} stands for the freedom to choose the message in the
+end: it is enough that a forgery exists.
+In the textbook's game the adversary also wins with a new tag for a message
+that it has handed over.
+Our codes have only one valid tag for each message, so there is no such tag to
+find.
+
+Now turn the definition around.
+Suppose that the tag is valid, and that the MAC is secure.
+What do we know, and what don't we know?
+
+\begin{exercise}[A message in the group chat]\label{ex:tent}
+  Alice, Bob and Carol share one key for their group chat, and nobody else has
+  it.
+  Bob's phone gets the message \enquote{I'll bring the tent.} with a valid
+  tag.
+  What does Bob know now, and what doesn't he know?
+\end{exercise}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: a valid tag says that a key holder made it,
+  for exactly this message; it doesn't say which holder, nor when.
+
+  The exercise doesn't list what one can ask about a message, since that is
+  for the students to find.
+
+  \textbf{Variation pattern}: contrast, in the answer to \cref{ex:tent}.
+  \textbf{What varies}: what is asked of the tag (who, when, secrecy,
+  proof to others), and in the first paragraph how many have the key.
+  \textbf{What stays invariant}: the message, the tag and the check.
+
+  In \cref{ex:tent-run} only what is tagged varies: the text, or the name and
+  the text.
+
+  This is in the notes only; the remark after \cref{ex:drafts} has the
+  answers.
+}%
+Only the three who have the key can compute a valid tag.
+But one of them is Bob, and his phone can't tell from the tag that it didn't
+make it itself.
+If Bob has sent the same words before, Mallory can send his own message back to
+him, with the tag that his phone made, as if it came from Alice.
+This is the reflection attack from the lecture \emph{Ciphers}, and the repair
+is the same too: each sender puts its name into what is tagged, and Bob's phone
+refuses its own name.
+The program in \cref{sec:attack-reflect} tries both:
+
+\begin{example}[Bob's own words]\label{ex:tent-run}
+  Mallory sends Bob's message back to him, first in Alice's name and then in
+  his own:
+  \runpython[showcommand, chdir]{examples/reflect.py}
+\end{example}
+
+With the name under the tag, Bob knows that Alice or Carol made the message.
+He can't tell which of them, since Carol can write Alice's name too.
+If only Alice and Bob had the key, he would know that it was Alice.
+And whoever made it made it for exactly this message: nobody without the key
+can find another message for which the tag is valid.
+
+The tag doesn't say when.
+If the same words with a valid tag were sent last summer, Mallory can record
+them and send them again today, and the tag is just as valid.
+This is called a \emph{replay}.
+The defence is to put something that changes into the tagged message,
+such as a number that grows with each message, and to reject a number
+that has been seen before.
+In TLS both sides count the pieces of data that are sent, and the number goes
+into the computation without being sent.
+A piece that comes twice is checked with the wrong number, and
+refused.\autocite[Section 9.8]{BonehShoup2023}
+
+A login can use the same thought the other way round.
+The server sends a new random number, and Alice's computer answers with its
+tag, made with a key that she shares with the
+server.\autocite[Section 18.6.1]{BonehShoup2023}
+Whoever has recorded old logins has tags of other numbers, and \cref{def:mac}
+says that they don't help to make the tag of a new one.
+
+The tag doesn't keep the message secret either.
+The message travels in the clear beside the tag, and a MAC is made for
+integrity, not for secrecy.\autocite[Chapter 6]{BonehShoup2023}
+If the message must also be secret, it has to be encrypted as well,
+which is the subject of the lecture \emph{Ciphers}.
+How the two are put together is the subject of \cref{sec:both}.
+
+And Bob can't convince a judge.
+Since Bob has the key, he could have made the tag himself, so the tag
+proves nothing to anybody but him.\autocite[Chapter 13]{BonehShoup2023}
+Sometimes this is what one wants.
+Signal's protocol for agreeing on keys is designed so that it
+\textcquote[Section 4.4]{SignalX3DH}{doesn't give either Alice or Bob a
+publishable cryptographic proof of the contents of their communication or
+the fact that they communicated}, and the messages are then authenticated
+with HMAC, under keys that both of them
+have.\autocite[Section 7.2]{SignalDoubleRatchet}
+To convince a judge one needs a signature, where only the signer has the
+key that makes it, which is the subject of the lecture \emph{Asymmetric
+cryptography}.
+
+So far somebody else has made the tag.
+What if we did it ourselves?
+
+\begin{frame}
+  \begin{exercise}[Drafts of a novel]\label{ex:drafts}
+    Alice stores each draft of her novel with a cloud company, and a tag
+    beside it.
+    Nobody but her has the key.
+    In March she deletes a chapter.
+    In April the company hands her the draft from January, with the tag from
+    January.
+
+    What does her computer find when it checks the tag?
+    What could be done so that it notices?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: a valid tag doesn't say that the file is the
+  latest version, not even to the one who made it.
+  This belongs to the concept of protocol, with oneself later as the
+  receiver, which has its main place in the lecture \emph{Ciphers}.
+  That it is critical is posited, not taken from a study.
+
+  \textbf{Variation pattern}: contrast with \cref{ex:tent}.
+  \textbf{What varies}: who the receiver is, and how long the message has
+  been on its way; the answer takes the two apart again.
+  \textbf{What stays invariant}: the tag, the check, and what the check
+  can say.
+}%
+The tag is valid, and there is no way around it.
+The computer computes from the key, the file and the tag, and from nothing
+else.
+In April all three are the same as in January, when the check had to say
+yes.
+So it says yes in April too.
+The argument doesn't care which MAC it is, or how long the key is.
+Bob's phone has the same problem with a message that comes a month late.
+
+Nobody has forged anything.
+Alice made that tag herself, for exactly that draft.
+The tag tells her that a key holder made it, which is what a tag does,
+and not that it is the latest version.
+
+A file that Alice stores for herself is a message to herself later, as in
+the lecture \emph{Ciphers}.\autocite[Section 1.2]{KatzLindell2015}
+The later Alice is worse off than Bob on the telephone, since she can't ask
+the earlier one if there is anything newer.
+Somebody who gives readers old data in the place of new performs a
+\emph{rollback attack}.\autocite[Section 3.3]{SiRiUS2003}
+What helps is that Alice has kept something that the company can't change: the
+number of the newest version, which also goes into what is tagged, or the
+digest of the newest draft.
+
+The key is another difference between a stored file and a call.
+Bruce Schneier writes that encryption keys for stored data \textcquote{%
+Schneier2010AtRest}{must exist as long as the encrypted data exists}.
+It is the same with Alice's key for tags: without it nobody can check the
+old file.
+
+\begin{frame}
+  \begin{remark}[Tags on stored files]
+    A stored file is a message to yourself later, and the later you can't ask.
+
+    The check of a tag gets the key, the file and the tag.
+    If it said yes once, it says yes to the same three things for ever.
+
+    To notice an old version, the reader must also have kept something that
+    has changed since.
+  \end{remark}
+\end{frame}
+
+Now we can collect what a valid tag shows.
+
+\begin{frame}
+  \begin{remark}[What a valid tag shows]
+    A valid tag shows that somebody with the key made it, for exactly
+    this message.
+    It doesn't show which key holder, nor when, it doesn't hide the
+    message, and it doesn't prove anything to somebody without the key.
+  \end{remark}
+\end{frame}
+
+The company has another choice too: it can swap two of Alice's files.
+If the novel and her letters are tagged with the same key, each comes with
+its own valid tag.
+The usual defence is to put the name of the file into what is
+tagged.\autocite[Example 6.2]{BonehShoup2023}
+
+\paragraph{Several things under one tag.}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:fields-run}.
+  \textbf{What varies}: how the name and the text are put together before
+  the MAC gets them.
+  \textbf{What stays invariant}: the name, the text, the key, the MAC and
+  the company's change.
+
+  The lecture uses the same way to put fields together in every tag from here
+  on.
+}%
+So the tag is now computed over a name, a number and a text.
+How do we put them together?
+
+\mode<all>{%
+\newcommand{\exfields}{%
+  \begin{exercise}[A name and a text]\label{ex:fields}
+    Alice's program computes the tag over the name of the file, immediately
+    followed by its text.
+    What can the company change without the tag becoming invalid?
+  \end{exercise}}
+}
+\mode<article>{\exfields}
+
+It can move the border.
+The name \enquote{chapter 1} and the text \enquote{1 people came to the
+harbour.} give the MAC the same bytes as the name \enquote{chapter 11} and the
+text \enquote{ people came to the harbour.}
+The MAC is as good as before, but it protects the bytes and not what we meant
+by them.
+
+The repair is to write the fields in a way that can be read in only one way.
+We put its length in front of each field, always as 8 bytes, and write
+\(\langle a, b, \dots \rangle\) for the result.
+The first 8 bytes say where \(a\) ends, the next 8 bytes where \(b\) ends, and
+so on.
+So if \(\langle a, b \rangle = \langle a', b' \rangle\), then \(a = a'\) and
+\(b = b'\).
+The program in \cref{sec:attack-fields} tries both:
+
+\begin{example}[Moving the border]\label{ex:fields-run}
+  The same tag, first over the two fields joined and then over the fields with
+  their lengths:
+  \runpython[showcommand, chdir]{examples/fields.py}
+\end{example}
+
+In this lecture, whenever a tag covers several things, it covers them in this
+form.
+
+
+\subsection{A disk that everybody can read}
+\label{sec:public}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{HashLOProperty,HashLOChoose}.
+
+  \textbf{Critical aspect}: what the adversary is given and may choose
+  decides which property matters, and a shared key gives everybody who has
+  it the power to forge.
+
+  \textbf{Try first}: \cref{ex:map}.
+  It doesn't say who the adversary is in the second question; that is for the
+  students to find.
+  The third question is in the notes only.
+  In the room, the last row of \cref{tab:sign} is one sentence, since the
+  students have just heard that every key holder can make a tag.
+
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: who made the file, and then what is printed on the
+  sign.
+  \textbf{What stays invariant}: the disk, the walkers, and what they do
+  with the file.
+
+  The application is one without a server that has to be trusted.
+  Ask what we usually trust a server for, and which part of it the address
+  has taken over.
+}%
+Who has to be trusted when we fetch a file?
+Usually the one who delivers it.
+
+There are systems that everybody can store files in, and where everybody
+can read them.
+One of them is IPFS, a network of computers that anybody can join.
+There one doesn't ask a certain computer for a file.
+One asks the network for an \emph{address}, and the address is made from
+a digest of the content, with SHA-256 as the usual hash
+function.\autocite{IPFSCid}
+
+\begin{frame}
+  \begin{exercise}[A map on a sign]\label{ex:map}
+    Alice draws a map to the bird tower and puts it on a disk where
+    everybody can read, and where whoever runs the disk can answer whatever
+    they like.
+    She prints the map's SHA-256 digest on a sign by the path.
+    Walkers ask the disk for the file with that digest, and check what they
+    get.
+    \begin{enumerate}
+      \item What must whoever runs the disk find to give a walker another
+        map?
+      \item Is the answer the same if it is Mallory who draws the map?
+      \only<article>{\item Alice prints a key on the sign instead, and stores
+        a tag beside the map.
+        What can the walkers rely on now?}
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+A small program shows the walker's check.
+A dictionary stands in for the disk.
+The addresses of IPFS hold more than a digest, and large files are cut into
+blocks there first.\autocite{IPFSCid}
+
+<<[[address.py]]>>=
+import hashlib
+
+
+def address_of(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+disk = {}  # stands in for a disk that everybody can read
+
+
+def put(data):
+    """Store the data and return its address."""
+    disk[address_of(data)] = data
+    return address_of(data)
+
+
+def fetch(address):
+    """Ask for an address, and check what comes back."""
+    data = disk[address]
+    if address_of(data) != address:
+        return "refused"
+    return data.decode()
+@
+
+Alice stores her map.
+Then whoever runs the disk puts another map in its place, and at last
+Alice wants to correct her own map:
+
+<<[[address.py]]>>=
+
+
+MAP = b"Turn left at the mill."
+OTHER = b"Turn right at the mill."
+
+sign = put(MAP)
+print("The honest disk:  ", fetch(sign))
+disk[sign] = OTHER
+print("Another map:      ", fetch(sign))
+print("Alice's new map has the same address:", put(OTHER) == sign)
+@
+
+\begin{example}[Asking for an address]\label{ex:address-run}
+  The walker asks for the address on the sign, first from an honest disk,
+  and then from one that sends another map:
+  \runpython[showcommand, chdir]{examples/address.py}
+\end{example}
+
+The program shows one attempt that fails.
+That no attempt works is an argument, and it is short.
+The walker asked for the address \(a = H(c)\), where \(c\) is Alice's map,
+and accepts a file only if its digest is \(a\).
+Suppose that the walker accepts \(c' \ne c\).
+Then \(H(c') = a = H(c)\), so \(c\) and \(c'\) are a collision of \(H\).
+Whoever runs the disk has found one, and if \(H\) is collision resistant,
+nobody can.
+
+\begin{frame}
+  \begin{theorem}[An address that is a digest]\label{thm:address}
+    A reader asks for the address \(H(c)\), and accepts only a file with that
+    digest.
+    If the reader accepts \(c' \ne c\), then \(c\) and \(c'\) are a
+    collision of \(H\).
+  \end{theorem}
+\end{frame}
+
+The theorem promises security, as long as \(H\) is collision resistant.
+So the walker needn't trust the disk, or the network, or anybody on the
+way, for the content of the map.
+What the walker has to trust is the sign.
+
+The theorem doesn't mention who made \(c\), and that makes a difference
+for how hard the collision is to find.
+If Alice made the map, then the disk is given \(c\) and must find another
+file with its digest, a second preimage.
+If Mallory made it, she may choose both files.
+She needs only a collision, as the one at the printer's did in
+\cref{ex:ballot}.
+Then some walkers can be sent to the left and others to the right, by the
+same address on the same sign.
+For SHA-256 nobody is known to be able to do either, but for a hash
+function like SHA-1 the second has become possible.
+
+The third question is about a key that all readers have.
+With the key from the sign, every walker can check the tag.
+But whoever has the key can also make a tag, for any map.
+So a walker who finds a valid tag knows only that it was made by somebody
+who has read the sign, and that may be the one who runs the disk.
+A MAC is for those who trust each other with the key.
+For many readers who don't, one needs something that everybody can check and
+only one can make.
+That is a signature, which comes in the lecture \emph{Asymmetric
+cryptography}.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      On the sign & Who might deceive & What it takes \\
+      \midrule
+      digest, Alice's map & who runs the disk & a second preimage \\
+      digest, Mallory's map & Mallory & a collision \\
+      a key & every walker & the key \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same disk and the same walkers.
+      The first two rows are safe as long as nobody can find what is needed.
+      In the third, everybody has it.}
+    \label{tab:sign}
+  \end{table}
+  \only<presentation>{%
+    The address shows that the map is the right one, but doesn't hide it.
+    On a disk that everybody can read, the keys decide who can read a file, and
+    who can make a tag for it.}
+\end{frame}
+
+The address takes over one task of a server that has to be trusted, to vouch
+for the content.
+It doesn't take over the others.
+\begin{description}
+  \item[To be there] Nobody has to answer.
+    IPFS says about itself that \textcquote{IPFSPersistence}{it doesn't
+    guarantee that any content is persistently available}.
+  \item[To know the latest version] The last line of \cref{ex:address-run}
+    shows that a corrected map has another address.
+    The old sign leads to the old map for ever, and Alice has to change the
+    sign.
+  \item[To keep secrets] On IPFS, \textcquote{IPFSPrivacy}{anyone can
+    download and view that data if they have the CID}, where CID is their
+    word for the address.
+    So a secret file has to be encrypted first, and whoever has the key
+    decides who can read it.
+    Then the address should be made from the ciphertext.
+    The digest of the file itself would let anybody check a guess
+    (\cref{sec:one-way}).
+\end{description}
+
+
+\subsection{Building a MAC from a hash function}
+\label{sec:hmac}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProve}.
+
+  \textbf{Critical aspect}: a good part doesn't make a good construction.
+
+  \textbf{Try first}: \cref{ex:shop} comes with what is needed to solve it,
+  \cref{fig:chain} and the definition of the tag.
+  Leave the figure on the board from \cref{sec:inside}.
+
+  \textbf{Variation pattern}: contrast, in \cref{thm:extension,ex:nested}.
+  \textbf{What varies}: how the key and the message are put together.
+  \textbf{What stays invariant}: the hash function, the key, the message
+  and the attack.
+
+  To run the attack on a real hash function is left to the labs.
+}%
+A hash function mixes everything that goes into it.
+So it seems natural to make a MAC by hashing the key together with the
+message.
+
+\begin{frame}
+  \begin{exercise}[A key in front]\label{ex:shop}
+    A shop computes the tag of an order \(m\) as \(H(k \| m)\), where
+    \(k\) is a secret key and \(\|\) puts one after the other.
+    \(H\) is a Merkle--Damgård hash function: \(k \| m\) with its padding is
+    cut into blocks \(p_1, \dots, p_s\), and the digest is the last state:
+    \[
+      t_0 = \mathit{IV}, \qquad t_i = h(t_{i-1}, p_i), \qquad H = t_s .
+    \]
+    Mallory has seen one order and its tag, and knows how long the key is.
+    What can she compute from the tag?
+    Use it to win the MAC game.
+  \end{exercise}
+\end{frame}
+
+The tag is a state.
+It is where the shop's computation stood when it had treated the key, the
+order and the padding.
+Everything that comes after is public: the function \(h\), and the next
+blocks, if Mallory chooses them.
+So she can go on from there.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \input{figs/extension.tex}
+    \caption{The tag of the order \(m\) is a state in the computation of the
+      tag of a longer order.
+      Mallory can compute all that is to the right of \(t\).}
+    \label{fig:extension}
+  \end{figure}
+\end{frame}
+
+The longer order must begin with the blocks that the shop has already
+treated, and to them belongs the padding of the first one.
+So the new message is the old one, its padding, and then what Mallory wants
+to add.
+
+\begin{frame}
+  \begin{theorem}[Length extension]\label{thm:extension}
+    Let \(H\) be a Merkle--Damgård hash function, and let \(H(k \| m)\)
+    be the tag of \(m\), for keys of a known length.
+    Then there is an adversary that sees one tag and wins the MAC game
+    with advantage 1.\autocite[Section 8.7]{BonehShoup2023}
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}[The adversary]
+      Get the tag \(t\) of any message \(m\).
+      Let \(z\) be the padding of \(k \| m\), which depends only on the
+      length, and choose any \(x\).
+      Hand in the message \(m \| z \| x\).
+      Its tag is computed from the state \(t\), with \(x\) and the new
+      padding as the last blocks.
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  Write \(h^*(t, y)\) for the state that we reach if we start from the state
+  \(t\) and treat the blocks of \(y\) one after another, where \(y\) fills
+  whole blocks.
+  It doesn't matter if we stop on the way and go on from there:
+  \(h^*(t, y \| y') = h^*(h^*(t, y), y')\).
+
+  The adversary asks for the tag \(t\) of any message \(m\).
+  Let \(z\) be the padding of \(k \| m\).
+  It depends only on the length of \(k \| m\), so the adversary can compute
+  it, and \(t = h^*(\mathit{IV}, k \| m \| z)\).
+
+  Now the adversary chooses any \(x\), and forms \(m' = m \| z \| x\).
+  Let \(z'\) be the padding of \(k \| m'\), which it can compute too.
+  Both \(k \| m \| z\) and \(x \| z'\) fill whole blocks, so the tag of
+  \(m'\) is
+  \[
+    H(k \| m') = h^*(\mathit{IV}, k \| m \| z \| x \| z')
+    = h^*(h^*(\mathit{IV}, k \| m \| z), x \| z')
+    = h^*(t, x \| z') .
+  \]
+  All that stands in the last expression is known to the adversary.
+  It hands in \(m'\) with this tag.
+  The message is new, since it is longer than \(m\), and the tag is always
+  valid.
+\end{proof}
+
+In the shop, \(m\) can be \enquote{from=alice\&order=one book}, and \(x\)
+can be \enquote{\&ship-to=mallory}.
+Between them come the bytes of the padding.
+Whether the shop then sends the book to Mallory depends on how it reads the
+order, but the tag gives it no reason to doubt.
+
+The textbook calls this way to make a tag \textcquote[Section
+8.7]{BonehShoup2023}{completely insecure, because of the following
+extension attack}.
+And still, nothing was broken in the hash function.
+The proof doesn't find a collision or a preimage.
+It uses \(H\) as it was designed.
+Collision resistance was never a promise that nobody can go on from a digest.
+
+\Cref{thm:extension} says that an \emph{attack} works, so it matters which hash
+functions it is about.
+The attack needs the whole state.
+SHA-384 is built as SHA-512 but leaves out 128 of the 512 bits, and
+SHA-512/256 leaves out 256, so Mallory would have to guess
+them.\autocite[Sections 6.5 and 6.7]{FIPS180-4}
+SHA-224 leaves out only 32.\autocite[Section 6.3]{FIPS180-4}
+SHA-3 keeps a part of its state that it never gives out, and there the same way
+to make a tag is secure, if the function that mixes the state is modelled as
+random.\autocite[Section 8.8]{BonehShoup2023}
+
+The construction that is used with SHA-256 is \emph{HMAC}.
+It hashes twice, with the key in both, mixed with two different
+constants:
+
+\begin{frame}
+  \begin{definition}[HMAC]\label{def:hmac}
+    \[
+      \operatorname{HMAC}(k, m) = H\bigl((k \oplus \mathit{opad}) \,\|\,
+      H((k \oplus \mathit{ipad}) \,\|\, m)\bigr) ,
+    \]
+    where \(k\) is one block long, and \(\mathit{ipad}\) and
+    \(\mathit{opad}\) are two fixed blocks.\autocite[Section 2]{rfc2104}
+  \end{definition}
+  \only<presentation>{%
+    There is a proof, and it assumes that the compression function \(h\), with
+    a secret key, looks random to everybody else.\autocite[Section
+    8.7]{BonehShoup2023}}
+\end{frame}
+
+Here $\oplus$ is exclusive or, \emph{ipad} is the byte 36 in
+hexadecimal repeated and \emph{opad} the byte 5C repeated, as many times
+as a block has bytes.
+A shorter key is first filled up with zero bytes, and a longer one is
+hashed.\autocite[Section 2]{rfc2104}
+With \(H\) = SHA-256 the construction is called HMAC-SHA-256.
+
+\leavevmode\ltnote{%
+  \Cref{ex:nested} is in the notes only.
+  In the room, point at the outer computation in \cref{def:hmac} and ask
+  what Mallory can go on from now.
+}%
+Does the attack work on it?
+
+\begin{exercise}[The same attack on HMAC]\label{ex:nested}
+  Mallory has an order \(m\) and the tag
+  \(t = H\bigl(k_{\text{o}} \| H(k_{\text{i}} \| m)\bigr)\), where the two
+  blocks \(k_{\text{o}}\) and \(k_{\text{i}}\) are made from the key.
+  She goes on from the state \(t\), as before.
+  What does she get?
+  Is it a valid tag of some order?
+\end{exercise}
+
+The state \(t\) is the last one of the outer computation.
+If she goes on from it, she gets the digest of \(k_{\text{o}}\), the inner
+digest, a padding and some more bytes.
+That is not the tag of any order: in the outer computation of a tag there is
+always one inner digest after the key block, and nothing more.
+To extend the order she would have to go on from the \emph{inner} state, and
+she never sees it, since only its digest under the outer key comes out.
+
+That one attack fails is no proof.
+HMAC has one, and it rests on an assumption about the compression function.
+\Textcite{Bellare2015HMAC} \textcquote[Abstract]{Bellare2015HMAC}{proves
+that HMAC is a PRF under the sole assumption that the compression
+function is a PRF}, where a \emph{PRF}, a pseudorandom function, is a function
+with a secret key that looks random to those who don't have the key.
+More exactly, since HMAC makes its two blocks from one key, the compression
+function must look random also under two keys that are related in just that
+way.\autocite[Section 8.7.2]{BonehShoup2023}
+
+That something looks random is again a game, and we can show that it is
+enough.
+
+\begin{definition}[Looks random]\label{def:prf}
+  Let \(f\) take a key and a message, and give \(n\) bits.
+  An adversary \(B\) hands over messages, one at a time, and gets \(n\)
+  bits back for each.
+  \begin{description}
+    \item[In world 0] a random key \(k\) is drawn in the beginning, and the
+      answer to \(m\) is \(f(k, m)\).
+    \item[In world 1] the answer to each new message is \(n\) new random
+      bits.
+      If the same message comes again, it gets the same answer again.
+  \end{description}
+  In the end \(B\) answers 0 or 1, and \(\adv_{\textnormal{PRF}}(B)\) is the
+  difference between the probabilities that it answers 1 in the two
+  worlds.
+  The function is a \emph{secure PRF} if the advantage is negligible for
+  every \(B\) that somebody could afford to run.\autocite[Attack Game
+  4.2]{BonehShoup2023}
+\end{definition}
+
+\begin{theorem}[What looks random is a MAC]\label{thm:prf}
+  Use \(f(k, m)\) as the tag of \(m\), and let \(A\) play the MAC game
+  against it, with \(q\) messages.
+  Then there is a \(B\) that plays the game of \cref{def:prf} against
+  \(f\), with the work of \(A\) and with \(q + 1\) messages, such
+  that\autocite[Theorem 6.2]{BonehShoup2023}
+  \[
+    \adv_{\textnormal{MAC}}(A) \le \adv_{\textnormal{PRF}}(B) + 2^{-n} .
+  \]
+\end{theorem}
+
+\begin{proof}
+  \(B\) runs \(A\).
+  When \(A\) hands over a message, \(B\) hands it over in its own game and
+  gives \(A\) the answer.
+  In the end \(A\) hands in a new message \(m\) and a tag \(t\).
+  \(B\) hands over \(m\) too, and answers 1 if what it gets is \(t\),
+  otherwise 0.
+
+  In world 0, \(A\) sees exactly what it sees in the MAC game, and \(B\)
+  answers 1 when \(A\) wins.
+  So the probability is \(\adv_{\textnormal{MAC}}(A)\).
+
+  In world 1, \(m\) is a new message, so the answer to it is \(n\) random
+  bits that are drawn after \(A\) has said \(t\).
+  They are equal to \(t\) with probability \(2^{-n}\).
+
+  The difference between the two is at most \(\adv_{\textnormal{PRF}}(B)\).
+\end{proof}
+
+This is a reduction once more: the tag is secure if \(f\) looks random.
+Collision resistance isn't mentioned anywhere.
+That agrees with what the IETF's updated security considerations for MD5 say:
+\textcquote[Section 2]{rfc6151}{It is not urgent to stop using MD5 in other
+ways, such as HMAC-MD5}, although MD5's collisions take seconds.
+It also agrees with NIST, which still allows SHA-1 in HMAC (\cref{sec:given}).
+New designs should still use a hash function without known weaknesses,
+such as SHA-256.\autocite[Section 2]{rfc6151}
+
+In the textbook's words, HMAC \textcquote[Section 8.7]{BonehShoup2023}{is
+the most widely deployed MAC on the Internet}.
+NIST standardized it in FIPS 198-1, of 2008.\autocite{FIPS198-1}
+In 2025 NIST announced that it plans to withdraw FIPS 198-1 and move its
+content to SP 800-224, which was still a draft as of December
+2026.\autocite{NISTFIPS198Status}
+In Python, HMAC is in the module [[hmac]], and tags should be compared
+with its function [[compare_digest]], which
+\textcquote{PythonHMAC}{uses an approach designed to prevent timing
+analysis}.
+
+\begin{exercise}[How long must a tag be?]\label{ex:short-tag}
+  The document that defines HMAC lets one use only the first part of the
+  tag.
+  It recommends that the part is
+  \textcquote[Section 5]{rfc2104}{not less than half the length of the hash
+  output (to match the birthday attack bound) and not less than 80 bits}.
+  A colleague objects: \enquote{Collisions among 80-bit values are found
+  after about \(2^{40}\) attempts, and anybody can afford that.}
+  What does the adversary have to do in each case, and is the colleague
+  right?
+\end{exercise}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:short-tag}.
+  \textbf{What varies}: whether a key goes in, and so who can compute the
+  values.
+  \textbf{What stays invariant}: the length, 80 bits, and the hash
+  function.
+}%
+For a digest of 80 bits the colleague is right.
+Nobody else is needed to compute digests, so the adversary makes \(2^{40}\)
+of them on her own computers and finds a collision (\cref{thm:birthday}).
+
+For a tag of 80 bits she can't compute a single value herself.
+By \cref{thm:prf} she can hardly do better than to guess, and a guess is
+right with probability \(2^{-80}\).
+To check a guess she has to send it to somebody who has the key.
+With \(v\) guesses her chance is at most \(v\) times as
+large.\autocite[Theorem 6.1]{BonehShoup2023}
+After \(2^{40}\) guesses, each of them a message that the receiver has to
+refuse, it is still only about \(2^{-40}\).
+So one may ask for much less of a tag than of a digest.
+The other half of the recommendation, half the length of the digest, is
+more careful than this argument requires.
+
+There is one more thing that she can wait for.
+
+\mode<all>{%
+\newcommand{\exequaltags}{%
+  \begin{exercise}[A pair of equal tags]\label{ex:equal-tags}
+    Mallory gets HMAC tags for many orders of her own, and two of them turn out
+    to have the same tag.
+    \enquote{That pair is worth nothing to her}, says somebody.
+    \enquote{She had to ask for both tags to see it, so neither of the orders
+    is new.}
+
+    Find the flaw.
+    What would you change in the construction?
+  \end{exercise}}
+}
+\mode<article>{\exequaltags}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: a good part doesn't make a good construction; the
+  length of the state matters, not only the length of the tag.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:equal-tags-run}.
+  \textbf{What varies}: the length of the state.
+  \textbf{What stays invariant}: HMAC, the length of the key, the messages and
+  the attack.
+
+  The exercise and the program are in the notes, and their slides stand after
+  the summary.
+}%
+Neither of the two orders is new, but longer ones are.
+If the states inside HMAC are equal too, they stay equal when both orders are
+continued in the same way.
+Then the tag of the one is the tag of the other.
+So she asks for the tag of the first order with something added, and hands it
+in with the second order and the same addition.\autocite[Section
+6.5]{BonehShoup2023}
+
+To find such a pair she needs about \(2^{n/2}\) tags, where \(n\) is the length
+of the \emph{state} and not of the tag, all made by somebody with the key.
+The program in \cref{sec:attack-equaltags} plays the MAC game in this way
+against HMAC with short states:
+
+\begin{example}[Waiting for two equal tags]\label{ex:equal-tags-run}
+  Twenty games for each length of the state:
+  \runpython[showcommand, chdir, timeout=300]{examples/equaltags.py}
+\end{example}
+
+The adversary wins almost every time, and never sees the key.
+What a designer can do about it is to make the state longer.
+For SHA-256 she would need about \(2^{128}\) tags.
+The designers of HMAC wrote in 1997 that an attacker
+\textcquote[Section 6]{rfc2104}{needs to acquire the
+correct message authentication tags computed (with the \emph{same} secret
+key K!) on about 2**64 known plaintexts} for HMAC with MD5, and they found it
+impractical.
+Her own computers don't help her, since somebody with the key has to make every
+tag.
+
+Quantum computers change little here: for messages of a fixed length, HMAC is
+proved secure also against quantum adversaries, provided that its compression
+function is itself secure against
+them.\autocite{SongYun2017,HosoyamadaIwata2021}
+
+
+\mode<article>{%
+\subsection{Secrecy and a tag together}
+\label{sec:both}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{HashLOProve,HashLOChoose}.
+
+  \textbf{Critical aspect}: a tag protects exactly what it is computed over,
+  and nothing beside it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:both}.
+  \textbf{What varies}: what the tag is computed over (the letter, the
+  ciphertext, the ciphertext with its nonce).
+  \textbf{What stays invariant}: the letter, the cipher, the MAC and the
+  two keys.
+
+  The section is in the notes only.
+}%
+A tag doesn't hide anything, and counter mode doesn't refuse anything.
+Whoever wants both can use both, and then it matters how.
+
+\begin{exercise}[A secret letter with a tag]\label{ex:both}
+  Alice and Bob share two keys, one for a cipher and one for a MAC.
+  Alice encrypts each letter in counter mode, with a new nonce.
+  She sends the nonce, the ciphertext and a tag.
+  She can compute the tag over
+  \begin{enumerate}
+    \item the letter,
+    \item the ciphertext, or
+    \item the nonce and the ciphertext together.
+  \end{enumerate}
+  In each case, what does Eve learn if Alice sends the same letter twice?
+  And what can Mallory change without being noticed by Bob?
+\end{exercise}
+
+We take the three ways in turn.
+\begin{description}
+  \item[The letter] The same letter has the same tag.
+    The two ciphertexts differ, but Eve compares the tags and knows that
+    Alice has repeated herself.
+    A MAC promises that tags can't be forged, and never that they hide
+    anything.
+    Mallory's changes are refused, since the letter that Bob gets out is
+    another than the one with the tag.
+    But he has to decrypt before he can check, so he handles data that may come
+    from Mallory.
+  \item[The ciphertext] The two ciphertexts differ, and so do the tags, so
+    Eve learns nothing from them.
+    But the tag says nothing about the nonce.
+    Mallory changes the nonce, the tag is still valid, and Bob decrypts to
+    something that Alice never wrote.
+  \item[The nonce and the ciphertext] Eve learns nothing from the tags.
+    And if Mallory changes any of the bytes that the tag is computed over, she
+    needs a new valid tag, and without the key she can't find one.
+\end{description}
+
+In CBC mode the second mistake is worse than here: a changed bit in the IV
+changes the same bit in the first block of the message, and nothing else, so
+Mallory can choose what the change will be.\autocite[Section
+9.4.1]{BonehShoup2023}
+The mistake has been made for real.
+An early edition of an ISO standard for authenticated encryption left the
+IV out of the tag, and so did a library for encrypting data on Apple's iOS,
+as was discovered in 2013.\autocite[Section 9.4.1]{BonehShoup2023}
+
+The third way is the right one.
+
+
+\mode<article>{%
+\subsection{Encrypt-then-MAC}
+\label{sec:etm}
+}
+
+\mode<all>{%
+\newcommand{\excut}{%
+  \begin{exercise}[Nonces of any length]\label{ex:cut}
+    A programmer writes a library where the user may choose nonces of any
+    length.
+    It encrypts, computes the tag over the nonce immediately followed by the
+    ciphertext, and sends all three.
+    \enquote{The tag covers everything that is sent}, says the programmer,
+    \enquote{so nobody can change anything.}
+
+    Find the flaw.
+  \end{exercise}}
+}
+\mode<article>{\excut}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{HashLOProve}.
+
+  \textbf{Critical aspect}: a good part doesn't make a good construction.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:cut-run}.
+  \textbf{What varies}: which nonces the reader accepts, and how the nonce and
+  the ciphertext are put together under the tag.
+  \textbf{What stays invariant}: the letter, the cipher, the MAC and Mallory's
+  change.
+  The flaw is the one in \cref{ex:fields}, now where nobody thinks of the parts
+  as fields.
+
+  The section is in the notes only.
+  \Cref{def:etm,thm:etm} have a slide with the idea after the summary.
+  The lecture \emph{Ciphers} refers to this section for why an encryption
+  followed by a tag works.
+  AES-GCM is a variant with one key, and \cref{thm:etm} doesn't cover it.
+}%
+The tag covers all the bytes, but not where the nonce ends, as in
+\cref{ex:fields}.
+Mallory moves the first bytes of the ciphertext to the end of the nonce.
+The MAC gets the same bytes as before, so the tag is valid.
+Bob decrypts a shorter ciphertext with another nonce, and accepts something
+that Alice never wrote.
+The program in \cref{sec:attack-cut} does it, and then tries two repairs:
+
+\begin{example}[Moving the end of the nonce]\label{ex:cut-run}
+  Mallory moves four bytes of the ciphertext to the nonce:
+  \runpython[showcommand, chdir]{examples/cut.py}
+\end{example}
+
+Each of the two repairs is enough on its own.
+We take both.
+The length of the nonce becomes a part of the scheme: 12 bytes, the length that
+NIST recommends for AES-GCM.\autocite[Section 5.2.1.1]{SP80038D}
+(AES-GCM can take other lengths too, and then the length of the nonce goes into
+the computation, as in the second repair.\autocite[Section 7.1]{SP80038D})
+And the tag is computed over the fields with their lengths, as in
+\cref{sec:tag}, so that nobody who adds a field later makes the same mistake.
+
+\begin{definition}[Encrypt-then-MAC]\label{def:etm}
+  The scheme has a cipher that takes nonces of 12 bytes, a MAC that gives each
+  message one valid tag, and two keys that are drawn independently,
+  \(k_{\text{e}}\) for the cipher and \(k_{\text{m}}\) for the MAC.
+
+  To send \(m\):
+  \begin{enumerate}
+    \item Take a nonce \(r\) of 12 bytes that hasn't been used with
+      \(k_{\text{e}}\).
+    \item Encrypt: \(c = \Enc_{k_{\text{e}}}(r, m)\).
+    \item Compute the tag
+      \(t = \operatorname{MAC}_{k_{\text{m}}}(\langle r, c \rangle)\), and send
+      \((r, c, t)\).
+  \end{enumerate}
+  To read \((r, c, t)\):
+  \begin{enumerate}
+    \item Refuse if \(r\) isn't 12 bytes long.
+    \item Refuse if \(t\) isn't
+      \(\operatorname{MAC}_{k_{\text{m}}}(\langle r, c \rangle)\).
+    \item Only then decrypt \(c\) with \(k_{\text{e}}\) and \(r\).
+  \end{enumerate}
+\end{definition}
+
+What it should give is authenticated encryption, which we defined in the
+lecture
+\emph{Ciphers} with two games.
+In the first, the CPA game, the adversary hands over two messages of the same
+length, many times, and always gets the first of them encrypted, or always the
+second.
+In the end it answers 0 or 1, and its advantage
+\(\adv_{\textnormal{CPA}}\) is the difference between the probabilities that it
+answers 1 in the two worlds.
+In the second, the game of ciphertext integrity, it hands over messages and
+gets them encrypted.
+In the end it hands in a ciphertext that it hasn't got, and its advantage
+\(\adv_{\textnormal{CI}}\) is the probability that the reader doesn't refuse
+it.
+
+In our scheme, \enquote{ciphertext} means all of \((r, c, t)\).
+
+\begin{theorem}[Encrypt-then-MAC]\label{thm:etm}
+  Encrypt-then-MAC, as in \cref{def:etm}, is as good as its two
+  parts.\autocite[Theorem 9.2]{BonehShoup2023}
+  \begin{enumerate}
+    \item \emph{Secrecy}: from each \(A\) in the CPA game against the scheme we
+      can write a \(B\) in the CPA game against the cipher alone, such that
+      \[
+        \adv_{\textnormal{CPA}}(A) = \adv_{\textnormal{CPA}}(B) .
+      \]
+    \item \emph{Refusal}: from each \(A\) in the game of ciphertext integrity
+      against the scheme we can write a \(C\) in the MAC game against the MAC,
+      such that
+      \[
+        \adv_{\textnormal{CI}}(A) \le \adv_{\textnormal{MAC}}(C) .
+      \]
+  \end{enumerate}
+  Both do the work of \(A\) and hand over as many messages.
+  \(B\) also computes a tag for each message, and \(C\) encrypts each message.
+\end{theorem}
+
+This is a reduction again, one for each part.
+So if the cipher is secure in the CPA game and the MAC is secure, then the
+scheme is authenticated encryption.
+
+It is a version of the textbook's theorem.
+There a new tag for an old message counts as a forgery of the
+MAC.\autocite[Section 9.4.1]{BonehShoup2023}
+With our \cref{def:mac} it doesn't, and that is why \cref{def:etm} asks for a
+MAC that gives each message one valid tag.
+If Mallory could find another one for the same \(\langle r, c \rangle\), she
+would have a new ciphertext that Bob accepts.
+
+\begin{proof}
+  \emph{Secrecy.}
+  \(B\) draws a key \(k_{\text{m}}\) for the MAC itself, and runs \(A\).
+  When \(A\) hands over two messages, \(B\) hands them over in its own game,
+  and gets the nonce \(r\) and the ciphertext \(c\) of one of them.
+  It computes \(t = \operatorname{MAC}_{k_{\text{m}}}(\langle r, c \rangle)\)
+  and gives \(A\) all of \((r, c, t)\).
+  In the end it answers what \(A\) answers.
+
+  What \(A\) sees is what it should see.
+  The nonce and the ciphertext come from the cipher with its random key, and
+  the
+  tag is computed as in the scheme, with a random key that is independent of
+  the cipher's.
+  If \(B\) is in the world where the first messages are encrypted, so is \(A\),
+  and the same for the second.
+  So \(B\) answers 1 exactly as often as \(A\) does in each world, and the two
+  advantages are equal.
+
+  \emph{Refusal.}
+  \(C\) draws a key \(k_{\text{e}}\) for the cipher itself, and runs \(A\).
+  When \(A\) hands over a message \(m_i\), \(C\) takes a new nonce \(r_i\),
+  computes \(c_i = \Enc_{k_{\text{e}}}(r_i, m_i)\), and hands over
+  \(\langle r_i, c_i \rangle\) in its own game.
+  It gets the tag \(t_i\), and gives \(A\) all of \((r_i, c_i, t_i)\).
+  Again \(A\) sees what it should see.
+  In the end \(A\) hands in some \((r, c, t)\), and \(C\) hands in the message
+  \(\langle r, c \rangle\) with the tag \(t\).
+
+  Suppose that \(A\) wins.
+  Then the reader doesn't refuse, so \(t\) is the valid tag of
+  \(\langle r, c \rangle\).
+  It remains to show that \(\langle r, c \rangle\) is new for the MAC.
+  Suppose that it isn't, so that
+  \(\langle r, c \rangle = \langle r_i, c_i \rangle\) for some \(i\).
+  Fields with their lengths can be read in only one way, so \(r = r_i\) and
+  \(c = c_i\).
+  Each message has only one valid tag, so \(t = t_i\) too.
+  Then \((r, c, t)\) is something that \(A\) has got, and it hasn't won.
+  So \(\langle r, c \rangle\) is new, and \(C\) wins whenever \(A\) does.
+\end{proof}
+
+The notes of the lecture \emph{Ciphers} also have a game of ciphertext
+integrity with nonces and names.
+There the adversary hands over a message, a name and a nonce, one such triple
+at a time, and never the same nonce twice.
+In the end it hands in a ciphertext, a name and a nonce that haven't occurred
+together.
+
+For that game the name becomes one more field under the tag:
+\[
+  t = \operatorname{MAC}_{k_{\text{m}}}(\langle \text{name}, r, c \rangle) .
+\]
+The reader computes the tag with the name that they expect.
+The nonce is no longer counted as a part of the ciphertext, which is now
+\((c, t)\).
+The theorem still holds, but it assumes more of the cipher.
+In the CPA game above, the cipher takes the nonces itself.
+Now we assume that it is secure in that game also when the adversary chooses
+them, never the same one twice.\autocite[Theorem 9.4]{BonehShoup2023}
+Counter mode is, as the notes of the lecture \emph{Ciphers} show.
+Two things change in the proof:
+\begin{enumerate}
+  \item \(B\) and \(C\) use the nonces that \(A\) has chosen, and put the name
+    under the tag.
+  \item Suppose that \(\langle \text{name}, r, c \rangle\) isn't new for the
+    MAC.
+    Then the name, \(r\) and \(c\) are those of one earlier answer, and so is
+    \(t\), since each message has only one valid tag.
+    So the ciphertext, the name and the nonce have occurred together, and \(A\)
+    hasn't won.
+\end{enumerate}
+
+The proof shows what the rules in \cref{def:etm} are for.
+\begin{description}
+  \item[Two independent keys] \(B\) and \(C\) each draw one of the keys
+    themselves, and know nothing about the other.
+    There are a good cipher and a good MAC that together become insecure when
+    they get the same key.\autocite[Exercise 9.8]{BonehShoup2023}
+    If Alice and Bob share only one key, they can compute two from it with
+    HMAC, as the tags of two different labels.
+    If HMAC is a secure PRF (\cref{def:prf}), the two behave as independent
+    random keys.\autocite[Section 8.10.1]{BonehShoup2023}
+    The bounds in \cref{thm:etm} then grow, the second by one PRF advantage and
+    the first by two, one for each world.
+  \item[Fields with their lengths] From equal bytes we conclude that the nonces
+    and the ciphertexts are equal.
+    This is the step that fails for the library in \cref{ex:cut}.
+  \item[A tag over all that is sent] If the nonce weren't among the fields,
+    \(A\) could win with a new nonce and an old ciphertext.
+  \item[Check first] The theorem is about a reader who gives out nothing before
+    the tag is checked.
+    So Bob must not use any part of the message before
+    that.\autocite[Section 9.4.1]{BonehShoup2023}
+\end{description}
+
+AES-GCM is encrypt-then-MAC made into one unit, with counter mode and a
+MAC of its own.\autocite[Section 9.7]{BonehShoup2023}
+But it isn't exactly \cref{def:etm}.
+It has one key, and computes the MAC's key and the pad for the tag from it with
+AES.
+With nonces of 12 bytes, it does so from inputs that counter mode never uses.
+So \cref{thm:etm} doesn't cover it.
+Its proof is a variant of the one above, in which AES must look
+random.\autocite[Section 9.7]{BonehShoup2023}
+
+The user gives it one key, a nonce and the message.
+Bob gets back either the message or an error, so he can't forget the check or
+do things in the wrong order.
+That is why the textbook says that developers
+\textcquote[Chapter 9]{BonehShoup2023}{are encouraged to use an
+authenticated encryption mode provided by the underlying cryptographic
+library and to not implement it themselves}.
+
+Two things are left to the user.
+The nonce must be new for every message under the same key, as in the
+lecture \emph{Ciphers}.
+And the tag inside AES-GCM is a tag like any other: it doesn't say when.
+A ciphertext that is sent once more is accepted once more, unless the
+receiver can tell that its number has been used.\autocite[Sections 9.3
+and 9.8]{BonehShoup2023}
+
+
+\section{A letter that quotes you}
+\label{sec:fusion}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{HashLOChoose,HashLOProperty,%
+  HashLOWork,HashLOProve}.
+
+  \textbf{Variation pattern}: fusion.
+  \Cref{ex:letter} varies several aspects at once: a MAC (the key keeps
+  Mallory from making a tag), over a digest of an input that she partly
+  chooses (so a collision is enough), with an offline attack of about
+  $2^{n/2}$ (the work), written as a player in the MAC game (the proof).
+  The students should come to the collision without being told that it
+  is the question.
+
+  The whole section has 14 minutes: four for the first question in pairs,
+  two on the board, one for the run, four for the second question and
+  \cref{thm:hashmac}, and three for the third question, the hospital and the
+  summary.
+}%
+The pieces of this lecture work together, and sometimes against each
+other.
+Here is a case that needs all of them.
+
+\begin{frame}
+  \begin{exercise}[A letter that quotes you]\label{ex:letter}
+    The tax agency sends letters to the digital postbox.
+    To make it fast, it computes a MAC tag over the digest of each letter,
+    \(\operatorname{MAC}_k(H(\text{letter}))\), and only the agency and the
+    postbox company have the key \(k\).
+    Mallory writes to the agency, and its answer quotes her text.
+    \begin{enumerate}
+      \item Can she get a valid tag for a letter that the agency never
+        wrote?
+        What does she need, and how much work is it?
+      \item Is there any other way for her, if the MAC is secure?
+      \item What changes if the agency uses HMAC over the whole letter?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Mallory can't compute a tag: she doesn't have the key.
+But she doesn't need to.
+The tag is computed over the digest, so it is valid for every letter with
+the same digest.
+And Mallory chooses part of the letter.
+If she can prepare two texts so that the agency's letter has the same
+digest whichever of them it quotes, she can send the agency one of them,
+get its answer with a valid tag, and put the other text in its place.
+
+That is a collision, not a second preimage, since she chooses both texts,
+as in the third row of \cref{tab:given}.
+In the MAC game she is an adversary with one question: she hands over one of
+the two letters, gets its tag, and hands in the other letter with the same
+tag.
+
+We can carry this out if we make the hash function weak.
+The program in \cref{sec:attack-letter} keeps 32 bits of the digest, which
+makes about $2^{16}$ attempts enough.
+The MAC is a good one, HMAC with SHA-256.
+Then it tries the same pair of letters when the MAC gets the whole letter
+instead of the digest:
+
+\begin{frame}[fragile]
+  \begin{example}[Two letters, one tag]\label{ex:letter-run}
+    With a digest of only 32 bits, Mallory finds a pair in a moment:
+    \runpython[showcommand, chdir, timeout=300]{examples/letter.py}
+  \end{example}
+\end{frame}
+
+The agency has never written the letter that is accepted.
+Nothing is wrong with the MAC or the key: what differs between the last two
+lines is only what the MAC was given.
+
+It is also offline work: she needs nothing from the agency until she has
+the pair.
+The textbook names exactly this danger for the construction that hashes
+and then tags: collisions \textcquote[Section 8.7]{BonehShoup2023}{can be
+carried out entirely offline, that is, without the need to interact with
+any users of the system}.
+For SHA-256 the work is about $2^{128}$ evaluations, which is out of
+reach.
+For MD5 it is not.
+A chosen-prefix collision (\cref{sec:given}) lets Mallory begin her two
+texts as she likes, followed by blocks that make the two states equal, as
+long as she can predict the part of the letter that comes before her
+text.\autocite[Abstract]{Stevens2012ChosenPrefix}
+Once the states are equal, the rest of the letter is the same in both,
+and so is its length, so the digests are equal too
+(\cref{def:chain}).
+
+Is there any other way?
+To find one attack doesn't show that there is no second one.
+For that we need a proof, and it says that there are only two things that
+she can do: break the hash function, or break the MAC.
+
+\begin{frame}
+  \begin{theorem}[A tag over a digest]\label{thm:hashmac}
+    Let \(A\) play the MAC game against \(\operatorname{MAC}_k(H(m))\).
+    Then we can write a \(B\) that plays the MAC game against
+    \(\operatorname{MAC}\), and a \(C\) that plays the collision game against
+    \(H\), such that\autocite[Theorem 8.1]{BonehShoup2023}
+    \[
+      \adv_{\textnormal{MAC},H}(A) \le \adv_{\textnormal{MAC}}(B)
+      + \adv_{\textnormal{CR}}(C) .
+    \]
+    \only<article>{Both do the work of \(A\) and compute one digest for each of
+    its messages, and \(C\) computes their tags too.
+    \(B\) hands over as many messages as \(A\).}
+  \end{theorem}
+  \only<presentation>{%
+    \begin{proof}[Idea]
+      \(A\) hands in a new letter \(m\) with a valid tag.
+      Compare \(H(m)\) with the digests of the letters that it got tags
+      for.
+      \begin{description}
+        \item[One of them is the same] Two letters, one digest: a collision.
+        \item[All are different] A valid tag for a new digest: a forgery.
+      \end{description}
+    \end{proof}}
+\end{frame}
+
+\begin{proof}
+  Let \(m_1, \dots, m_q\) be the messages that \(A\) hands over, and let
+  it hand in \(m\) and \(t\) in the end.
+  If \(A\) wins, \(m\) is none of the \(m_i\), and \(t\) is the tag that
+  the MAC gives \(H(m)\).
+  There are two cases.
+  \begin{description}
+    \item[Case 1] \(H(m) = H(m_i)\) for some \(i\).
+      Then \(m\) and \(m_i\) are a collision of \(H\).
+    \item[Case 2] \(H(m)\) is different from all the \(H(m_i)\).
+      Then \(t\) is a valid tag for the message \(H(m)\), which the MAC
+      has never been asked to tag.
+  \end{description}
+
+  \(C\) draws a key itself, runs \(A\), and answers its questions with that
+  key.
+  In the end it looks for an \(m_i\) with the digest of \(m\), and answers
+  with the pair if there is one.
+  \(A\) sees exactly what it sees in its own game, so \(C\) wins whenever
+  case 1 happens.
+
+  \(B\) runs \(A\) too, but has no key.
+  When \(A\) hands over \(m_i\), \(B\) hands over \(H(m_i)\) in its own
+  game, and passes the tag on.
+  In the end it hands in \(H(m)\) and \(t\).
+  Again \(A\) sees what it should see, and \(B\) wins whenever case 2
+  happens.
+
+  \(A\) wins only if one of the cases happens, so its probability is at most
+  the sum of theirs.
+\end{proof}
+
+This too is a reduction, so it promises security if both parts are secure.
+So with SHA-256 and a secure MAC the agency's construction is as good as we
+could wish, and with MD5 it is broken, although nobody has touched the key.
+
+HMAC over the whole letter is different.
+Its key is in the inner hash, so Mallory can't compute the digests that
+she would need to compare offline.
+And its security rests on another assumption, that the compression function
+is a PRF, which a collision attack doesn't contradict.
+
+\begin{remark}[The letter]
+  A MAC over a digest is only as good as the collision resistance of the hash
+  function, as soon as the adversary may choose part of the message.
+  The security of HMAC over the message rests on another assumption: that its
+  compression function, with a secret key, looks random to everybody else.
+\end{remark}
+
+Finally, go back to your answer to \cref{ex:hospital}.
+The hospital can keep a SHA-256 digest of each result itself, and then
+whoever changes a result without being noticed has found a collision
+(\cref{thm:address}).
+Or it can store the results with HMAC tags, computed with a key that only
+the hospital has, and bind each result to the patient and the test by
+putting them into what is tagged, each field with its length.
+Encryption alone gives neither.
+And none of them stops the company from deleting a result, while tags alone
+don't stop it from returning an older version (\cref{ex:drafts}).
+The digests do, as long as the hospital keeps the newest ones.
+
+\begin{frame}
+  \begin{summary}
+    From this lecture:
+    \begin{itemize}
+      \item What the adversary may choose decides what you need.
+      \item One-wayness protects only inputs that can't be guessed.
+      \item Collisions always exist. About $2^{n/2}$ attempts find one.
+      \item If the digest comes by a safe way, anybody may deliver the file.
+      \item A valid tag shows that a key holder made it for this message, not
+        which one, and not when.
+      \item To store something is to send it to yourself later. To notice an
+        old version, keep something that the server can't change.
+      \item A MAC over a digest needs collision resistance. HMAC needs a
+        compression function that looks random under a secret key.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+\mode<presentation>{%
+\section{More slides}
+
+\begin{frame}
+  \begin{remark}[Quantum computers]
+    To find a preimage of a SHA-256 digest, a quantum computer needs about
+    \(2^{128}\) evaluations instead of \(2^{256}\), and it must do them one
+    after another.\autocites{Grover1996}{Zalka1999}
+    That is still far out of reach.
+
+    For collisions, counted in hardware and time, it is no better than an
+    ordinary computer.\autocite{Bernstein2009}
+  \end{remark}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Counting the attempts]
+    The program prints the averages:
+    \runpython[showcommand, chdir, timeout=300]{examples/attempts.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[The altered functions]
+    Two adversaries play the second-preimage game a thousand times against
+    \(H\), \(G\) and \(F\):
+    \runpython[showcommand, chdir, timeout=300]{examples/altered.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{proof}[When one-wayness follows, the idea]
+    \(B\) gets \(m\), gives \(H(m)\) to \(A\), and passes on the answer.
+    If many messages have that digest, \(A\) can't know which of them was
+    \(m\), and most likely answers another one.
+  \end{proof}
+\end{frame}
+
+\begin{frame}
+  \exwritesout
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Reading the digest]
+    We read what stands in the digests of a telephone number, a key and a page:
+    \runpython[showcommand, chdir]{examples/writesout.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \exnolength
+\end{frame}
+
+\begin{frame}
+  \begin{example}[A block that changes nothing]
+    A block that leads from \(\mathit{IV}\) back to \(\mathit{IV}\), in front
+    of a thousand messages:
+    \runpython[showcommand, chdir, timeout=300]{examples/nolength.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \exfields
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Moving the border]
+    The same tag, first over the two fields joined and then over the fields
+    with their lengths:
+    \runpython[showcommand, chdir]{examples/fields.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Asking for an address]
+    The walker asks for the address on the sign, first from an honest disk,
+    and then from one that sends another map:
+    \runpython[showcommand, chdir]{examples/address.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \exequaltags
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Waiting for two equal tags]
+    Twenty games for each length of the state:
+    \runpython[showcommand, chdir, timeout=300]{examples/equaltags.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \excut
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Moving the end of the nonce]
+    Mallory moves four bytes of the ciphertext to the nonce:
+    \runpython[showcommand, chdir]{examples/cut.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{theorem}[Encrypt-then-MAC]
+    Encrypt with a nonce \(r\) of a fixed length.
+    Then compute the tag over \(\langle r, c \rangle\) with an independent key.
+    Bob checks the tag before he decrypts.
+
+    This hides messages as well as the cipher does, and forging a ciphertext is
+    as hard as forging a tag.\autocite[Theorem 9.2]{BonehShoup2023}
+  \end{theorem}
+  \begin{proof}[Idea]
+    \begin{description}
+      \item[Secrecy] The tags are computed from what Eve sees anyway, with a
+      key that she could have drawn herself.
+      \item[Refusal] A new \((r, c, t)\) that is accepted has a valid tag for a
+        new \(\langle r, c \rangle\), and that is a forgery.
+    \end{description}
+  \end{proof}
+\end{frame}
+}
+
+In the next lecture, \emph{Asymmetric cryptography}, we meet keys that
+are not shared, and signatures that Bob can show to a judge.
+Take its quiz first, before you read anything about it.

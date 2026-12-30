@@ -1,0 +1,197 @@
+% The appendices that back what the lecture says.  The first says how the
+% claims are backed; the second reports the search for attacks on SHA-256
+% (scholar session tilkry-deck-hash-sha256, 29 December 2026; the export
+% and the screening notes are in the author's scratch directory, not in
+% the repository).
+
+\chapter{How the claims are backed}
+\label{app:checking}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+The lecture makes three kinds of claims.
+
+Claims about how hash functions and message authentication codes work,
+their definitions and the theorems about them, are settled by the
+textbook and by the standards.
+Each is cited from a document that was opened and read, and the passage
+that supports it is quoted in the provenance block of its bibliography
+entry.
+The standards are NIST's FIPS and the RFC series, in the versions that
+were current in December 2026; where a standard is about to be replaced,
+the text says so.
+
+Claims about attacks that have been carried out, such as the collisions
+for MD5 and SHA-1, are cited from the papers that report them.
+Claims that the example programs make, such as how many attempts a
+collision for a short digest takes, are checked by running the programs,
+which print the output shown.
+
+One claim is about the state of the field: that no attack is known on
+the full SHA-256.
+A claim that nothing is known needs a search, and \cref{app:sha256}
+reports it.
+
+\ifbool{ltnote}{%
+The margin notes also say what learners are known to get wrong.
+That was searched for on 23 December 2026 for the whole course, in the
+session \texttt{tilkry-ca-gaps38}, which ran a query for hash functions
+and message authentication codes together with words for misconceptions
+and understanding.
+It returned 23 records from OpenAlex, 17 from Scopus, 5 from Web of
+Science, 1 from arXiv and 31 from Semantic Scholar.
+It found one study in which students conflated hashing and
+encryption,\autocite{Thompson2018Misconceptions} and nothing on keys,
+the three properties, collisions or replay.
+The search is reported in the course's overview of critical aspects, not
+here.
+}{}
+
+
+\chapter[Is any attack known on the full SHA-256?][Attacks on
+  SHA-256]{Is any attack known on the full SHA-256?}
+\label{app:sha256}
+\chapterprecis{The author has not yet reviewed the results in this
+  appendix in full.}
+
+\section{The question}
+
+\Cref{sec:collision,sec:inside} say that nobody is known to have found a
+collision or a preimage for SHA-256, as of December 2026.
+SHA-256 is computed in 64 steps, and attacks are usually first found for
+versions with fewer steps.
+We ask: is any collision or preimage attack known that works on all 64
+steps, faster than the generic attacks of \cref{tab:work}?
+And how many steps do the best attacks reach?
+The claim is one of absence, so it is only as strong as the search
+behind it.
+
+\section{Method}
+
+The search was made on 29 December 2026 with the literature tool
+\texttt{scholar}, in one session (\texttt{tilkry-deck-hash-sha256}),
+without a limit on the number of results.
+It covered Semantic Scholar (S2), OpenAlex, DBLP, Web of Science (WoS),
+Scopus, IEEE Xplore, arXiv and the IACR's archive of preprints, in titles
+and abstracts where the database allows that.
+All of them answered, through the university's network.
+\Cref{tab:sha256-queries} lists the queries and how many records each
+database returned.
+
+Each query requires SHA-256 or SHA-2 and a word for the kind of attack,
+and nothing about the result.
+Query 1 asks for collision attacks, query 2 for preimages and query 3 for
+cryptanalysis in general, which is the wider net.
+
+\begin{table}
+  \centering
+  \footnotesize
+  \begin{fullwidth}
+  \begin{tabular}{@{}rp{0.40\linewidth}rrrrrrrr@{}}
+    \toprule
+    & Query & S2 & OpenAlex & DBLP & WoS & Scopus & IEEE & arXiv & IACR \\
+    \midrule
+    1 & \textbf{S} AND (\textquotedbl{}collision attack\textquotedbl{} OR
+      \textquotedbl{}collision attacks\textquotedbl{} OR
+      \textquotedbl{}practical collision\textquotedbl{} OR
+      \textquotedbl{}semi-free-start\textquotedbl{})
+      & 77 & 99 & 19 & 42 & 68 & 10 & 4 & 13 \\
+    2 & \textbf{S} AND (preimage OR
+      \textquotedbl{}second-preimage\textquotedbl{} OR
+      \textquotedbl{}pre-image\textquotedbl{})
+      & 88 & 175 & 8 & 47 & 65 & 13 & 6 & 8 \\
+    3 & \textbf{S} AND (cryptanalysis OR cryptanalytic OR
+      \textquotedbl{}differential characteristic\textquotedbl{} OR
+      \textquotedbl{}reduced-round\textquotedbl{} OR
+      \textquotedbl{}step-reduced\textquotedbl{})
+      & 171 & 227 & 19 & 147 & 153$^*$ & 110 & 5 & 17 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The queries and the number of records that each database
+    returned on 29 December 2026.
+    \textbf{S} stands for (\textquotedbl{}SHA-256\textquotedbl{} OR
+    \textquotedbl{}SHA256\textquotedbl{} OR
+    \textquotedbl{}SHA-2\textquotedbl{}).
+    DBLP, IEEE and arXiv searched more than titles and abstracts, or
+    titles only, as each allows.
+    The asterisk marks an answer that stopped at 153 of 154 records.
+    S2 answered query 2 after two retries.}
+  \label{tab:sha256-queries}
+  \end{fullwidth}
+\end{table}
+
+The session holds 698 records, 651 different titles.
+They were screened by an AI agent, the author of these notes, not by the
+author of the course: a filter on words in the titles (step-reduced,
+collision, preimage, SHA-2 and the like) kept 192 titles, and their
+abstracts were read.
+The titles that the filter dropped were not read one by one, and no
+random sample of them was drawn.
+The decisions were not recorded in the session.
+One study known beforehand, the collision attack of 2013 on 31 steps,
+served as a test of the queries, and it came back.
+
+\section{Results}
+
+\subsection{Collisions}
+
+The search found no collision attack on the full SHA-256.
+In 2013, \textcite{Mendel2013LocalCollisions} gave a practical collision
+for 28 steps, an attack on 31 steps at about $2^{65.5}$ operations, and a
+semi-free-start collision for 38 steps, where the attacker also chooses
+the starting state, which the real hash function fixes.
+The first practical collision for 31 steps was published in 2024: it took
+1.2 hours with 64 threads.\autocite{Li2024SHA256}
+A journal paper of 2026 reports a semi-free-start collision for 39
+steps.\autocite{Li2026NewRecords}
+A quantum collision attack of 2025 also reaches 39
+steps.\autocite{ZhouEtAl2025}
+
+\subsection{Preimages}
+
+The search found no preimage attack on the full SHA-256.
+The record that we found is a preimage attack on 47 of the 64 steps,
+published in 2026, which is far slower than practical but faster than
+trying inputs.\autocite{Guo2026DualSync}
+
+\subsection{Claims that we did not count}
+
+The session also returned preprints of 2026, on Zenodo and arXiv, that
+claim collision attacks on 36 to 39 steps at costs below the earlier
+ones, and semi-free-start collisions on more steps; none of them was
+peer reviewed as of the date of the search, and none claims an attack on
+all 64 steps.
+It returned, too, a few documents on open archives that claim to invert
+the full SHA-256; they are not peer reviewed, and we did not read them
+beyond their abstracts.
+We left all of these out.
+
+\section{Limitations}
+
+The screening was done by an AI agent, from titles and then abstracts,
+and has not been checked by the author.
+The decisions are not recorded in the session, so the screening can't be
+reproduced from it, and the hit list is not printed here.
+Attacks on SHA-256 are often published first as preprints and at
+conferences that the databases index late; the IACR's archive was
+searched for that reason, but a result of the last weeks before the
+search may be missing.
+The step counts are taken from abstracts, not from the papers.
+
+\section{Conclusion}
+
+No: as of 29 December 2026, these searches found no collision and no
+preimage attack on the full 64 steps of SHA-256 that is faster than the
+generic attacks.
+The best peer-reviewed practical collision is for 31 steps, a
+semi-free-start collision reaches 39 steps, and the best preimage attack
+reaches 47 steps, in theory.
+That leaves a margin of 17 steps or more to the full function.
+
+\section{Future work}
+
+Of this search, the screening should be recorded in the session and
+checked by the author, the titles that the filter dropped should be
+sampled, and the papers should be read in full for their step counts.
+The search should be redone before each round of the course, since this
+is a claim that changes.

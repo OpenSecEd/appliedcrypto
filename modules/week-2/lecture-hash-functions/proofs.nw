@@ -1,0 +1,1449 @@
+% What a machine has checked of the lecture's proofs.  Woven into the
+% appendix of both editions of the notes; the programs are tangled to
+% examples/ and run by "make check-proofs".
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+Some of the statements hold for every hash function, also for tiny ones.
+There a program can go through all the cases, all hash functions and all
+adversaries, and that is a good way to notice a bound that is wrong by a
+little.
+It is no proof for larger sets.
+
+[[assert]] stops the program with an error if what follows it is false.
+[[make check-proofs]] in the lecture's directory runs the three programs,
+and fails if one of them stops in that way.
+We ran them with Python 3.14.4; they need nothing but the standard library.
+
+
+\section{How the properties relate (\cref{thm:keep,thm:compress})}
+\label{sec:check-relate}
+
+The messages are the numbers $0, 1, \dots$, and so are the digests.
+A hash function is then a tuple: the digest of message \(m\) is \(H[m]\).
+An adversary that draws no random numbers is a tuple too.
+In the one-way game it has one answer for each digest, and in the
+second-preimage game one for each message.
+The advantage is the number of messages for which the answer wins, divided
+by the number of messages:
+
+<<[[relate.py]]>>=
+from fractions import Fraction
+from itertools import product
+
+
+def one_way(H, A):
+    won = sum(H[A[H[m]]] == H[m] for m in range(len(H)))
+    return Fraction(won, len(H))
+
+
+def second_preimage(H, A):
+    won = sum(A[m] != m and H[A[m]] == H[m] for m in range(len(H)))
+    return Fraction(won, len(H))
+
+
+def functions(inputs, outputs):
+    return product(range(outputs), repeat=inputs)
+@
+
+\Cref{thm:compress} builds \(B\) from \(A\): compute the digest, and pass on
+the answer.
+We count the cases where the two sides of the bound are equal as well:
+
+<<[[relate.py]]>>=
+cases = equal = 0
+for M, T in ((3, 2), (4, 2), (3, 3), (4, 3), (5, 3)):
+    for H in functions(M, T):
+        for A in functions(T, M):
+            B = tuple(A[H[m]] for m in range(M))
+            bound = second_preimage(H, B) + Fraction(T, M)
+            assert one_way(H, A) <= bound
+            cases += 1
+            equal += one_way(H, A) == bound
+print("when one-wayness follows:", cases, "cases")
+print("with equality:", equal)
+@
+
+For \cref{thm:keep}, let message 0 be \enquote{stop} and message 1 be
+\enquote{walk}.
+A message for \(G\) is a message for \(H\) and a bit, and we write
+\(2m + b\) for the message \(m\) followed by the bit \(b\).
+To take away the last bit is then to divide by two and drop the remainder.
+
+<<[[relate.py]]>>=
+STOP, WALK = 0, 1
+M, T = 4, 2
+cases = 0
+for H in functions(M, T):
+    G = tuple(H[m // 2] for m in range(2 * M))
+    F = tuple(H[STOP] if m == WALK else H[m] for m in range(M))
+    for A in functions(T, 2 * M):
+        assert one_way(G, A) == one_way(H, tuple(a // 2 for a in A))
+        cases += 1
+    for A in functions(T, M):
+        B = tuple(STOP if a == WALK else a for a in A)
+        assert one_way(F, A) <= one_way(H, B) + Fraction(1, M)
+        cases += 1
+    for A in functions(M, M):
+        B = tuple(STOP if a == WALK else a for a in A)
+        bound = second_preimage(H, B) + Fraction(2, M)
+        assert second_preimage(F, A) <= bound
+        cases += 1
+print("what the altered functions keep:", cases, "cases")
+@
+
+\begin{example}[All small functions]
+  No case breaks a bound:
+  \runpython[showcommand, chdir, timeout=300]{examples/relate.py}
+\end{example}
+
+\paragraph{What was checked.}
+The bound of \cref{thm:compress}, for all hash functions and all adversaries
+of the five sizes in the program, the largest with five messages and three
+digests.
+The three parts of \cref{thm:keep}, for all hash functions from four
+messages to two digests and all adversaries.
+In some cases the two sides of the first bound are equal, so the term
+\(|T|/|M|\) can't be made smaller for all functions.
+
+\paragraph{What was not checked.}
+Larger sets, and adversaries that draw random numbers.
+For them the average argument in the proof is needed.
+Nor does the program say anything about how much work \(B\) does.
+
+
+\section{The birthday bound (\cref{thm:birthday})}
+\label{sec:check-birthday}
+
+Let there be \(N\) digests.
+The program first computes the exact probabilities in two ways for small
+numbers.
+It goes through all ways to give \(q\) messages digests and counts, and it
+multiplies probabilities as in the proof.
+For one target, the target's digest may be fixed as 0.
+
+<<[[birthday.py]]>>=
+from decimal import Decimal, getcontext
+from fractions import Fraction
+from itertools import product
+
+getcontext().prec = 60
+
+
+def all_different(q, N):
+    p = Fraction(1)
+    for i in range(q):
+        p *= max(0, 1 - Fraction(i, N))
+    return p
+
+
+for N, q in product(range(1, 6), range(1, 7)):
+    ways = list(product(range(N), repeat=q))
+    different = sum(len(set(way)) == q for way in ways)
+    assert Fraction(different, len(ways)) == all_different(q, N)
+    hit = sum(0 in way for way in ways)
+    assert Fraction(hit, len(ways)) <= Fraction(q, N)
+print("the counts agree")
+@
+
+Then it compares the exact probability of a pair with the two bounds, for
+digests of one to ten bits and all \(q\) up to twice the number of digests.
+The upper bound is compared as a fraction, without rounding.
+The lower bound has an exponential function in it, so it is computed with 60
+digits.
+
+<<[[birthday.py]]>>=
+cases = 0
+for n in range(1, 11):
+    N = 2**n
+    different = Fraction(1)
+    for q in range(1, 2 * N + 1):
+        pairs = Fraction(q * (q - 1), 2 * N)
+        assert 1 - different <= pairs
+        exact = Decimal(different.numerator) / different.denominator
+        power = Decimal(pairs.numerator) / pairs.denominator
+        assert exact <= (-power).exp()
+        cases += 1
+        different *= max(0, 1 - Fraction(q, N))
+print("the bounds hold in", cases, "cases")
+@
+
+\begin{example}[Both bounds]
+  The program finds no exception:
+  \runpython[showcommand, chdir, timeout=300]{examples/birthday.py}
+\end{example}
+
+\paragraph{What was checked.}
+The bound for one target, for up to five digests and six messages.
+Both bounds for a pair, for digests of one to ten bits.
+
+\paragraph{What was not checked.}
+Longer digests; there one has to rely on the proof.
+The program also takes for granted what the theorem assumes, that each
+message gets a random digest, independently of the others.
+
+
+\section{A collision in the compression function (\cref{thm:md})}
+\label{sec:check-chain}
+
+The proof of \cref{thm:md} is a search: walk backwards until the inputs are
+different.
+Here it is as a program, for hash functions with a state of one bit and
+blocks of two bits.
+The last block is the length of the message, so messages have at most three
+bits:
+
+<<[[chain.py]]>>=
+from itertools import combinations, product
+
+
+def blocks(m, length):
+    padded = m + "1"
+    padded += "0" * (len(padded) % 2)
+    if length:
+        padded += f"{len(m):02b}"
+    return [padded[i : i + 2] for i in range(0, len(padded), 2)]
+
+
+def steps(h, start, m, length):
+    """Return the inputs to h in each step, and the digest."""
+    inputs, state = [], start
+    for block in blocks(m, length):
+        inputs.append((state, block))
+        state = h[state, block]
+    return inputs, state
+
+
+def walk_back(first, second):
+    """Return the last step with different inputs, if any."""
+    for one, two in zip(reversed(first), reversed(second)):
+        if one != two:
+            return one, two
+    return None
+@
+
+There are $2^8$ such compression functions, two start states and 15
+messages.
+For every pair of messages with the same digest, the walk must end with a
+collision of \(h\).
+With [[length=False]] the program leaves out the block with the length, as in
+\cref{ex:no-length}, and counts how often the walk finds nothing:
+
+<<[[chain.py]]>>=
+INPUTS = list(product((0, 1), ("00", "01", "10", "11")))
+MESSAGES = []
+for n in range(4):
+    MESSAGES += ["".join(bits) for bits in product("01", repeat=n)]
+
+
+def search(length):
+    collisions = nothing = 0
+    for outputs in product((0, 1), repeat=len(INPUTS)):
+        h = dict(zip(INPUTS, outputs))
+        for start in (0, 1):
+            for m1, m2 in combinations(MESSAGES, 2):
+                first, digest1 = steps(h, start, m1, length)
+                second, digest2 = steps(h, start, m2, length)
+                if digest1 != digest2:
+                    continue
+                collisions += 1
+                pair = walk_back(first, second)
+                if pair is None:
+                    nothing += 1
+                else:
+                    assert h[pair[0]] == h[pair[1]]
+    return collisions, nothing
+
+
+for length in (True, False):
+    collisions, nothing = search(length)
+    print(f"length: {length}, collisions: {collisions},", end=" ")
+    print(f"missed: {nothing}")
+    assert (nothing == 0) == length
+@
+
+\begin{example}[Walking backwards]
+  With the length in the padding, the walk never fails:
+  \runpython[showcommand, chdir, timeout=300]{examples/chain.py}
+\end{example}
+
+\paragraph{What was checked.}
+That the search in the proof turns every collision of the hash function into
+one of its compression function, for all compression functions, start states
+and messages of these sizes.
+Also that it fails for some of them if the length is left out.
+
+\paragraph{What was not checked.}
+Larger states, blocks and messages.
+The proof doesn't depend on the sizes, and that is seen by reading it, not by
+running the program.
+
+
+% The lecture's proofs in Lean 4.  Sections for the appendix "Proofs checked
+% by machine", after the programs that try all small cases.  Needs the
+% project in modules/proofs (common.nw there) and leansigns.tex.
+
+\section{The proofs in Lean}
+\label{sec:lean-hash}
+
+The programs so far try all cases of a few small sizes.
+A proof has to hold for all sizes.
+Here are the lecture's proofs once more, written for the proof assistant
+Lean, which checks every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share: probability, and adversaries that
+ask questions.
+What you should read here is the statements, and why they say the same as the
+theorems in the lecture.
+The proofs follow the lecture's, step by step, so you can see where each
+argument went.
+
+There are two files, one about hash functions and one about MACs.
+
+<<[[Hash.lean]]>>=
+import Tilkry.Prob
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Data.List.Infix
+
+namespace Tilkry.Hash
+
+open Finset
+
+<<collisions>>
+
+section games
+variable {M D R : Type*} [Fintype M] [Fintype R]
+
+<<the games>>
+
+<<from collisions to second preimages>>
+
+<<the identity function>>
+
+<<when one-wayness follows>>
+
+<<the altered functions>>
+
+end games
+
+<<attacks on every hash function>>
+
+<<hashing block by block>>
+
+end Tilkry.Hash
+@
+
+
+\subsection{The three games}
+
+A hash function is any function [[H]] from messages, [[M]], to digests,
+[[D]].
+Collisions come first, since all the theorems are about them:
+
+<<collisions>>=
+/-- Two different messages with the same digest. -/
+def IsCollision {M D : Type*} (H : M → D) (m m' : M) : Prop :=
+  m ≠ m' ∧ H m = H m'
+@
+
+In the one-way game (\cref{def:ow}) and the second-preimage game
+(\cref{def:spr}) a message is drawn, and the adversary [[A]] has its own
+random choices [[r]].
+So an outcome is a pair [[w]] with the message [[w.1]] and the choices
+[[w.2]].
+The difference between the two games is what [[A]] gets: the digest
+[[H w.1]], or the message itself.
+
+<<the games>>=
+/-- The advantage in the one-way game. -/
+noncomputable def owAdv (H : M → D) (A : R → D → M) : ℚ :=
+  Pr (M × R) fun w => H (A w.2 (H w.1)) = H w.1
+
+/-- The advantage in the second-preimage game. -/
+noncomputable def sprAdv (H : M → D) (A : R → M → M) : ℚ :=
+  Pr (M × R) fun w => A w.2 w.1 ≠ w.1 ∧ H (A w.2 w.1) = H w.1
+@
+
+In the collision game (\cref{def:cr}) nothing is drawn but the adversary's
+own choices, and it answers with two messages.
+
+<<the games>>=
+/-- The advantage in the collision game. -/
+noncomputable def crAdv (H : M → D) (B : R → M × M) : ℚ :=
+  Pr R fun r => IsCollision H (B r).1 (B r).2
+@
+
+
+\subsection{From collisions to second preimages (\cref{thm:crspr})}
+
+The lecture says that for each [[A]] there is a [[B]] with the same
+advantage.
+In Lean we say which [[B]] it is.
+It draws a message [[w.1]], and [[A]]'s choices [[w.2]], and answers with the
+message and what [[A]] says:
+
+<<from collisions to second preimages>>=
+/-- Theorem "From collisions to second preimages". -/
+theorem collision_of_second_pre (H : M → D) (A : R → M → M) :
+    sprAdv H A = crAdv H (fun w : M × R => (w.1, A w.2 w.1)) := by
+  apply Pr_congr
+  intro w
+  exact and_congr ne_comm eq_comm
+@
+
+The left side counts outcomes in [[A]]'s game, the right side in [[B]]'s.
+[[Pr_congr]] says that it is enough to compare the two events, for one
+outcome [[w]] at a time.
+They are the same, with the sides of \(\ne\) and of \(=\) exchanged.
+
+After the theorem the lecture asks about one-wayness, and tries the identity
+function (\cref{ex:identity}).
+It has no collision, and somebody who gets a digest has the message:
+
+<<the identity function>>=
+theorem identity {M : Type*} [Fintype M] [Nonempty M] :
+    (¬ ∃ m m' : M, IsCollision id m m') ∧
+      ∃ pre : M → M, Pr M (fun m => id (pre (id m)) = id m) = 1 :=
+  ⟨fun ⟨_, _, hne, h⟩ => hne h, id, Pr_all fun _ => rfl⟩
+@
+
+
+\subsection{When one-wayness follows (\cref{thm:compress})}
+
+Here \(|T|\) in the lecture is [[Fintype.card D]].
+Again the statement says who [[B]] is: it gets \(m\), computes the digest, and
+gives it to [[A]].
+
+<<when one-wayness follows>>=
+/-- Theorem "When one-wayness follows". -/
+theorem oneway_of_second_pre [Fintype D] [Nonempty R] (H : M → D)
+    (A : R → D → M) :
+    owAdv H A ≤ sprAdv H (fun r m => A r (H m))
+      + (Fintype.card D : ℚ) / Fintype.card M := by
+  <<[[B]] wins too, or [[A]] has found the message itself>>
+  <<finding the message itself is rare>>
+@
+
+The first step is the one with [[Pr_le_add]].
+When [[A]] wins, its answer is another message than \(m\), and then [[B]]
+wins, or it is \(m\).
+
+<<[[B]] wins too, or [[A]] has found the message itself>>=
+have h := Pr_le_add
+  (E := fun w : M × R => H (A w.2 (H w.1)) = H w.1)
+  (E' := fun w => A w.2 (H w.1) ≠ w.1 ∧ H (A w.2 (H w.1)) = H w.1)
+  (F := fun w => A w.2 (H w.1) = w.1) (fun w hw => by tauto)
+refine h.trans (add_le_add le_rfl ?_)
+@
+
+It remains to show that the answer is \(m\) with probability at most
+\(|T|/|M|\).
+In the lecture we fix [[A]]'s random choices, and say that there is one
+answer for each digest.
+Here is the same thought: if the answer is \(m\), then the digest and the
+random choices together tell what \(m\) was.
+So there are at most \(|T| \cdot |R|\) such outcomes, of
+\(|M| \cdot |R|\).
+
+<<finding the message itself is rare>>=
+calc Pr (M × R) (fun w => A w.2 (H w.1) = w.1)
+    ≤ (Fintype.card (D × R) : ℚ) / Fintype.card (M × R) := by
+      apply Pr_le_card fun w => (H w.1, w.2)
+      intro w w' hw hw' same
+      obtain ⟨digest, choices⟩ := Prod.mk.inj same
+      exact Prod.ext (by rw [← hw, ← hw', digest, choices]) choices
+  _ = Fintype.card D / Fintype.card M := by
+      have hR : (Fintype.card R : ℚ) ≠ 0 := by
+        exact_mod_cast Fintype.card_ne_zero
+      rw [Fintype.card_prod, Fintype.card_prod]
+      push_cast
+      exact mul_div_mul_right _ _ hR
+@
+
+
+\subsection{What the altered functions keep (\cref{thm:keep})}
+
+\(G\) takes a message and one bit more, and forgets the bit.
+\(F\) treats one message, [[walk]], as if it were another one, [[stop]].
+
+<<the altered functions>>=
+/-- `G` in the lecture. -/
+def dropBit (H : M → D) (m : M × Bool) : D := H m.1
+
+/-- `F` in the lecture. -/
+def altered [DecidableEq M] (H : M → D) (stop walk : M) (m : M) : D :=
+  if m = walk then H stop else H m
+@
+
+For \(G\) the lecture claims an equality.
+[[B]] takes away the last bit of what [[A]] answers, and that is [[.1]]:
+
+<<the altered functions>>=
+/-- Theorem "What the altered functions keep", part 1. -/
+theorem keep_dropBit (H : M → D) (A : R → D → M × Bool) :
+    owAdv (dropBit H) A = owAdv H (fun r d => (A r d).1) := by
+  unfold owAdv
+  rw [← Pr_fst (A := Bool) (fun w : M × R => H (A w.2 (H w.1)).1 = H w.1)]
+  refine Pr_inj (fun w => ((w.1.1, w.2), w.1.2)) ?_ ?_ (fun _ => Iff.rfl)
+  · rintro ⟨⟨m, b⟩, r⟩ ⟨⟨m', b'⟩, r'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
+    tauto
+  · simp only [Fintype.card_prod]; ring
+@
+
+In the game against \(G\) one bit more is drawn than in the game against
+\(H\).
+[[Pr_fst]] adds a bit that nobody looks at to the second game.
+Then the two games have the same outcomes, only in another order.
+
+That \(G\) loses the other two properties is one line: the two messages
+differ only in the last bit.
+
+<<the altered functions>>=
+theorem dropBit_collision (H : M → D) (m : M) :
+    IsCollision (dropBit H) (m, false) (m, true) := ⟨by simp, rfl⟩
+@
+
+For \(F\) the adversary [[B]] does the same in both games.
+If [[A]] answers [[walk]], then [[B]] says [[stop]], and it passes on all
+other answers.
+What [[B]] says has under \(H\) the digest that [[A]]'s answer has under
+\(F\):
+
+<<the altered functions>>=
+/-- What `B` does with the answer of `A`. -/
+def passOn [DecidableEq M] (stop walk m : M) : M :=
+  if m = walk then stop else m
+
+theorem passOn_digest [DecidableEq M] (H : M → D) (stop walk m : M) :
+    H (passOn stop walk m) = altered H stop walk m := by
+  unfold passOn altered
+  split_ifs <;> rfl
+@
+
+The bounds have the terms \(1/|M|\) and \(2/|M|\).
+They come from the chance that one particular message is drawn:
+
+<<the altered functions>>=
+theorem Pr_fst_point [Nonempty R] (x : M) :
+    Pr (M × R) (fun w => w.1 = x) = 1 / Fintype.card M := by
+  rw [Pr_fst (fun m : M => m = x), Pr_point]
+@
+
+Now the one-way game against \(F\).
+The message that was drawn is [[walk]], or the two functions give it the same
+digest, and then [[B]] wins when [[A]] does.
+
+<<the altered functions>>=
+/-- Part 2. -/
+theorem keep_altered_oneway [DecidableEq M] [Nonempty R] (H : M → D)
+    (stop walk : M) (A : R → D → M) :
+    owAdv (altered H stop walk) A
+      ≤ owAdv H (fun r d => passOn stop walk (A r d))
+        + 1 / Fintype.card M := by
+  rw [← Pr_fst_point (R := R) walk]
+  apply Pr_le_add
+  rintro ⟨m, r⟩ h
+  by_cases hm : m = walk
+  · exact Or.inr hm
+  · left
+    have e : altered H stop walk m = H m := ite_eq_right hm
+    simp only [e] at h
+    simp only [passOn_digest]
+    exact h
+@
+
+In the second-preimage game [[B]]'s answer must also be different from
+\(m\).
+If [[A]] said [[walk]], then [[B]] says [[stop]], and that is a problem if
+\(m\) was [[stop]].
+So there are two messages to leave out, and the bound has \(2/|M|\).
+
+<<the altered functions>>=
+/-- Part 3. -/
+theorem keep_altered_second [DecidableEq M] [Nonempty R] (H : M → D)
+    (stop walk : M) (A : R → M → M) :
+    sprAdv (altered H stop walk) A
+      ≤ sprAdv H (fun r m => passOn stop walk (A r m))
+        + 2 / Fintype.card M := by
+  <<[[B]] wins too, or one of the two messages was drawn>>
+  <<one of the two is rare>>
+<<[[B]] wins too, or one of the two messages was drawn>>=
+have h1 : sprAdv (altered H stop walk) A
+    ≤ sprAdv H (fun r m => passOn stop walk (A r m))
+      + Pr (M × R) (fun w => w.1 = walk ∨ w.1 = stop) := by
+  apply Pr_le_add
+  rintro ⟨m, r⟩ ⟨hne, h⟩
+  by_cases hm : m = walk ∨ m = stop
+  · exact Or.inr hm
+  · left
+    push Not at hm
+    have e : altered H stop walk m = H m := ite_eq_right hm.1
+    dsimp only at h hne ⊢
+    rw [e, ← passOn_digest] at h
+    refine ⟨?_, h⟩
+    unfold passOn
+    split_ifs with hw
+    · exact fun h' => hm.2 h'.symm
+    · exact hne
+<<one of the two is rare>>=
+have h2 : Pr (M × R) (fun w => w.1 = walk ∨ w.1 = stop)
+    ≤ Pr (M × R) (fun w => w.1 = walk) + Pr (M × R) (fun w => w.1 = stop) :=
+  Pr_le_add fun _ h => h
+rw [Pr_fst_point, Pr_fst_point] at h2
+have h3 : (2 : ℚ) / Fintype.card M
+    = 1 / Fintype.card M + 1 / Fintype.card M := by ring
+linarith
+@
+
+\paragraph{What was checked.}
+\Cref{thm:crspr,thm:keep,thm:compress}, for all finite sets of messages, all
+hash functions, and all adversaries, also those that make random choices.
+The [[B]] of each proof is written out in the statement.
+
+\paragraph{What was not checked.}
+That [[B]] does little more work than [[A]].
+You can see it by looking at [[B]], but Lean hasn't counted anything.
+
+
+\subsection{Attacks on every hash function (\cref{thm:birthday})}
+
+The theorem supposes that \(q\) different messages get random digests,
+independently of each other.
+That is the same as drawing one function from the numbers \(0, \dots, q - 1\)
+to the digests, with all functions equally likely.
+In Lean it is [[Fin q → D]], and we write \(N\) for the number of digests, in
+the lecture \(2^n\).
+
+<<attacks on every hash function>>=
+section random
+variable {D : Type*} [Fintype D] [DecidableEq D] [Nonempty D]
+
+<<one target>>
+
+<<any pair>>
+
+end random
+@
+
+\paragraph{One target.}
+How likely is it that one of the digests is [[y]]?
+The opposite is that all of them avoid [[y]], and each of them has
+\(N - 1\) digests to choose from.
+So we can say exactly what the probability is, and not only that it is at most
+\(q/N\).
+
+<<one target>>=
+theorem hit_target (q : ℕ) (y : D) :
+    Pr (Fin q → D) (fun h => ∃ i, h i = y)
+      = 1 - (1 - 1 / (Fintype.card D : ℚ)) ^ q := by
+  classical
+  have hN : (Fintype.card D : ℚ) ≠ 0 := by
+    exact_mod_cast Fintype.card_ne_zero
+  have avoid : (univ.filter fun h : Fin q → D => ∀ i, h i ≠ y)
+      = Fintype.piFinset (fun _ => univ.erase y) := by
+    ext h; simp [Fintype.mem_piFinset]
+  have opposite := Pr_not fun h : Fin q → D => ∀ i, h i ≠ y
+  push Not at opposite
+  rw [opposite, Pr_eq, avoid, Fintype.card_piFinset, prod_const, card_univ,
+    Fintype.card_fin, card_erase_of_mem (mem_univ y), card_univ,
+    Fintype.card_fun, Fintype.card_fin]
+  push_cast [Nat.cast_sub (Fintype.card_pos (α := D))]
+  rw [← div_pow, sub_div, div_self hN]
+@
+
+The lecture's bound follows, since \((1 - x)^q \ge 1 - qx\).
+Mathlib knows that inequality under the name [[one_add_mul_le_pow]].
+
+<<one target>>=
+/-- Theorem "Attacks on every hash function", one target. -/
+theorem hit_target_le (q : ℕ) (y : D) :
+    Pr (Fin q → D) (fun h => ∃ i, h i = y) ≤ q / Fintype.card D := by
+  have hN : (1 : ℚ) ≤ Fintype.card D := by exact_mod_cast Fintype.card_pos
+  have h1 : 1 / (Fintype.card D : ℚ) ≤ 1 := by
+    rw [div_le_one (by linarith)]; exact hN
+  have h2 := one_add_mul_le_pow (a := -(1 / (Fintype.card D : ℚ)))
+    (by linarith) q
+  have h3 : (q : ℚ) / Fintype.card D = q * (1 / Fintype.card D) := by ring
+  rw [hit_target, h3, sub_eq_add_neg 1 (1 / (Fintype.card D : ℚ))]
+  linarith
+@
+
+Here [[y]] is fixed, and in the lecture it is the digest of a given message.
+A bound that holds for each [[y]] also holds for one that is drawn.
+
+\paragraph{Any pair.}
+That no two of the \(q\) digests are equal means that the function is
+\emph{injective}.
+There are \(N (N - 1) \cdots (N - q + 1)\) ways to give \(q\) messages
+different digests, and Mathlib calls this number [[descFactorial]].
+Divided by all \(N^q\) ways, it is the product in the lecture's proof:
+
+<<any pair>>=
+/-- The probability that `q` random values out of `N` are different. -/
+def noPair (N q : ℕ) : ℚ := (N.descFactorial q : ℚ) / (N : ℚ) ^ q
+
+omit [DecidableEq D] [Nonempty D] in
+theorem no_pair_eq (q : ℕ) :
+    Pr (Fin q → D) Function.Injective = noPair (Fintype.card D) q := by
+  classical
+  rw [Pr_eq, noPair]
+  congr 1
+  · rw [← Fintype.card_subtype,
+      Fintype.card_congr (Equiv.subtypeInjectiveEquivEmbedding (Fin q) D),
+      Fintype.card_embedding_eq, Fintype.card_fin]
+  · simp
+@
+
+One message more gives one factor more, \((N - q)/N = 1 - q/N\).
+When \(q\) is larger than \(N\), the difference [[N - q]] is 0 in Lean's
+natural numbers, and so is the probability, as it should be.
+The lecture has a sentence in brackets about that case.
+
+<<any pair>>=
+theorem noPair_step (N q : ℕ) (hN : 0 < N) :
+    noPair N (q + 1) = ((N - q : ℕ) : ℚ) / N * noPair N q := by
+  have : (N : ℚ) ≠ 0 := by exact_mod_cast hN.ne'
+  unfold noPair
+  rw [Nat.descFactorial_succ, pow_succ]
+  push_cast
+  field_simp
+@
+
+\subparagraph{The upper bound.}
+The lecture adds up the probabilities of the \(q(q - 1)/2\) pairs.
+We take another way here, by induction on \(q\), since we have the product
+already.
+If no pair is likely enough for \(q\) messages, one message more takes away
+at most \(q/N\).
+
+<<any pair>>=
+theorem noPair_bounds (N : ℕ) (hN : 0 < N) (q : ℕ) :
+    0 ≤ noPair N q ∧ noPair N q ≤ 1 ∧
+      1 - (q : ℚ) * (q - 1) / (2 * N) ≤ noPair N q := by
+  have hN' : (0 : ℚ) < N := by exact_mod_cast hN
+  induction q with
+  | zero => simp [noPair]
+  | succ q ih =>
+    obtain ⟨h0, h1, h2⟩ := ih
+    rw [noPair_step N q hN]
+    set X := noPair N q
+    have hle : ((N - q : ℕ) : ℚ) / N ≤ 1 := by
+      rw [div_le_one hN']; exact_mod_cast Nat.sub_le N q
+    have hge : 1 - (q : ℚ) / N ≤ ((N - q : ℕ) : ℚ) / N := by
+      rw [← div_self hN'.ne', ← sub_div]
+      gcongr
+      rw [sub_le_iff_le_add]
+      exact_mod_cast (by omega : N ≤ N - q + q)
+    have hnn : 0 ≤ ((N - q : ℕ) : ℚ) / N := by positivity
+    have hq : 0 ≤ (q : ℚ) / N := by positivity
+    refine ⟨mul_nonneg hnn h0, (mul_le_of_le_one_left h0 hle).trans h1, ?_⟩
+    calc 1 - ((q + 1 : ℕ) : ℚ) * (((q + 1 : ℕ) : ℚ) - 1) / (2 * N)
+        = (1 - (q : ℚ) * (q - 1) / (2 * N)) - q / N := by
+          push_cast; field_simp; ring
+      _ ≤ X - q / N * X := by nlinarith
+      _ = (1 - (q : ℚ) / N) * X := by ring
+      _ ≤ ((N - q : ℕ) : ℚ) / N * X := by gcongr
+
+/-- Theorem "Attacks on every hash function", any pair, upper bound. -/
+theorem birthday_le (q : ℕ) :
+    Pr (Fin q → D) (fun h => ¬ Function.Injective h)
+      ≤ (q : ℚ) * (q - 1) / (2 * Fintype.card D) := by
+  rw [Pr_not, no_pair_eq]
+  have := (noPair_bounds (Fintype.card D) Fintype.card_pos q).2.2
+  linarith
+@
+
+\subparagraph{The lower bound.}
+Here we do as in the lecture.
+Each factor is at most \(e^{-i/N}\), since \(1 - x \le e^{-x}\), and the
+exponents add up to \(q(q - 1)/(2N)\).
+The number \(e\) isn't rational, so both sides are real numbers now, and
+the arrows [[ℝ]] in the statement say so.
+
+<<any pair>>=
+theorem noPair_le_exp (N : ℕ) (hN : 0 < N) (q : ℕ) :
+    (noPair N q : ℝ) ≤ Real.exp (-((q : ℝ) * (q - 1) / (2 * N))) := by
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  induction q with
+  | zero => simp [noPair]
+  | succ q ih =>
+    have h0 : (0 : ℝ) ≤ noPair N q := by
+      exact_mod_cast (noPair_bounds N hN q).1
+    have factor : ((((N - q : ℕ) : ℚ) / N : ℚ) : ℝ)
+        ≤ Real.exp (-((q : ℝ) / N)) := by
+      <<one factor>>
+    rw [noPair_step N q hN, Rat.cast_mul]
+    calc _ ≤ Real.exp (-((q : ℝ) / N))
+          * Real.exp (-((q : ℝ) * (q - 1) / (2 * N))) := by gcongr
+      _ = _ := by
+        rw [← Real.exp_add]; congr 1; push_cast; field_simp; ring
+<<one factor>>=
+push_cast
+rcases le_total q N with h | h
+· rw [Nat.cast_sub h, sub_div, div_self hN'.ne']
+  have := Real.add_one_le_exp (-((q : ℝ) / N))
+  linarith
+· rw [Nat.sub_eq_zero_of_le h]
+  simpa using (Real.exp_pos _).le
+<<any pair>>=
+
+/-- Theorem "Attacks on every hash function", any pair, lower bound. -/
+theorem birthday_ge (q : ℕ) :
+    1 - Real.exp (-((q : ℝ) * (q - 1) / (2 * Fintype.card D)))
+      ≤ ((Pr (Fin q → D) (fun h => ¬ Function.Injective h) : ℚ) : ℝ) := by
+  rw [Pr_not, no_pair_eq, Rat.cast_sub, Rat.cast_one]
+  have := noPair_le_exp (Fintype.card D) Fintype.card_pos q
+  linarith
+@
+
+The lecture says that 240 bits are enough, if somebody who makes \(2^{80}\)
+attempts should have a chance of at most \(2^{-80}\).
+That is a round number: by the upper bound 239 bits are enough too, and for
+238 it no longer says so.
+
+<<attacks on every hash function>>=
+theorem bits_239 :
+    (2 ^ 80 : ℚ) * (2 ^ 80 - 1) / (2 * 2 ^ 239) ≤ 1 / 2 ^ 80 := by norm_num
+
+theorem bits_238 :
+    (1 : ℚ) / 2 ^ 80 < (2 ^ 80 : ℚ) * (2 ^ 80 - 1) / (2 * 2 ^ 238) := by
+  norm_num
+@
+
+\paragraph{What was checked.}
+All three bounds in \cref{thm:birthday}, for every number of digests and every
+\(q\).
+
+\paragraph{What was not checked.}
+That the digests of a real hash function behave like random ones.
+The theorem assumes it, and the lecture tests it.
+
+
+\subsection{Collision resistance is kept (\cref{thm:md})}
+
+The compression function is [[f]] now, since [[h]] is the name of so many
+assumptions.
+It takes a state from [[S]] and a block from [[B]].
+To hash is to begin with [[iv]] and take in one block after another, and that
+is what the library's [[foldl]] does.
+
+<<hashing block by block>>=
+section blocks
+variable {M S B : Type*} (f : S → B → S) (iv : S)
+
+/-- The state after the blocks `l`. -/
+def blocks (l : List B) : S := l.foldl f iv
+
+<<the padding>>
+
+<<what goes into the compression function>>
+
+<<collision resistance is kept>>
+
+<<length extension>>
+
+end blocks
+@
+
+We don't say how the padding is done, only what the proof needs of it.
+There is a last block, and
+\begin{enumerate}
+  \item the message can be read back from the blocks, and
+  \item messages with the same last block have equally many blocks.
+\end{enumerate}
+The padding of SHA-256 has both properties, because the last block has the
+length of the message in it.
+
+<<the padding>>=
+/-- What the proof needs of the padding. -/
+structure Padding (M B : Type*) where
+  body : M → List B
+  last : M → B
+  inj : ∀ m m', body m = body m' → last m = last m' → m = m'
+  len : ∀ m m', last m = last m' → (body m).length = (body m').length
+
+/-- All blocks of a message. -/
+def allBlocks (P : Padding M B) (m : M) : List B := P.body m ++ [P.last m]
+
+/-- The hash function that is built from `f`. -/
+def mdHash (P : Padding M B) (m : M) : S := blocks f iv (allBlocks P m)
+@
+
+\begin{exercise}[Find the flaw]\label{ex:lean-md-trap}
+  Somebody writes the theorem like this in Lean:
+  \enquote{if [[mdHash]] has a collision, then there are [[x]] and [[x']]
+  that are a collision of [[f]]}.
+  Lean accepts a proof.
+  Why isn't it the theorem in the lecture?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:lean-md-trap}]
+  A compression function has fewer states than pairs of a state and a block,
+  so it always has collisions.
+  The conclusion is true for every [[f]], and says nothing about [[mdHash]].
+  The lecture says that whoever has a collision of \(H\) \emph{finds} one of
+  \(h\), by computing the two digests once more.
+\end{solution}
+
+So we have to say where the collision is found.
+[[Step l x]] says that [[x]], a state and a block, goes into the compression
+function at some step when the blocks [[l]] are hashed.
+There is a first part [[p]] of the blocks; the state is what they give, and
+the block is the next one.
+
+<<what goes into the compression function>>=
+/-- `x` goes into `f` when the blocks `l` are hashed. -/
+def Step (l : List B) (x : S × B) : Prop :=
+  ∃ p, p ++ [x.2] <+: l ∧ x.1 = blocks f iv p
+
+theorem Step.mono {l : List B} {x : S × B} (h : Step f iv l x)
+    (t : List B) : Step f iv (l ++ t) x := by
+  obtain ⟨p, hp, e⟩ := h
+  exact ⟨p, hp.trans (List.prefix_append _ _), e⟩
+@
+
+[[Step.mono]] says that more blocks at the end don't take a step away.
+
+Now the theorem.
+If the last blocks are different, the last steps already are a collision of
+[[f]].
+If they are the same, there are equally many blocks, and we walk backwards.
+
+<<collision resistance is kept>>=
+<<walking backwards>>
+
+/-- Theorem "Collision resistance is kept". -/
+theorem merkle_damgard (P : Padding M B) (m m' : M)
+    (h : IsCollision (mdHash f iv P) m m') :
+    ∃ x x', Step f iv (allBlocks P m) x ∧ Step f iv (allBlocks P m') x' ∧
+      IsCollision (fun x : S × B => f x.1 x.2) x x' := by
+  obtain ⟨hne, heq⟩ := h
+  by_cases hl : P.last m = P.last m'
+  · have hlen : (allBlocks P m).length = (allBlocks P m').length := by
+      simp [allBlocks, P.len m m' hl]
+    rcases same_length_collision f iv _ _ hlen heq with h | h
+    · exact absurd (P.inj m m' (List.append_inj_left' h rfl) hl) hne
+    · exact h
+  · simp only [mdHash, allBlocks, blocks, List.foldl_append, List.foldl_cons,
+      List.foldl_nil] at heq
+    exact ⟨(_, P.last m), (_, P.last m'),
+      ⟨P.body m, List.prefix_refl _, rfl⟩,
+      ⟨P.body m', List.prefix_refl _, rfl⟩,
+      fun hc => hl (Prod.mk.inj hc).2, heq⟩
+@
+
+The walk is an induction over the blocks, from the end.
+In each round we compare the last inputs of the two sides.
+If they are different, they are the collision, since they give the same
+state.
+If they are equal, so are the states before them, and we go on with one block
+less.
+If the walk comes to the beginning, all blocks were the same.
+The last six lines are the two cases: first equal inputs, where [[ih]] is the
+rest of the walk, and then different ones.
+
+<<walking backwards>>=
+theorem same_length_collision (l l' : List B) (hlen : l.length = l'.length)
+    (h : blocks f iv l = blocks f iv l') :
+    l = l' ∨ ∃ x x', Step f iv l x ∧ Step f iv l' x' ∧
+      IsCollision (fun x : S × B => f x.1 x.2) x x' := by
+  induction l using List.reverseRecOn generalizing l' with
+  | nil =>
+    left
+    exact (List.length_eq_zero_iff.1 (by simpa using hlen.symm)).symm
+  | append_singleton l b ih =>
+    rcases List.eq_nil_or_concat l' with rfl | ⟨k, b', rfl⟩
+    · simp at hlen
+    · rw [List.concat_eq_append] at hlen h ⊢
+      simp only [blocks, List.foldl_append, List.foldl_cons,
+        List.foldl_nil] at h
+      simp only [List.length_append, List.length_singleton,
+        Nat.add_right_cancel_iff] at hlen
+      by_cases hc : (l.foldl f iv, b) = (k.foldl f iv, b')
+      · rw [Prod.mk.injEq] at hc
+        rcases ih k hlen hc.1 with rfl | ⟨x, x', h1, h2, h3⟩
+        · left; rw [hc.2]
+        · exact Or.inr ⟨x, x', h1.mono f iv _, h2.mono f iv _, h3⟩
+      · exact Or.inr ⟨(l.foldl f iv, b), (k.foldl f iv, b'),
+          ⟨l, List.prefix_refl _, rfl⟩, ⟨k, List.prefix_refl _, rfl⟩, hc, h⟩
+@
+
+
+\subsection{Length extension (\cref{thm:extension})}
+
+The heart of the attack is that hashing can go on from a digest.
+[[km]] is the key and the message, \(k \| m\), and [[km']] is
+\(k \| m'\).
+The assumption says that the blocks of [[km']] are those of [[km]], with its
+padding, and then some [[extra]] ones, which the adversary knows.
+
+<<length extension>>=
+/-- The computation in the theorem "Length extension". -/
+theorem length_extension (P : Padding M B) (km km' : M) (extra : List B)
+    (h : allBlocks P km' = allBlocks P km ++ extra) :
+    mdHash f iv P km' = blocks f (mdHash f iv P km) extra := by
+  unfold mdHash
+  rw [h]
+  exact List.foldl_append
+@
+
+On the right there is no key: the new tag is computed from the old tag and
+the extra blocks.
+The proof is the lecture's sentence that it doesn't matter if we stop on the
+way and go on from there, and Mathlib calls it [[foldl_append]].
+
+\paragraph{What was checked.}
+That each collision of a Merkle--Damgård hash function gives one of its
+compression function, among the inputs that are computed for the two
+messages; for all compression functions, all start states and all messages.
+That the digest of the longer message can be computed as the adversary in
+\cref{thm:extension} does it.
+
+\paragraph{What was not checked.}
+\begin{itemize}
+  \item That the padding of SHA-256 has the two properties.
+  \item The step from collisions to advantages in \cref{thm:md}:
+    whenever \(A\) wins, so does \(B\).
+  \item In \cref{thm:extension}, that the adversary can compute the padding,
+    and that the longer message is new, so that it wins the MAC game.
+\end{itemize}
+
+
+\subsection{What looks random is a MAC (\cref{thm:prf})}
+\label{sec:lean-hash-mac}
+
+The second file is about MACs, where the adversary asks questions before it
+answers.
+
+<<[[Mac.lean]]>>=
+import Tilkry.Prog
+import Tilkry.Hash
+
+namespace Tilkry.Hash
+
+section mac
+variable {M T K R : Type*} [DecidableEq M] [DecidableEq T]
+
+<<forging a tag>>
+
+<<the adversary against the random function>>
+
+variable [Fintype M] [Fintype T] [Nonempty T] [Fintype K] [Fintype R]
+
+<<the two advantages>>
+
+<<nobody forges in world 1>>
+
+<<what looks random is a MAC>>
+
+end mac
+
+section hashmac
+variable {M T D K R : Type*} [DecidableEq D] [DecidableEq T] [DecidableEq M]
+variable [Fintype K] [Fintype R]
+
+<<a tag over a digest>>
+
+end hashmac
+
+section etm
+variable {X C T K K' R : Type*} [Fintype K] [Fintype K'] [Fintype R]
+
+<<encrypt-then-MAC>>
+
+end etm
+
+end Tilkry.Hash
+@
+
+The adversary is a program [[p]] that asks for the tags of messages, and
+ends with a message and a tag.
+[[f]] computes the tags; the key is already in it.
+The program wins (\cref{def:mac}) if it hasn't asked about the message, and
+the tag is right:
+
+<<forging a tag>>=
+/-- The program ends with a valid tag for a message that it never asked
+about. -/
+def Forges (f : M → T) (p : Prog M T (M × T)) : Prop :=
+  (p.run f).1 ∉ p.asked f ∧ f (p.run f).1 = (p.run f).2
+@
+
+In the MAC game a key [[w.1]] is drawn.
+In the game of \cref{def:prf} the answers come from [[f]] with a random key,
+or from a random function.
+
+<<the two advantages>>=
+/-- The advantage in the MAC game. -/
+noncomputable def macAdv (f : K → M → T) (A : R → Prog M T (M × T)) : ℚ :=
+  Pr (K × R) fun w => Forges (f w.1) (A w.2)
+
+/-- The advantage in the game "keyed function or random function". -/
+noncomputable def prfAdv (f : K → M → T) (B : R → Prog M T Bool) : ℚ :=
+  |Pr (K × R) (fun w => (B w.2).run (f w.1) = true)
+    - Pr ((M → T) × R) (fun w => (B w.2).run w.1 = true)|
+@
+
+The lecture's \(B\) runs \(A\), passes its questions on, asks about the last
+message too, and answers 1 if the tag was right.
+Here it is as a program.
+The list [[l]] holds what \(A\) has asked so far.
+
+<<the adversary against the random function>>=
+/-- The lecture's `B`, built around the program of `A`. -/
+def guesser : List M → Prog M T (M × T) → Prog M T Bool
+  | l, .done o => .ask o.1 fun t => .done (decide (o.1 ∉ l ∧ t = o.2))
+  | l, .ask m next => .ask m fun t => guesser (m :: l) (next t)
+@
+
+Two things have to be shown about it.
+It answers 1 exactly when \(A\) forges a tag, and it asks one question more
+than \(A\).
+
+<<the adversary against the random function>>=
+theorem guesser_run (f : M → T) (l : List M) (p : Prog M T (M × T)) :
+    (guesser l p).run f = true ↔ (p.run f).1 ∉ l ∧ Forges f p := by
+  induction p generalizing l with
+  | done o => simp [guesser, Prog.run, Prog.asked, Forges]
+  | ask m next ih =>
+    simp only [Forges] at ih ⊢
+    simp only [guesser, Prog.run, Prog.asked, ih, List.mem_cons, not_or]
+    tauto
+
+theorem guesser_atMost (l : List M) (p : Prog M T (M × T)) (n : ℕ)
+    (h : p.AtMost n) : (guesser l p).AtMost (n + 1) := by
+  induction p generalizing l n with
+  | done o => exact ⟨n, rfl, fun _ => trivial⟩
+  | ask m next ih =>
+    obtain ⟨k, rfl, hk⟩ := h
+    exact ⟨k + 1, rfl, fun t => ih t _ k (hk t)⟩
+@
+
+In world 1 nobody can forge.
+\(A\) hasn't asked about its last message, so the answer there could be any
+of the \(|T|\) tags without \(A\) noticing anything.
+That is the assumption of [[Pr_hit]], and [[run_congr]] shows it: what
+hasn't been asked doesn't matter.
+
+<<nobody forges in world 1>>=
+theorem random_forges (p : Prog M T (M × T)) :
+    Pr (M → T) (fun h => Forges h p) ≤ 1 / Fintype.card T := by
+  apply Pr_hit (fun h => (p.run h).1 ∉ p.asked h) (fun h => (p.run h).1)
+    (fun h => (p.run h).2)
+  intro h y hgood
+  have := (Prog.run_congr h (Function.update h (p.run h).1 y) p
+    (fun q hq => by
+      rw [Function.update_of_ne]
+      rintro rfl
+      exact hgood hq)).1
+  exact ⟨by rw [← this], by rw [← this]⟩
+@
+
+The theorem puts this together.
+In world 0 the probability that \(B\) answers 1 is \(A\)'s advantage, in
+world 1 it is at most \(1/|T|\), and the difference is \(B\)'s advantage.
+\(|T|\) is \(2^n\) in the lecture.
+
+<<what looks random is a MAC>>=
+/-- Theorem "What looks random is a MAC". -/
+theorem prf_is_mac (f : K → M → T) (A : R → Prog M T (M × T)) :
+    macAdv f A ≤ prfAdv f (fun r => guesser [] (A r))
+      + 1 / Fintype.card T := by
+  have world0 : Pr (K × R) (fun w => (guesser [] (A w.2)).run (f w.1) = true)
+      = macAdv f A := Pr_congr fun w => by simp [guesser_run]
+  have world1 :
+      Pr ((M → T) × R) (fun w => (guesser [] (A w.2)).run w.1 = true)
+        ≤ 1 / Fintype.card T := by
+    rw [Pr_swap]
+    refine Pr_le_of_fiber _ _ (by positivity) fun r => ?_
+    refine le_trans (le_of_eq (Pr_congr fun h => ?_)) (random_forges (A r))
+    simp [guesser_run]
+  have difference := le_abs_self (macAdv f A
+    - Pr ((M → T) × R) (fun w => (guesser [] (A w.2)).run w.1 = true))
+  unfold prfAdv
+  rw [world0]
+  linarith
+@
+
+
+\subsection{A tag over a digest (\cref{thm:hashmac})}
+
+Both adversaries are again written out.
+\(B\) hashes each message before it passes it on, and in the end the last one
+too:
+
+<<a tag over a digest>>=
+/-- The lecture's `B`. -/
+def hashing (H : M → D) (p : Prog M T (M × T)) : Prog D T (D × T) :=
+  (p.mapAsk H).result fun o => (H o.1, o.2)
+@
+
+\(C\) has drawn a key, so it can answer with [[f]] itself.
+In the end it looks among the messages that were asked about for one with the
+digest of the last message.
+If there is none, it gives up, and answers with the same message twice.
+
+<<a tag over a digest>>=
+/-- The lecture's `C`. -/
+def collider (H : M → D) (f : M → T) (p : Prog M T (M × T)) : M × M :=
+  match (p.asked f).find? (fun m => H m = H (p.run f).1) with
+  | some m => ((p.run f).1, m)
+  | none => ((p.run f).1, (p.run f).1)
+@
+
+The three terms are the three advantages in the lecture.
+[[mac]] is the MAC for digests, and the tag of \(m\) is
+[[mac w.1 (H m)]], with the key [[w.1]].
+
+<<a tag over a digest>>=
+/-- Theorem "A tag over a digest". -/
+theorem hash_then_mac (mac : K → D → T) (H : M → D)
+    (A : R → Prog M T (M × T)) :
+    Pr (K × R) (fun w => Forges (fun m => mac w.1 (H m)) (A w.2))
+      ≤ Pr (K × R) (fun w => Forges (mac w.1) (hashing H (A w.2)))
+        + crAdv H (fun w : K × R =>
+            collider H (fun m => mac w.1 (H m)) (A w.2)) := by
+  apply Pr_le_add
+  rintro ⟨k, r⟩ ⟨hnew, hval⟩
+  dsimp only at hnew hval ⊢
+  set f : M → T := fun m => mac k (H m) with hf
+  set m := ((A r).run f).1 with hm
+  cases hfind : ((A r).asked f).find? (fun x => H x = H m) with
+  | some x =>
+    <<case 1: one of the digests is the same>>
+  | none =>
+    <<case 2: a new digest>>
+@
+
+In case 1, \(C\) has found a message [[x]] with the same digest.
+\(A\) has asked about [[x]] and not about [[m]], so they are different.
+
+<<case 1: one of the digests is the same>>=
+right
+have hx : H x = H m := by simpa using List.find?_some hfind
+have hmem : x ∈ (A r).asked f := List.mem_of_find?_eq_some hfind
+have hc : collider H f (A r) = (m, x) := by
+  unfold collider; rw [← hm, hfind]
+rw [hc]
+refine ⟨fun h => hnew ?_, hx.symm⟩
+rw [show m = x from h]
+exact hmem
+@
+
+In case 2 no question had that digest, so \(B\) has never asked about it, and
+the tag is valid.
+
+<<case 2: a new digest>>=
+left
+have hall : ∀ x ∈ (A r).asked f, H x ≠ H m := by
+  intro x hx
+  simpa using List.find?_eq_none.1 hfind x hx
+unfold Forges hashing
+rw [Prog.run_result, Prog.asked_result, Prog.run_mapAsk, Prog.asked_mapAsk]
+refine ⟨?_, hval⟩
+intro h
+obtain ⟨x, hx, he⟩ := List.mem_map.1 h
+exact hall x hx he
+@
+
+
+\subsection{Encrypt-then-MAC (\cref{thm:etm})}
+
+Alice has two keys.
+[[enc]] is the cipher with its key: it takes a question [[x]], which is a
+nonce and a message, and gives the nonce and the ciphertext together.
+[[mac]] is the MAC with its key.
+
+Here the nonce \(r\) and the ciphertext \(c\) are one value, of the type
+[[C]].
+In \cref{def:etm} that value is \(\langle r, c \rangle\).
+We can put the two in one value since \(\langle r, c \rangle\) can be read in
+only one way, and that is the condition that the lecture's proof uses.
+
+<<encrypt-then-MAC>>=
+/-- What Alice sends: the ciphertext, and the tag over it. -/
+def send (enc : X → C) (mac : C → T) (x : X) : C × T :=
+  (enc x, mac (enc x))
+@
+
+\paragraph{Refusal, the second part.}
+We begin with this one, since it is the harder one.
+Mallory asks Alice to encrypt, and ends with a pair of her own.
+She wins if she hasn't got that pair from Alice, and the tag is valid.
+
+<<encrypt-then-MAC>>=
+def Breaks (enc : X → C) (mac : C → T) (p : Prog X (C × T) (C × T)) : Prop :=
+  let sent := send enc mac
+  p.run sent ∉ (p.asked sent).map sent ∧
+    mac (p.run sent).1 = (p.run sent).2
+@
+
+Then somebody who plays the MAC game can use her.
+They draw a key for the cipher, encrypt what Mallory asks for, and ask only
+for the tags:
+
+<<encrypt-then-MAC>>=
+/-- Mallory, as a player in the MAC game. -/
+def onlyTags (enc : X → C) : Prog X (C × T) (C × T) → Prog C T (C × T)
+  | .done o => .done o
+  | .ask x next => .ask (enc x) fun t => onlyTags enc (next (enc x, t))
+
+theorem onlyTags_run (enc : X → C) (mac : C → T)
+    (p : Prog X (C × T) (C × T)) :
+    (onlyTags enc p).run mac = p.run (send enc mac) ∧
+      (onlyTags enc p).asked mac = (p.asked (send enc mac)).map enc := by
+  induction p with
+  | done o => exact ⟨rfl, rfl⟩
+  | ask x next ih =>
+    simp only [onlyTags, Prog.run, Prog.asked, List.map_cons, ih, send,
+      and_self]
+
+/-- Theorem "Encrypt-then-MAC": Mallory's own ciphertexts. -/
+theorem etm_refuses (enc : K → X → C) (mac : K' → C → T)
+    (A : R → Prog X (C × T) (C × T)) :
+    Pr ((K' × K) × R) (fun w => Breaks (enc w.1.2) (mac w.1.1) (A w.2))
+      ≤ macAdv mac (fun w : K × R => onlyTags (enc w.1) (A w.2)) := by
+  rw [macAdv, ← Pr_equiv (Equiv.prodAssoc K' K R) fun _ => Iff.rfl]
+  apply Pr_mono
+  rintro ⟨⟨k', k⟩, r⟩ ⟨not_sent, valid⟩
+  have same := onlyTags_run (enc k) (mac k') (A r)
+  refine ⟨?_, by simpa [Equiv.prodAssoc, same.1] using valid⟩
+  simp only [Equiv.prodAssoc, Equiv.coe_fn_mk, same.1, same.2]
+  intro asked
+  obtain ⟨x, hx, equal⟩ := List.mem_map.1 asked
+  exact not_sent (List.mem_map.2
+    ⟨x, hx, Prod.ext equal (by rw [send, equal, valid])⟩)
+@
+
+The last lines are the lecture's step: if Alice had sent this \(c\), it was
+with the same \(t\), since [[mac]] is a function.
+
+\paragraph{Secrecy, the first part.}
+Now a question [[x]] is a nonce and two messages, and [[enc k b]] encrypts
+the message number [[b]].
+Eve's advantage is the difference between the two worlds.
+
+<<encrypt-then-MAC>>=
+/-- The advantage of somebody who chooses pairs of messages. -/
+noncomputable def cpaAdv {Q Y : Type*} (enc : Q → Bool → X → Y)
+    [Fintype Q] {R : Type*} [Fintype R] (A : R → Prog X Y Bool) : ℚ :=
+  |Pr (Q × R) (fun w => (A w.2).run (enc w.1 false) = true)
+    - Pr (Q × R) (fun w => (A w.2).run (enc w.1 true) = true)|
+@
+
+Somebody who plays this game against the cipher alone draws a key for the MAC,
+and puts a tag on each ciphertext before Eve gets it.
+That is a program that changes the answers, [[translate]] from the shared
+chapter.
+
+<<encrypt-then-MAC>>=
+/-- Eve, as a player against the cipher alone. -/
+def ownTags (mac : K' → C → T) (A : R → Prog X (C × T) Bool) :
+    K' × R → Prog X C Bool :=
+  fun w => (A w.2).translate fun c => (c, mac w.1 c)
+
+/-- Theorem "Encrypt-then-MAC": what Eve can read. -/
+theorem etm_hides (enc : K → Bool → X → C) (mac : K' → C → T)
+    (A : R → Prog X (C × T) Bool) :
+    cpaAdv (fun k : K × K' => fun b => send (enc k.1 b) (mac k.2)) A
+      = cpaAdv enc (ownTags mac A) := by
+  have world : ∀ b, Pr ((K × K') × R)
+      (fun w => (A w.2).run (send (enc w.1.1 b) (mac w.1.2)) = true)
+      = Pr (K × (K' × R))
+        (fun w => (ownTags mac A w.2).run (enc w.1 b) = true) := fun b =>
+    Pr_equiv (Equiv.prodAssoc K K' R) fun w => by
+      rw [ownTags, Prog.run_translate]
+      rfl
+  rw [cpaAdv, cpaAdv, world, world]
+@
+
+The two advantages are equal, and not only close.
+The new player asks the same questions as Eve, so if she uses each nonce only
+once, so does the player:
+
+<<encrypt-then-MAC>>=
+theorem ownTags_asks (mac : C → T) (enc : X → C) (p : Prog X (C × T) Bool) :
+    (p.translate fun c => (c, mac c)).asked enc
+      = p.asked (send enc mac) := by
+  induction p with
+  | done o => rfl
+  | ask x next ih => simp only [Prog.translate, Prog.asked, ih, send]
+@
+
+\paragraph{What was checked.}
+\Cref{thm:prf,thm:hashmac,thm:etm}, for all adversaries that choose each
+question after they have seen the answers before.
+In \cref{thm:prf} also that \(B\) asks one question more than \(A\).
+
+\paragraph{What was not checked.}
+\begin{itemize}
+  \item The work that the adversaries do between the questions.
+  \item How the nonces in \cref{thm:etm} are taken.
+    In Lean the adversary chooses them, with the messages.
+    That covers nonces that Alice draws, or takes from a counter, since the
+    adversary can do the same.
+  \item MACs that draw random numbers for each tag.
+    Here the same key and the same message always give the same tag.
+  \item That HMAC looks random.
+    That is an assumption.
+  \item A small step from the text: in \cref{def:prf} the box draws a new
+    answer when it needs one, and in Lean all answers are drawn at the
+    start.
+\end{itemize}
+
+
+\subsection{How to run it, and what Lean answers}
+\label{sec:lean-hash-run}
+
+[[make check-proofs]] in the lecture's directory runs this program too.
+It calls the one that all lectures share, with the names of the files and
+with the answer that we expect.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Hash", "Mac"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about hash functions.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Hash.collision_of_second_pre: propext, Classical.choice, Quot.sound
+Hash.oneway_of_second_pre: propext, Classical.choice, Quot.sound
+Hash.keep_dropBit: propext, Classical.choice, Quot.sound
+Hash.keep_altered_oneway: propext, Classical.choice, Quot.sound
+Hash.keep_altered_second: propext, Classical.choice, Quot.sound
+Hash.hit_target_le: propext, Classical.choice, Quot.sound
+Hash.birthday_le: propext, Classical.choice, Quot.sound
+Hash.birthday_ge: propext, Classical.choice, Quot.sound
+Hash.merkle_damgard: propext, Classical.choice, Quot.sound
+Hash.length_extension: propext, Quot.sound
+Hash.prf_is_mac: propext, Classical.choice, Quot.sound
+Hash.guesser_atMost: propext
+Hash.hash_then_mac: propext, Classical.choice, Quot.sound
+Hash.etm_refuses: propext, Classical.choice, Quot.sound
+Hash.etm_hides: propext, Classical.choice, Quot.sound
+Hash.ownTags_asks: propext
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.
+\Cref{thm:address} isn't in this list, and has only been read by people.

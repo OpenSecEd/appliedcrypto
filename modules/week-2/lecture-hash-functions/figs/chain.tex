@@ -1,0 +1,23 @@
+% A Merkle-Damgard hash function with three blocks.
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, minimum width=0.9cm,
+      minimum height=0.9cm, font=\small},
+    flow/.style={-{Latex[length=1.8mm]}, thick},
+    note/.style={font=\footnotesize, align=center},
+  ]
+  \node[note] (iv) {\(\mathit{IV}\)};
+  \node[box, right=0.75cm of iv] (h1) {\(h\)};
+  \node[box, right=1.35cm of h1] (h2) {\(h\)};
+  \node[box, right=1.35cm of h2] (h3) {\(h\)};
+  \node[note, right=0.75cm of h3] (out) {\(H(m)\)};
+  \node[note, above=0.6cm of h1] (p1) {\(p_1\)};
+  \node[note, above=0.6cm of h2] (p2) {\(p_2\)};
+  \node[note, above=0.6cm of h3] (p3) {\(p_3\), with\\ the length};
+  \draw[flow] (iv) -- (h1);
+  \draw[flow] (h1) -- node[note, above] {\(t_1\)} (h2);
+  \draw[flow] (h2) -- node[note, above] {\(t_2\)} (h3);
+  \draw[flow] (h3) -- (out);
+  \draw[flow] (p1) -- (h1);
+  \draw[flow] (p2) -- (h2);
+  \draw[flow] (p3) -- (h3);
+\end{tikzpicture}

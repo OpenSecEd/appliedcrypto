@@ -1,0 +1,378 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains, defines and proves.
+A definition comes last, when the student has met what it
+names.\autocite[13 and 89]{Marton2015}
+
+The four objectives serve the outcomes of the whole course:
+\cref{HashLOChoose} the ones on terminology and on threats and
+countermeasures, \cref{HashLOProperty} the ones on concepts and on
+threats, \cref{HashLOWork} the ones on concepts and on finding and using
+documentation, and \cref{HashLOProve} the ones on terminology and on
+concepts and their security properties.
+
+What learners are known to get wrong here is little.
+In a study of 25 students, students conflated hashing and encryption,
+among other concepts, though the study doesn't say how
+many,\autocite{Thompson2018Misconceptions} and
+the course's own search of December 2026 found nothing on what learners
+believe about one-wayness, the three properties or message
+authentication codes (\cref{app:checking}).
+Most aspects below are therefore posited from what a novice cannot yet
+see, not taken from a study, and the quiz that the students take before
+the lecture is the way to find out which of them they already discern.
+
+\paragraph{Level}
+The course is at Master's level, and an introduction to cryptography is
+part of a course that the students have taken before.
+So five things are done in the room that such an introduction leaves out.
+The three properties of a hash function and the security of a message
+authentication code are defined as games, with an advantage
+(\cref{def:ow,def:spr,def:cr,def:mac}).
+The students derive the birthday bound themselves (\cref{ex:attempts}).
+They judge two altered hash functions, and thereby find the
+counterexamples that show which of the properties don't follow from each
+other (\cref{ex:altered}).
+One reduction is carried out step by step: a collision in a
+Merkle--Damgård hash function gives one in its compression function
+(\cref{thm:md}).
+And one forgery is derived as a winning adversary, the length extension
+(\cref{thm:extension}).
+The last exercise, \cref{ex:letter}, asks for both an attack and an
+argument that there is no other.
+
+The notes have the full proofs, also of statements that are only used in
+the room: that second-preimage resistance gives one-wayness for messages from a
+large set (\cref{thm:compress}), that a function that looks random
+is a secure message authentication code (\cref{thm:prf}), and that a
+tag over a digest is as good as its two parts (\cref{thm:hashmac}).
+Two appendices, for the students as well, have the programs behind the
+attacks (\cref{app:attacks}) and the programs that have checked some of the
+proofs on small cases (\cref{app:proofs}).
+The notes also have exercises where one has to say which step of a proof fails
+(\cref{ex:no-length}), to find the flaw in what somebody says about a
+construction (\cref{ex:equal-tags,ex:cut}) and to judge the wording of a
+standard (\cref{ex:short-tag}).
+
+What the earlier course has covered goes fast: what a digest and a tag
+are, that a digest isn't a ciphertext, that collisions exist, and that a
+digest beside its file protects nothing.
+In the room each of them gets a slide or two, and the examples and the
+arguments stand in the notes.
+
+\paragraph{The lecture and the labs}
+The lecture has what needs a room: the question, the contrast, the
+definition, the proof, and the discussion of a design.
+What needs time and a computer belongs to the labs.
+\begin{description}
+  \item[Length extension] The optional Cryptopals set~4 has the students
+    forge tags for a real hash function.
+    The lecture derives why it works and prints no program for it.
+  \item[Guessing] An optional lab on password hashing is planned, where
+    the students measure how fast they can guess against fast, slow and
+    salted hash functions.
+    It needs \cref{sec:one-way} first.
+  \item[Long measurements] The lecture counts attempts for digests of at
+    most 24 bits.
+    Whoever wants to see the pattern for longer digests can change one line
+    of the program.
+  \item[A file in public] An optional lab on a shared folder, on a disk that
+    everybody can read, opens after the lecture \emph{Applied hash
+    functions}.
+    \Cref{sec:public} gives what it needs about addresses that are digests.
+  \item[Authenticated encryption] The lab on authenticated encryption with a
+    library comes right after this lecture.
+    The students change, reorder and repeat messages there.
+    From here they need what a valid tag shows and doesn't show
+    (\cref{sec:tag}), why a tag alone can't refuse a message that comes
+    twice, and why a library's single operation is safer than a cipher and
+    a MAC that one puts together (\cref{sec:both,sec:etm}, in the notes only).
+\end{description}
+
+\paragraph{Time}
+The time is two times 45 minutes, with a break in \cref{sec:inside}, after
+\cref{fig:chain}.
+Then the second half starts with an exercise, \cref{ex:last-step}.
+Nine of the 90 minutes are left for questions and delays, five of them before
+the break.
+\Cref{tab:time} has the plan.
+These are estimates that nobody has tried.
+They count two to three minutes for an exercise, and one minute or less for
+another slide.
+The slides after the summary are not counted.
+Twelve exercises are done in the room.
+To fit them, \cref{ex:digest,ex:identity,ex:writes-out,ex:no-length,ex:tent,%
+ex:fields,ex:nested,ex:short-tag,ex:equal-tags,ex:both,ex:cut}, the third
+question of \cref{ex:map} and the code of the programs stand in the notes only.
+So do the measurement in \cref{ex:attempts-run}, the run of
+\cref{ex:address-run},
+the idea behind \cref{thm:compress} and what is said about quantum computers,
+which have a lecture of their own later.
+Slides for most of this stand after the summary, for a question from the room
+or for time that is left.
+Protect the time for \cref{ex:altered}, for the proof of \cref{thm:md} and
+for \cref{ex:letter}, which are what the lecture can do and a lab can't.
+\Cref{ex:letter} comes last and is the one that gets lost if the lecture runs
+late, so be at \cref{sec:fusion} when 16 minutes are left.
+If the time gets short before the break, state \cref{thm:compress} without
+discussing it.
+If it gets short after the break, give the proof of \cref{thm:extension} only
+as the sketch on its slide, and leave the computation to the notes.
+Keep \cref{ex:md5-run}: it is the only case in the room where somebody has
+broken a hash function whose digests aren't short.
+
+\begin{table}
+  \centering
+  \begin{tabular}{lr}
+    \toprule
+    Part & Minutes \\
+    \midrule
+    \Cref{sec:open}, with the answers to its question & 4 \\
+    \Cref{sec:digest} & 2 \\
+    \Cref{sec:one-way}, with the first game & 6 \\
+    \Cref{sec:collision} & 5 \\
+    \Cref{sec:work}, the bound derived & 6 \\
+    \Cref{sec:given} & 7 \\
+    \Cref{sec:relate}, the counterexamples & 8 \\
+    \Cref{sec:inside}, the definition and the figure & 2 \\
+    \emph{Break} & \\
+    \Cref{sec:inside}, the reduction & 5 \\
+    \Cref{sec:ways}, the three proposals & 4 \\
+    \Cref{sec:tag}, the game and the old file & 6 \\
+    \Cref{sec:public} & 4 \\
+    \Cref{sec:hmac}, the forgery & 8 \\
+    \Cref{sec:fusion}, with the attack carried out & 14 \\
+    Questions and delays & 9 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The plan for the two times 45 minutes.}
+  \label{tab:time}
+\end{table}
+
+
+\section{Choosing the mechanism (\cref{HashLOChoose})}
+\label{sec:design-choose}
+
+\HashLOChoose*
+
+\paragraph{No key turns a digest back into its input; one can only
+compare guesses.}
+\emph{Offered:} a contrast in \cref{ex:digest}, in the notes: the same
+message is encrypted with a one-time pad and hashed with SHA-256, and the
+question is who gets the message back, with what.
+The program shows both outputs side by side.
+A second message varies the length while the hash function stays.
+In the room this is one slide, the output of the program.
+\emph{Possible to learn:} yes, from the notes.
+That one can still \emph{check} a candidate against a digest is said in the
+same section and used in \cref{sec:one-way}, where it becomes the attack.
+This is the aspect for which there is evidence of a
+misconception.\autocite{Thompson2018Misconceptions}
+
+\paragraph{Without a secret, the adversary can compute the check value
+too.}
+\emph{Offered:} a contrast in \cref{ex:proposals} and \cref{tab:ways}: the
+same result and the same change by the company, with the digest beside the
+result,
+with the digest kept at the hospital, and with a tag computed with a key.
+The students answer the exercise in the room, with their answers to
+\cref{ex:hospital} still on the board.
+\Cref{ex:map} then varies it once more: the readers share the key with
+each other, and with it the ability to forge.
+\emph{Possible to learn:} yes.
+
+\paragraph{A valid tag says that a key holder made it for this message;
+it doesn't say which holder.}
+\emph{Offered:} in \cref{ex:tent}, in the notes, the same message in a chat of
+three and the same valid tag are held fixed, and the questions vary what is
+asked of them.
+The answer first shows that the key holder may be the reader himself:
+\cref{ex:tent-run} sends Bob's message back to him, and only what is tagged
+varies, with or without the sender's name.
+Then it takes away one of the three who have the key.
+In the room this is told, in the remark after \cref{ex:drafts}.
+\emph{Possible to learn:} yes for who and when, which the exercise asks;
+secrecy and proof to a judge are told, with the textbook's argument.
+
+\paragraph{A valid tag doesn't say that the file is the latest version,
+not even to the one who made it.}
+\emph{Offered:} \cref{ex:drafts} in the room: Alice stores the drafts of a
+novel
+with herself as the only reader, and gets an old one back with its old tag.
+What varies against \cref{ex:tent} is who the receiver is and how long
+the message has been on its way; the tag and the check stay the same, and
+so does the answer.
+The argument is one sentence: the check gets the same three inputs as
+before, so it gives the same answer.
+\emph{Possible to learn:} yes, that aspect.
+It belongs to a larger one, which has its main place in the lecture
+\emph{Ciphers}: that storing something is a protocol between oneself now
+and oneself later.
+That it is a critical aspect of the concept of protocol is posited, not
+taken from a study.
+In most examples Alice and Bob are two persons who are both there, and
+then neither \emph{who} nor \emph{when} varies.
+
+
+\section{The property that matters (\cref{HashLOProperty})}
+\label{sec:design-property}
+
+\HashLOProperty*
+
+\paragraph{One-wayness protects only inputs that can't be guessed.}
+\emph{Offered:} a contrast in \cref{ex:numbers}: the same hash function
+and the same digest length, once over telephone numbers and once over a
+random key of 128 bits.
+The program guesses its way through a series of telephone numbers; the key
+is counted on paper.
+The definition as a game then says where the condition stands: the input
+is drawn at random from a large set.
+\emph{Possible to learn:} yes.
+Passwords, salts and slow hash functions are left to the lecture
+\emph{Applied hash functions}, which takes this aspect as its starting
+point.
+
+\paragraph{Collisions always exist; the question is whether anybody can
+find one.}
+\emph{Offered:} \cref{ex:pairs} asks the students to count digests, and
+to say whether two messages must share one and how to find them.
+Then the hash function varies to SHA-256, where the count gives the same
+answer but nobody has found a pair, and to MD5, where a pair is shown.
+\emph{Possible to learn:} yes.
+
+\paragraph{What the adversary is given and may choose decides which
+property matters.}
+\emph{Offered:} a contrast in \cref{ex:ballot} and \cref{tab:given}: the
+same hash function, the same ballot paper and the same published digest,
+while Mallory varies: she is given only the digest, she is given the
+authority's file, or she makes the authority's file herself.
+Attacks on MD5 and SHA-1 generalize the third row to real systems.
+\Cref{ex:map} generalizes the second and the third to an address on a
+public disk, where the students have to find out on their own who the
+adversary is.
+\emph{Possible to learn:} yes.
+
+
+\section{The work of an attack (\cref{HashLOWork})}
+\label{sec:design-work}
+
+\HashLOWork*
+
+\paragraph{Finding any two inputs with the same digest is far less work
+than hitting a given digest.}
+\emph{Offered:} \cref{ex:pairs-run} finds a pair after a few hundred
+messages, and \cref{ex:attempts} asks how many are needed for a given digest
+and for any pair, and why the two numbers differ.
+That one should count pairs is for the students to find, so the exercise
+doesn't say it.
+That gives the bound, and \cref{ex:attempts-run} varies first the task and
+then the length.
+The program is evidence for those lengths; the argument is
+\cref{thm:birthday}.
+\emph{Possible to learn:} yes.
+The upper bound is derived in the room, the lower bound in the notes.
+
+\paragraph{A long enough digest and a long enough tag are different
+questions.}
+\emph{Offered:} \cref{ex:short-tag}, in the notes: the wording of the
+standard for HMAC, the same function and the same length, where the
+adversary can work alone in one case and has to ask the key holder in the
+other.
+\Cref{ex:equal-tags} varies the length of the state instead, and
+\cref{ex:equal-tags-run} counts the tags that an attack needs.
+\emph{Possible to learn:} yes, from the notes.
+
+\paragraph{A quantum computer speeds up the search for a preimage, but
+far less than the number of evaluations suggests.}
+\emph{Offered:} told in the notes, after \cref{tab:work}, with the wording of
+the course's quantum lecture.
+\emph{Possible to learn:} only as a fact to remember.
+The same function and the same goal stay while the adversary's computer
+varies, which is the pattern that the course uses for every quantum
+statement, but there is no exercise on it here; the lecture \emph{Quantum
+computers and post-quantum cryptography} returns to it.
+
+
+\section{Proofs and adversaries (\cref{HashLOProve})}
+\label{sec:design-prove}
+
+\HashLOProve*
+
+\paragraph{That one property gives another is a claim that can be proved
+or refuted.}
+\emph{Offered:} a contrast in \cref{ex:altered}: the same good hash
+function, altered in two ways, and the same three questions about each.
+One alteration destroys two of the properties and keeps the third, the
+other destroys one and keeps two.
+The proof that they are kept is a reduction (\cref{thm:keep}).
+The identity function in \cref{ex:identity}, in the notes, is the third
+case, which shows that the last implication needs a condition.
+\Cref{ex:writes-out}, also in the notes, shows that the condition is on the set
+of
+messages and not on the function: the same collision-resistant function hides a
+long message and gives away a random key.
+\emph{Possible to learn:} yes, that a counterexample refutes an
+implication, and which ones hold.
+
+\paragraph{A reduction turns somebody else's adversary into one's own.}
+\emph{Offered:} three reductions in the room, with the same pattern, from the
+shortest
+to the longest: \cref{thm:crspr}, one line; \cref{thm:md}, where one has to
+search for the collision block by block, and \cref{ex:last-step} lets the
+students take the first step; and \cref{thm:hashmac}, where
+there are two cases and two adversaries.
+\Cref{thm:etm}, in the notes, is one more of the last kind.
+\Cref{ex:no-length} takes away one condition and asks which step fails, and
+\cref{ex:nolength-run} carries out the attack that the condition prevents.
+What varies there is one block of the padding.
+\emph{Possible to learn:} the structure of the argument, yes.
+To find a reduction on one's own takes more practice than one lecture
+gives; the lecture \emph{Ciphers} has the first ones.
+
+\paragraph{A good part doesn't make a good construction.}
+\emph{Offered:} a contrast between \cref{thm:extension} and HMAC: the same
+hash function and the same key, put together in two ways.
+The students are asked for the attack on the first in \cref{ex:shop}, and
+then, in the notes, where it stops in the second (\cref{ex:nested}).
+The notes generalize it to two more constructions with good parts: fields under
+one tag (\cref{ex:fields}) and a cipher with a MAC (\cref{ex:both,ex:cut}).
+In each the broken version stands beside the repaired one, with one thing
+changed, and \cref{thm:etm} proves the repaired one.
+\emph{Possible to learn:} yes for the attacks.
+That HMAC resists all other attacks is told, with the assumption that its
+proof needs.
+
+
+\section{All of it at once}
+\label{sec:design-fusion}
+
+\Cref{ex:letter} varies several aspects together: a message
+authentication code computed over the digest of a letter, where Mallory
+writes part of the letter.
+The students must see that the key keeps Mallory from making a tag
+(\cref{sec:tag}), that she chooses part of the input and therefore needs
+only a collision (\cref{sec:given}), that the collision is offline work of
+about $2^{n/2}$ (\cref{sec:work}), and that the attack can be written as
+a player in the game (\cref{def:mac}).
+In \cref{ex:letter-run} the attack is carried out, and then only one thing
+is changed: the MAC gets the whole letter instead of its digest.
+Then they are asked for the converse: is there another way?
+\Cref{thm:hashmac} answers it, and HMAC over the whole letter shows a
+construction whose security doesn't rest on collision resistance.
+The lecture ends with \cref{ex:hospital} again, which the students can now
+answer with several ways, and say for each what it doesn't give.

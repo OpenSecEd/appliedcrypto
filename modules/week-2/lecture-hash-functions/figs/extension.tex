@@ -1,0 +1,27 @@
+% The tag of an order as a state in the tag of a longer order.
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners=2pt, minimum width=0.85cm,
+      minimum height=0.85cm, font=\small},
+    flow/.style={-{Latex[length=1.8mm]}, thick},
+    note/.style={font=\footnotesize, align=center},
+  ]
+  \node[note] (iv) {\(\mathit{IV}\)};
+  \node[box, right=0.6cm of iv] (h1) {\(h\)};
+  \node[box, right=1.05cm of h1] (h2) {\(h\)};
+  \node[box, right=1.9cm of h2] (h3) {\(h\)};
+  \node[note, right=0.6cm of h3] (out) {new tag};
+  \node[note, above=0.55cm of h1] (p1) {\(k\)};
+  \node[note, above=0.55cm of h2] (p2) {\(m\),\\ padding};
+  \node[note, above=0.55cm of h3] (p3) {Mallory's text,\\ new padding};
+  \draw[flow] (iv) -- (h1);
+  \draw[flow] (h1) -- (h2);
+  \draw[flow] (h2) -- node[note, above, pos=0.3] {\(t\)}
+    coordinate[pos=0.6] (cut) (h3);
+  \draw[flow] (h3) -- (out);
+  \draw[flow] (p1) -- (h1);
+  \draw[flow] (p2) -- (h2);
+  \draw[flow] (p3) -- (h3);
+  \draw[densely dashed] ([yshift=1.7cm]cut) -- ([yshift=-1.3cm]cut);
+  \node[note, below=0.3cm of h1, xshift=0.9cm] {the shop, with the key};
+  \node[note, below=0.3cm of h3, xshift=0.5cm] {Mallory, without it};
+\end{tikzpicture}

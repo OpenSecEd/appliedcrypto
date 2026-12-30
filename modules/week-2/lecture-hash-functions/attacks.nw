@@ -1,0 +1,605 @@
+% The programs that carry out the attacks in the lecture.  Woven into the
+% appendix of both editions of the notes; the programs are tangled to
+% examples/, and their output is printed in the main text.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+Here are programs that break eight of the constructions in the lecture, one
+section for each.
+A ninth, the key in front in \cref{ex:shop}, is broken by
+\cref{thm:extension}, and there is no program for it here.
+What the attack means, and what repairs it, stands with the exercise in the
+main text.
+The programs are small, and use only Python's standard library.
+Where a hash function has to be weak for the attack to work, we have made it
+weak on purpose, by keeping only a few bits of a SHA-256 digest.
+None of these constructions should be copied.
+Each program stops with an error if the result isn't the one that the text
+describes.
+
+
+\section{Two altered hash functions (\cref{ex:altered})}
+\label{sec:attack-altered}
+
+In this program a message is a string of the characters 0 and 1.
+\(H\) is SHA-256, and \(G\) and \(F\) are made from it as in the exercise:
+
+<<[[altered.py]]>>=
+import hashlib
+import secrets
+
+
+def bits(text):
+    return "".join(f"{byte:08b}" for byte in text.encode())
+
+
+STOP, WALK = bits("stop"), bits("walk")
+
+
+def H(m):
+    return hashlib.sha256(m.encode()).hexdigest()
+
+
+def G(m):
+    return H(m[:-1])
+
+
+def F(m):
+    return H(STOP) if m == WALK else H(m)
+@
+
+The second-preimage game draws a message of 32 bits at random and gives it to
+the adversary, which is a function that returns its answer.
+Both \enquote{stop} and \enquote{walk} have 32 bits, so they are among the
+messages that can be drawn, as in \cref{thm:keep}.
+The adversary wins if the answer is another message with the same digest.
+We play a thousand times and count.
+
+<<[[altered.py]]>>=
+def wins(hash_function, adversary):
+    count = 0
+    for _ in range(1000):
+        m = f"{secrets.randbits(32):032b}"
+        answer = adversary(m)
+        same = hash_function(answer) == hash_function(m)
+        count += answer != m and same
+    return count
+@
+
+Here are two adversaries.
+One changes the last bit.
+The other always answers \enquote{walk}, the message that has a second
+preimage under \(F\).
+
+<<[[altered.py]]>>=
+def change_last_bit(m):
+    return m[:-1] + ("1" if m[-1] == "0" else "0")
+
+
+def answer_walk(m):
+    return WALK
+
+
+print("   change_last_bit  answer_walk  stop and walk collide")
+for f in (H, G, F):
+    first, second = wins(f, change_last_bit), wins(f, answer_walk)
+    collide = f(STOP) == f(WALK)
+    print(f"{f.__name__} {first:16} {second:12}  {collide}")
+    assert first == (1000 if f is G else 0) and second == 0
+    assert collide == (f is F)
+@
+
+The first adversary always wins against \(G\).
+The second one uses a collision of \(F\), and still doesn't win the
+second-preimage game: it would need the game to draw \enquote{stop}, which
+happens once in \(2^{32}\) games.
+The last column is the collision game, where the adversary may answer with
+that pair, and there it wins.
+
+
+\section{Short messages written out (\cref{ex:writes-out})}
+\label{sec:attack-writesout}
+
+\(E\) writes a short message out in its digest.
+After the message come a byte 128 and then zero bytes, so that one can see
+where the message ends.
+A message of at least 32 bytes gets its SHA-256 digest instead, and the first
+byte says which of the two it is:
+
+<<[[writesout.py]]>>=
+import hashlib
+import secrets
+
+
+def E(m):
+    if len(m) < 32:
+        return b"\x00" + m + b"\x80" + bytes(31 - len(m))
+    return b"\x01" + hashlib.sha256(m).digest()
+@
+
+To find a short message from its digest is only to read it:
+
+<<[[writesout.py]]>>=
+
+
+def read(digest):
+    """Return a short message from its digest."""
+    if digest[0] == 0:
+        return digest[1:].rstrip(b"\x00")[:-1]
+    return None
+@
+
+We try a telephone number, a random key and a long message.
+
+<<[[writesout.py]]>>=
+
+
+key = secrets.token_bytes(16)
+page = secrets.token_bytes(3000)
+print("lengths of digests:", len(E(b"")), len(E(key)), len(E(page)))
+print("telephone number:", read(E(b"070-1740635")))
+print("the 16 bytes of the key found:", read(E(key)) == key)
+print("the page found:", read(E(page)) == page)
+assert read(E(b"070-1740635")) == b"070-1740635"
+assert read(E(key)) == key and read(E(page)) is None
+assert len(E(b"")) == len(E(key)) == len(E(page))
+@
+
+The key is found, although it can't be guessed.
+What repairs this is to ask for more of the hash function than collision
+resistance.
+
+
+\section{A padding without the length (\cref{ex:no-length})}
+\label{sec:attack-nolength}
+
+We build a small Merkle--Damgård hash function.
+Its compression function takes a state of 16 bits and a block of four bytes,
+and keeps the first 16 bits of a SHA-256 digest.
+The padding is a one bit and then zero bits, up to a whole block.
+With [[length=True]] a last block with the length of the message comes after
+that, and this block is the only difference:
+
+<<[[nolength.py]]>>=
+import hashlib
+import secrets
+
+IV = b"\x00\x00"
+
+
+def h(state, block):
+    return hashlib.sha256(state + block).digest()[:2]
+
+
+def digest(m, length):
+    padded = m + b"\x80"
+    padded += b"\x00" * (-len(padded) % 4)
+    if length:
+        padded += (8 * len(m)).to_bytes(4, "big")
+    state = IV
+    for i in range(0, len(padded), 4):
+        state = h(state, padded[i : i + 4])
+    return state
+@
+
+The attack needs a block \(x\) that leads from the start state back to the
+start state.
+There are $2^{16}$ states, so about that many attempts find one.
+
+<<[[nolength.py]]>>=
+attempts = 0
+x = attempts.to_bytes(4, "big")
+while h(IV, x) != IV:
+    attempts += 1
+    x = attempts.to_bytes(4, "big")
+print("a block that leads back to IV:", x.hex())
+@
+
+From now on no more work is needed.
+We take a thousand random messages, put \(x\) in front of each, and count how
+many of them keep their digest:
+
+<<[[nolength.py]]>>=
+messages = [secrets.token_bytes(20) for _ in range(1000)]
+for length in (False, True):
+    same = 0
+    for m in messages:
+        same += digest(x + m, length) == digest(m, length)
+    print(f"length in the padding: {length}, same digest: {same}")
+    assert same < 10 if length else same == 1000
+@
+
+With the length in the padding, a message can still keep its digest by
+chance.
+With states of only 16 bits, that happens to one message in $2^{16}$ on the
+average.
+
+In this toy it is easy to find collisions of \(h\) as well, but the attack
+has no use for them.
+For a state of 256 bits, about $2^{256}$ attempts would be needed for \(x\).
+So nobody could carry it out there, but the proof of \cref{thm:md} would
+still have a gap.
+
+
+\section{Bob's own message (\cref{ex:tent})}
+\label{sec:attack-reflect}
+
+Bob's phone has sent a message with a valid tag, and Mallory sends it back to
+him.
+With [[named=False]] the tag is computed over the text only.
+With [[named=True]] it is computed over the sender's name and the text, each
+with its length in front:
+
+<<[[reflect.py]]>>=
+import hmac
+import secrets
+
+KEY = secrets.token_bytes(32)
+
+
+def fields(*parts):
+    return b"".join(len(p).to_bytes(8, "big") + p for p in parts)
+
+
+def make_tag(name, text, named):
+    data = fields(name, text) if named else text
+    return hmac.digest(KEY, data, "sha256")
+@
+
+In both cases the message says who it is from, and Bob's phone refuses what
+says that it is from Bob.
+What differs is only whether the tag covers the name.
+
+<<[[reflect.py]]>>=
+
+
+def bob_accepts(name, text, tag, named):
+    valid = hmac.compare_digest(make_tag(name, text, named), tag)
+    return name != b"Bob" and valid
+
+
+text = b"I'll bring the tent."
+for named in (False, True):
+    honest = make_tag(b"Alice", text, named)
+    assert bob_accepts(b"Alice", text, honest, named)
+    tag = make_tag(b"Bob", text, named)
+    print("tag over:", "name and text" if named else "text")
+    for name in (b"Alice", b"Bob"):
+        accepted = bob_accepts(name, text, tag, named)
+        who = name.decode()
+        print(f"  sent back as from {who}: accepted {accepted}")
+        assert accepted == (name == b"Alice" and not named)
+@
+
+A message that Alice has sent is accepted in both cases.
+
+
+\section{A name and a text under one tag (\cref{ex:fields})}
+\label{sec:attack-fields}
+
+Here are the two ways to put fields together.
+The first writes them one after another.
+The second writes the length of each field in front of it:
+
+<<[[fields.py]]>>=
+import hmac
+import secrets
+
+KEY = secrets.token_bytes(32)
+
+
+def joined(*parts):
+    return b"".join(parts)
+
+
+def fields(*parts):
+    """Put the length of each part in front of it, as 8 bytes."""
+    return b"".join(len(p).to_bytes(8, "big") + p for p in parts)
+@
+
+We compute the tag over a name and a text, and check it for a name that is one
+character longer and a text that is one shorter.
+Nothing but the way to put them together differs between the two tries.
+
+<<[[fields.py]]>>=
+
+
+name, text = b"chapter 1", b"1 people came to the harbour."
+moved = b"chapter 11", b" people came to the harbour."
+for encode in (joined, fields):
+    tag = hmac.digest(KEY, encode(name, text), "sha256")
+    check = hmac.digest(KEY, encode(*moved), "sha256")
+    accepted = hmac.compare_digest(tag, check)
+    print(f"{encode.__name__}: accepted {accepted}")
+    assert accepted == (encode is joined)
+@
+
+The tag is the same HMAC with SHA-256 in both.
+
+
+\section{Two equal tags (\cref{ex:equal-tags})}
+\label{sec:attack-equaltags}
+
+We build HMAC as in \cref{def:hmac}, from a Merkle--Damgård hash function with
+blocks of eight bytes.
+How many bytes the state has is a parameter, and it is the only thing that we
+vary:
+
+<<[[equaltags.py]]>>=
+import hashlib
+import secrets
+
+BLOCK = 8
+
+
+def h(state, block):
+    """The compression function."""
+    return hashlib.sha256(state + block).digest()[: len(state)]
+
+
+def H(m, size):
+    padded = m + b"\x80"
+    padded += bytes(-(len(padded) + 4) % BLOCK)
+    padded += (8 * len(m)).to_bytes(4, "big")
+    state = bytes(size)
+    for i in range(0, len(padded), BLOCK):
+        state = h(state, padded[i : i + BLOCK])
+    return state
+
+
+def hmac(k, m, size):
+    inner = bytes(byte ^ 0x36 for byte in k)
+    outer = bytes(byte ^ 0x5C for byte in k)
+    return H(outer + H(inner + m, size), size)
+@
+
+The key holder tags what it is asked to tag, and remembers it.
+In the end it says whether a message and a tag win the MAC game:
+
+<<[[equaltags.py]]>>=
+
+
+class KeyHolder:
+    """Tags every message that it gets, and remembers them."""
+
+    def __init__(self, size):
+        self.key, self.size = secrets.token_bytes(BLOCK), size
+        self.tagged = set()
+
+    def tag(self, m):
+        self.tagged.add(m)
+        return hmac(self.key, m, self.size)
+
+    def forged(self, m, t):
+        new = m not in self.tagged
+        return new and hmac(self.key, m, self.size) == t
+@
+
+The adversary gets a function that asks for a tag, and nothing else.
+It asks for the tags of random messages until two are equal.
+All its messages have the same length, so the paddings are equal too.
+
+Two tags can be equal although the states inside aren't: it can happen in the
+outer computation.
+Then the pair is worthless, so the adversary first tries it by adding a
+question mark to both messages.
+If the tags are still equal, it is almost certainly the states that are, and it
+is time to forge.
+
+<<[[equaltags.py]]>>=
+
+
+def adversary(tag):
+    seen = {}
+    while True:
+        m = secrets.token_bytes(BLOCK)
+        other = seen.setdefault(tag(m), m)
+        if other != m and tag(other + b"?") == tag(m + b"?"):
+            return m + b" and more", tag(other + b" and more")
+@
+
+We play twenty games for each length, and count the wins and the questions:
+
+<<[[equaltags.py]]>>=
+
+
+print("state  forgeries  tags asked for, on average")
+before = 0
+for size in (1, 2, 3):
+    won = asked = 0
+    for _ in range(20):
+        holder = KeyHolder(size)
+        won += holder.forged(*adversary(holder.tag))
+        asked += len(holder.tagged)
+    print(f"{8 * size:2} bits  {won:2} of 20  {asked / 20:12,.0f}")
+    assert won > 15 and asked > 5 * before
+    before = asked
+@
+
+With one byte more in the state, the adversary has to ask about 16 times as
+many questions.
+So the attack has nothing to do with a weakness in the hash function, and what
+stops it is a state that is long enough.
+SHA-256 has 32 bytes.
+
+
+\section{A nonce that can be longer (\cref{ex:cut})}
+\label{sec:attack-cut}
+
+To have a cipher in few lines, we build counter mode from HMAC, which looks
+random to those who don't have the key.
+Each block of the pad is the tag of the nonce and a number.
+
+<<[[cut.py]]>>=
+import hmac
+import secrets
+
+K_E, K_M = secrets.token_bytes(32), secrets.token_bytes(32)
+
+
+def crypt(nonce, data):
+    """Counter mode; encrypts and decrypts."""
+    out = b""
+    for i in range(0, len(data), 32):
+        number = (i // 32).to_bytes(4, "big")
+        pad = hmac.digest(K_E, nonce + number, "sha256")
+        out += bytes(x ^ y for x, y in zip(data[i : i + 32], pad))
+    return out
+@
+
+Then the scheme, with two choices.
+[[encode]] puts the nonce and the ciphertext together for the tag, and
+[[any_length]] says whether the reader accepts nonces of other lengths than 12
+bytes:
+
+<<[[cut.py]]>>=
+
+
+def joined(nonce, c):
+    return nonce + c
+
+
+def fields(*parts):
+    return b"".join(len(p).to_bytes(8, "big") + p for p in parts)
+
+
+def send(m, encode):
+    nonce = secrets.token_bytes(12)
+    c = crypt(nonce, m)
+    return nonce, c, hmac.digest(K_M, encode(nonce, c), "sha256")
+
+
+def receive(nonce, c, tag, encode, any_length):
+    """Return the message, or None if it is refused."""
+    if len(nonce) != 12 and not any_length:
+        return None
+    valid = hmac.digest(K_M, encode(nonce, c), "sha256")
+    if not hmac.compare_digest(valid, tag):
+        return None
+    return crypt(nonce, c)
+@
+
+Mallory moves the first four bytes of the ciphertext to the end of the nonce,
+and sends the same tag.
+We try all four combinations, and check in each that Bob can read the letter if
+nobody touches it:
+
+<<[[cut.py]]>>=
+
+
+letter = b"The boat leaves at nine on Friday."
+for encode, any_length in (
+    (joined, True),
+    (joined, False),
+    (fields, True),
+    (fields, False),
+):
+    nonce, c, tag = send(letter, encode)
+    assert receive(nonce, c, tag, encode, any_length) == letter
+    got = receive(nonce + c[:4], c[4:], tag, encode, any_length)
+    length = "any length" if any_length else "12 bytes  "
+    result = "refused" if got is None else "accepted"
+    print(f"nonce: {length}  tag over: {encode.__name__}  {result}")
+    assert (got is not None) == (encode is joined and any_length)
+    assert got != letter
+@
+
+Only the first combination accepts.
+\Cref{def:etm} uses the last.
+
+
+\section{One tag for two letters (\cref{ex:letter})}
+\label{sec:attack-letter}
+
+The agency computes a tag over the digest of its letter.
+We give it a hash function with digests of only 32 bits, and a good MAC,
+HMAC with SHA-256.
+Then we compare with the repair, where the same MAC gets the whole letter
+instead of the digest:
+
+<<[[letter.py]]>>=
+import hashlib
+import hmac
+import secrets
+from itertools import count
+
+KEY = secrets.token_bytes(32)
+
+
+def digest(m):
+    return hashlib.sha256(m).digest()[:4]
+
+
+def mac(m):
+    return hmac.digest(KEY, m, "sha256")
+
+
+def tag_over_digest(m):
+    return mac(digest(m))
+
+
+def tag_over_letter(m):
+    return mac(m)
+@
+
+The letter quotes what Mallory has written:
+
+<<[[letter.py]]>>=
+def letter(quoted):
+    text = f"You wrote: {quoted}\nWe have registered this.\n"
+    return text.encode()
+@
+
+Mallory wants two letters with the same digest, one that looks harmless and
+one that she likes better.
+A number at the end of her text gives her as many versions of each as she
+needs.
+She makes one of each at a time, remembers the digests, and stops when a
+digest of the one kind has been seen among the other kind.
+She uses [[digest]] and [[letter]], which everybody knows, and never the key.
+
+<<[[letter.py]]>>=
+def two_letters():
+    harmless, wanted = {}, {}
+    for n in count(1):
+        question = letter(f"When do you open? Ref. {n}")
+        claim = letter(f"I have paid my tax. Ref. {n}")
+        harmless[digest(question)] = question
+        wanted[digest(claim)] = claim
+        for d in (digest(question), digest(claim)):
+            if d in harmless and d in wanted:
+                return n, harmless[d], wanted[d]
+@
+
+After $q$ letters of each kind there are $q^2$ pairs of one harmless and one
+wanted letter, and each pair has the same digest with probability $2^{-32}$.
+So $q$ has to be about $2^{16}$, by the same kind of count as in
+\cref{thm:birthday}.
+
+Now the agency answers the harmless question, with a tag.
+Mallory puts the wanted letter in its place, with the same tag, and the
+postbox checks it:
+
+<<[[letter.py]]>>=
+n, asked, wanted = two_letters()
+print("letters of each kind:", f"{n:,}")
+assert 2**14 < n < 2**18
+print(wanted.decode(), end="")
+for tag in (tag_over_digest, tag_over_letter):
+    sent = tag(asked)
+    accepted = hmac.compare_digest(tag(wanted), sent)
+    print(f"{tag.__name__}: accepted {accepted}")
+    assert accepted == (tag is tag_over_digest)
+@
+
+With the tag over the digest, the postbox accepts a letter that the agency
+never wrote.
+With the tag over the letter, it refuses, since the MAC gets two different
+messages.
+The pair of letters is the same in both cases, and so are the key and the
+MAC.
+
+The hash function inside this HMAC is the whole SHA-256.
+The program therefore doesn't show what happens when the hash function
+inside HMAC is weak; what we know about that stands in \cref{sec:hmac}.

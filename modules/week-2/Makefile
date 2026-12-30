@@ -8,6 +8,7 @@ PAGES += lecture-applied-hash-functions.html
 PAGES += lecture-asymmetric-crypto.html
 
 SLIDES += ${COURSE_DIR}/one-way-slides.pdf
+SLIDES += ${COURSE_DIR}/hash-notes.pdf
 SLIDES += ${COURSE_DIR}/applied-hash-slides.pdf
 SLIDES += ${COURSE_DIR}/pubkey-slides.pdf
 
@@ -25,7 +26,10 @@ ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
 
 include ../module.mk
 
-${COURSE_DIR}/one-way-slides.pdf: lecture-hash-functions/one-way-slides.pdf
+${COURSE_DIR}/one-way-slides.pdf: lecture-hash-functions/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/hash-notes.pdf: lecture-hash-functions/notes-student.pdf
 	${LINK}
 
 ${COURSE_DIR}/applied-hash-slides.pdf: lecture-applied-hash/slides.pdf

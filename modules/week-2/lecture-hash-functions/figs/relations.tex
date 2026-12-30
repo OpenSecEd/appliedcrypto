@@ -1,0 +1,19 @@
+% Which property of a hash function gives which.
+\begin{tikzpicture}[
+    property/.style={draw, rounded corners=2pt, align=center,
+      font=\footnotesize, minimum height=1.1cm, text width=2.1cm},
+    gives/.style={-{Latex[length=2mm]}, thick},
+    note/.style={font=\scriptsize, align=center},
+  ]
+  \node[property] (cr) {collision\\ resistant};
+  \node[property, right=1.55cm of cr] (spr) {second-preimage\\ resistant};
+  \node[property, right=1.55cm of spr] (ow) {one-way};
+  \draw[gives] ([yshift=3mm]cr.east) -- node[note, above] {always}
+    ([yshift=3mm]spr.west);
+  \draw[gives, dashed] ([yshift=3mm]spr.east) --
+    node[note, above] {if \(M\) is\\ large} ([yshift=3mm]ow.west);
+  \draw[gives] ([yshift=-3mm]spr.west) -- node[note, below=1mm] {\(F\)}
+    node[font=\large] {\(\times\)} ([yshift=-3mm]cr.east);
+  \draw[gives] ([yshift=-3mm]ow.west) -- node[note, below=1mm] {\(G\)}
+    node[font=\large] {\(\times\)} ([yshift=-3mm]spr.east);
+\end{tikzpicture}
