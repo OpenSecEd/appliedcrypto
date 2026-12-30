@@ -251,3 +251,1707 @@ small numbers.
 That the schemes are secure: with small numbers they aren't.
 We have no program for \cref{thm:randomized,thm:daily,thm:record,thm:same}.
 Their proofs are short, and stand beside them.
+
+
+% The lecture's proofs in Lean 4.  Sections for the appendix "Proofs checked
+% by machine", after the programs that try all small cases.  Needs the
+% project in modules/proofs (common.nw there) and leansigns.tex.
+
+\section{The proofs in Lean}
+\label{sec:lean-asymmetric}
+
+The programs so far try small numbers.
+Here are proofs from the lecture once more, for all numbers, written for the
+proof assistant Lean, which checks every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share.
+What you should read here is the statements, and why they say the same as the
+theorems in the lecture.
+
+There are five files.
+Other lectures use three of them as well: [[Exp.lean]], about exponents modulo
+\(q\), and [[Games.lean]] and [[Signatures.lean]], with the games for
+public-key encryption and for signatures.
+[[NumberTheory.lean]] is about powers, RSA and signatures, and
+[[Elgamal.lean]] about ElGamal encryption.
+
+<<[[NumberTheory.lean]]>>=
+import Tilkry.Exp
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.ZMod.Units
+import Mathlib.Tactic.LinearCombination
+
+namespace Tilkry.NumberTheory
+
+<<powers>>
+
+<<RSA>>
+
+<<ElGamal signatures>>
+
+end Tilkry.NumberTheory
+@
+
+
+\subsection{Powers (\cref{thm:exponents,thm:fermat})}
+
+[[orderOf g]] is the order of \(g\), as in \cref{def:order}, and
+[[i ≡ j [MOD n] ]] says that \(i = j\) modulo \(n\).
+The library has these theorems already, so each proof is only a name.
+Then the proof is somebody else's, but Lean has checked it too.
+
+<<powers>>=
+/-- Theorem "Exponents". -/
+theorem exponents {G : Type*} [Group G] (g : G) (i j : ℕ) :
+    g ^ i = g ^ j ↔ i ≡ j [MOD orderOf g] := pow_eq_pow_iff_modEq
+
+/-- Theorem "Fermat, Lagrange". -/
+theorem lagrange {G : Type*} [CommGroup G] [Fintype G] (a : G) :
+    a ^ Fintype.card G = 1 ∧ orderOf a ∣ Fintype.card G :=
+  ⟨pow_card_eq_one, orderOf_dvd_card⟩
+@
+
+For the case with a prime we need the numbers modulo \(p\).
+[[ZMod p]] is the set of all \(p\) of them, and [[(ZMod p)ˣ]] is the group
+\(1, \dots, p - 1\), those that have an inverse.
+\texttt{[Fact p.Prime]} says that \(p\) is a prime.
+
+<<powers>>=
+theorem fermat (p : ℕ) [Fact p.Prime] (a : (ZMod p)ˣ) : a ^ (p - 1) = 1 :=
+  ZMod.units_pow_card_sub_one_eq_one p a
+@
+
+The two consequences in the lecture:
+
+<<powers>>=
+/-- "Prime order": every element except 1 generates the group. -/
+theorem prime_order {G : Type*} [CommGroup G] [Fintype G]
+    [prime : Fact (Fintype.card G).Prime] (a : G) (h : a ≠ 1) :
+    orderOf a = Fintype.card G :=
+  orderOf_eq_prime pow_card_eq_one h
+
+/-- "Finding g": the result has order `q`, unless it is 1. -/
+theorem find_generator (p q : ℕ) [Fact p.Prime] [Fact q.Prime]
+    (hq : q ∣ p - 1) (a : (ZMod p)ˣ) (h : a ^ ((p - 1) / q) ≠ 1) :
+    orderOf (a ^ ((p - 1) / q)) = q := by
+  apply orderOf_eq_prime _ h
+  rw [← pow_mul, Nat.div_mul_cancel hq, fermat]
+@
+
+And the numbers in \cref{ex:fermat-test}.
+Here Lean calculates:
+
+<<powers>>=
+theorem not_a_prime : 2 ^ 340 % 341 = 1 ∧ 341 = 11 * 31 := by
+  decide +kernel
+@
+
+
+\subsection{RSA (\cref{thm:rsa})}
+
+We take one prime at a time, as in the lecture.
+Modulo \(p\) there are two cases: \(m\) is 0, and then both sides are 0, or
+\(m^{p-1} = 1\).
+
+<<RSA>>=
+theorem rsa_prime (p : ℕ) [Fact p.Prime] (c m : ℕ) :
+    m ^ (1 + c * (p - 1)) ≡ m [MOD p] := by
+  rw [← ZMod.natCast_eq_natCast_iff]
+  push_cast
+  by_cases h : (m : ZMod p) = 0
+  · rw [h, zero_pow (by omega)]
+  · rw [pow_add, pow_one, mul_comm c, pow_mul,
+      ZMod.pow_card_sub_one_eq_one h, one_pow, mul_one]
+@
+
+The theorem is for every \(m\), also one that a prime divides:
+
+<<RSA>>=
+/-- Theorem "RSA works". -/
+theorem rsa (p₁ p₂ e d : ℕ) [prime₁ : Fact p₁.Prime]
+    [prime₂ : Fact p₂.Prime] (different : p₁ ≠ p₂)
+    (hed : e * d ≡ 1 [MOD (p₁ - 1) * (p₂ - 1)]) (m : ℕ) :
+    m ^ (e * d) ≡ m [MOD p₁ * p₂] := by
+  <<write [[ed]] as one and a multiple>>
+  <<both primes divide the difference>>
+@
+
+\enquote{Write \(ed = 1 + c(p_1 - 1)(p_2 - 1)\)}, says the lecture.
+Lean wants to know that \(ed\) isn't 0, or \(c\) would be negative.
+It would only be possible if \((p_1 - 1)(p_2 - 1) = 1\), and then both primes
+were 2.
+
+<<write [[ed]] as one and a multiple>>=
+have h₁ := prime₁.out.two_le
+have h₂ := prime₂.out.two_le
+have positive : 1 ≤ e * d := by
+  by_contra h
+  rw [show e * d = 0 by omega] at hed
+  have product := Nat.modEq_zero_iff_dvd.1 hed.symm
+  have one₁ := Nat.dvd_one.1 (dvd_of_mul_right_dvd product)
+  have one₂ := Nat.dvd_one.1 (dvd_of_mul_left_dvd product)
+  omega
+obtain ⟨c, hc⟩ := (Nat.modEq_iff_dvd' positive).1 hed.symm
+have hed' : e * d = 1 + c * ((p₁ - 1) * (p₂ - 1)) := by
+  rw [mul_comm c]; omega
+@
+
+Two different primes have no factor in common, so what holds modulo both of
+them holds modulo their product.
+
+<<both primes divide the difference>>=
+have coprime := (Nat.coprime_primes prime₁.out prime₂.out).2 different
+rw [← Nat.modEq_and_modEq_iff_modEq_mul coprime, hed']
+constructor
+· rw [show c * ((p₁ - 1) * (p₂ - 1)) = c * (p₂ - 1) * (p₁ - 1) by ring]
+  exact rsa_prime p₁ _ m
+· rw [← mul_assoc]
+  exact rsa_prime p₂ _ m
+@
+
+Textbook RSA can be changed in a predictable way, like ElGamal:
+
+<<RSA>>=
+theorem rsa_malleable (n e m : ℕ) :
+    2 ^ e * m ^ e ≡ (2 * m) ^ e [MOD n] := by rw [mul_pow]
+@
+
+\paragraph{What was checked.}
+\Cref{thm:exponents,thm:fermat,thm:rsa}, and the two consequences of
+\cref{thm:fermat}.
+
+\paragraph{What was not checked.}
+That RSA is secure.
+\Cref{thm:rsa} only says that decryption gives the message back.
+
+
+\subsection{Exponents modulo \texorpdfstring{\(q\)}{q}}
+\label{sec:lean-exp}
+
+In the lecture we draw an exponent from 0 to \(q - 1\), and calculate with
+exponents modulo \(q\).
+So in Lean an exponent [[x]] is an element of [[ZMod q]].
+We write [[g ^ₑ x]] for \(g^x\); [[x.val]] is the ordinary number from 0 to
+\(q - 1\) that [[x]] stands for.
+
+<<exponents modulo [[q]]>>=
+variable {G : Type*} [CommGroup G] {q : ℕ} [NeZero q]
+
+/-- `y` to the power `a`, where `a` is a number modulo `q`. -/
+def ex (y : G) (a : ZMod q) : G := y ^ a.val
+
+@[inherit_doc] infixr:80 " ^ₑ " => ex
+@
+
+The laws for powers hold for them too, if \(y^q = 1\).
+That is what \cref{thm:exponents} is for: a multiple of \(q\) in the exponent
+makes no difference.
+
+<<exponents modulo [[q]]>>=
+theorem pow_val_natCast {y : G} (hy : y ^ q = 1) (n : ℕ) :
+    y ^ₑ (n : ZMod q) = y ^ n := by
+  unfold ex
+  rw [ZMod.val_natCast, ← pow_eq_pow_mod n hy]
+
+theorem ex_add {y : G} (hy : y ^ q = 1) (a b : ZMod q) :
+    y ^ₑ (a + b) = y ^ₑ a * y ^ₑ b := by
+  unfold ex
+  rw [ZMod.val_add, ← pow_eq_pow_mod _ hy, pow_add]
+
+theorem ex_mul {y : G} (hy : y ^ q = 1) (a b : ZMod q) :
+    y ^ₑ (a * b) = (y ^ₑ a) ^ₑ b := by
+  unfold ex
+  rw [ZMod.val_mul, ← pow_eq_pow_mod _ hy, pow_mul]
+
+@[simp] theorem ex_zero (y : G) : y ^ₑ (0 : ZMod q) = 1 := by
+  simp [ex]
+
+theorem ex_neg {y : G} (hy : y ^ q = 1) (a : ZMod q) :
+    y ^ₑ (-a) = (y ^ₑ a)⁻¹ := by
+  rw [eq_inv_iff_mul_eq_one, ← ex_add hy, neg_add_cancel, ex_zero]
+
+theorem ex_sub {y : G} (hy : y ^ q = 1) (a b : ZMod q) :
+    y ^ₑ (a - b) = y ^ₑ a * (y ^ₑ b)⁻¹ := by
+  rw [sub_eq_add_neg, ex_add hy, ex_neg hy]
+
+theorem ex_one' {y : G} (hy : y ^ q = 1) : y ^ₑ (1 : ZMod q) = y := by
+  simpa using pow_val_natCast hy 1
+
+theorem mul_ex (y z : G) (a : ZMod q) :
+    (y * z) ^ₑ a = y ^ₑ a * z ^ₑ a := mul_pow _ _ _
+
+theorem inv_ex (y : G) (a : ZMod q) : (y⁻¹) ^ₑ a = (y ^ₑ a)⁻¹ :=
+  inv_pow _ _
+@
+
+Much of the lecture takes place in the set of the \(q\) powers of \(g\).
+We let that be our whole group [[G]].
+So [[Gen g q]] says that [[G]] has \(q\) elements and that [[g]] has order
+\(q\):
+
+<<the powers of [[g]]>>=
+/-- `G` is the set of the `q` powers of `g`. -/
+structure Gen {G : Type*} [CommGroup G] [Fintype G] (g : G) (q : ℕ) :
+    Prop where
+  card : Fintype.card G = q
+  order : orderOf g = q
+@
+
+It follows that \(x \mapsto g^x\) is one to one, and that every element is
+such a power.
+A random exponent then gives a random element of [[G]], and we need that
+later.
+
+<<the powers of [[g]]>>=
+namespace Gen
+variable {G : Type*} [CommGroup G] [Fintype G] {q : ℕ} [NeZero q] {g : G}
+
+/-- Every element of `G` to the power `q` is 1. -/
+theorem pow_q (h : Gen g q) (y : G) : y ^ q = 1 := by
+  rw [← h.card]; exact pow_card_eq_one
+
+/-- Different exponents give different powers. -/
+theorem inj (h : Gen g q) : Function.Injective fun a : ZMod q => g ^ₑ a := by
+  intro a b hab
+  apply ZMod.val_injective q
+  apply pow_injOn_Iio_orderOf (x := g)
+  · simpa [h.order] using ZMod.val_lt a
+  · simpa [h.order] using ZMod.val_lt b
+  · exact hab
+
+theorem bij (h : Gen g q) : Function.Bijective fun a : ZMod q => g ^ₑ a :=
+  (Fintype.bijective_iff_injective_and_card _).2
+    ⟨h.inj, by rw [ZMod.card, h.card]⟩
+
+/-- Every element of `G` is a power of `g`. -/
+theorem exists_log (h : Gen g q) (y : G) : ∃ a : ZMod q, g ^ₑ a = y :=
+  h.bij.2 y
+
+end Gen
+<<[[Exp.lean]]>>=
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Data.ZMod.Basic
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Tactic.Group
+import Tilkry.Prob
+
+namespace Tilkry
+
+section
+<<exponents modulo [[q]]>>
+end
+
+<<the powers of [[g]]>>
+
+end Tilkry
+@
+
+
+\subsection{The game (\cref{def:cpa})}
+
+A scheme for public-key encryption is three programs: one that makes a key
+pair, one that encrypts and one that decrypts.
+The first two draw random numbers, and as always we give a program its random
+numbers as an argument: [[Rk]] is the set of those for the keys, and [[Re]] of
+those for one encryption.
+
+<<public-key encryption>>=
+/-- A scheme for public-key encryption. -/
+structure PKE (PK SK M C Rk Re : Type*) where
+  gen : Rk → PK × SK
+  enc : PK → M → Re → C
+  dec : SK → C → M
+
+namespace PKE
+variable {PK SK M C Rk Re R : Type*}
+
+/-- Decryption gives the message back. -/
+def Correct (S : PKE PK SK M C Rk Re) : Prop :=
+  ∀ rk re m, S.dec (S.gen rk).2 (S.enc (S.gen rk).1 m re) = m
+@
+
+Eve does two things.
+She sees the public key and chooses two messages, and then she sees a
+ciphertext and answers.
+[[E.message r pk b]] is \(m_b\), where [[r]] is her random choices, and the
+answer [[true]] stands for 1.
+The set [[M]] has messages of one length only.
+
+<<public-key encryption>>=
+/-- Eve, in the game for semantic security. -/
+structure Eve (PK M C R : Type*) where
+  message : R → PK → Bool → M
+  answer : R → PK → C → Bool
+
+variable [Fintype Rk] [Fintype Re] [Fintype R]
+
+/-- The probability that Eve answers 1, if the bit is `b`. -/
+noncomputable def says1 (S : PKE PK SK M C Rk Re) (E : Eve PK M C R)
+    (b : Bool) : ℚ :=
+  Pr ((Rk × Re) × R) fun w =>
+    let pk := (S.gen w.1.1).1
+    E.answer w.2 pk (S.enc pk (E.message w.2 pk b) w.1.2) = true
+
+/-- Eve's advantage. -/
+noncomputable def adv (S : PKE PK SK M C Rk Re) (E : Eve PK M C R) : ℚ :=
+  |says1 S E true - says1 S E false|
+@
+
+[[let pk := …]] gives a name to the public key.
+The three things that are drawn are the random numbers for the key pair
+([[w.1.1]]), for the encryption ([[w.1.2]]) and Eve's own ([[w.2]]).
+
+\subsubsection{Without fresh randomness (\cref{thm:randomized})}
+
+The assumption [[same]] says that the random numbers make no difference to the
+ciphertext.
+Then Eve can encrypt \(m_0\) herself, and compare.
+
+<<public-key encryption>>=
+/-- Eve encrypts `m₀` herself, and compares. -/
+def comparer [DecidableEq C] (S : PKE PK SK M C Rk Re) (m₀ m₁ : M) (r : Re) :
+    Eve PK M C Unit where
+  message _ _ b := if b then m₁ else m₀
+  answer _ pk c := decide (S.enc pk m₀ r ≠ c)
+
+/-- Theorem "Fresh randomness". -/
+theorem deterministic_loses [Nonempty Rk] [Nonempty Re] [DecidableEq C]
+    (S : PKE PK SK M C Rk Re) (correct : S.Correct)
+    (same : ∀ pk m r r', S.enc pk m r = S.enc pk m r')
+    (m₀ m₁ : M) (different : m₀ ≠ m₁) (r : Re) :
+    S.adv (S.comparer m₀ m₁ r) = 1 := by
+  have one : S.says1 (S.comparer m₀ m₁ r) true = 1 := by
+    apply Pr_all
+    rintro ⟨⟨rk, re⟩, _⟩
+    have : S.enc (S.gen rk).1 m₀ r ≠ S.enc (S.gen rk).1 m₁ re := fun h =>
+      different (by rw [← correct rk r m₀, h, correct])
+    simpa [comparer] using this
+  have zero : S.says1 (S.comparer m₀ m₁ r) false = 0 := by
+    apply Pr_none
+    rintro ⟨⟨rk, re⟩, _⟩
+    simpa [comparer] using same _ m₀ r re
+  rw [adv, one, zero]
+  norm_num
+@
+
+\subsubsection{Naming the coin}
+
+The proof of \cref{thm:elgamal} has a program that tosses a coin \(b\), lets
+Eve play with \(m_b\), and says 1 if she answers \(b\).
+How often does that happen?
+Half of the times \(b = 1\), and Eve is right when she answers 1.
+Half of the times \(b = 0\), and she is right when she doesn't.
+So the probability is
+\[
+  \frac{\alpha_1 + (1 - \alpha_0)}{2}
+  = \frac12 + \frac{\alpha_1 - \alpha_0}{2} ,
+\]
+where \(\alpha_b\) is the probability that she answers 1 when the coin
+is \(b\).
+Here [[Ω]] is everything else that is drawn in the game:
+
+<<naming the coin>>=
+theorem guess_coin {Ω R : Type*} [Fintype Ω] [Fintype R] [Nonempty Ω]
+    [Nonempty R] (eve : Bool → Ω × R → Bool) :
+    Pr (Ω × (R × Bool))
+        (fun w => decide (eve w.2.2 (w.1, w.2.1) = w.2.2) = true)
+      = 1 / 2 + (Pr (Ω × R) (fun w => eve true w = true)
+        - Pr (Ω × R) (fun w => eve false w = true)) / 2 := by
+  have regroup := Pr_equiv (Equiv.prodAssoc Ω R Bool)
+    (E := fun w => eve w.2 w.1 = w.2)
+    (E' := fun w => decide (eve w.2.2 (w.1, w.2.1) = w.2.2) = true)
+    fun w => by simp [Equiv.prodAssoc]
+  have wrong := Pr_not fun w : Ω × R => eve false w = true
+  simp only [Bool.not_eq_true] at wrong
+  rw [← regroup, Pr_bool]
+  dsimp only
+  rw [wrong]
+  ring
+<<[[Games.lean]]>>=
+import Tilkry.Prob
+
+namespace Tilkry
+
+<<public-key encryption>>
+
+<<naming the coin>>
+
+end PKE
+
+end Tilkry
+@
+
+
+\subsection{ElGamal encryption (\cref{def:elgamal})}
+
+<<[[Elgamal.lean]]>>=
+import Tilkry.Games
+import Tilkry.Exp
+
+namespace Tilkry.Elgamal
+
+open PKE
+
+section
+variable {G : Type*} [CommGroup G] [Fintype G] {q : ℕ} [NeZero q]
+
+<<the scheme>>
+
+<<the problem DDH>>
+
+<<ElGamal and DDH>>
+
+<<chosen ciphertexts>>
+
+<<a group with one element>>
+
+end
+
+<<the Eve who always wins>>
+
+end Tilkry.Elgamal
+@
+
+The scheme is the one in the lecture, in the group of the powers of [[g]].
+So every message is such a power, as the definition says.
+The random numbers are \(x\) for the key pair and \(y\) for the encryption.
+
+<<the scheme>>=
+/-- ElGamal encryption in the group of the powers of `g`. -/
+def scheme (g : G) (q : ℕ) [NeZero q] :
+    PKE G (ZMod q) G (G × G) (ZMod q) (ZMod q) where
+  gen x := (g ^ₑ x, x)
+  enc h m y := (g ^ₑ y, m * h ^ₑ y)
+  dec x c := c.2 / c.1 ^ₑ x
+
+theorem mask {g : G} (hg : Gen g q) (x y : ZMod q) :
+    (g ^ₑ x) ^ₑ y = (g ^ₑ y) ^ₑ x := by
+  rw [← ex_mul (hg.pow_q g), ← ex_mul (hg.pow_q g), mul_comm]
+
+/-- Decryption gives back the message. -/
+theorem correct {g : G} (hg : Gen g q) : (scheme g q).Correct := by
+  intro x y m
+  show m * (g ^ₑ x) ^ₑ y / (g ^ₑ y) ^ₑ x = m
+  rw [mask hg, mul_div_cancel_right]
+@
+
+
+\subsection{ElGamal and DDH (\cref{thm:elgamal})}
+
+First the decisional Diffie-Hellman problem from \cref{def:problems}.
+[[D]] gets three elements, and its own random choices.
+In the first case \(x\) and \(y\) are drawn, and in the second also \(z\):
+
+<<the problem DDH>>=
+variable {R : Type*} [Fintype R]
+
+/-- `D` says 1, given `g^(xy)`. -/
+noncomputable def ddhReal (g : G) (q : ℕ) [NeZero q]
+    (D : R → G → G → G → Bool) : ℚ :=
+  Pr ((ZMod q × ZMod q) × R) fun w =>
+    D w.2 (g ^ₑ w.1.1) (g ^ₑ w.1.2) (g ^ₑ (w.1.1 * w.1.2)) = true
+
+/-- `D` says 1, given `g^z`. -/
+noncomputable def ddhRandom (g : G) (q : ℕ) [NeZero q]
+    (D : R → G → G → G → Bool) : ℚ :=
+  Pr (((ZMod q × ZMod q) × ZMod q) × R) fun w =>
+    D w.2 (g ^ₑ w.1.1.1) (g ^ₑ w.1.1.2) (g ^ₑ w.1.2) = true
+
+/-- The advantage in the decisional Diffie-Hellman problem. -/
+noncomputable def ddhAdv (g : G) (q : ℕ) [NeZero q]
+    (D : R → G → G → G → Bool) : ℚ :=
+  |ddhReal g q D - ddhRandom g q D|
+@
+
+The program \(D\) in the proof uses Eve's random choices and a coin, so its
+own random choices are pairs of the two.
+It gives [[u]] to Eve as public key, and then \((v, m_b \cdot w)\), and says 1
+if she answers \(b\):
+
+<<ElGamal and DDH>>=
+/-- The program `D` in the proof. -/
+def reduction (E : Eve G G (G × G) R) : R × Bool → G → G → G → Bool :=
+  fun r u v w => decide (E.answer r.1 u (v, E.message r.1 u r.2 * w) = r.2)
+@
+
+\paragraph{If \(w = g^{xy}\).}
+Then Eve is in the real game, and [[guess_coin]] gives the probability.
+
+<<ElGamal and DDH>>=
+theorem real_case [Nonempty R] {g : G} (hg : Gen g q)
+    (E : Eve G G (G × G) R) :
+    ddhReal g q (reduction E) = 1 / 2
+      + ((scheme g q).says1 E true - (scheme g q).says1 E false) / 2 := by
+  simp only [ddhReal, ex_mul (hg.pow_q g)]
+  exact guess_coin fun b (w : (ZMod q × ZMod q) × R) =>
+    let pk := g ^ₑ w.1.1
+    E.answer w.2 pk (g ^ₑ w.1.2, E.message w.2 pk b * pk ^ₑ w.1.2)
+@
+
+\paragraph{If \(w\) is random.}
+\enquote{Then \(m_b \cdot w\) is random in \(G\), whatever \(m_b\) is.}
+In [[no_message]] we give the outcomes new names, as for the one-time pad: the
+element \(m_b \cdot g^z\) instead of the exponent \(z\).
+Here we need [[Gen]]: different exponents give different elements, and there
+are as many elements as exponents.
+On the right side there is no \(b\).
+
+<<ElGamal and DDH>>=
+theorem no_message {g : G} (hg : Gen g q) (E : Eve G G (G × G) R)
+    (b : Bool) :
+    Pr (((ZMod q × ZMod q) × ZMod q) × R) (fun w =>
+        E.answer w.2 (g ^ₑ w.1.1.1) (g ^ₑ w.1.1.2,
+          E.message w.2 (g ^ₑ w.1.1.1) b * g ^ₑ w.1.2) = true)
+      = Pr (((ZMod q × ZMod q) × G) × R) (fun w =>
+        E.answer w.2 (g ^ₑ w.1.1.1) (g ^ₑ w.1.1.2, w.1.2) = true) := by
+  refine Pr_inj (fun w => ((w.1.1,
+    E.message w.2 (g ^ₑ w.1.1.1) b * g ^ₑ w.1.2), w.2)) ?_ ?_
+    fun _ => Iff.rfl
+  · rintro ⟨⟨⟨x, y⟩, z⟩, r⟩ ⟨⟨⟨x', y'⟩, z'⟩, r'⟩ h
+    simp only [Prod.mk.injEq] at h ⊢
+    obtain ⟨⟨⟨rfl, rfl⟩, h⟩, rfl⟩ := h
+    exact ⟨⟨⟨rfl, rfl⟩, hg.inj (mul_left_cancel h)⟩, rfl⟩
+  · simp only [Fintype.card_prod, ZMod.card, hg.card]
+@
+
+So \(\alpha_1 = \alpha_0\), and the coin is named with probability
+\(\frac12\):
+
+<<ElGamal and DDH>>=
+theorem random_case [Nonempty R] {g : G} (hg : Gen g q)
+    (E : Eve G G (G × G) R) : ddhRandom g q (reduction E) = 1 / 2 := by
+  have h := guess_coin fun b (w : ((ZMod q × ZMod q) × ZMod q) × R) =>
+    let pk := g ^ₑ w.1.1.1
+    E.answer w.2 pk (g ^ₑ w.1.1.2, E.message w.2 pk b * g ^ₑ w.1.2)
+  rw [no_message hg E true, no_message hg E false, sub_self, zero_div,
+    add_zero] at h
+  exact h
+
+/-- Theorem "ElGamal and DDH". -/
+theorem elgamal_ddh [Nonempty R] {g : G} (hg : Gen g q)
+    (E : Eve G G (G × G) R) :
+    (scheme g q).adv E = 2 * ddhAdv g q (reduction E) := by
+  rw [adv, ddhAdv, real_case hg, random_case hg, add_sub_cancel_left, abs_div]
+  norm_num
+  ring
+@
+
+\paragraph{What was checked.}
+\Cref{thm:elgamal}, for every group that consists of the powers of one
+element, and every Eve, also one who makes random choices.
+Nothing in the proof uses that \(q\) is a prime.
+
+\paragraph{What was not checked.}
+That \(D\) is about as fast as Eve.
+You can see in [[reduction]] that it calls her once and multiplies once.
+And DDH is an assumption, here as in the lecture.
+
+
+\subsection{Chosen ciphertexts (\cref{ex:malleable})}
+
+The pair \((a, c \cdot g)\) decrypts to \(m \cdot g\):
+
+<<chosen ciphertexts>>=
+theorem malleable {g : G} (hg : Gen g q) (x y : ZMod q) (m : G) :
+    let c := (scheme g q).enc (g ^ₑ x) m y
+    (scheme g q).dec x (c.1, c.2 * g) = m * g := by
+  show m * (g ^ₑ x) ^ₑ y * g / (g ^ₑ y) ^ₑ x = m * g
+  rw [mask hg, mul_right_comm, mul_div_cancel_right]
+@
+
+Mallory may ask for it in the game of \cref{def:cca}, since it is another
+ciphertext than the one that she got.
+With \(m_0 = 1\) and \(m_1 = g\) the answer is \(g^2\) exactly when \(b = 1\),
+so she always knows which message it was:
+
+<<chosen ciphertexts>>=
+theorem cca_attack {g : G} (hg : Gen g q) (hq : 1 < q) (x y : ZMod q)
+    (b : Bool) :
+    let c := (scheme g q).enc (g ^ₑ x) (if b then g else 1) y
+    (c.1, c.2 * g) ≠ c ∧
+      (b = true ↔ (scheme g q).dec x (c.1, c.2 * g) = g * g) := by
+  have hg1 : g ≠ 1 := by
+    intro h
+    have := hg.order
+    rw [h, orderOf_one] at this
+    omega
+  intro c
+  refine ⟨fun h => hg1 (mul_eq_left.1 (congrArg Prod.snd h)), ?_⟩
+  rw [malleable hg]
+  cases b <;> simp [hg1]
+@
+
+
+\subsection{The Eve who always wins (\cref{thm:parity})}
+\label{sec:lean-parity}
+
+Now \(g\) has order \(p - 1\), so its powers are all the numbers from 1 to
+\(p - 1\).
+\(T\) is the function in the lecture:
+
+<<the Eve who always wins>>=
+section parity
+variable {p : ℕ} [Fact p.Prime]
+
+/-- `T(u) = u^((p-1)/2)`. -/
+def T (u : (ZMod p)ˣ) : (ZMod p)ˣ := u ^ ((p - 1) / 2)
+
+theorem T_mul (u v : (ZMod p)ˣ) : T (u * v) = T u * T v := mul_pow _ _ _
+@
+
+The square of \(T(u)\) is \(u^{p-1} = 1\), so \(T(u)\) is 1 or \(-1\).
+Here \(p\) must be odd, or \((p - 1)/2\) isn't a whole number.
+
+<<the Eve who always wins>>=
+theorem T_sq (hp : 2 < p) (u : (ZMod p)ˣ) : T u * T u = 1 := by
+  have odd : Odd p := (Fact.out : p.Prime).odd_of_ne_two (by omega)
+  obtain ⟨n, hn⟩ := odd
+  rw [T, ← pow_add, show (p - 1) / 2 + (p - 1) / 2 = p - 1 by omega]
+  exact ZMod.units_pow_card_sub_one_eq_one p u
+
+theorem T_cases (hp : 2 < p) (u : (ZMod p)ˣ) : T u = 1 ∨ T u = -1 := by
+  have h := congrArg Units.val (T_sq hp u)
+  rw [Units.val_mul, Units.val_one, mul_self_eq_one_iff] at h
+  exact h.imp (fun h => Units.ext h) fun h => Units.ext (by simpa using h)
+@
+
+For \(g\) itself it can't be 1, since the order of \(g\) is larger than
+\((p - 1)/2\).
+So \(T(g) = -1\), and \(T(g^i) = (-1)^i\).
+
+<<the Eve who always wins>>=
+theorem T_pow (hp : 2 < p) {g : (ZMod p)ˣ} (hg : orderOf g = p - 1)
+    (i : ℕ) : T (g ^ i) = (-1) ^ i := by
+  have not_one : T g ≠ 1 := by
+    intro h
+    have divides := orderOf_dvd_of_pow_eq_one h
+    rw [hg] at divides
+    have := Nat.le_of_dvd (by omega) divides
+    omega
+  have h := (T_cases hp g).resolve_left not_one
+  rw [← h, T, T, ← pow_mul, ← pow_mul, mul_comm]
+@
+
+This Eve chooses \(m_0 = 1\) and \(m_1 = g\).
+From \(T(h)\) and \(T(a)\) she computes \(T(g^{xy})\), which is 1 if one of
+them is 1.
+
+<<the Eve who always wins>>=
+/-- The Eve in the proof. -/
+def parityEve (g : (ZMod p)ˣ) :
+    Eve (ZMod p)ˣ (ZMod p)ˣ ((ZMod p)ˣ × (ZMod p)ˣ) Unit where
+  message _ _ b := if b then g else 1
+  answer _ h c :=
+    let mask : (ZMod p)ˣ := if T h = 1 ∨ T c.1 = 1 then 1 else -1
+    decide (T c.2 * mask ≠ 1)
+@
+
+We show that she is right for every \(x\), every \(y\) and both messages.
+
+<<the Eve who always wins>>=
+theorem minus_one (hp : 2 < p) : (-1 : (ZMod p)ˣ) ≠ 1 := by
+  have : Fact (2 < p) := ⟨hp⟩
+  intro h
+  apply ZMod.neg_one_ne_one (n := p)
+  simpa using congrArg Units.val h
+
+theorem parity_right [NeZero (p - 1)] (hp : 2 < p) {g : (ZMod p)ˣ}
+    (hg : orderOf g = p - 1) (x y : ZMod (p - 1)) (b : Bool) :
+    (parityEve g).answer () (g ^ₑ x) ((scheme g (p - 1)).enc (g ^ₑ x)
+      ((parityEve g).message () (g ^ₑ x) b) y) = b := by
+  <<what she computes is the mask>>
+  <<so she sees the message>>
+<<what she computes is the mask>>=
+have even := fun i =>
+  neg_one_pow_eq_one_iff_even (R := (ZMod p)ˣ) (n := i) (minus_one hp)
+have computed :
+    (if T (g ^ₑ x) = 1 ∨ T (g ^ₑ y) = 1 then (1 : (ZMod p)ˣ) else -1)
+      = T ((g ^ₑ x) ^ₑ y) := by
+  unfold ex
+  rw [← pow_mul, T_pow hp hg, T_pow hp hg, T_pow hp hg]
+  simp only [even]
+  split_ifs with h
+  · exact ((even _).2 (Nat.even_mul.2 h)).symm
+  · rw [← Nat.even_mul, Nat.not_even_iff_odd] at h
+    exact h.neg_one_pow.symm
+<<so she sees the message>>=
+have hg1 : T g = -1 := by simpa using T_pow hp hg 1
+simp only [parityEve, scheme, computed, T_mul]
+rw [mul_assoc, T_sq hp, mul_one]
+cases b
+· simp [T]
+· simpa [hg1] using minus_one hp
+@
+
+A product \(xy\) is even when \(x\) or \(y\) is, and that is
+[[Nat.even_mul]].
+Then \(T(c) \cdot T(g^{xy}) = T(m_b)\), since the mask is multiplied by
+itself.
+
+<<the Eve who always wins>>=
+/-- Theorem "An Eve who always wins". -/
+theorem parity_wins [NeZero (p - 1)] (hp : 2 < p) {g : (ZMod p)ˣ}
+    (hg : orderOf g = p - 1) :
+    (scheme g (p - 1)).adv (parityEve g) = 1 := by
+  have : Nonempty (ZMod (p - 1)) := ⟨0⟩
+  have one : (scheme g (p - 1)).says1 (parityEve g) true = 1 :=
+    Pr_all fun w => parity_right hp hg w.1.1 w.1.2 true
+  have zero : (scheme g (p - 1)).says1 (parityEve g) false = 0 :=
+    Pr_none fun w =>
+      Bool.eq_false_iff.1 (parity_right hp hg w.1.1 w.1.2 false)
+  rw [adv, one, zero]
+  norm_num
+
+end parity
+@
+
+\begin{exercise}[Find the flaw]\label{ex:lean-parity-two}
+  Our first version of \cref{thm:parity} didn't say \(p > 2\).
+  When we prepared the proof for Lean, which wants a reason for every step, we
+  saw that two steps are wrong for \(p = 2\).
+  Which ones?
+  And is the theorem true for \(p = 2\), with some other proof?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:lean-parity-two}]
+  For \(p = 2\) the number \((p - 1)/2\) isn't whole, and \(-1\) is the same
+  number as 1.
+  The theorem is false too.
+  The only number from 1 to \(p - 1\) is 1, so there is one message only.
+  Eve can't choose two different ones, and nobody has an advantage.
+\end{solution}
+
+Lean can say that as well.
+[[Subsingleton]] means that a set has at most one element.
+
+<<a group with one element>>=
+theorem parity_two [Subsingleton G] {R : Type*} [Fintype R] (g : G)
+    (E : Eve G G (G × G) R) : (scheme g q).adv E = 0 := by
+  have h : (scheme g q).says1 E true = (scheme g q).says1 E false :=
+    Pr_congr fun w => by
+      dsimp only
+      rw [Subsingleton.elim (E.message w.2 _ true) (E.message w.2 _ false)]
+  rw [adv, h, sub_self, abs_zero]
+@
+
+\paragraph{What was checked.}
+\Cref{thm:parity,thm:randomized}, and the attack with chosen ciphertexts.
+
+\paragraph{What was not checked.}
+That these adversaries are efficient.
+You can see what they compute.
+
+
+\subsection{ElGamal signatures (\cref{def:elgamal-signature})}
+
+The exponents are modulo \(p - 1\).
+In \(h^r\) the number \(r\) has two roles: it is an element of the group, and
+its value from 1 to \(p - 1\) is an exponent.
+[[num]] goes from the first to the second.
+
+<<ElGamal signatures>>=
+section signature
+variable {p : ℕ} [Fact p.Prime] [NeZero (p - 1)]
+
+/-- The number from 1 to `p - 1` that `r` is, used as an exponent. -/
+def num (r : (ZMod p)ˣ) : ZMod (p - 1) := ((r : ZMod p).val : ℕ)
+
+/-- The check: `g^H = h^r · r^s`. -/
+def SigOk (g h : (ZMod p)ˣ) (H : ZMod (p - 1)) (r : (ZMod p)ˣ)
+    (s : ZMod (p - 1)) : Prop :=
+  g ^ₑ H = h ^ₑ num r * r ^ₑ s
+@
+
+A real signature passes.
+[[k']] is the inverse of \(k\) modulo \(p - 1\), and [[H]] is the digest of
+the message.
+
+<<ElGamal signatures>>=
+/-- "The check works". -/
+theorem elgamal_signature (g : (ZMod p)ˣ) (x k k' H s : ZMod (p - 1))
+    (hk : k * k' = 1) (hs : s = (H - x * num (g ^ₑ k)) * k') :
+    SigOk g (g ^ₑ x) H (g ^ₑ k) s := by
+  rw [SigOk, ← ex_mul (fermat p g), ← ex_mul (fermat p g),
+    ← ex_add (fermat p g), hs]
+  congr 1
+  linear_combination (-(H - x * num (g ^ₑ k))) * hk
+@
+
+After the first step both sides are powers of \(g\), and only the exponents
+are left to compare: \(H\) and \(x r + k s\).
+[[linear_combination]] says which multiple of the assumption \(k k' = 1\)
+makes them equal.
+
+Without a hash function, anybody can make a signature on some number, without
+the private key, as in \cref{ex:forge}.
+Take any \(e\) and \(v\), let \(r = g^e h^v\) and \(s = -r v^{-1}\); the
+number that gets signed is \(e s\).
+
+<<ElGamal signatures>>=
+theorem elgamal_forgery (g : (ZMod p)ˣ) (x e v v' : ZMod (p - 1))
+    (hv : v * v' = 1) :
+    let h := g ^ₑ x
+    let r := g ^ₑ e * h ^ₑ v
+    let s := -num r * v'
+    SigOk g h (e * s) r s := by
+  intro h r s
+  have hr : r = g ^ₑ (e + x * v) := by
+    rw [ex_add (fermat p g), ex_mul (fermat p g)]
+  rw [SigOk, show s = -num r * v' from rfl, show h = g ^ₑ x from rfl]
+  generalize num r = n
+  rw [hr, ← ex_mul (fermat p g), ← ex_mul (fermat p g),
+    ← ex_add (fermat p g)]
+  congr 1
+  linear_combination (x * n) * hv
+
+end signature
+@
+
+\paragraph{What was checked.}
+That a real signature in \cref{def:elgamal-signature} passes the check, and
+that the calculation in \cref{ex:forge} always gives one that passes.
+
+\paragraph{What was not checked.}
+That nobody can forge a signature when the message is hashed.
+There is no proof of that in the lecture either.
+
+
+\subsection{The game for signatures (\cref{def:signature})}
+\label{sec:lean-signatures}
+
+Other lectures have theorems that say \enquote{unless somebody has forged a
+signature}, so the game has a file of its own.
+
+<<[[Signatures.lean]]>>=
+import Tilkry.Prob
+import Tilkry.Prog
+
+namespace Tilkry
+
+<<signatures>>
+
+<<the game for signatures>>
+
+<<answering for somebody else>>
+
+end Tilkry
+@
+
+[[T]] is the set of the texts that can be signed, and [[S]] of the signatures.
+Here [[sign]] is a function, so the same text always gets the same signature.
+A scheme that draws random numbers fits in if we draw them with the key, one
+for each text.
+
+<<signatures>>=
+/-- A scheme for digital signatures. -/
+structure Sig (VK SK T S Rk : Type*) where
+  gen : Rk → VK × SK
+  sign : SK → T → S
+  check : VK → T → S → Bool
+
+namespace Sig
+variable {VK SK T S Rk R : Type*}
+@
+
+Mallory gets the public key, and is a program that asks for signatures and
+ends with a text and a signature.
+She wins if the signature passes the check, and she hasn't asked for one on
+that text.
+
+<<the game for signatures>>=
+def Forges (sg : Sig VK SK T S Rk) (rk : Rk)
+    (p : Prog T S (T × S)) : Prop :=
+  let sign := sg.sign (sg.gen rk).2
+  sg.check (sg.gen rk).1 (p.run sign).1 (p.run sign).2 = true ∧
+    (p.run sign).1 ∉ p.asked sign
+
+/-- The probability that Mallory wins. -/
+noncomputable def adv [Fintype Rk] [Fintype R] (sg : Sig VK SK T S Rk)
+    (A : R → VK → Prog T S (T × S)) : ℚ :=
+  Pr (Rk × R) fun w => sg.Forges w.1 (A w.2 (sg.gen w.1).1)
+
+end Sig
+@
+
+\paragraph{Playing somebody.}
+In a reduction we run somebody's program, and answer its questions.
+Some of them we can answer ourselves, and others we must ask in our own game.
+[[h q]] says which: it is [[inl a]] if we know the answer [[a]], and [[inr q']]
+if we have to ask [[q']].
+From the reply to that, [[f q]] makes the answer.
+
+<<answering for somebody else>>=
+namespace Prog
+variable {Q Q' Ans Ans' O : Type*}
+
+/-- Answer some questions, and ask others. -/
+def relay (h : Q → Ans ⊕ Q') (f : Q → Ans' → Ans) :
+    Prog Q Ans O → Prog Q' Ans' O
+  | done o => done o
+  | ask q next =>
+    match h q with
+    | .inl a => relay h f (next a)
+    | .inr q' => ask q' fun a => relay h f (next (f q a))
+
+/-- The answer that the program gets in the end. -/
+def relayed (h : Q → Ans ⊕ Q') (f : Q → Ans' → Ans) (oracle : Q' → Ans')
+    (q : Q) : Ans :=
+  match h q with
+  | .inl a => a
+  | .inr q' => f q (oracle q')
+@
+
+The program can't notice that we stand between, as long as its questions get
+the answers that they should get.
+And each question that we ask comes from one of the program's own:
+
+<<answering for somebody else>>=
+theorem run_relay (h : Q → Ans ⊕ Q') (f : Q → Ans' → Ans)
+    (oracle : Q' → Ans') (p : Prog Q Ans O) :
+    (relay h f p).run oracle = p.run (relayed h f oracle) := by
+  induction p with
+  | done o => rfl
+  | ask q next ih =>
+    cases hq : h q with
+    | inl a => simpa [relay, run, relayed, hq] using ih a
+    | inr q' => simpa [relay, run, relayed, hq] using ih (f q (oracle q'))
+
+theorem asked_relay (h : Q → Ans ⊕ Q') (f : Q → Ans' → Ans)
+    (oracle : Q' → Ans') (p : Prog Q Ans O) :
+    ∀ q' ∈ (relay h f p).asked oracle,
+      ∃ q ∈ p.asked (relayed h f oracle), h q = .inr q' := by
+  induction p with
+  | done o => simp [relay, asked]
+  | ask q next ih =>
+    intro q' member
+    have answer : ∀ a, relayed h f oracle q = a →
+        q' ∈ (relay h f (next a)).asked oracle →
+        ∃ q₁ ∈ (ask q next).asked (relayed h f oracle), h q₁ = .inr q' := by
+      rintro a rfl later
+      obtain ⟨q₁, asks, hq₁⟩ := ih _ q' later
+      exact ⟨q₁, List.mem_cons_of_mem _ asks, hq₁⟩
+    unfold relay at member
+    cases hq : h q with
+    | inl a =>
+      rw [hq] at member
+      exact answer a (by simp [relayed, hq]) member
+    | inr q'' =>
+      rw [hq] at member
+      rcases List.mem_cons.1 member with rfl | later
+      · exact ⟨q, List.mem_cons_self, hq⟩
+      · exact answer _ (by simp [relayed, hq]) later
+
+end Prog
+@
+
+
+\subsection{A chain of keys (\cref{thm:daily})}
+\label{sec:lean-daily}
+
+\Cref{thm:daily} is about a thief who comes on day \(t\), and \(N\) days.
+In Lean the days are [[Fin (N + 1)]], the numbers from 0 to [[N]], so there
+are [[N + 1]] of them.
+
+<<[[Daily.lean]]>>=
+import Tilkry.Signatures
+
+open Finset
+
+namespace Tilkry.Daily
+
+<<some of many events>>
+
+<<guessing whose key it is>>
+
+section chain
+<<the texts and the thief's questions>>
+
+<<a fake diploma>>
+
+<<where the fake is>>
+
+<<the university and the thief>>
+
+<<we play the university>>
+
+<<the thief comes too late>>
+end chain
+
+end Tilkry.Daily
+@
+
+\subsubsection{A guess among the keys}
+
+The proof says that our guess is right once in \(N\) times.
+We need two facts about probabilities for that.
+The first is that a chance for one of many events is at most the sum of
+their chances.
+
+<<some of many events>>=
+theorem Pr_some {Ω J : Type*} [Fintype Ω] [Fintype J]
+    (E : J → Ω → Prop) :
+    Pr Ω (fun w => ∃ j, E j w) ≤ ∑ j, Pr Ω (E j) := by
+  classical
+  simp only [Pr_eq]
+  rw [← Finset.sum_div]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  have h : univ.filter (fun w => ∃ j, E j w)
+      = univ.biUnion fun j => univ.filter (E j) := by
+    ext w; simp
+  rw [h]
+  exact_mod_cast card_biUnion_le
+@
+
+The second is about the guess.
+There is one key for each [[j]] in [[J]], made from the random numbers
+[[keys j]].
+In our game we get somebody else's key, made from [[rk]], and we put it in the
+place that we have guessed: [[Function.update keys j rk]].
+[[E j]] is the event that the key in place [[j]] is broken.
+
+Why does nobody notice that one of the keys isn't ours?
+Because it is drawn in the same way as the one that it replaces.
+If we let [[rk]] and [[keys j]] change places, all outcomes are still equally
+likely, and that is the whole proof.
+
+<<guessing whose key it is>>=
+theorem Pr_guess {J Rk R : Type*} [Fintype J] [DecidableEq J] [Nonempty J]
+    [Fintype Rk] [Nonempty Rk] [Fintype R]
+    (E : J → (J → Rk) × R → Prop) :
+    Pr ((J → Rk) × R) (fun w => ∃ j, E j w)
+      ≤ Fintype.card J * Pr (Rk × (R × J × (J → Rk))) (fun w =>
+          E w.2.2.1 (Function.update w.2.2.2 w.2.2.1 w.1, w.2.1)) := by
+  classical
+  refine (Pr_some E).trans (le_of_eq ?_)
+  have order : Pr (Rk × (R × J × (J → Rk))) (fun w =>
+        E w.2.2.1 (Function.update w.2.2.2 w.2.2.1 w.1, w.2.1))
+      = Pr (J × (((J → Rk) × R) × Rk)) (fun w =>
+        E w.1 (Function.update w.2.1.1 w.1 w.2.2, w.2.1.2)) :=
+    Pr_equiv
+      { toFun := fun w => (w.2.2.1, ((w.2.2.2, w.2.1), w.1))
+        invFun := fun w => (w.2.2, (w.2.1.2, w.1, w.2.1.1))
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl } fun _ => Iff.rfl
+  have one : ∀ j, Pr (((J → Rk) × R) × Rk) (fun w =>
+      E j (Function.update w.1.1 j w.2, w.1.2)) = Pr ((J → Rk) × R) (E j) := by
+    intro j
+    rw [← Pr_fst (A := Rk) (E j)]
+    <<let the two keys change places>>
+  rw [order, Pr_prod]
+  simp only [one]
+  field_simp
+<<let the two keys change places>>=
+refine Pr_inj
+  (fun w => ((Function.update w.1.1 j w.2, w.1.2), w.1.1 j)) ?_ rfl
+  fun _ => Iff.rfl
+rintro ⟨⟨keys, r⟩, rk⟩ ⟨⟨keys', r'⟩, rk'⟩ same
+simp only [Prod.mk.injEq] at same ⊢
+obtain ⟨⟨hkeys, hr⟩, hj⟩ := same
+refine ⟨⟨?_, hr⟩, by simpa using congrFun hkeys j⟩
+funext i
+by_cases hi : i = j
+· rw [hi]; exact hj
+· simpa [hi] using congrFun hkeys i
+@
+
+\subsubsection{The texts, and what the thief may ask}
+
+Every text begins with its kind and a day (\cref{def:daily}).
+An [[inductive]] type says just that: a [[diploma]] is never a [[key]], and
+two texts are the same only if all their parts are.
+That the bytes on the wire can be read in one way only is an assumption here.
+
+<<the texts and the thief's questions>>=
+variable {N : ℕ} {VK SK D S Rk R : Type*}
+
+/-- What the university signs. -/
+inductive Text (N : ℕ) (VK D : Type*) where
+  | diploma (day : Fin (N + 1)) (d : D)
+  | key (day : Fin (N + 1)) (vk : VK)
+
+/-- What the thief can ask for, before the theft. -/
+inductive Ask (N : ℕ) (D : Type*) where
+  | diploma (day : Fin (N + 1)) (d : D)
+  | link (day : Fin N)
+@
+
+A link goes from one day to the next, so there are only [[N]] links.
+In Lean, [[i.castSucc]] is the day of link number [[i]], and [[i.succ]] is the
+day after.
+These functions give the day whose key has to sign, the text to sign, and the
+public key that is shown together with the signature.
+
+<<the texts and the thief's questions>>=
+def day : Ask N D → Fin (N + 1)
+  | .diploma i _ => i
+  | .link i => i.castSucc
+
+def text (pk : Fin (N + 1) → VK) : Ask N D → Text N VK D
+  | .diploma i d => .diploma i d
+  | .link i => .key i.succ (pk i.succ)
+
+def shown (pk : Fin (N + 1) → VK) : Ask N D → VK
+  | .diploma i _ => pk i
+  | .link i => pk i.succ
+@
+
+Our thief may ask for a diploma or a link of any day, in any order.
+In the lecture the thief has to wait for the days to pass.
+So ours can do more, and a bound for ours holds for the lecture's too.
+
+\subsubsection{The first wrong key}
+
+The thief ends with a diploma [[d]] for the day [[day]], a signature on it,
+and all the public keys and links that lead there.
+[[Accepted]] is the check in \cref{def:daily}: the first key is the
+university's, each link is right, and so is the diploma.
+
+<<a fake diploma>>=
+structure Fake (N : ℕ) (VK D S : Type*) where
+  day : Fin (N + 1)
+  d : D
+  sig : S
+  keys : Fin (N + 1) → VK
+  links : Fin N → S
+
+def Accepted (sg : Sig VK SK (Text N VK D) S Rk) (first : VK)
+    (x : Fake N VK D S) : Prop :=
+  x.keys 0 = first ∧
+  (∀ i : Fin N, i.castSucc < x.day →
+    sg.check (x.keys i.castSucc) (.key i.succ (x.keys i.succ))
+      (x.links i) = true) ∧
+  sg.check (x.keys x.day) (.diploma x.day x.d) x.sig = true
+@
+
+[[piece x j]] is the part that was checked with the key of day [[j]]: a link
+if [[j]] is before the diploma's day, and otherwise the diploma.
+
+<<a fake diploma>>=
+def piece (x : Fake N VK D S) (j : Fin (N + 1)) : Text N VK D × S :=
+  if h : j < x.day then
+    let i := j.castPred (h.trans_le (Fin.le_last _)).ne
+    (.key i.succ (x.keys i.succ), x.links i)
+  else (.diploma x.day x.d, x.sig)
+@
+
+Now the first half of the lecture's proof.
+If the diploma is accepted, there is a day [[j]] whose real key has a
+signature on its piece.
+And the university was never asked to sign that piece, unless it was asked for
+this very diploma.
+
+<<where the fake is>>=
+theorem first_wrong (sg : Sig VK SK (Text N VK D) S Rk)
+    (pk : Fin (N + 1) → VK) (x : Fake N VK D S)
+    (ok : Accepted sg (pk 0) x) :
+    ∃ j ≤ x.day, sg.check (pk j) (piece x j).1 (piece x j).2 = true ∧
+      ∀ q : Ask N D, day q = j → text pk q = (piece x j).1 →
+        q = .diploma x.day x.d := by
+  obtain ⟨start, links, last⟩ := ok
+  by_cases wrong : ∃ i : Fin N, i.castSucc < x.day ∧
+      x.keys i.castSucc = pk i.castSucc ∧ x.keys i.succ ≠ pk i.succ
+  ·
+    <<a link leads to a wrong key>>
+  ·
+    <<all the keys are right>>
+<<a link leads to a wrong key>>=
+obtain ⟨i, before, right, other⟩ := wrong
+have hp : piece x i.castSucc
+    = (.key i.succ (x.keys i.succ), x.links i) := by
+  simp [piece, before]
+refine ⟨i.castSucc, before.le, ?_, ?_⟩
+· rw [hp, ← right]
+  exact links i before
+· intro q _ same
+  rw [hp] at same
+  cases q with
+  | diploma => simp [text] at same
+  | link k =>
+    simp only [text, Text.key.injEq] at same
+    obtain ⟨hk, hkey⟩ := same
+    rw [hk] at hkey
+    exact absurd hkey.symm other
+@
+
+If no link does that, all the keys up to the diploma's day are right, one after
+the other from the first.
+
+<<all the keys are right>>=
+have all : ∀ k : Fin (N + 1), k ≤ x.day → x.keys k = pk k := by
+  intro k
+  induction k using Fin.induction with
+  | zero => exact fun _ => start
+  | succ i ih =>
+    intro le
+    have before : i.castSucc < x.day := i.castSucc_lt_succ.trans_le le
+    by_contra other
+    exact wrong ⟨i, before, ih before.le, other⟩
+have hp : piece x x.day = (.diploma x.day x.d, x.sig) := by simp [piece]
+refine ⟨x.day, le_rfl, ?_, ?_⟩
+· rw [hp, ← all x.day le_rfl]
+  exact last
+· intro q _ same
+  rw [hp] at same
+  cases q with
+  | diploma => simpa [text] using same
+  | link => simp [text] at same
+@
+
+\subsubsection{The university and the thief}
+
+[[keys]] holds the random numbers behind the key pairs, one for each day.
+The thief is a program [[A]] that gets some randomness and the first public
+key.
+It asks its questions, and ends with the day [[t]] of the theft and a function.
+That function gets the [[loot]], the private keys of day [[t]] and all days
+after it, and gives the fake.
+Again this is more than the lecture's thief gets: the later keys haven't been
+made on day [[t]].
+
+<<the university and the thief>>=
+def pk (sg : Sig VK SK (Text N VK D) S Rk) (keys : Fin (N + 1) → Rk)
+    (i : Fin (N + 1)) : VK := (sg.gen (keys i)).1
+
+def university (sg : Sig VK SK (Text N VK D) S Rk)
+    (keys : Fin (N + 1) → Rk) (q : Ask N D) : VK × S :=
+  (shown (pk sg keys) q,
+    sg.sign (sg.gen (keys (day q))).2 (text (pk sg keys) q))
+
+def loot (sg : Sig VK SK (Text N VK D) S Rk) (keys : Fin (N + 1) → Rk)
+    (t i : Fin (N + 1)) : Option SK :=
+  if t ≤ i then some (sg.gen (keys i)).2 else none
+
+abbrev Thief (N : ℕ) (VK SK D S : Type*) :=
+  Prog (Ask N D) (VK × S)
+    (Fin (N + 1) × ((Fin (N + 1) → Option SK) → Fake N VK D S))
+@
+
+The thief wins if the fake is accepted, its day is before [[t]], and the
+thief didn't ask for that diploma.
+
+<<the university and the thief>>=
+def Wins (sg : Sig VK SK (Text N VK D) S Rk) (keys : Fin (N + 1) → Rk)
+    (p : Thief N VK SK D S) : Prop :=
+  let (t, make) := p.run (university sg keys)
+  let x := make (loot sg keys t)
+  Accepted sg (pk sg keys 0) x ∧ x.day < t ∧
+    .diploma x.day x.d ∉ p.asked (university sg keys)
+@
+
+[[Broken j]] is the event that the piece for day [[j]] is a forgery: [[j]] is
+before the theft, the signature is right, and nobody asked that key to sign
+the text.
+
+<<the university and the thief>>=
+def Broken (sg : Sig VK SK (Text N VK D) S Rk) (p : Thief N VK SK D S)
+    (j : Fin (N + 1)) (keys : Fin (N + 1) → Rk) : Prop :=
+  let (t, make) := p.run (university sg keys)
+  let x := piece (make (loot sg keys t)) j
+  j < t ∧ sg.check (pk sg keys j) x.1 x.2 = true ∧
+    ∀ q ∈ p.asked (university sg keys), day q = j →
+      text (pk sg keys) q ≠ x.1
+
+theorem some_day (sg : Sig VK SK (Text N VK D) S Rk)
+    (keys : Fin (N + 1) → Rk) (p : Thief N VK SK D S)
+    (wins : Wins sg keys p) : ∃ j, Broken sg p j keys := by
+  obtain ⟨ok, before, new⟩ := wins
+  obtain ⟨j, hj, good, only⟩ := first_wrong sg _ _ ok
+  refine ⟨j, hj.trans_lt before, good, fun q asks hq same => new ?_⟩
+  rw [← only q hq same]
+  exact asks
+@
+
+\subsubsection{We play the university}
+
+We have guessed the day [[j]], and got the public key [[vk]] from the game.
+For the other days we make the keys ourselves, from [[keys]].
+Questions for day [[j]] go to the game ([[inr]]), and we answer the rest
+([[inl]]).
+At the end we hand over the loot, with a useless key for day [[j]], and answer
+in our own game with the piece for that day.
+
+<<we play the university>>=
+variable (sg : Sig VK SK (Text N VK D) S Rk)
+
+def ours (keys : Fin (N + 1) → Rk) (j : Fin (N + 1)) (vk : VK)
+    (i : Fin (N + 1)) : VK :=
+  if i = j then vk else pk sg keys i
+
+def known (keys : Fin (N + 1) → Rk) (j : Fin (N + 1)) (vk : VK)
+    (q : Ask N D) : (VK × S) ⊕ Text N VK D :=
+  let t := text (ours sg keys j vk) q
+  if day q = j then .inr t
+  else .inl (shown (ours sg keys j vk) q,
+    sg.sign (sg.gen (keys (day q))).2 t)
+
+def player (A : R → VK → Thief N VK SK D S)
+    (r : R × Fin (N + 1) × (Fin (N + 1) → Rk)) (vk : VK) :
+    Prog (Text N VK D) S (Text N VK D × S) :=
+  let (r, j, keys) := r
+  ((A r (ours sg keys j vk 0)).relay (known sg keys j vk)
+      fun q s => (shown (ours sg keys j vk) q, s)).result
+    fun out => piece (out.2 (loot sg keys out.1)) j
+@
+
+The thief gets the same answers as from a university whose key for day [[j]] is
+the one in the game:
+
+<<we play the university>>=
+theorem ours_eq (keys : Fin (N + 1) → Rk) (j : Fin (N + 1)) (rk : Rk) :
+    ours sg keys j (sg.gen rk).1
+      = pk sg (Function.update keys j rk) := by
+  funext i
+  by_cases hi : i = j
+  · subst hi; simp [ours, pk]
+  · simp [ours, pk, hi]
+
+theorem same_answers (keys : Fin (N + 1) → Rk) (j : Fin (N + 1))
+    (rk : Rk) :
+    Prog.relayed (known sg keys j (sg.gen rk).1)
+      (fun q s => (shown (ours sg keys j (sg.gen rk).1) q, s))
+      (sg.sign (sg.gen rk).2)
+      = university sg (Function.update keys j rk) := by
+  funext q
+  by_cases hq : day q = j
+  · simp [Prog.relayed, known, university, ours_eq, hq]
+  · simp [Prog.relayed, known, university, ours_eq, hq]
+@
+
+The loot is the same too, if the thief comes after day [[j]].
+
+<<we play the university>>=
+theorem same_loot (keys : Fin (N + 1) → Rk) (j t : Fin (N + 1)) (rk : Rk)
+    (later : j < t) :
+    loot sg keys t = loot sg (Function.update keys j rk) t := by
+  funext i
+  unfold loot
+  split_ifs with h
+  · rw [Function.update_of_ne (later.trans_le h).ne']
+  · rfl
+
+theorem forges (A : R → VK → Thief N VK SK D S) (rk : Rk) (r : R)
+    (j : Fin (N + 1)) (keys : Fin (N + 1) → Rk)
+    (broken : Broken sg
+      (A r (pk sg (Function.update keys j rk) 0)) j
+      (Function.update keys j rk)) :
+    sg.Forges rk (player sg A (r, j, keys) (sg.gen rk).1) := by
+  obtain ⟨later, good, new⟩ := broken
+  unfold Sig.Forges player
+  simp only [Prog.run_result, Prog.asked_result, Prog.run_relay,
+    same_answers]
+  constructor
+  · rw [ours_eq, same_loot sg keys j _ rk later]
+    simpa [pk] using good
+  · intro member
+    obtain ⟨q, asks, hq⟩ := Prog.asked_relay _ _ _ _ _ member
+    rw [same_answers, ours_eq] at asks
+    unfold known at hq
+    rw [ours_eq, same_loot sg keys j _ rk later] at hq
+    split_ifs at hq with hday
+    exact new q asks hday (Sum.inr.inj hq)
+@
+
+\subsubsection{The theorem}
+
+What follows is \cref{thm:daily}.
+On the left is the probability that the thief wins, with [[N + 1]] key pairs.
+On the right is the number of days times the probability that [[player]] wins
+the game in \cref{def:signature}.
+
+<<the thief comes too late>>=
+theorem too_late [Fintype Rk] [Nonempty Rk] [Fintype R]
+    (A : R → VK → Thief N VK SK D S) :
+    Pr ((Fin (N + 1) → Rk) × R)
+        (fun w => Wins sg w.1 (A w.2 (pk sg w.1 0)))
+      ≤ (N + 1) * sg.adv (player sg A) := by
+  classical
+  refine (Pr_mono fun w : (Fin (N + 1) → Rk) × R =>
+    some_day sg w.1 (A w.2 (pk sg w.1 0))).trans ?_
+  refine (Pr_guess fun j w =>
+    Broken sg (A w.2 (pk sg w.1 0)) j w.1).trans ?_
+  rw [Fintype.card_fin]
+  push_cast
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  exact Pr_mono fun w => forges sg A w.1 w.2.1 w.2.2.1 w.2.2.2
+@
+
+\paragraph{What was not checked.}
+Our program does what the thief does, makes [[N]] key pairs and answers the
+questions.
+So it is about as fast, but Lean doesn't count its time.
+Lean's thief gets one kind of loot, the private keys.
+That the university has deleted every other secret of the days before, as
+\cref{def:daily} demands, is an assumption.
+
+
+\subsection{A folder on a public disk (\cref{thm:record,thm:same})}
+\label{sec:lean-folder}
+
+<<[[Folder.lean]]>>=
+import Mathlib.Data.List.Pairwise
+import Tilkry.Signatures
+
+namespace Tilkry
+
+<<a program that writes down its questions>>
+
+namespace Folder
+<<records>>
+
+<<two readers of one record>>
+end Folder
+
+end Tilkry
+@
+
+\subsubsection{Never back (\cref{thm:record})}
+
+A record has the writer's name, the folder's name, the number of the version,
+and what it says about that version: [[what]] is the address and \(t\)
+(\cref{def:folder}).
+[[Bob]] is the rule that Bob follows.
+The list [[got]] has the records that he has accepted for this folder, in
+order, with their signatures.
+[[Pairwise]] says something about every two of them, one before the other:
+here, that the later one doesn't have a lower number.
+
+<<records>>=
+variable {VK SK S Rk R Name V : Type*}
+
+structure Record (Name V : Type*) where
+  writer : Name
+  folder : Name
+  number : ℕ
+  what : V
+  deriving DecidableEq
+
+def Bob (sg : Sig VK SK (Record Name V) S Rk) (vk : VK)
+    (alice folder : Name) (got : List (Record Name V × S)) : Prop :=
+  (∀ x ∈ got, sg.check vk x.1 x.2 = true ∧
+    x.1.writer = alice ∧ x.1.folder = folder) ∧
+  got.Pairwise fun x y => x.1.number ≤ y.1.number
+@
+
+The owner of the disk is a program [[A]].
+It may choose what Alice signs, one record at a time, and ends with the list
+that it makes Bob accept.
+[[signed]] is the list of the records that Alice has signed, the first one
+first.
+[[Before l a b]] says that [[a]] comes before [[b]] in the list [[l]].
+
+[[Safe]] is what the theorem promises: each record that Bob accepts is one
+that Alice has signed, for this folder, and none was signed before one that he
+had accepted earlier.
+
+<<records>>=
+def Before {T : Type*} (l : List T) (a b : T) : Prop := [a, b].Sublist l
+
+def Safe (alice folder : Name) (signed : List (Record Name V))
+    (got : List (Record Name V × S)) : Prop :=
+  (∀ x ∈ got, x.1 ∈ signed ∧
+    x.1.writer = alice ∧ x.1.folder = folder) ∧
+  got.Pairwise fun x y => ¬ Before signed y.1 x.1
+@
+
+The numbers have to grow, and Alice sees to that.
+[[Grows]] says it about her list, for two records with the same names.
+She may sign for other folders in between.
+
+<<records>>=
+def Grows (signed : List (Record Name V)) : Prop :=
+  signed.Pairwise fun a b =>
+    a.writer = b.writer → a.folder = b.folder → a.number < b.number
+
+theorem safe (sg : Sig VK SK (Record Name V) S Rk) (vk : VK)
+    (alice folder : Name) (signed : List (Record Name V))
+    (got : List (Record Name V × S)) (grows : Grows signed)
+    (bob : Bob sg vk alice folder got) (real : ∀ x ∈ got, x.1 ∈ signed) :
+    Safe alice folder signed got := by
+  obtain ⟨each, order⟩ := bob
+  refine ⟨fun x hx => ⟨real x hx, (each x hx).2⟩, ?_⟩
+  refine order.imp_of_mem fun {x y} hx hy le before => ?_
+  have less := List.pairwise_iff_forall_sublist.1 grows before
+    ((each y hy).2.1.trans (each x hx).2.1.symm)
+    ((each y hy).2.2.trans (each x hx).2.2.symm)
+  omega
+@
+
+So the promise can only be broken if Bob accepts a record that Alice hasn't
+signed.
+Then the owner has won the game in \cref{def:signature}.
+But which record on the list is it?
+The program has to look at what it has asked for, so we first let it write
+that down.
+
+<<a program that writes down its questions>>=
+namespace Prog
+variable {Q Ans O : Type*}
+
+def logged : Prog Q Ans O → Prog Q Ans (O × List Q)
+  | done o => done (o, [])
+  | ask q next => ask q fun a =>
+      (logged (next a)).result fun x => (x.1, q :: x.2)
+
+theorem run_logged (oracle : Q → Ans) (p : Prog Q Ans O) :
+    p.logged.run oracle = (p.run oracle, p.asked oracle) := by
+  induction p with
+  | done o => rfl
+  | ask q next ih => simp [logged, run, asked, run_result, ih]
+
+theorem asked_logged (oracle : Q → Ans) (p : Prog Q Ans O) :
+    p.logged.asked oracle = p.asked oracle := by
+  induction p with
+  | done o => rfl
+  | ask q next ih => simp [logged, asked, asked_result, ih]
+
+end Prog
+@
+
+[[forger]] answers with the first record on the list that Alice hasn't signed.
+If there is none, it answers with anything.
+
+<<records>>=
+variable [DecidableEq Name] [DecidableEq V] [Inhabited (Record Name V × S)]
+
+def forger (p : Prog (Record Name V) S (List (Record Name V × S))) :
+    Prog (Record Name V) S (Record Name V × S) :=
+  p.logged.result fun x =>
+    (x.1.find? fun y => y.1 ∉ x.2).getD default
+@
+
+What follows is \cref{thm:record}: the probability that Bob accepts the list
+and the promise is broken is at most the probability that [[forger]] wins the
+game.
+
+<<records>>=
+theorem never_back [Fintype Rk] [Fintype R]
+    (sg : Sig VK SK (Record Name V) S Rk) (alice folder : Name)
+    (A : R → VK → Prog (Record Name V) S (List (Record Name V × S)))
+    (grows : ∀ rk r, Grows
+      ((A r (sg.gen rk).1).asked (sg.sign (sg.gen rk).2))) :
+    Pr (Rk × R) (fun w =>
+        let sign := sg.sign (sg.gen w.1).2
+        let p := A w.2 (sg.gen w.1).1
+        Bob sg (sg.gen w.1).1 alice folder (p.run sign) ∧
+          ¬ Safe alice folder (p.asked sign) (p.run sign))
+      ≤ sg.adv fun r vk => forger (A r vk) := by
+  refine Pr_mono ?_
+  rintro ⟨rk, r⟩ ⟨bob, broken⟩
+  simp only [Sig.Forges, forger, Prog.run_result, Prog.asked_result,
+    Prog.run_logged, Prog.asked_logged]
+  cases found : ((A r (sg.gen rk).1).run (sg.sign (sg.gen rk).2)).find?
+      fun y => y.1 ∉ (A r (sg.gen rk).1).asked (sg.sign (sg.gen rk).2) with
+  | none =>
+    refine absurd (safe sg _ alice folder _ _ (grows rk r) bob ?_) broken
+    simpa using found
+  | some y =>
+    have new := List.find?_some found
+    have member := List.mem_of_find?_eq_some found
+    exact ⟨(bob.1 y member).1, by simpa using new⟩
+@
+
+\subsubsection{One record, one text (\cref{thm:same})}
+
+Two readers have fetched [[c]] and [[c']], and have the keys [[k]] and [[k']].
+[[Fits]] is the last two points of the check in \cref{def:folder}: what they
+have fetched has the address in the record, and the key gives the \(t\) in
+the record.
+[[box c]] is the encrypted text inside what was fetched, and [[dec]] decrypts
+it, or refuses with [[none]].
+
+It would be wrong to end the theorem with \enquote{or there are two inputs
+with the same hash value}.
+There always are, for a function that makes long texts short, so that would be
+true without any proof.
+Instead the theorem says which two inputs we have found.
+
+<<two readers of one record>>=
+inductive Label where
+  | file
+  | check
+
+variable {C X Adr K T M : Type*}
+
+def Fits (H : C → Adr) (kdf : Label → K → T) (what : Adr × T) (c : C)
+    (k : K) : Prop :=
+  H c = what.1 ∧ kdf .check k = what.2
+
+theorem one_text (H : C → Adr) (kdf : Label → K → T) (box : C → X)
+    (dec : T → X → Option M) (what : Adr × T) (c c' : C) (k k' : K)
+    (first : Fits H kdf what c k) (second : Fits H kdf what c' k') :
+    dec (kdf .file k) (box c) = dec (kdf .file k') (box c') ∨
+    (c ≠ c' ∧ H c = H c') ∨
+    (k ≠ k' ∧ kdf .check k = kdf .check k') := by
+  by_cases hc : c = c'
+  · by_cases hk : k = k'
+    · exact .inl (by rw [hc, hk])
+    · exact .inr (.inr ⟨hk, first.2.trans second.2.symm⟩)
+  · exact .inr (.inl ⟨hc, first.1.trans second.1.symm⟩)
+@
+
+\paragraph{What was not checked.}
+In Lean the records are signed as they are.
+That a record can be written as bytes in one way only is an assumption.
+Alice's own programs must not use a number twice, not even when two of them
+run at once: that is the condition [[grows]].
+
+
+\subsection{How to run it}
+\label{sec:lean-asymmetric-run}
+
+[[make check-proofs]] in the lecture's directory runs this program too.
+It calls the one that all lectures share, with the names of the files and
+with the answer that we expect.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+files = ["Exp", "NumberTheory", "Games", "Elgamal", "Signatures",
+         "Daily", "Folder"]
+check(files, here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about cryptography.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+NumberTheory.exponents: propext, Classical.choice, Quot.sound
+NumberTheory.lagrange: propext, Classical.choice, Quot.sound
+NumberTheory.fermat: propext, Classical.choice, Quot.sound
+NumberTheory.prime_order: propext, Classical.choice, Quot.sound
+NumberTheory.find_generator: propext, Classical.choice, Quot.sound
+NumberTheory.not_a_prime: propext
+NumberTheory.rsa: propext, Classical.choice, Quot.sound
+NumberTheory.rsa_malleable: propext
+PKE.deterministic_loses: propext, Classical.choice, Quot.sound
+PKE.guess_coin: propext, Classical.choice, Quot.sound
+Elgamal.correct: propext, Classical.choice, Quot.sound
+Elgamal.elgamal_ddh: propext, Classical.choice, Quot.sound
+Elgamal.malleable: propext, Classical.choice, Quot.sound
+Elgamal.cca_attack: propext, Classical.choice, Quot.sound
+Elgamal.parity_wins: propext, Classical.choice, Quot.sound
+Elgamal.parity_two: propext, Classical.choice, Quot.sound
+NumberTheory.elgamal_signature: propext, Classical.choice, Quot.sound
+NumberTheory.elgamal_forgery: propext, Classical.choice, Quot.sound
+Prog.run_relay: none
+Prog.asked_relay: propext, Quot.sound
+Daily.first_wrong: propext, Classical.choice, Quot.sound
+Daily.too_late: propext, Classical.choice, Quot.sound
+Folder.never_back: propext, Classical.choice, Quot.sound
+Folder.one_text: propext, Classical.choice, Quot.sound
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.
