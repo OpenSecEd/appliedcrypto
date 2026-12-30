@@ -27,7 +27,8 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 # this deck uses before including it.  (default_tangling gives each of
 # them empty NOTANGLEFLAGS, which is what a teaching example wants.)
 # autolang infers the minted lexer from the chunk name.
-# NOWEB_SUFFIXES+=	.s .js .lean
+# NOWEB_SUFFIXES+=	.s .js
+NOWEB_SUFFIXES+=	.lean
 
 # Teaching examples must match the slides byte for byte: no #line
 # directives in the tangled sources.  Add one line per compiled language
@@ -78,6 +79,9 @@ ATTACKS+=	examples/onetime.py
 PROOFS+=	examples/factor.py
 PROOFS+=	examples/arrows.py
 PROOFS+=	examples/noise.py
+PROOFS+=	examples/lean.py examples/lean.txt
+PROOFS+=	examples/Quantum.lean examples/Waves.lean
+PROOFS+=	examples/Search.lean examples/Lwe.lean
 APPENDICES=	$(wildcard attacks.nw proofs.nw)
 SRC+=		${APPENDICES:.nw=.tex}
 EXAMPLES+=	${ATTACKS} ${PROOFS}
