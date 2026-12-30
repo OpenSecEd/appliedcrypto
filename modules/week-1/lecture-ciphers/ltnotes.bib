@@ -1,0 +1,1379 @@
+% Sources of the lecture Ciphers.  Each entry has a provenance block: the claim,
+% how the source was found, the passage that supports the claim, and what a
+% search for the opposite gave.
+
+% === provenance: Grover1996 ===
+% CLAIM: A quantum computer finds a marked item among N with on the order of
+%   the square root of N steps.
+% FOUND-VIA: known item, the original paper; Crossref 10.1145/237814.237866;
+%   read as arXiv quant-ph/9605043 (scholar pdf fetch --text)
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.  The same text was read again for how the
+%   algorithm works: the sign of one amplitude changes, and then all are
+%   mirrored in their mean.
+% PICKED: the primary source of the algorithm.
+% QUOTE (Summary): "The algorithm is within a small constant factor of the fastest
+%   possible quantum mechanical algorithm."
+% QUOTE (Summary, first sentences): "By properly adjusting the phases of various operations,
+%   successful computations reinforce each other while others interfere
+%   randomly."
+% QUOTE (Sec. 4, the step): "which is precisely the inversion about average."
+% VERIFIED: full-text; arXiv version of the STOC paper read.
+% COUNTER: none found, searched: (Grover OR "quadratic speedup" OR "quadratic
+%   speedups" OR "quadratic speed-up") AND ("fault-tolerant" OR "error correction"
+%   OR ...) AND (practical OR ...) (session tilkry-pq-grover) -- the works found
+%   question the practical gain, not the algorithm.
+% DATE: 2026-12-23
+@inproceedings{Grover1996,
+  author    = {Grover, Lov K.},
+  title     = {A fast quantum mechanical algorithm for database search},
+  booktitle = {Proceedings of the Twenty-Eighth Annual ACM Symposium on
+               Theory of Computing (STOC '96)},
+  pages     = {212--219},
+  year      = {1996},
+  publisher = {ACM},
+  doi       = {10.1145/237814.237866},
+  eprint    = {quant-ph/9605043},
+  eprinttype = {arxiv},
+}
+
+% === provenance: Zalka1999 ===
+% CLAIM: Grover's algorithm is exactly optimal, and it cannot be parallelised
+%   better than by dividing the search space between independent machines.
+% FOUND-VIA: known item, named in NIST's FAQ (NISTPQCFAQ) for the limit on
+%   parallel search; Crossref 10.1103/PhysRevA.60.2746; read as arXiv
+%   quant-ph/9711070
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.
+% PICKED: the primary proof; the later cost estimates all build on it.
+% QUOTE (Abstract): "I also show that unfortunately quantum searching cannot be
+%   parallelized better than by assigning different parts of the search space to
+%   independent quantum computers."
+% QUOTE (Sec. 1): "for any number of oracle lookups Grover's algorithm is exactly
+%   (and not only asymptotically) optimal."
+% VERIFIED: full-text; arXiv version read, not the journal's.
+% COUNTER: scholar search '(Grover OR "quantum search" OR "quantum searching") AND
+%   (parallel OR ... OR MAXDEPTH) AND (key OR cipher OR ...)' (session
+%   tilkry-pq-grover) -- with many targets, parallel search does better
+%   (BanegasBernstein2018); for one target nothing found.
+% DATE: 2026-12-23
+@article{Zalka1999,
+  author  = {Zalka, Christof},
+  title   = {Grover's quantum searching algorithm is optimal},
+  journal = {Physical Review A},
+  volume  = {60},
+  number  = {4},
+  pages   = {2746--2751},
+  year    = {1999},
+  doi     = {10.1103/PhysRevA.60.2746},
+  eprint  = {quant-ph/9711070},
+  eprinttype = {arxiv},
+}
+
+% === provenance: BBBV1997 ===
+% CLAIM: No quantum algorithm that only queries a black box searches faster than
+%   on the order of the square root of the number of possibilities, so a
+%   quantum computer has no known general way to solve NP-complete problems fast.
+% FOUND-VIA: known item, the lower bound for quantum search; Crossref
+%   10.1137/S0097539796300933; read as arXiv quant-ph/9701001
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.
+% PICKED: the primary source of the lower bound.
+% QUOTE (Sec. 1): "What these results do establish is that there is no black-box
+%   approach to solving NP–complete problems by using some uniquely
+%   quantum-mechanical features of QTMs."
+% VERIFIED: full-text; arXiv version read. The bound in the abstract is
+%   o(2^(n/2)) relative to a random oracle; it says nothing on structured ciphers.
+% COUNTER: scholar search '("quantum attack" OR ...) AND (AES OR "symmetric
+%   schemes" OR ...)' (session tilkry-pq-grover) -- structured constructions fall
+%   outside the bound (BonnetainSchrottenloherSibleyras2022); the claim says
+%   "black box".
+% DATE: 2026-12-23
+@article{BBBV1997,
+  author  = {Bennett, Charles H. and Bernstein, Ethan and Brassard, Gilles and
+             Vazirani, Umesh},
+  title   = {Strengths and Weaknesses of Quantum Computing},
+  journal = {SIAM Journal on Computing},
+  volume  = {26},
+  number  = {5},
+  pages   = {1510--1523},
+  year    = {1997},
+  doi     = {10.1137/S0097539796300933},
+  eprint  = {quant-ph/9701001},
+  eprinttype = {arxiv},
+}
+
+% === provenance: JaquesEtAl2020 ===
+% CLAIM: With S machines Grover becomes only the square root of S faster; with a
+%   depth limit of 2^40 a search for an AES-128 key costs about 2^117 gates,
+%   against about 2^83 without a limit.
+% FOUND-VIA: scholar search '(Grover OR "quantum search" OR "quantum searching")
+%   AND (parallel OR ... OR MAXDEPTH) AND (key OR cipher OR AES OR ...)' -p
+%   openalex --in title-abstract -l 0 (session tilkry-pq-grover); read as arXiv
+%   1910.01700
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.
+% PICKED: the standard depth-limited estimate, which NIST's 2022 call names.
+% QUOTE (Sec. 2.3): "Compared to many classical algorithms, this is an inefficient
+%   parallelization"
+% QUOTE (Sec. 5): "increases both the G-cost and the DW-cost by a factor of roughly"
+% VERIFIED: full-text; arXiv version read. The full sentence, whose exponents the
+%   text extraction splits, was read in the PDF: "Key search against AES-128
+%   without depth limit has a G-cost of 1.34 * 2^83 gates and a DW-cost of
+%   1.75 * 2^86 qubit-cycles. Now, setting MAXDEPTH = 2^40 increases both the
+%   G-cost and the DW-cost by a factor of roughly 2^34 to 1.07 * 2^117 gates and
+%   1.76 * 2^120 qubit-cycles."
+% COUNTER: scholar search '("quantum circuit" OR "quantum implementation" OR ...)
+%   AND (AES OR "Advanced Encryption Standard")' (session tilkry-pq-grover) --
+%   JangEtAl2025 finds that a tool error made these figures too low and gives
+%   new ones; the claim says "about" and cites both.
+% DATE: 2026-12-23
+@inproceedings{JaquesEtAl2020,
+  author    = {Jaques, Samuel and Naehrig, Michael and Roetteler, Martin and
+               Virdia, Fernando},
+  title     = {Implementing {Grover} Oracles for Quantum Key Search on {AES} and
+               {LowMC}},
+  booktitle = {Advances in Cryptology -- EUROCRYPT 2020},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {280--310},
+  year      = {2020},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-45724-2_10},
+  eprint    = {1910.01700},
+  eprinttype = {arxiv},
+}
+
+% === provenance: NISTPQCFAQ ===
+% CLAIM: NIST's answer to whether the AES key length should be doubled is no:
+%   AES may still be used with 128, 192 or 256 bits.
+% FOUND-VIA: known item, NIST's FAQ on post-quantum cryptography, named in the
+%   task; read at csrc.nist.gov, 2026-12-23
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.  The page was read again on 29 December 2026: the
+%   answer still stood, marked as added on 18 November 2018.
+% PICKED: the standards body's direct answer to the question.
+% QUOTE (question on the AES key length, second paragraph): "it is quite likely that Grover’s algorithm will
+%   provide little or no advantage in attacking AES, and AES 128 will remain
+%   secure for decades to come."
+% QUOTE (question on the AES key length, third paragraph): "current applications can continue to use AES with key sizes
+%   128, 192, or 256 bits."
+% VERIFIED: full-text; the answer was added on 18 November 2018 and still stood on
+%   a page marked as updated on 14 December 2026.
+% COUNTER: scholar search '("quantum attack" OR "quantum attacks" OR "quantum
+%   cryptanalysis" OR ...) AND (AES OR "symmetric cryptography" OR ...)' (session
+%   tilkry-pq-grover) -- no work found that breaks AES-128 in practice;
+%   ANSSI2023, BSITR021021 and CNSA2TLS advise or demand 256 bits; all are cited.
+% DATE: 2026-12-23
+@online{NISTPQCFAQ,
+  author  = {{National Institute of Standards and Technology}},
+  title   = {Post-Quantum Cryptography: {FAQs}},
+  date    = {2026-12-14},
+  url     = {https://csrc.nist.gov/projects/post-quantum-cryptography/faqs},
+  urldate = {2026-12-23},
+}
+
+% === provenance: NCSCGrover2024 ===
+% CLAIM: When error correction and a limit on time are counted, the cost of
+%   Grover against AES comes close to that of a classical search, also for
+%   AES-128.
+% FOUND-VIA: known item, listed at NIST's Fifth PQC Standardization Conference;
+%   found by WebSearch and read at csrc.nist.gov, 2026-12-23
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.
+% PICKED: the only source read that costs error correction for AES-128, AES-192
+%   and AES-256; from a national agency, but a conference paper by its staff, not
+%   official guidance.
+% QUOTE (Sec. 1): "considering only the query cost can be misleading as it neglects
+%   overheads"
+% QUOTE (Sec. 2.3): "the total amount of work increases as more parallelisation is
+%   applied"
+% QUOTE (Sec. 5.5): "for near-term assumptions on maximum circuit depth and physical
+%   error rates, the error corrected costs of Grover appear close to the
+%   classical security levels."
+% QUOTE (Sec. 2.4, on 2^48): "which is approximately the number of 200ns cycles that can be
+%   completed in two years"
+% QUOTE (Sec. 6): "even for AES-128, the practical security impact of Grover with
+%   existing techniques on plausible near-term quantum hardware is limited."
+% VERIFIED: full-text; the PDF at csrc.nist.gov read. The authors sign as
+%   "Sarah D. and Peter C." Table 8, error rate 1e-4, AES-128: 2^128.7 scaled cycles at depth
+%   2^40, 2^120.9 at 2^48, 2^112.8 at 2^56 and 2^105.3 at 2^64. Table 1, 200 ns per cycle:
+%   2^56 is 457 years, 2^64 is 117 000. So "close" is true only up to about 2^48.
+% COUNTER: scholar search '(Grover OR "quadratic speedup" OR ...) AND
+%   ("fault-tolerant" OR "error correction" OR ...) AND (practical OR ...)'
+%   (session tilkry-pq-grover) -- none found that puts the error-corrected cost
+%   for AES-128 far below; the authors say that their estimates can be improved.
+% DATE: 2026-12-23
+@inproceedings{NCSCGrover2024,
+  author    = {{Sarah D.} and {Peter C.}},
+  title     = {On the practical cost of {Grover} for {AES} key recovery},
+  booktitle = {Fifth PQC Standardization Conference},
+  organization = {National Institute of Standards and Technology},
+  note      = {The authors are at the UK National Cyber Security Centre},
+  year      = {2024},
+  url       = {https://csrc.nist.gov/csrc/media/Events/2024/fifth-pqc-standardization-conference/documents/papers/on-practical-cost-of-grover.pdf},
+  urldate   = {2026-12-23},
+}
+
+% === provenance: BSITR021021 ===
+% CLAIM: Germany's BSI recommends AES with 128, 192 and 256 bits, and advises 256
+%   bits for high or long-term protection.
+% FOUND-VIA: known item, technical guideline TR-02102-1; read at bsi.bund.de,
+%   2026-12-23
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.
+% PICKED: the agency's yearly guideline, version 2026-01.
+% QUOTE (Ch. 3): "Whether an acceleration compared to a classic exhaustive search of
+%   the key space can also be achieved in practice is the subject of current
+%   research"
+% QUOTE (Ch. 3, next sentence): "for applications with high or long-term protection requirements or
+%   long-living systems it is advisable to use a key length of 256 bits for the
+%   symmetric encryption methods recommended below."
+% QUOTE (Ch. 4, on hash functions): "The development of fault-tolerant quantum
+%   computers has a much less severe impact on the security of hash functions than
+%   on the security of asymmetric mechanisms."
+% QUOTE (Ch. 4, end of the same paragraph): "advisable to use the hash functions
+%   recommended below with an output length of at least 384 bits."
+% VERIFIED: full-text; the list of recommended block ciphers has AES-128, AES-192 and
+%   AES-256.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@techreport{BSITR021021,
+  author      = {{Bundesamt für Sicherheit in der Informationstechnik}},
+  title       = {Cryptographic Mechanisms: Recommendations and Key Lengths},
+  institution = {Bundesamt für Sicherheit in der Informationstechnik},
+  type        = {Technical Guideline},
+  number      = {BSI TR-02102-1, version 2026-01},
+  year        = {2026},
+  month       = jan,
+  url         = {https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile},
+  urldate     = {2026-12-23},
+}
+
+% === provenance: ANSSI2023 ===
+% CLAIM: France's ANSSI encourages the level of AES-256 as a conservative measure,
+%   while it sees no concrete evidence of a significant threat.
+% FOUND-VIA: known item, follow-up to ANSSI's position paper of 2022; read at
+%   messervices.cyber.gouv.fr, 2026-12-23
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.
+% PICKED: the later of ANSSI's two papers, which compares itself with NIST and BSI.
+% QUOTE (Sec. 1.3): "While there is no concrete evidence that symmetric
+%   cryptographic mechanisms would be"
+% QUOTE (Sec. 1.3, second sentence): "as a conservative measure, ANSSI also
+%   encourages to dimension the parameters of symmetric primitives"
+% QUOTE (Sec. 1.3, last sentence): "This encouragement is slightly more conservative than NIST's"
+% VERIFIED: full-text; the PDF read. The first quotation goes on "significantly
+%   threatened by quantum computers", which the text layer spells without fi.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@report{ANSSI2023,
+  author      = {{Agence nationale de la sécurité des systèmes d'information}},
+  title       = {{ANSSI} views on the Post-Quantum Cryptography transition
+                 (2023 follow up)},
+  type        = {Position paper},
+  institution = {ANSSI},
+  date        = {2023-12-21},
+  url         = {https://messervices.cyber.gouv.fr/documents-guides/follow_up_position_paper_on_post_quantum_cryptography.pdf},
+  urldate     = {2026-12-23},
+}
+
+% === provenance: NISTIR8547 ===
+% CLAIM: NIST places AES-128, AES-192 and AES-256 in its security categories 1, 3
+%   and 5 and calls its symmetric standards significantly less vulnerable to
+%   known quantum attacks than its public-key standards.
+% FOUND-VIA: known item, NIST's transition report; final version read at
+%   nvlpubs.nist.gov, 2026-12-23
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/week-5/lecture-quantum/ltnotes.bib on 29 December 2026; used for
+%   the same claims.  Section 4.1 was read here for what security
+%   strength means.
+% PICKED: the standards body's final report of October 2026.
+% QUOTE (Sec. 4.1.3): "significantly less vulnerable to known quantum attacks than
+%   the public-key cryptography standards"
+% QUOTE (Sec. 4.1.3, second sentence): "all NIST-approved symmetric primitives that provide at least
+%   128 bits of classical security are believed to meet the requirements of at
+%   least Category 1 security"
+% QUOTE (Sec. 4.1): "an algorithm has s bits of security strength if breaking the algorithm"
+% VERIFIED: full-text; Table 6 gives AES-128 category 1, AES-192 category 3,
+%   AES-256 category 5.
+% COUNTER: see NISTPQCFAQ
+% DATE: 2026-12-23
+@techreport{NISTIR8547,
+  author      = {Moody, Dustin and Perlner, Ray and Regenscheid, Andrew and
+                 Robinson, Angela and Cooper, David},
+  title       = {Transition to Post-Quantum Cryptography Standards},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Internal Report},
+  number      = {NIST IR 8547},
+  year        = {2026},
+  month       = oct,
+  url         = {https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf},
+}
+
+% === provenance: AbuSalma2017Obstacles ===
+% CLAIM: Of 60 interviewed users of communication tools, none named integrity
+%   unprompted and 50 did not think that messages can be modified in transit;
+%   five thought that a modification would be noticed; 51 held that security
+%   needs obscurity; 58 thought that intelligence agencies can monitor anyone;
+%   10 confused encryption with authentication.
+% FOUND-VIA: scholar search '(encryption OR encrypted OR cryptography OR
+%   cryptographic OR "digital signature" OR "digital signatures") AND ("mental
+%   model" OR "mental models" OR "folk model" OR "folk models" OR
+%   misconception OR misconceptions OR misunderstanding)' -l 0 -n
+%   tilkry-ca-models --group support, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: UCL
+%   Discovery.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: The largest interview study found on what users think that
+%   encryption gives, with counts per belief.
+% QUOTE (Section IV-C): "No participant mentioned unprompted that a message
+%   should not be modified in transit"
+% QUOTE (Section IV-D.II, message integrity): "many did not think that
+%   messages can be modified in transit (50 out of 60)."
+% QUOTE (Section IV-D.II, message integrity, P4): "the recipient will receive
+%   “nonsense”, and resending the message will resolve the problem."
+% QUOTE (Section IV, open-source vs. proprietary tools): "51 out of 60
+%   participants largely believe obscurity is necessary for security."
+% QUOTE (Section IV-D.II, providers): "40 participants believe that service
+%   providers can tamper with messages"
+% QUOTE (Section IV-D.I): "58 out of 60 participants believe government
+%   agencies (e.g., NSA, GCHQ) have the resources and capabilities required to
+%   monitor any citizen."
+% QUOTE (Section IV-E): "Ten participants confused encryption with
+%   authentication."
+% VERIFIED: full-text (author version); applies because the counts are
+%   reported per belief. The participants are users of messaging tools, not
+%   students of cryptography.
+% COUNTER: scholar search '(encryption OR cryptography) AND (users OR
+%   "non-experts" OR laypeople OR "lay people") AND (explanation OR
+%   explanations OR metaphor OR metaphors OR visualization OR comprehension OR
+%   "user understanding")' -l 0 -n tilkry-ca-models --group counter, on
+%   openalex and scopus (--in title-abstract), wos (as TS=), arxiv, s2;
+%   2026-12-23. -- it returned Bai2020E2EE and Herbert2023World, which
+%   qualify: a tutorial helped, and a survey in 12 countries saw uncertainty
+%   more than outright misconceptions. Both are cited.
+% DATE: 2026-12-23
+@inproceedings{AbuSalma2017Obstacles,
+  author       = {Abu-Salma, Ruba and Sasse, M. Angela and Bonneau, Joseph and Danilova, Anastasia and Naiakshina, Alena and Smith, Matthew},
+  title        = {Obstacles to the Adoption of Secure Communication Tools},
+  booktitle    = {2017 IEEE Symposium on Security and Privacy (SP)},
+  publisher    = {IEEE},
+  pages        = {137--153},
+  year         = {2017},
+  doi          = {10.1109/sp.2017.65},
+}
+
+% === provenance: WuZappala2018Tree ===
+% CLAIM: All 19 interviewed people saw encryption as access control, which
+%   fits symmetric encryption; many took the steps of the procedure, not an
+%   input to it, to be the shared secret; estimates of the time to break
+%   encryption ranged from minutes to practically impossible.
+% FOUND-VIA: scholar search '(encryption OR encrypted OR cryptography OR
+%   cryptographic OR "digital signature" OR "digital signatures") AND ("mental
+%   model" OR "mental models" OR "folk model" OR "folk models" OR
+%   misconception OR misconceptions OR misunderstanding)' -l 0 -n
+%   tilkry-ca-models --group support, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: USENIX.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: The only study found of what people think that encryption does to
+%   the data and what the key is.
+% QUOTE (Section 4.1): "all of our participants believed that encryption
+%   served one purpose: preventing undesired access."
+% QUOTE (Section 6.1): "the set of operations performed during the encryption
+%   process were themselves the shared secret."
+% QUOTE (Section 3.2.6): "Conceptions of what it would take to break
+%   encryption were all over the board, ranging from minutes to years to
+%   practically impossible."
+% QUOTE (Section 1): "naturally coincide with a model of symmetric
+%   encryption."
+% VERIFIED: full-text; applies because interviews with drawing tasks elicited
+%   the models. US adults from an online panel, not students.
+% COUNTER: see AbuSalma2017Obstacles
+% DATE: 2026-12-23
+@inproceedings{WuZappala2018Tree,
+  author       = {Wu, Justin and Zappala, Daniel},
+  title        = {When is a Tree Really a Truck? Exploring Mental Models of Encryption},
+  booktitle    = {Fourteenth Symposium on Usable Privacy and Security (SOUPS 2018)},
+  publisher    = {USENIX Association},
+  year         = {2018},
+  url          = {https://www.usenix.org/system/files/conference/soups2018/soups2018-wu.pdf},
+}
+
+% === provenance: Huang2026Dissertation ===
+% CLAIM: A systematic review found only 11 of 234 papers on college-level
+%   cybersecurity teaching with concrete, concept-level learning difficulties;
+%   in a survey of 12 US instructors, 6 named conflation of primitives and
+%   goals, 4 key usage, and 3 beliefs that encryption is infallible or already
+%   broken. In a pilot of a cryptography game (n = 14) none named all three
+%   persons in the network, sender and recipient included, as possible
+%   adversaries. The students in both game studies took a general course on
+%   computing for others than computer scientists, and the percentages of
+%   wrong choices come from play during the game.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR cryptology OR
+%   encryption OR ciphers) AND (misconception OR misconceptions OR
+%   misunderstanding OR misunderstandings OR "mental model" OR "mental models"
+%   OR "concept inventory" OR "threshold concept" OR "threshold concepts" OR
+%   "conceptual understanding" OR "student understanding" OR "students'
+%   understanding") AND (student OR students OR learner OR learners OR
+%   education OR teaching)' -l 0 -n tilkry-ca-students --group support, on
+%   openalex and scopus (--in title-abstract), wos (as TS=), arxiv, s2;
+%   2026-12-23. The FIE 2026 paper on the same review (DOI
+%   10.1109/fie68827.2026.11807046) was found by the query; the dissertation,
+%   which has the full text, by its record at IDEALS.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: The only systematic review of learning difficulties in cryptography
+%   found; the dissertation is read because the FIE paper was not obtained.
+% QUOTE (Section 4.2): "This process resulted in 11 papers that explicitly
+%   reported specific learning challenges in cybersecurity education within
+%   their findings"
+% QUOTE (Section 4.3): "Conceptual conflation was the most frequently reported
+%   issue, mentioned by 6 out of 12 instructors."
+% QUOTE (Section 4.3, guarantees): "Some students assume encryption is
+%   infallible, whereas others believe algorithms are already broken (e.g., by
+%   government agencies) or rendered insecure by quantum computing."
+% QUOTE (Section 3.3.3, instructors): "These framings conflate confidentiality
+%   with verification"
+% QUOTE (Section 4.3, conflation): "believing digital signatures are used to
+%   hide data rather than verify authenticity"
+% QUOTE (Section 4.3, keys): "Students struggle to remember that each
+%   principal owns a public–private key pair and frequently confuse which key
+%   (sender’s or receiver’s) should be used in specific scenarios."
+% QUOTE (Section 6.2.5, signatures): "some students (6 out of 14) tended to
+%   believe signatures could be used to protect the confidentiality of
+%   messages."
+% QUOTE (Section 6.3.3, signatures): "When expected to choose encryption, 30%
+%   of students chose signatures"
+% QUOTE (Section 6.3.3, kind of key): "students incorrectly selected
+%   asymmetric encryption 37.5% of the time in scenarios that required
+%   symmetric encryption."
+% QUOTE (Section 6.2.5): "While all 14 students in the post-test correctly
+%   identified at least one malicious person in the network, none recognized
+%   all three."
+% QUOTE (Section 6.2.5, cause): "This outcome may be unintentionally supported
+%   by CyberGuardian’s design"
+% QUOTE (Section 6.3, students): "teaches computing topics to non-computer
+%   science students with minimal programming experience."
+% QUOTE (Section 6.3.3, game log): "students maintained a high accuracy rate
+%   of approximately 80% for correctly handling plaintext messages"
+% QUOTE (Section 6.3.6): "Without a delayed post-test or a control condition,
+%   we cannot attribute pre-to-post-test improvements exclusively to
+%   CyberGuardian"
+% VERIFIED: full-text (dissertation); applies because chapter 4 is the review
+%   and the survey, chapter 6 the game studies. The author calls the survey
+%   exploratory: 12 answers from 864 invited addresses.
+% COUNTER: scholar search '(cryptography OR cryptology OR encryption) AND
+%   (student OR students) AND (assessment OR exam OR examination OR "learning
+%   outcomes" OR "learning gains" OR "pre-test" OR "post-test" OR
+%   performance)' -l 0 -n tilkry-ca-students --group counter, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. --
+%   among the screened records it returned teaching tools and course reports
+%   with gains, none that tested and rejected the difficulties cited here.
+% DATE: 2026-12-23
+@phdthesis{Huang2026Dissertation,
+  author       = {Huang, Shan},
+  title        = {Advancing Cybersecurity Education through Assessment and Gamified Learning},
+  school       = {University of Illinois Urbana-Champaign},
+  year         = {2026},
+  url          = {https://hdl.handle.net/2142/134060},
+}
+
+% === provenance: Egele2013Misuse ===
+% CLAIM: Of 11,748 Android applications that used cryptography, 88 % broke at
+%   least one of six rules; 7,656 used ECB, mostly through the default of the
+%   library, 1,932 a constant initialisation vector, 1,574 a static salt and
+%   1,629 a fixed seed for the random number generator.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR crypto OR
+%   encryption) AND (developer OR developers OR programmer OR programmers) AND
+%   (API OR APIs OR library OR libraries) AND (misuse OR misuses OR usability
+%   OR mistakes OR struggle OR struggles OR challenges OR understanding)' -l 0
+%   -n tilkry-ca-developers --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: an
+%   author's page at UCSB.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: Counts exactly the errors (ECB, constant IV, constant key) that the
+%   topic is about.
+% QUOTE (abstract): "10,327 out of 11,748 applications that use cryptographic
+%   APIs – 88% overall – make at least one mistake."
+% QUOTE (Section 6): "This was the most frequent rule violated, with 7,656
+%   total apps violating this rule at least once."
+% QUOTE (Table 2, caption): "Violations of cryptographic security rules"
+% QUOTE (Section 6, cause): "The primary cause of ECB mode was developers
+%   using the default values in the BouncyCastle security provider."
+% VERIFIED: full-text; applies because the rules are those of the topic. Code,
+%   not thinking: a default explains most ECB. Data from 2013.
+% COUNTER: scholar search '(cryptography OR cryptographic OR crypto) AND
+%   (developer OR developers OR programmer OR programmers) AND ("Stack
+%   Overflow" OR interview OR interviews OR survey OR "user study" OR
+%   questionnaire OR experiment)' -l 0 -n tilkry-ca-developers --group
+%   support, on openalex and scopus (--in title-abstract), wos (as TS=),
+%   arxiv, s2; 2026-12-23. -- it returned Acar2017Usability; that study and
+%   the default named in the paper itself qualify any reading as a
+%   misconception.
+% DATE: 2026-12-23
+@inproceedings{Egele2013Misuse,
+  author       = {Egele, Manuel and Brumley, David and Fratantonio, Yanick and Kruegel, Christopher},
+  title        = {An empirical study of cryptographic misuse in android applications},
+  booktitle    = {Proceedings of the 2013 ACM SIGSAC conference on Computer \& communications security - CCS '13},
+  publisher    = {ACM Press},
+  pages        = {73--84},
+  year         = {2013},
+  doi          = {10.1145/2508859.2516693},
+}
+
+% === provenance: Lestari2019Caesar ===
+% CLAIM: In a questionnaire to 20 students, 80 % found the material on the
+%   Caesar cipher, the Vigenère cipher and RSA hard to learn.
+% FOUND-VIA: scholar search '("substitution cipher" OR "substitution ciphers"
+%   OR "Caesar cipher" OR Vigenere OR "classical cipher" OR "classical
+%   ciphers" OR "classical cryptography" OR "frequency analysis" OR
+%   cryptanalysis OR codebreaking) AND (student OR students OR pupils OR
+%   learners OR teaching OR classroom OR misconception OR misconceptions)' -l
+%   0 -n tilkry-ca-gaps2 --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: the
+%   publisher, in Indonesian; the quotation in English is from the abstract.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: The closest record on difficulty with classical ciphers whose full
+%   text could be read. It concerns the teaching material and the
+%   calculations, not why a cipher is insecure.
+% QUOTE (Abstract): "as many as 80% of respondents had difficulty learning the
+%   Caesar Cipher"
+% QUOTE (Section 1): "20 responden merasa kesulitan untuk mempelajari materi
+%   enkripsi"
+% VERIFIED: full-text (the introduction and the abstract); applies only to
+%   show that a difficulty with the procedure is reported. The paper does not
+%   say how the students were chosen.
+% COUNTER: scholar search '("substitution cipher" OR "substitution ciphers" OR
+%   "Caesar cipher" OR Vigenere OR "classical ciphers" OR "frequency analysis"
+%   OR cipher OR ciphers) AND (misconception OR misconceptions OR
+%   misunderstanding OR "mental model" OR "mental models" OR "student
+%   understanding" OR "students' understanding" OR "learning difficulties" OR
+%   "problem solving")' -l 0 -n tilkry-ca-gaps2 --group bare, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. --
+%   nothing found on whether learners take many keys for security.
+% DATE: 2026-12-23
+@article{Lestari2019Caesar,
+  author       = {Lestari, Wina Ayu and Tulloh, Rohmat and Novianti, Atik},
+  title        = {Media Pembelajaran Interaktif Enkripsi {Caesar} Cipher, {Vigenere} Cipher, dan Algoritma {RSA}},
+  journal      = {e-Proceeding of Applied Science},
+  volume       = {5},
+  number       = {3},
+  pages        = {2912--2924},
+  year         = {2019},
+  note         = {In Indonesian},
+  url          = {https://openlibrarypublications.telkomuniversity.ac.id/index.php/appliedscience/article/download/11296/11157},
+}
+
+% === provenance: Borodzhieva2025BlumGoldwasser ===
+% CLAIM: A teacher names the abstract notion of semantic security as something
+%   that remains hard to convey to students.
+% FOUND-VIA: scholar search '("semantic security" OR "chosen plaintext" OR
+%   "chosen-plaintext" OR "chosen ciphertext" OR indistinguishability) AND
+%   (encryption OR cipher OR ciphers OR cryptography OR cryptographic) AND
+%   (student OR students OR learners OR pupils OR teaching OR misconception OR
+%   misconceptions)' -l 0 -n tilkry-ca-gaps12 --group bare, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: The only record found that says anything about learners and
+%   definitions of security.
+% QUOTE (Abstract): "Remaining challenges include conveying the abstract
+%   notion of semantic security"
+% VERIFIED: abstract only, corroboration; the full text was not obtained. It
+%   is a judgement by the author of a teaching tool, with no measurement.
+% COUNTER: scholar search '("semantic security" OR "chosen plaintext" OR
+%   "chosen-plaintext" OR "chosen ciphertext" OR indistinguishability) AND
+%   (encryption OR cipher OR ciphers OR cryptography OR cryptographic) AND
+%   (student OR students OR learners OR pupils OR teaching OR misconception OR
+%   misconceptions)' -l 0 -n tilkry-ca-gaps12 --group bare, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. -- no
+%   study that measures what learners understand of security definitions, in
+%   either direction.
+% DATE: 2026-12-23
+@inproceedings{Borodzhieva2025BlumGoldwasser,
+  author       = {Borodzhieva, Adriana},
+  title        = {Interactive Excel-Based Visualization of the {Blum-Goldwasser} Cryptosystem for Telecommunication Security Education},
+  booktitle    = {2025 IEEE 31st International Symposium for Design and Technology in Electronic Packaging (SIITME)},
+  publisher    = {IEEE},
+  pages        = {332--337},
+  year         = {2025},
+  doi          = {10.1109/siitme67657.2025.11293602},
+  abstract     = {Preliminary feedback indicates that hands-on manipulation of parameters significantly improves comprehension of concepts such as quadratic residues and probabilistic encryption. Remaining challenges include conveying the abstract notion of semantic security and ensuring that students grasp the statistical properties of the ciphertext-plaintext relation.},
+}
+
+% === provenance: Meyer2023Hype ===
+% CLAIM: An instructor reports that students come to a course on quantum
+%   computing with the idea from popular media that it follows every path at
+%   the same time.
+% FOUND-VIA: scholar search '(Grover OR "quantum search" OR "quantum
+%   computing" OR "quantum computer" OR "quantum computers" OR "quantum
+%   algorithms") AND (misconception OR misconceptions OR misunderstanding OR
+%   misunderstandings OR "mental model" OR "mental models" OR "student
+%   understanding" OR "students' understanding" OR "learning difficulties" OR
+%   "student difficulties" OR preconceptions)' -l 0 -n tilkry-ca-gaps2 --group
+%   bare, on openalex and scopus (--in title-abstract), wos (as TS=), arxiv,
+%   s2; 2026-12-23. Full text: arXiv 2301.10882.
+% FOUND-VIA (here): copied, with its provenance, from
+%   modules/overview/critical-aspects/evidence-D.bib on 29 December 2026; used
+%   for the same findings, in the notes for the teacher.
+% PICKED: The only work found that reports, from teaching, the idea behind "it
+%   tries all keys at once". It is what one of six instructors said, not a
+%   measurement on students.
+% QUOTE (Section III.B, the instructor called Edwin): "magically follow[ing]
+%   every path simultaneously. And – and that’s false, of course"
+% QUOTE (Section II): "all six interviewees spontaneously mentioned"
+% VERIFIED: full-text; applies as a hint only: one instructor of six describes
+%   students in elective courses, and the paper does not measure what students
+%   think.
+% COUNTER: scholar search '("Grover's algorithm" OR "Grover algorithm" OR
+%   "Grover search" OR "Grover's search") AND (student OR students OR learners
+%   OR teaching OR education OR misconception OR misconceptions)' -l 0 -n
+%   tilkry-ca-gaps2 --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. -- tools and lessons
+%   on Grover's algorithm; none reports whether learners hold or lack this
+%   idea. Works that cite the paper (26 in OpenAlex, 23 December 2026) were
+%   listed: none measures it.
+% DATE: 2026-12-23
+@article{Meyer2023Hype,
+  author       = {Meyer, Josephine C. and Pollock, Steven J. and Wilcox, Bethany R. and Passante, Gina},
+  title        = {How Media Hype Affects Our Physics Teaching: A Case Study on Quantum Computing},
+  journal      = {The Physics Teacher},
+  volume       = {61},
+  number       = {5},
+  pages        = {339--342},
+  year         = {2023},
+  doi          = {10.1119/5.0117671},
+}
+
+% === provenance: Marton2015 ===
+% CLAIM: Contrast comes before generalization, and what is contrasted should
+%   be experienced at the same time; a question should not point out what
+%   the learner is supposed to discern.
+% FOUND-VIA: known item, the book that the course's design method comes from;
+%   entry and quotations copied from the lecture Introduction to applied
+%   cryptography on 29 December 2026.
+% PICKED: the primary statement of variation theory's conditions of learning.
+% QUOTE (p. 46): "the simultaneous experience of things that differ in color but are the same otherwise"
+% QUOTE (p. 47): "betting on induction, the other on contrast. The latter wins"
+% VERIFIED: full-text, the pages quoted, in a printed copy on 2026-09-04 for an
+%   earlier deck; not read again for this one.
+% COUNTER: scholar search "variation theory" learning contrast generalisation
+%   critique, and "variation theory" learning criticism limitations (2026-11-27)
+%   -- 408 records, not screened; the lecture names the book as the source of
+%   its method, and doesn't claim that the method is better than another.
+% DATE: 2026-12-29
+@book{Marton2015,
+  author    = {Marton, Ference},
+  title     = {Necessary Conditions of Learning},
+  publisher = {Routledge},
+  address   = {London},
+  year      = {2015},
+  isbn      = {978-0-415-739139}
+}
+
+% === provenance: rfc4949 ===
+% CLAIM: The one-time pad got its name from keys on pads of paper, for
+%   one-time use; a protocol has two or more system entities.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc4949.txt
+% PICKED: the glossary written for the internet standards; an informational
+%   document, so it records usage and doesn't decide it.
+% QUOTE (one-time pad): "A manual encryption system in the form of a paper pad for
+%   one-time use."
+% QUOTE (protocol, 1b): "performed by two or more system entities to achieve a joint objective"
+% VERIFIED: full-text, the entries quoted, read at rfc-editor.org on 29
+%   December 2026; applies because the document states it.
+% COUNTER: none found, searched: https://www.rfc-editor.org/rfc/rfc4949.json
+%   for documents that replace or update it -- obsoleted by none; updated by none.
+% DATE: 2026-12-29
+@techreport{rfc4949,
+  author      = {Shirey, R.},
+  title       = {{Internet} Security Glossary, Version 2},
+  type        = {RFC},
+  number      = {4949},
+  institution = {RFC Editor},
+  year        = {2007},
+  doi         = {10.17487/RFC4949},
+  url         = {https://www.rfc-editor.org/rfc/rfc4949.txt}
+}
+
+% === provenance: BonehShoup2023 ===
+% CLAIM: The definitions and theorems that the lecture builds on: perfect
+%   secrecy and its price, the pad used twice, malleability, exhaustive
+%   search, modes, IVs, nonces, chosen-plaintext attacks and authenticated
+%   encryption, with the games, reductions and bounds; associated data and
+%   forward secrecy; the DES searches of 1999, Venona, and the attack on TLS 1.0.
+% FOUND-VIA: known item, not a search: the textbook by Boneh and Shoup,
+%   version 0.6 of January 2023,
+%   https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf
+% PICKED: the course's textbook, free to read, which states all the points.
+% QUOTE (Example 2.5): "any ciphertext leaks the length of the corresponding plaintext"
+% QUOTE (Example 2.6): "information about letter
+%   frequencies, the adversary may be able to deduce quite a bit about the
+%   original message."
+% QUOTE (Theorem 2.2): "The one-time pad is a perfectly secure Shannon cipher."
+% QUOTE (Section 2.1.3): "keys must be at least as long as messages."
+% QUOTE (Section 3.3.1): "a stream cipher key should never be used to encrypt
+%   more than one message."
+% QUOTE (Section 3.3.1, text): "English text contains enough redundancy"
+% QUOTE (Section 3.3.1, Venona, quoting Klehr): "to break some 2900 messages, containing 5000 pages"
+% QUOTE (Section 3.3.2): "We say that stream-ciphers are malleable since an
+%   attacker can cause predictable changes to the plaintext."
+% QUOTE (Section 3.3.2, e-mail): "so as to change the header From:Alice to the header From:Molly."
+% QUOTE (Section 4.2.2): "The final challenge was posted in January 1999. It was solved within 22 hours"
+% QUOTE (Section 4.2.2, how): "using a combined DeepCrack and distributed.net effort."
+% QUOTE (Definition 5.2): "for all efficient adversaries A, the value"
+% QUOTE (Exercise 5.10, item a): "cannot be semantically secure under a chosen plaintext attack."
+% QUOTE (Exercise 5.14): "then the scheme is insecure"
+% QUOTE (Section 4.2.3.1): "Double-DES is no more secure than single DES."
+% QUOTE (Section 4.2.4): "This is about four times faster than exhaustive search and takes a prohibitively long time."
+% QUOTE (Example 5.1): "no deterministic cipher can possibly satisfy the
+%   definition of CPA security."
+% QUOTE (Remark 5.4): "it is essential that IVs be unpredictable"
+% QUOTE (Section 5.5): "much weaker than requiring that they are unpredictable, let alone randomly chosen."
+% QUOTE (Section 5.5, next sentence): "nonces are not meant to be secret"
+% QUOTE (Exercise 5.13): "exploits this defect to completely break CBC encryption in TLS 1.0."
+% QUOTE (Definition 9.2): "provides authenticated encryption"
+% QUOTE (Chapter 2, introduction): "these same techniques allow Alice to store a file on a disk so that no one"
+% QUOTE (Theorem 2.10, proof): "This is just a simple calculation."
+% QUOTE (Definition 2.5): "is called negligible if for all"
+% QUOTE (Attack Game 2.1): "two experiments, Experiment 0 and Experiment 1."
+% QUOTE (Definition 3.1): "A PRG G is secure if the value PRGadv[A, G] is negligible for all efficient adversaries A."
+% QUOTE (Theorem 3.1): "If G is a secure PRG, then the stream cipher E constructed from G is a semantically secure cipher."
+% QUOTE (Definition 4.2): "A PRF F is secure if for all efficient adversaries A, the value"
+% QUOTE (Theorem 4.4): "PRF Switching Lemma"
+% QUOTE (Theorem 5.6): "If F is a secure PRF, then the nonce-based cipher E described above is CPA secure."
+% QUOTE (Definition 9.1): "provides ciphertext integrity, or CI for short"
+% QUOTE (Section 9.5): "associated data, whose integrity is protected by the ciphertext, but its secrecy is not."
+% QUOTE (Section 21.3): "be limited to the time after which the user's key was compromised, so that at least session keys"
+% QUOTE (Section 9.3): "the attacker may still drop, re-order, or duplicate ciphertexts"
+% QUOTE (Section 9.4.2): "lets the adversary decrypt any ciphertext of its choice."
+% QUOTE (Section 8.10.5): "The info parameter may be used to"
+% QUOTE (Attack Game 9.3): "Eventually A outputs a candidate triple"
+% QUOTE (Attack Game 9.3, the nonces): "associated data di ∈ D, and a previously unused nonce"
+% QUOTE (Section 9.7, the keys): "it uses a single key k and uses"
+% QUOTE (Exercise 9.14): "Give a complete security analysis of GCM (see Section 9.7)."
+% QUOTE (Section 9.7): "GCM is an encrypt-then-MAC cipher combining a CPA-secure cipher and a secure MAC."
+% VERIFIED: full-text (the cited sections), on 2026-12-29; applies because
+%   these are definitions, theorems and accounts of known attacks.  Its
+%   time for AES-128 in Section 4.2.2.1, 1.18e20 years, is not used: 22 hours
+%   times 2^72 is 1.19e19 years.
+% COUNTER: none found, searched: SP80038A and SP80038Ar1, which give the same
+%   rule for the IV of CBC.  No counter-search was made on the theorems.
+% DATE: 2026-12-29
+@book{BonehShoup2023,
+  author       = {Boneh, Dan and Shoup, Victor},
+  title        = {A Graduate Course in Applied Cryptography},
+  edition      = {Version 0.6},
+  year         = {2023},
+  url          = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
+
+% === provenance: HAC ===
+% CLAIM: A large key space is necessary but usually not sufficient; a Vigenere
+%   cipher falls apart into groups with one step each; repeated pieces of the
+%   ciphertext (Kasiski) and the index of coincidence show the number of
+%   steps; what a reflection attack and a forced delay are (chap10.pdf); a protocol is defined with two or more entities; what an adversary may do in the usual attack models; the Moscow-Washington line is reported to
+%   have used a one-time pad; Caesar is said to have used three steps.
+% FOUND-VIA: known item, not a search: chapters 1 and 7 of the handbook, from
+%   the authors' page, https://cacr.uwaterloo.ca/hac/about/chap1.pdf and
+%   chap7.pdf
+% PICKED: a standard handbook, free to read, that treats the classical
+%   ciphers, which the course's textbook only touches.
+% QUOTE (Fact 1.40): "A necessary, but usually not sufficient, condition for an encryption scheme to be secure"
+% QUOTE (Example 1.31): "the ciphertext letters can be divided into t groups"
+% QUOTE (p. 21): "Transport of the key was done by trusted courier."
+% QUOTE (Section 7.3.5): "method provides a general technique for cryptanalyzing polyalphabetic ciphers"
+% QUOTE (Section 7.3.5, item iv): "Repeated ciphertext segments of length 4 or longer are most useful, as coincidental repetitions are then less probable."
+% QUOTE (Section 7.3.5, item iv, checking): "matches the frequency distribution of the plaintext language."
+% QUOTE (Section 7.3.5, item v): "two characters arbitrarily chosen from the given ciphertext sample are equal"
+% QUOTE (Section 1.13.1): "A chosen-plaintext attack is one where the adversary chooses plaintext and is then given corresponding ciphertext."
+% QUOTE (Definition 1.55): "two or more entities to achieve a specific security objective."
+% QUOTE (Section 10.5, chapter 10): "reflection attack: an interleaving"
+% QUOTE (Section 10.5, chapter 10, forced delay): "delayed message is not a replay."
+% QUOTE (Example 7.48): "According to folklore, Julius Caesar used the key k = 3."
+% VERIFIED: full-text of the passages cited, on 2026-12-29.
+% COUNTER: none found, searched: the handbook's own notes to chapter 1, which
+%   say that the line is probably no longer protected by a one-time pad; the
+%   lecture says "is reported to have been".
+% DATE: 2026-12-29
+@book{HAC,
+  author    = {Menezes, Alfred J. and van Oorschot, Paul C. and Vanstone, Scott A.},
+  title     = {Handbook of Applied Cryptography},
+  publisher = {CRC Press},
+  year      = {1996},
+  url       = {https://cacr.uwaterloo.ca/hac/}
+}
+
+% === provenance: FIPS197 ===
+% CLAIM: AES is a published standard; it takes blocks of 128 bits and keys of
+%   128, 192 or 256 bits, and has 10, 12 or 14 rounds of the same operations.
+% FOUND-VIA: known item, not a search:
+%   https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf
+% PICKED: the standard itself, in the version updated in 2023.
+% QUOTE (Section 5): "The block ciphers AES-128, AES-192, and AES-256 differ in three respects"
+% QUOTE (Section 5.1): "shifts rows of the state array by different offsets."
+% QUOTE (Section 5.1, last operation): "combines a round key with the state."
+% VERIFIED: full-text of Sections 5 and 5.1 with Table 3, on 2026-12-29.
+% COUNTER: none found, searched: WebSearch "NIST FIPS 197 AES withdrawn OR
+%   superseded OR revision 2026" -- a revision is planned, no withdrawal.
+% DATE: 2026-12-29
+@techreport{FIPS197,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {Advanced Encryption Standard ({AES})},
+  institution = {National Institute of Standards and Technology},
+  type        = {FIPS},
+  number      = {197},
+  year        = {2023},
+  note        = {Published in 2001, updated in 2023},
+  doi         = {10.6028/NIST.FIPS.197-upd1}
+}
+
+% === provenance: SP80038A ===
+% CLAIM: ECB, CBC and CTR, what they need of IVs and counters, and what a
+%   changed bit in the ciphertext does.
+% FOUND-VIA: known item, not a search:
+%   https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf
+% PICKED: the standard that defines the modes; the document that the students
+%   look up themselves.
+% QUOTE (Section 5.3): "The IV need not be secret"
+% QUOTE (Section 6.1): "property is undesirable in a particular application, the ECB mode should not be used."
+% QUOTE (Section 6.5): "all of the counters must be distinct"
+% QUOTE (Appendix C): "it must not be possible to predict the IV that will be associated to the plaintext in advance of the generation of the IV."
+% QUOTE (Appendix C, first method): "under the same key that is used for the encryption of the plaintext, to a nonce."
+% QUOTE (Section 6.5, decryption): "recovered independently from the other plaintext blocks if the corresponding counter block can be determined."
+% QUOTE (Appendix D): "vulnerable to the introduction of specific bit errors"
+% VERIFIED: full-text of the sections cited, on 2026-12-29.
+% COUNTER: none found, searched: https://csrc.nist.gov/pubs/sp/800/38/a/final
+%   on 2026-12-29 -- still in force; a draft of a new version, SP80038Ar1,
+%   changes ECB and the first method of Appendix C, and the lecture says so.
+% DATE: 2026-12-29
+@techreport{SP80038A,
+  author      = {Dworkin, Morris},
+  title       = {Recommendation for Block Cipher Modes of Operation: Methods and Techniques},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-38A},
+  year        = {2001},
+  doi         = {10.6028/NIST.SP.800-38A}
+}
+
+% === provenance: SP80038Ar1 ===
+% CLAIM: The draft of December 2026 no longer has ECB among the modes for
+%   confidentiality, and asks for another key when a nonce is encrypted to
+%   make an IV.
+% FOUND-VIA: known item, listed as the next version on the page of SP 800-38A
+%   at csrc.nist.gov: https://csrc.nist.gov/pubs/sp/800/38/a/r1/ipd
+% PICKED: the draft itself; comments are due on 29 January 2027.
+% QUOTE (Appendix H): "any statements that the Electronic Codebook Mode (ECB) can provide confidentiality."
+% QUOTE (Appendix C): "to a nonce under a different key than is used for the encryption of the plaintext."
+% VERIFIED: full-text of Appendices C and H, on 2026-12-29.  A draft can
+%   change before it is final, so the lecture gives its date.
+% COUNTER: none found, searched: https://csrc.nist.gov/pubs/sp/800/38/a/r1/ipd
+%   on 2026-12-29 -- no later draft.
+% DATE: 2026-12-29
+@techreport{SP80038Ar1,
+  author      = {Dworkin, Morris and Mouha, Nicky and Davidson, Michael},
+  title       = {Recommendation for Block Cipher Modes of Operation: Methods and Techniques},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-38A Rev. 1, initial public draft},
+  year        = {2026},
+  month       = dec,
+  url         = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38Ar1.ipd.pdf}
+}
+
+% === provenance: SP80038D ===
+% CLAIM: In GCM an IV must not be repeated under the same key, or tags can be
+%   forged; with random IVs, one key is good for at most 2^32 messages.
+% FOUND-VIA: known item, not a search:
+%   https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
+% PICKED: the standard that defines GCM.
+% QUOTE (Section 8): "if even one IV is ever repeated, then the implementation may be vulnerable to the forgery attacks"
+% QUOTE (Section 8, next sentence): "almost as important as the secrecy of the key."
+% QUOTE (Section 8.3): "The total number of invocations of the authenticated encryption function shall not exceed"
+% VERIFIED: full-text of Section 8, on 2026-12-29.
+% COUNTER: none found, searched: the document's page at csrc.nist.gov on
+%   2026-12-29 -- in force; NIST decided in 2024 to revise it, no new version.
+% DATE: 2026-12-29
+@techreport{SP80038D,
+  author      = {Dworkin, Morris},
+  title       = {Recommendation for Block Cipher Modes of Operation: {Galois/Counter Mode} ({GCM}) and {GMAC}},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-38D},
+  year        = {2007},
+  doi         = {10.6028/NIST.SP.800-38D}
+}
+
+% === provenance: rfc5652 ===
+% CLAIM: A message can be padded to whole blocks with bytes that say
+%   how many they are.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc5652.txt
+% PICKED: the standard that defines this padding, which the program uses.
+% QUOTE (Section 6.3): "the input shall be padded at the trailing end with k-(lth mod k) octets all having value k-(lth mod k)"
+% VERIFIED: full-text, the passage quoted, read at rfc-editor.org on 29
+%   December 2026.
+% COUNTER: none found, searched: https://www.rfc-editor.org/rfc/rfc5652.json for
+%   documents that replace or update it -- obsoleted by none;
+%   updated by RFC 8933 and RFC 9629, which were not read for this claim.
+% DATE: 2026-12-29
+@techreport{rfc5652,
+  author      = {Housley, R.},
+  title       = {Cryptographic Message Syntax ({CMS})},
+  type        = {RFC},
+  number      = {5652},
+  institution = {RFC Editor},
+  year        = {2009},
+  doi         = {10.17487/RFC5652},
+  url         = {https://www.rfc-editor.org/rfc/rfc5652.txt}
+}
+
+% === provenance: rfc4346 ===
+% CLAIM: TLS 1.1, from 2006, replaced the implicit IV of TLS 1.0 with an
+%   explicit one.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc4346.txt
+% PICKED: the version of the standard that made the change.
+% QUOTE (Section 1.1): "The implicit Initialization Vector (IV) is replaced with an explicit IV to protect against CBC attacks"
+% VERIFIED: full-text, the passage quoted, read at rfc-editor.org on 29
+%   December 2026.
+% COUNTER: none found, searched: https://www.rfc-editor.org/rfc/rfc4346.json for
+%   documents that replace or update it -- obsoleted by RFC 5246;
+%   it is cited for what it changed at the time.
+% DATE: 2026-12-29
+@techreport{rfc4346,
+  author      = {Dierks, T. and Rescorla, E.},
+  title       = {The Transport Layer Security ({TLS}) Protocol Version 1.1},
+  type        = {RFC},
+  number      = {4346},
+  institution = {RFC Editor},
+  year        = {2006},
+  doi         = {10.17487/RFC4346},
+  url         = {https://www.rfc-editor.org/rfc/rfc4346.txt}
+}
+
+% === provenance: rfc8996 ===
+% CLAIM: TLS 1.0 and TLS 1.1 must not be used, since 2021.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc8996.txt
+% PICKED: the document that made the decision.
+% QUOTE (Section 4): "TLS 1.0 MUST NOT be used."
+% QUOTE (Section 5): "TLS 1.1 MUST NOT be used."
+% VERIFIED: full-text, the passage quoted, read at rfc-editor.org on 29
+%   December 2026.
+% COUNTER: none found, searched: https://www.rfc-editor.org/rfc/rfc8996.json for
+%   documents that replace or update it -- none.
+% DATE: 2026-12-29
+@techreport{rfc8996,
+  author      = {Moriarty, K. and Farrell, S.},
+  title       = {Deprecating {TLS} 1.0 and {TLS} 1.1},
+  type        = {RFC},
+  number      = {8996},
+  institution = {RFC Editor},
+  year        = {2021},
+  doi         = {10.17487/RFC8996},
+  url         = {https://www.rfc-editor.org/rfc/rfc8996.txt}
+}
+
+% === provenance: VerneGutenberg ===
+% CLAIM: The French text that the first program encrypts is the beginning of
+%   this novel.
+% FOUND-VIA: known item: https://www.gutenberg.org/cache/epub/4791/pg4791.txt
+% PICKED: a text in French that is free to copy.
+% QUOTE (Chapter I): "Le 24 mai 1863, un dimanche, mon oncle, le professeur Lidenbrock,"
+% VERIFIED: full-text of the passage used, on 2026-12-29; two spaces after a
+%   full stop were made into one.
+% COUNTER: none found, searched: the licence at the beginning of the file --
+%   the book may be copied freely in the USA; other countries not checked.
+% DATE: 2026-12-29
+@online{VerneGutenberg,
+  author  = {Verne, Jules},
+  title   = {Voyage au Centre de la Terre},
+  organization = {Project Gutenberg},
+  date    = {2003},
+  url     = {https://www.gutenberg.org/ebooks/4791},
+  urldate = {2026-12-29}
+}
+
+% === provenance: SUNDR2004 ===
+% CLAIM: Without a trusted party on line, fork consistency is the strongest
+%   integrity notion possible: the storage can hide users' changes from each
+%   other, and this shows once they see each other's later changes.
+% FOUND-VIA: known item; also asked by topic: scholar search "fork consistency
+%   untrusted storage rollback" -n tilkry-folder-fork; full text
+%   https://www.usenix.org/legacy/event/osdi04/tech/full_papers/li_j/li_j.pdf
+% FOUND-VIA (here): the source was found and read for the course's running
+%   case, a shared folder on a disk that everybody can read; used here for the
+%   same claim.
+% PICKED: the system paper that states the limit in plain words; the formal
+%   treatment (doi 10.1145/571825.571840) could not be opened.
+% QUOTE (section 3.2): "Fork consistency is the strongest notion of integrity possible without on-line trusted parties."
+% QUOTE (section 3.2, end of first paragraph): "if A and B ever communicate or see each other's future file system operations, they can detect the attack"
+% QUOTE (section 3.2, on users A and B): "If B doesn't know whether A has accessed the file system, it cannot detect an attack in which the server simply discards A's changes."
+% VERIFIED: full-text; sections 1, 3 and 8 read.
+% COUNTER: scholar search "stale data attack detection untrusted cloud storage
+%   clients" -n tilkry-folder-fork -- later work (for example 10.1137/090751062,
+%   title only) goes on from it. A trusted device with a counter changes the
+%   premise: 10.1145/1314354.1314364, abstract read, detects forks at once.
+% DATE: 2026-12-29
+@inproceedings{SUNDR2004,
+  author    = {Li, Jinyuan and Krohn, Maxwell and Mazi{\`e}res, David and Shasha, Dennis},
+  title     = {Secure Untrusted Data Repository ({SUNDR})},
+  booktitle = {6th Symposium on Operating Systems Design and Implementation (OSDI 04)},
+  year      = {2004},
+  url       = {https://www.usenix.org/legacy/event/osdi04/tech/full_papers/li_j/li_j.pdf},
+}
+
+% === provenance: SiRiUS2003 ===
+% CLAIM: A rollback attack misleads users into using old data; a hash tree over
+%   the owner's files, signed and renewed by the owner, is a defence.
+% FOUND-VIA: known item, cited by Cryptree2006; https://www.ndss-symposium.org/wp-content/uploads/2017/09/SiRiUS-Securing-Remote-Untrusted-Storage-Eu-Jin-Goh.pdf
+% FOUND-VIA (here): the source was found and read for the course's running
+%   case, a shared folder on a disk that everybody can read; used here for the
+%   same claim.
+% PICKED: defines the attack for exactly this setting.
+% QUOTE (section 3.3): "A rollback attack involves misleading users into accessing stale data."
+% QUOTE (section 3.3, second paragraph): "SiRiUS uses a hash tree [21] to guarantee freshness."
+% VERIFIED: full-text; sections 3.3, 5.3 and 6.4 read. Its own limit: file data
+%   with several writers can still be rolled back in the basic system.
+% COUNTER: scholar search "fork consistency untrusted storage rollback" -n
+%   tilkry-folder-fork -- SUNDR2004 states what stays undetectable.
+% DATE: 2026-12-29
+@inproceedings{SiRiUS2003,
+  author    = {Goh, Eu-Jin and Shacham, Hovav and Modadugu, Nagendra and Boneh, Dan},
+  title     = {{SiRiUS}: Securing Remote Untrusted Storage},
+  booktitle = {Network and Distributed System Security Symposium (NDSS)},
+  year      = {2003},
+  url       = {https://www.ndss-symposium.org/wp-content/uploads/2017/09/SiRiUS-Securing-Remote-Untrusted-Storage-Eu-Jin-Goh.pdf},
+}
+
+% === provenance: IPFSPrivacy ===
+% CLAIM: IPFS doesn't encrypt content; who has the CID can read; who offers and
+%   asks for which CID is public.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/privacy-and-encryption/ (read in its
+%   source, github.com/ipfs/ipfs-docs)
+% FOUND-VIA (here): the source was found and read for the course's running
+%   case, a shared folder on a disk that everybody can read; used here for the
+%   same claim.
+% PICKED: the project's own documentation.
+% QUOTE (Encryption): "anyone can download and view that data if they have the CID"
+% QUOTE (Encryption, last paragraph): "IPFS uses transport-encryption but not content encryption."
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: scholar search "IPFS privacy content identifiers monitoring requests"
+%   -n tilkry-folder-ipfs -- agrees; Wu2024 found secret files stored in the open.
+% DATE: 2026-12-29
+@online{IPFSPrivacy,
+  author  = {{IPFS}},
+  title   = {Privacy and encryption},
+  url     = {https://docs.ipfs.tech/concepts/privacy-and-encryption/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPFSCid ===
+% CLAIM: A CID holds a hash, SHA-256 by default, and a format; for files cut into
+%   blocks it isn't the hash of the file.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/content-addressing/ (source on GitHub)
+% FOUND-VIA (here): the source was found and read for the course's running
+%   case, a shared folder on a disk that everybody can read; used here for the
+%   same claim.
+% PICKED: the project's own documentation.
+% QUOTE (What is a CID?): "IPFS uses the `sha-256` hashing algorithm by default"
+% QUOTE (CIDs are not file hashes): "SHA file hashes won't match CIDs"
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: same page, "When CID hash equals file hash" -- equal for a small file
+%   stored raw in one block; hence "normally" in the case file.
+% DATE: 2026-12-29
+@online{IPFSCid,
+  author  = {{IPFS}},
+  title   = {Content Identifiers ({CIDs})},
+  url     = {https://docs.ipfs.tech/concepts/content-addressing/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPFSPersistence ===
+% CLAIM: Nodes delete data that they don't need unless it is pinned; IPFS doesn't
+%   promise that content stays available.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/persistence/ (source on GitHub)
+% FOUND-VIA (here): the source was found and read for the course's running
+%   case, a shared folder on a disk that everybody can read; used here for the
+%   same claim.
+% PICKED: the project's own documentation.
+% QUOTE (Long-term storage): "it doesn't guarantee that any content is persistently available"
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: scholar search "IPFS content availability deletion persistence" -n
+%   tilkry-folder-ipfs -- see Cholez2024 for making content unavailable.
+% DATE: 2026-12-29
+@online{IPFSPersistence,
+  author  = {{IPFS}},
+  title   = {Persistence, permanence, and pinning},
+  url     = {https://docs.ipfs.tech/concepts/persistence/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: PeergosBook ===
+% CLAIM: Peergos stores encrypted chunks on IPFS or other storage that it doesn't
+%   trust; its clients remember the newest pointer; it ALSO limits who may fetch
+%   the ciphertext.
+% FOUND-VIA: https://book.peergos.org (source: github.com/Peergos/book, pages
+%   security/cryptree, security/bats, security/quantum, architecture/mutable)
+% FOUND-VIA (here): the source was found and read for the course's running
+%   case, a shared folder on a disk that everybody can read; used here for the
+%   same claim.
+% PICKED: the developers' own description; so it shows a design, not its quality.
+% QUOTE (Mutable): "clients can cache the most recent version of a pointer to defend against being served stale older versions"
+% QUOTE (Block Access Control): "When someone's access to a file or directory is revoked, the BATs are also changed"
+% VERIFIED: full-text of the pages named, 2026-12-29.
+% COUNTER: read https://github.com/Peergos/Peergos (README) -- links two security audits (one from 2024 by its
+%   address); not read, and nothing is claimed about them.
+% DATE: 2026-12-29
+@online{PeergosBook,
+  author  = {{Peergos}},
+  title   = {The {Peergos} book},
+  url     = {https://book.peergos.org},
+  urldate = {2026-12-29},
+}
+
+% === provenance: KatzLindell2015 ===
+% CLAIM: Encrypting a file for oneself is communication of one party with itself
+%   over time, with the disk as the channel.
+% FOUND-VIA: known item, a standard textbook; read in the teacher's own copy of
+%   the second edition.
+% PICKED: a widely used textbook that says it in plain words.
+% QUOTE (Section 1.2, p. 5): "the same party communicating with itself over time."
+% QUOTE (Section 1.2, p. 6): "The hard drive here serves as the communication channel on which an attacker might eavesdrop"
+% QUOTE (Section 1.2, p. 6, on the key): "still needs a secure and reliable way to remember/store the key for use at a later point in time."
+% VERIFIED: full-text of Section 1.2, on 2026-12-29.  It doesn't call this a
+%   protocol, and the lecture says that this is our wider use of the word.
+% COUNTER: read HAC, Definition 1.55, and rfc4949, protocol, for the usual
+%   definitions -- both ask for two or more entities, and the lecture quotes
+%   them.
+% DATE: 2026-12-29
+@book{KatzLindell2015,
+  author    = {Katz, Jonathan and Lindell, Yehuda},
+  title     = {Introduction to Modern Cryptography},
+  edition   = {2},
+  publisher = {Chapman and Hall/CRC},
+  year      = {2014},
+  doi       = {10.1201/b17668}
+}
+
+% === provenance: Schneier2010AtRest ===
+% CLAIM: A stored message is communication with oneself through time, but its key
+%   has to exist as long as the data does, while the key for a call doesn't.
+% FOUND-VIA: known item, named in the course's own notes on the word protocol:
+%   https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html
+% PICKED: has both the likeness and the objection, by the same author.
+% QUOTE (third paragraph, quoting the author's book Applied Cryptography): "a stored message is a way for someone to communicate with himself through time."
+% QUOTE (fifth paragraph): "Any encryption keys must exist as long as the encrypted data exists. And storing those keys becomes as important as storing the unencrypted data was."
+% QUOTE (fifth paragraph, last sentence): "it just makes them much smaller."
+% QUOTE (fourth paragraph): "Encryption keys can be ephemeral"
+% VERIFIED: full-text of the essay, on 2026-12-29.  The book was not opened: its
+%   sentence is quoted here from the essay, by the same author.  Written in
+%   2006, and posted on the blog on 30 June 2010.
+% COUNTER: read KatzLindell2015, Section 1.2 -- it has the likeness, and also
+%   says that the key must be remembered or stored; no contradiction.
+% DATE: 2026-12-29
+@online{Schneier2010AtRest,
+  author  = {Schneier, Bruce},
+  title   = {Data at Rest vs. Data in Motion},
+  date    = {2010-06-30},
+  url     = {https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html},
+  urldate = {2026-12-29}
+}
+
+% === provenance: Anderson2020 ===
+% CLAIM: Disk encryption prefers a mode that doesn't make the data longer, and
+%   Windows has used XTS-AES since Windows 10.
+% FOUND-VIA: known item: chapter 5 of the third edition, on the author's page,
+%   https://www.cl.cam.ac.uk/archive/rja14/book.html
+% PICKED: a textbook on security engineering, which names real systems.
+% QUOTE (Section 5.5.7): "inconvenient in applications such as hard disk encryption, where we prefer a mode of"
+% QUOTE (Section 5.5.7, the same sentence on the next page): "operation that preserves plaintext length."
+% QUOTE (Section 5.5.7, Windows): "but since Windows 10, Microsoft has been using a new mode of operation, XTS-AES"
+% VERIFIED: full-text of Section 5.5.7, on 2026-12-29.  The book is from 2020;
+%   what Windows uses today was not checked.
+% COUNTER: none found, searched: SP80038E and its draft SP80038Er1, which say
+%   the same about expansion.
+% DATE: 2026-12-29
+@book{Anderson2020,
+  author    = {Anderson, Ross},
+  title     = {Security Engineering},
+  subtitle  = {A Guide to Building Dependable Distributed Systems},
+  edition   = {3},
+  publisher = {Wiley},
+  year      = {2020},
+  doi       = {10.1002/9781119644682}
+}
+
+% === provenance: SP80038E ===
+% CLAIM: XTS-AES gives confidentiality without authentication, because it was
+%   designed not to make the data longer.
+% FOUND-VIA: known item, not a search:
+%   https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38e.pdf
+% PICKED: the standard itself, whose wording the students examine.
+% QUOTE (Section 3): "The XTS-AES mode provides confidentiality for the protected data. Authentication is not provided"
+% QUOTE (Section 3, why): "designed XTS-AES to provide encryption without data expansion"
+% VERIFIED: full-text of Section 3, on 2026-12-29.
+% COUNTER: none found, searched: https://csrc.nist.gov/pubs/sp/800/38/e/final
+%   on 2026-12-29 -- in force; a draft of a new version, SP80038Er1, says more
+%   about what the mode is not for, and the lecture quotes it.
+% DATE: 2026-12-29
+@techreport{SP80038E,
+  author      = {Dworkin, Morris},
+  title       = {Recommendation for Block Cipher Modes of Operation: The {XTS-AES} Mode for Confidentiality on Storage Devices},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-38E},
+  year        = {2010},
+  doi         = {10.6028/NIST.SP.800-38E}
+}
+
+% === provenance: SP80038Er1 ===
+% CLAIM: The draft of September 2026 says that XTS-AES is not a mode for
+%   confidentiality in general.
+% FOUND-VIA: known item, named in the planning note on the page of SP 800-38E at
+%   csrc.nist.gov: https://csrc.nist.gov/pubs/sp/800/38/e/r1/ipd
+% PICKED: the draft itself; comments were due on 16 October 2026.
+% QUOTE (Section 1): "It is not approved as a general-purpose confidentiality mode"
+% VERIFIED: full-text of Sections 1 and 2, on 2026-12-29.  A draft can change
+%   before it is final, so the lecture gives its date.
+% COUNTER: none found, searched: the page above on 2026-12-29 -- no later
+%   version.
+% DATE: 2026-12-29
+@techreport{SP80038Er1,
+  author      = {Sonmez Turan, Meltem and Hibbard, Eric A.},
+  title       = {Recommendation for Block Cipher Modes of Operation: {XTS-AES} Mode for Confidentiality on Storage Devices},
+  institution = {National Institute of Standards and Technology},
+  type        = {NIST Special Publication},
+  number      = {800-38E Rev. 1, initial public draft},
+  year        = {2026},
+  month       = sep,
+  url         = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38Er1.ipd.pdf}
+}
+
+% === provenance: AppleADP ===
+% CLAIM: With the setting where only the customer has the keys, the company can't
+%   give the data back.
+% FOUND-VIA: known item: https://support.apple.com/en-us/108756
+% PICKED: the company's own instructions for its customers.
+% QUOTE (What happens to your data): "With Advanced Data Protection turned on, Apple doesn't have the encryption keys needed to help you recover your end-to-end encrypted data."
+% VERIFIED: full-text of the page, on 2026-12-29.  It also says that the customer
+%   has to use a recovery method that was set up before, which fits the claim:
+%   the key has to be stored somewhere.
+% COUNTER: none found, searched: the same page -- without the setting, the
+%   company has keys and can help; the lecture speaks of the setting only.
+% DATE: 2026-12-29
+@online{AppleADP,
+  author  = {{Apple}},
+  title   = {How to turn on {Advanced Data Protection} for {iCloud}},
+  url     = {https://support.apple.com/en-us/108756},
+  urldate = {2026-12-29}
+}
+
+% === provenance: SQLCipher ===
+% CLAIM: SQLCipher stores a random IV and a tag at the end of each page of the
+%   database.
+% FOUND-VIA: known item: https://www.zetetic.net/sqlcipher/design/
+% PICKED: the developers' own description; so it shows a design, not its quality.
+% QUOTE (Security Design, IV): "Each page has its own random initialization vector."
+% QUOTE (Security Design, tag): "of the ciphertext and the initialization vector at the end of the page."
+% VERIFIED: full-text of the section, on 2026-12-29.
+% COUNTER: none found, searched: the same page -- nothing about old pages or old
+%   copies of the file, and the lecture claims nothing about them.
+% DATE: 2026-12-29
+@online{SQLCipher,
+  author  = {{Zetetic}},
+  title   = {{SQLCipher} Design},
+  url     = {https://www.zetetic.net/sqlcipher/design/},
+  urldate = {2026-12-29}
+}
+
+% === provenance: PijnenburgPoettering2020 ===
+% CLAIM: There is a formal treatment of encryption to oneself, and it says that a stronger security model is
+%   possible than between two parties: whoever is both can keep a hash of what was stored, and then see
+%   changes even if the key has leaked.
+% FOUND-VIA: scholar search '(storage OR "stored data" OR "data at rest" OR
+%   "disk encryption" OR "file encryption") AND ("future self" OR "with
+%   oneself" OR "with itself" OR "with himself" OR "with herself" OR "to
+%   oneself" OR "to yourself" OR "to itself over time" OR "same party" OR
+%   "over time to itself") AND (encryption OR cryptography OR cryptographic OR
+%   security)' -l 0 -n tilkry-protocol-subject, on openalex, scopus, wos,
+%   arxiv, s2, 2026-12-29; full text from https://zenodo.org/records/4146854
+% FOUND-VIA (here): copied, with its provenance, from the course's search on
+%   storage as a protocol, on 29 December 2026; the passage on the hash was
+%   read again for this lecture.
+% PICKED: the only research paper found that makes sender = receiver the object of study.
+% QUOTE (abstract): "where encryptor and decryptor coincide and constitute the only entity holding keys."
+% QUOTE (Section 1): "We point out, however, that for outsourced storage a stronger corruption model is both
+%   feasible and preferable."
+% QUOTE (Section 1, related work): "While we are not aware of any former systematic treatment of the
+%   encrypt-to-self (ETS) primitive"
+% QUOTE (Section 1, on a hash kept by the one who stores): "even if the device is corrupted and its keys became public, all successfully decrypted ciphertexts are"
+% VERIFIED: full-text (abstract and introduction of the full version); applies because it defines the setting
+%   by who the parties are. It calls it a primitive, not a protocol.
+% COUNTER: scholar search '("disk encryption" OR "storage encryption" OR
+%   "encrypted storage" OR "secure storage") AND (differs OR different OR
+%   difference OR differences OR unlike) AND (communication OR communications
+%   OR network OR networks OR channel OR channels OR transit) AND (encryption
+%   OR cryptographic OR cryptography)' -l 0 -n tilkry-protocol-subject, on
+%   openalex, scopus, wos, arxiv, s2, 2026-12-29 -- nothing against it. It is
+%   itself the counter-evidence to "oneself is just another receiver". The
+%   five works that cite it in OpenAlex, read by title, are about storage
+%   systems and passwords.
+% DATE: 2026-12-29
+@inproceedings{PijnenburgPoettering2020,
+  author    = {Pijnenburg, Jeroen and Poettering, Bertram},
+  title     = {Encrypt-to-Self: Securely Outsourcing Storage},
+  booktitle = {Computer Security -- ESORICS 2020},
+  publisher = {Springer},
+  pages     = {635--654},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-58951-6_31}
+}
+
+% === provenance: AEADLimits ===
+% CLAIM: With AES as a random permutation, the advantage against the secrecy of
+%   AES-GCM is at most (s+q+1)^2/2^129, and v tries to forge succeed with a
+%   probability of at most 2v(L+1)/2^128, with 96-bit nonces that are never
+%   repeated under a key.
+% FOUND-VIA: known item, not a search:
+%   https://www.ietf.org/archive/id/draft-irtf-cfrg-aead-limits-13.txt
+% PICKED: a document of the Crypto Forum Research Group that states the bounds
+%   in one place; it takes them from Iwata, Ohashi and Minematsu, CRYPTO 2012,
+%   which we could not open (Cloudflare at eprint.iacr.org, 403 at Springer).
+% QUOTE (Section 6.2.1): "CA <= ((s + q + 1)^2) / 2^129"
+% QUOTE (Section 6.2.2): "IA <= 2 * (v * (L + 1)) / 2^128"
+% QUOTE (Section 6.2.1, the assumption): "assuming AES behaves like a"
+% QUOTE (Section 4, what the first is): "attacker successfully distinguishes the ciphertext outputs of the"
+% VERIFIED: full-text of Sections 3 to 6.2 and 7, on 2026-12-29, version 13 of
+%   3 September 2026.  It is a draft; the numbers can be corrected.
+% COUNTER: none found, searched: the document's page at datatracker.ietf.org on
+%   2026-12-29 -- active, no later version; Section 7 has other bounds for many
+%   keys, and says that one may multiply by the number of keys.
+% DATE: 2026-12-29
+@techreport{AEADLimits,
+  author      = {Günther, Felix and Thomson, Martin and Wood, Christopher A.},
+  title       = {Usage Limits on {AEAD} Algorithms},
+  institution = {Crypto Forum Research Group, IRTF},
+  type        = {Internet-Draft},
+  number      = {draft-irtf-cfrg-aead-limits-13},
+  year        = {2026},
+  month       = sep,
+  url         = {https://datatracker.ietf.org/doc/draft-irtf-cfrg-aead-limits/13/}
+}

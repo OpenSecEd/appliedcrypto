@@ -22,6 +22,7 @@ ASSIGNMENTS += assignments/optional-cryptopals-set-3.md
 
 SLIDES += ${COURSE_DIR}/intro-slides.pdf
 SLIDES += ${COURSE_DIR}/ciphers-slides.pdf
+SLIDES += ${COURSE_DIR}/ciphers-notes.pdf
 
 include ../module.mk
 
@@ -29,6 +30,9 @@ ${COURSE_DIR}/intro-slides.pdf: lecture-intro/slides.pdf
 	${LINK}
 
 ${COURSE_DIR}/ciphers-slides.pdf: lecture-ciphers/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/ciphers-notes.pdf: lecture-ciphers/notes-student.pdf
 	${LINK}
 
 # Note: Canvas treats module/page selectors as regexes.

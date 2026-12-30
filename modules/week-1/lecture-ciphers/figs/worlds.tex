@@ -1,0 +1,16 @@
+% The four worlds in the reduction from a stream cipher to its generator.
+\begin{tikzpicture}[
+    world/.style={draw, rounded corners=2pt, minimum width=2.6cm,
+      minimum height=1.05cm, align=center, font=\small},
+    side/.style={<->, >=Stealth},
+    note/.style={font=\footnotesize, align=center},
+  ]
+  \node[world] (p0) {\(G(s) \oplus m_0\)\\ \(p_0\)};
+  \node[world, right=3.4cm of p0] (p1) {\(G(s) \oplus m_1\)\\ \(p_1\)};
+  \node[world, below=1.3cm of p0] (q0) {\(r \oplus m_0\)\\ \(q_0\)};
+  \node[world, below=1.3cm of p1] (q1) {\(r \oplus m_1\)\\ \(q_1\)};
+  \draw[side] (p0) -- node[note, above] {Eve's advantage} (p1);
+  \draw[side] (q0) -- node[note, below] {?} (q1);
+  \draw[side] (p0) -- node[note, left] {?} (q0);
+  \draw[side] (p1) -- node[note, right] {?} (q1);
+\end{tikzpicture}
