@@ -1,0 +1,5012 @@
+\mode*
+
+\section{A decision by phone}
+\label{sec:open}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{AppliedHashLOCommit,AppliedHashLOLogs}.
+
+  \Cref{ex:phone} is the pre-test, and it starts the question that goes
+  through the lecture: what do we trust a server for?
+  The answers to the first part are hiding and binding, without the names.
+  Write them on the board in the students' own words, and leave them there.
+  Many also say \enquote{to say who won}; ask if the two of them need the
+  server for that.
+}%
+We trust servers with many things without thinking about it.
+Here is a small one.
+
+\begin{frame}
+  \begin{exercise}[Rock, paper, scissors]\label{ex:phone}
+    Alice and Bob play rock, paper, scissors on a website.
+    Each sends a choice to the server, and when it has both, it shows them.
+    \begin{enumerate}
+      \item What do Alice and Bob trust the server to do, and not to do?
+      \item Now there is no server, only a phone call between them.
+        Alice has to speak first.
+        What can go wrong?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+The server keeps Alice's choice from Bob until he has chosen, and it
+doesn't let her change it when she has seen his.
+It also says who won, but that they can see for themselves.
+
+On the phone, somebody has to begin.
+If Alice says \enquote{scissors}, Bob says \enquote{rock}.
+So Alice would like to choose first without telling Bob what she chose.
+But then Bob wants to be sure that she doesn't change her mind when she
+has heard his choice.
+Those are the two things that the server did.
+
+\begin{frame}
+  \begin{block}{The question of this lecture}
+    What do we trust a server for?
+    Which part of that can cryptography do instead, and which part can't
+    it do?
+  \end{block}
+\end{frame}
+
+We begin with these two.
+If Alice and Bob sat at a table, Alice could write her choice on a note and
+put it in an envelope between them.
+
+
+\section{Commitments}
+\label{sec:commit}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOCommit}.
+
+  \textbf{Critical aspect}: hiding protects against the one who receives,
+  binding against the one who commits.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:cheat,tab:cheat}.
+  \textbf{What varies}: what is wrong with the envelope.
+  \textbf{What stays invariant}: the game, the players, and who begins.
+
+  In the room, \cref{ex:phone} has done this work, so go on to
+  \cref{ex:envelope} at once.
+}%
+An envelope can be bad in more than one way.
+
+\begin{exercise}[Two bad envelopes]\label{ex:cheat}
+  Alice puts her note in the envelope, Bob says his choice, and then
+  they open the envelope.
+  Who can cheat, and how,
+  \begin{enumerate}
+    \item if the paper is so thin that the note can be read through it?
+    \item if Alice can exchange the note without anybody noticing?
+  \end{enumerate}
+\end{exercise}
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{R{0.27\linewidth}lR{0.42\linewidth}}
+    \toprule
+    The envelope & Who can cheat & How \\
+    \midrule
+    can be read through & Bob & sees \enquote{scissors} and says
+      \enquote{rock} \\
+    \addlinespace
+    can be given another note & Alice & hears \enquote{rock} and
+      puts in \enquote{paper} \\
+    \addlinespace
+    neither & nobody & Bob has to guess, and Alice has to stand by her
+      choice \\
+    \bottomrule
+  \end{tabular}
+  \caption{The same game with three envelopes.
+    Each fault helps one of the players, and not the same one.}
+  \label{tab:cheat}
+\end{table}
+}
+
+We say that Alice \emph{commits} to her choice when she puts the note in
+the envelope, and that Bob \emph{receives} her \emph{commitment}.
+Keep track of the roles and not of the names.
+In the textbook's example of a game like this one, it is Bob who commits
+and Alice who receives.\autocite[Section 3.12]{BonehShoup2023}
+
+\subsection{An envelope from a hash function}
+\label{sec:envelope}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: what hides a message that can be guessed is a
+  value that the receiver can't guess, not the hash function.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:commit-run}.
+  \textbf{What varies}: what Alice computes the digest of, and how long the
+  digest is.
+  \textbf{What stays invariant}: Alice's choice, and Bob's way to attack.
+
+  \textbf{Try first}: expect \enquote{she sends the digest of her choice}
+  in \cref{ex:envelope}, since the lecture before last was about hash
+  functions.
+  Then ask what Bob can compute.
+  The longer digest is there for those who want to solve it with a better
+  hash function.
+}%
+On the phone there is no table to put an envelope on.
+
+\begin{frame}
+  \begin{exercise}[An envelope by phone]\label{ex:envelope}
+    Alice and Bob each have a computer that can compute SHA-256.
+    What can Alice read out to Bob instead of handing him an envelope?
+    Try to cheat as Bob, and then as Alice.
+  \end{exercise}
+\end{frame}
+
+The first idea is often the digest of the choice.
+Bob can't compute the choice from the digest, and Alice can't find
+another word with the same digest.
+Let us see how it goes.
+Alice and Bob both have this function, in a file of its own, since other
+programs will need it too:
+
+<<[[envelope.py]]>>=
+import hashlib
+import re
+import secrets
+
+
+def digest(text, function=hashlib.sha256):
+    """Return the digest of `text`, as hexadecimal digits."""
+    return function(text.encode()).hexdigest()
+@
+
+When Bob has received something from Alice, he tries what he can think
+of:
+
+<<[[commit.py]]>>=
+import hashlib
+
+from envelope import commit, digest, opens
+
+CHOICES = ["rock", "paper", "scissors"]
+
+
+def guess(received, function=hashlib.sha256):
+    """Return the choice that Bob finds, or None."""
+    for choice in CHOICES:
+        if digest(choice, function) == received:
+            return choice
+    return None
+@
+
+Alice can also mix in something that Bob can't think of.
+She draws 128 random bits, puts them in front of her choice, and computes
+the digest of the whole.
+We call the random value the \emph{opening}, since it is what Alice needs
+later to open the envelope:
+
+<<[[envelope.py]]>>=
+
+
+def commit(message):
+    """Return a commitment to `message`, and its opening."""
+    opening = secrets.token_hex(16)  # 128 random bits
+    return digest(opening + message), opening
+@
+
+Alice chooses scissors all three times.
+The first time she sends the SHA-256 digest of her choice, the second time
+a digest that is twice as long, from SHA-512, and the third time the
+digest with the random value:
+
+<<[[commit.py]]>>=
+alice = "scissors"
+sha512 = hashlib.sha512
+commitment, opening = commit(alice)
+print("Bob, SHA-256: ", guess(digest(alice)))
+print("Bob, SHA-512: ", guess(digest(alice, sha512), sha512))
+print("Bob, random:  ", guess(commitment))
+@
+
+Then Alice opens the third one.
+She tells Bob the random value and her choice, and he computes the digest
+himself.
+He also checks that the opening is what it should be: 128 bits are 32
+hexadecimal digits.
+
+<<[[envelope.py]]>>=
+
+
+def opens(commitment, opening, message):
+    """Is this a right opening of the commitment?"""
+    if not re.fullmatch("[0-9a-f]{32}", opening):
+        return False
+    return digest(opening + message) == commitment
+@
+
+First she is honest, and then she tries to say \enquote{paper}:
+
+<<[[commit.py]]>>=
+print("Alice, scissors:", opens(commitment, opening, alice))
+print("Alice, paper:   ", opens(commitment, opening, "paper"))
+@
+
+\begin{frame}[fragile]
+  \begin{example}[What Bob finds, and what Alice can open]
+    \label{ex:commit-run}
+    Bob guesses from the digest of the choice, from a longer digest, and
+    from a digest with 128 random bits mixed in.
+    Then Alice opens the last one in two ways:
+    \runpython[showcommand, chdir]{examples/commit.py}
+  \end{example}
+\end{frame}
+
+The hash function did nothing wrong in the first two lines.
+Bob never went backwards from the digest.
+There are three possible choices, so he computed three digests and
+compared.
+The longer digest makes no difference, since he still has three things to
+try.
+
+In the third line Bob knows the choices as well as before, but not what
+stood in front of them.
+To test \enquote{rock} he would have to try it with each of the
+$2^{128}$ values that the opening can have, and nobody can compute that
+many digests.
+What hides the choice is that value, not the hash function alone.
+
+The program shows one attack by Bob that fails, and one by Alice.
+That is no proof: there may be better attacks.
+To say more, we first have to say exactly what a commitment should do.
+
+\subsection{Two games}
+\label{sec:games}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, between
+  \cref{def:hiding,def:binding}.
+  \textbf{What varies}: who the adversary is, and what they are given.
+  \textbf{What stays invariant}: the scheme.
+
+  The students know the form from the game for encryption in the lecture
+  \emph{Ciphers}.
+  Ask which step here is the same.
+  Point to their own words on the board from \cref{ex:phone}.
+}%
+A commitment consists of two programs, one for each side of the envelope.
+
+\begin{frame}
+  \begin{definition}[Commitment]\label{def:commitment}
+    A \emph{commitment scheme} is two efficient
+    programs:\autocite[Section 8.12]{BonehShoup2023}
+    \begin{description}
+      \item[Commit] takes a message $m$, draws random values, and gives a
+        \emph{commitment} $c$ and an \emph{opening} $o$.
+      \item[Verify] takes $m$, $c$ and $o$, and accepts or rejects.
+        It always accepts what the first program made.
+    \end{description}
+    Alice hands over $c$ at once, and $m$ and $o$ when she opens it.
+  \end{definition}
+\end{frame}
+
+Now to what can go wrong.
+You know a game from the lecture \emph{Ciphers}: Eve chooses two messages,
+gets one of them encrypted, and has to say which.
+The first game is the same, with a commitment instead of a ciphertext.
+Here Bob is the adversary.
+
+\begin{frame}
+  \begin{definition}[Hiding]\label{def:hiding}
+    The adversary, who \emph{receives}, chooses two messages $m_0$ and
+    $m_1$.
+    A bit $b$ is chosen, and the adversary gets a commitment to $m_b$ and
+    answers 0 or 1.
+    The \emph{advantage} is
+    \[
+      \bigl| \Pr[\text{answers 1, if } b = 1]
+        - \Pr[\text{answers 1, if } b = 0] \bigr| .
+    \]
+    The scheme is \emph{hiding} if every efficient adversary has a
+    negligible advantage: so small that it doesn't matter in
+    practice.\autocite[Section 8.12]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+In the second game Alice is the adversary.
+She wins if she can open the same commitment in two ways.
+She doesn't have to make it with the first program: she may hand over
+whatever she likes.
+
+\begin{frame}
+  \begin{definition}[Binding]\label{def:binding}
+    The adversary, who \emph{commits}, hands over a commitment $c$, two
+    messages $m \neq m'$, and two openings $o$ and $o'$.
+    The adversary wins if $o$ opens $c$ to $m$, and $o'$ opens $c$ to $m'$.
+    The \emph{advantage} is the probability to win.
+
+    The scheme is \emph{binding} if every efficient adversary has a
+    negligible advantage.\autocite[Section 8.12]{BonehShoup2023}
+  \end{definition}
+\end{frame}
+
+So hiding protects Alice from Bob, and binding protects Bob from Alice.
+
+Exactly, \emph{negligible} means below $1/n^c$ for every constant $c$, when
+the length $n$ is large enough.\autocite[Definition 2.5]{BonehShoup2023}
+Here $n$ is the length of the random value and of the digest.
+Our program has fixed lengths, and then it says more to state how much
+advantage one gets for how much work.
+
+Both definitions speak of \emph{efficient} adversaries.
+If we can drop that word, and no adversary at all has any advantage,
+however much they compute, we say that the scheme is \emph{perfectly} or
+\emph{unconditionally} hiding, or binding.
+
+\subsection{What the digest needs}
+\label{sec:digest-proof}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: each property rests on an assumption of its own.
+  This one is posited; we know of no study.
+
+  \textbf{Variation pattern}: contrast, between \cref{thm:hash-binding} and
+  \cref{ex:leaky}.
+  \textbf{What varies}: which property we want.
+  \textbf{What stays invariant}: the construction, and the assumption that
+  the hash function is collision resistant.
+
+  Prove \cref{thm:hash-binding} on the board and ask where the fixed
+  length is used.
+  The best wrong answer to \cref{ex:leaky} is that $L$ isn't collision
+  resistant, since one bit of it is so easy to match.
+}%
+Take Alice's side first.
+She wants to open her commitment as \enquote{paper}.
+We don't know how she would do it, but we can say what she would have done.
+
+Most theorems in this lecture are of this kind, claims about security: they
+say that nobody wins a game, or that whoever does has solved a problem that
+nobody is known to solve.
+\Cref{thm:both,thm:catchup} are of another kind, and we say so there.
+
+\begin{frame}
+  \begin{theorem}[A digest binds]\label{thm:hash-binding}
+    Let $H$ be a hash function, and commit to $m$ with
+    $c = H(r \,\|\, m)$, where an opening $r$ is refused unless it is 128
+    bits long.
+    Whoever wins the binding game with probability $\varepsilon$ finds a
+    collision of $H$ with probability $\varepsilon$, with the same work.
+  \end{theorem}
+  \begin{proof}
+    The winner has $m \neq m'$ and two openings with
+    $H(r \,\|\, m) = c = H(r' \,\|\, m')$.
+    If the two inputs were equal, their first 128 bits would be equal, so
+    $r = r'$, and then the rest would be equal too, so $m = m'$.
+    So the inputs are different and have the same digest.
+  \end{proof}
+\end{frame}
+
+Nobody knows how to find a collision for SHA-256, and as long as that is
+so, Alice is bound.
+That she draws the opening herself doesn't help her.
+That Bob refuses every other length matters.
+If the opening could have any length, Alice could commit with the opening
+\texttt{12} to the message \texttt{34} and open it with \texttt{1} to
+\texttt{234}: two messages, one input, and no collision.
+\Cref{sec:att-openings} does it with a bid.
+
+Now take Bob's side.
+Is collision resistance enough there too?
+
+\begin{frame}
+  \begin{exercise}[A leaky hash function]\label{ex:leaky}
+    Let $L(z)$ be the SHA-256 digest of $z$, followed by the last bit of
+    $z$ itself.
+    \begin{enumerate}
+      \item Suppose that nobody can find a collision for SHA-256.
+        Can anybody find one for $L$?
+      \item Alice commits to $m$ with $L(r \,\|\, m)$, where $r$ is 128
+        random bits.
+        How does Bob play the hiding game?
+      \item Somebody writes: \enquote{SHA-256 is collision resistant, so
+        the commitment is secure.}
+        What do you answer?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+A collision for $L$ is two inputs where everything is equal, also the
+SHA-256 digests.
+So it is a collision for SHA-256 too, and nobody can find one.
+But Bob chooses two messages with different last bits, looks at the last
+bit of the commitment, and is always right.
+His advantage is 1.
+
+So the commitment with $L$ is binding, and it doesn't hide at all.
+Collision resistance is enough for one property and not for the other.
+For hiding we have to assume something else about SHA-256, and it is a
+stronger kind of assumption.
+
+\subsection<article>{Why the digest hides}
+
+\leavevmode\ltnote{%
+  Notes only.
+  In the room, say only that hiding is proved in a model where the hash
+  function is replaced by a random function, and point here.
+}%
+We would like to say that a digest looks like nothing in particular.
+A common way to say it is to pretend that $H$ is a random function:
+for each new input it draws a new random digest, and everybody, the
+adversary too, has to ask for it.
+This is called the \emph{random oracle model}.
+Proofs in it are
+\textcquote[Section 8.10.2]{BonehShoup2023}{only heuristic results},
+since SHA-256 is a fixed program and not a random function.
+But they rule out every attack that uses the hash function only by computing
+digests.
+
+\begin{theorem}[A digest hides, in the random oracle model]
+  \label{thm:hash-hiding}
+  Let $H$ be a random function, and commit to $m$ with
+  $c = H(r \,\|\, m)$, where $r$ is drawn evenly from all strings of 128
+  bits.
+  An adversary who asks for at most $Q$ digests has at most the advantage
+  $Q / 2^{128}$ in the hiding game, however much they compute besides.
+\end{theorem}
+\begin{proof}
+  Say that a question is a \emph{hit} if it begins with the right $r$.
+  Until there is a hit, the adversary has seen $c$, which is a random string
+  that has nothing to do with $b$, and answers to other questions, which are
+  random too.
+  So everything goes in exactly the same way for $b = 0$ and $b = 1$ until
+  there is a hit.
+  The probabilities of the answer 1 can therefore differ by at most the
+  probability of a hit.
+
+  Until the first hit, nothing that the adversary has seen depends on $r$.
+  So we can think of their questions as chosen in advance, before $r$ is
+  drawn.
+  Each question begins with one string of 128 bits, and that is the right
+  one with probability $1 / 2^{128}$.
+  With $Q$ questions, the probability of a hit is at most $Q / 2^{128}$.
+\end{proof}
+
+Look at where the assumptions are used.
+That $H$ is random makes $c$ say nothing about $b$, and it is this that $L$
+in \cref{ex:leaky} doesn't do.
+That $r$ is drawn evenly gives the $1/2^{128}$.
+If Bob chose the opening, or if Alice took it from a clock, the last step
+would fail.
+
+\subsection<article>{How long should the random value be?}
+
+It depends on whom you want to hide from.
+With 128 bits, \cref{thm:hash-hiding} says that somebody who computes
+$2^{80}$ digests has the advantage $2^{-48}$.
+It has nothing to do with how long the digest is, or how many messages
+there are.
+
+The textbook takes 512 random bits for a commitment with
+SHA-256.\autocite[Section 8.12]{BonehShoup2023}
+It wants more: a commitment that hides even from somebody with
+unlimited computing power.
+
+Let such a receiver compute the digests of all openings with all messages,
+and let the hash function be the random function again.
+Take a message that Alice did \emph{not} commit to.
+Each of its openings gives her digest with probability $1/2^{256}$.
+With 128 bits there are $2^{128}$ openings, so on average $2^{-128}$ of them
+fit.
+Only the right message fits, and the receiver sees which one it is.
+With 512 bits there are $2^{512}$ openings, so on average $2^{256}$ of them
+fit, for every message.
+Then that a message fits tells the receiver nothing.
+
+We have counted for a random function.
+For the hash functions that we have, the textbook says that this kind of
+hiding is something that
+\textcquote[Section 8.12]{BonehShoup2023}{is believed}.
+
+\subsection<article>{What a commitment doesn't do}
+
+A commitment doesn't make Alice open it.
+When she has heard Bob's choice and understands that she has lost, she can
+hang up.
+The game needs a rule for that: whoever doesn't open has lost.
+The server had no such problem, since it could open the envelopes itself.
+
+It doesn't show who made it either.
+Somebody could copy your commitment, hand it over as their own, wait until
+you open yours, and then use your opening.
+Neither game says anything about that.
+A signature on the commitment doesn't help, since the copier can sign the
+copy.
+What helps is to put the name inside, and commit to \enquote{Alice:
+scissors}.
+
+\subsection<article>{More to guess}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalisation, in \cref{ex:bids} and its
+  solution.
+  \textbf{What varies}: the situation, and how many messages there are.
+  \textbf{What stays invariant}: a digest without a random value, and a
+  receiver who can try the messages.
+
+  For the notes only.
+  The number of messages goes from three to all bids that anybody would
+  make, so that \enquote{few} isn't taken for the aspect.
+}%
+Three choices are easy to try.
+What if there are many?
+
+\begin{exercise}[Sealed bids]\label{ex:bids}
+  A town wants a school renovated.
+  Every builder sends in the SHA-256 digest of a line such as
+  \texttt{640000 kronor}, and the builders send the lines themselves when
+  the time for bids is out.
+  One builder gets to see the digests of the others in advance.
+  Is that a problem?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:bids}]
+  Yes.
+  The builder who sees a digest can try one bid after the other:
+
+<<[[bids.py]]>>=
+import hashlib
+import time
+
+
+def digest(text):
+    """Return the SHA-256 digest of `text`."""
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+envelope = digest("640000 kronor")
+
+start = time.perf_counter()
+bid = 0
+while digest(f"{bid} kronor") != envelope:
+    bid += 1
+seconds = time.perf_counter() - start
+print(f"The bid is {bid} kronor.")
+print(f"{bid + 1} digests in {seconds:.1f} seconds.")
+@
+  \runpython[showcommand, chdir, timeout=120]{examples/bids.py}
+
+  A million possible bids sounds like many, but it is nothing for a
+  computer.
+  With 128 random bits in front of the line, the same attack needs
+  $2^{128}$ tries for every bid.
+\end{solution}
+
+\subsection<article>{Encryption instead?}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:pad}.
+  \textbf{What varies}: how the choice is hidden (one-time pad or digest).
+  \textbf{What stays invariant}: the game, and that Bob learns nothing
+  before the opening.
+
+  For the notes only.
+  The one-time pad is the best possible at hiding, so that the only thing
+  left to notice is that it doesn't bind.
+}%
+To hide something is what encryption is for.
+So why not encrypt the choice?
+
+\begin{exercise}[With a one-time pad]\label{ex:pad}
+  Alice encrypts R, P or S with a one-time pad and reads the ciphertext
+  to Bob.
+  When he has said his choice, she gives him the key.
+  Is the game fair now?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:pad}]
+  Bob learns nothing before he gets the key, however much he computes.
+  But Alice can cheat.
+  The ciphertext is $c = m \oplus k$.
+  When she wants to have chosen $m'$ instead, she says that the key was
+  $k' = c \oplus m'$.
+  Bob decrypts, $c \oplus k' = m'$, and everything looks right.
+  \Cref{sec:att-openings} has a program that does it.
+\end{solution}
+
+A one-time pad hides perfectly and doesn't bind at all.
+Other ciphers can fail in the same way, and this is
+\textcquote[Section 8.12]{BonehShoup2023}{a common source of real-world
+implementation errors}.
+At the other end, Alice can send her choice as it is: that binds
+perfectly, and hides nothing.
+A commitment needs both.
+
+
+
+\section{Commitments over time}
+\label{sec:time}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOCommit}.
+
+  \textbf{Critical aspect}: hiding and binding can hold against different
+  adversaries, and for different times.
+
+  \textbf{Variation pattern}: contrast, between
+  \cref{thm:pedersen,thm:elgamal-commit}.
+  \textbf{What varies}: the commitment (Pedersen's or ElGamal's), which
+  differ in one number.
+  \textbf{What stays invariant}: the message, the group and the random
+  value.
+
+  Write both formulas on the board and leave them there.
+}%
+A round of rock, paper, scissors is over in a minute.
+Other commitments stay for years.
+Then \enquote{every efficient adversary} is a problem, since the computers of
+2045 aren't those of today.
+We would like to be rid of that word, at least in one of the two games.
+
+We use the groups from the lecture \emph{Asymmetric cryptography}.
+
+\begin{frame}
+  \begin{block}{Two commitments in a group}
+    $G$ is a group with $q$ elements, where $q$ is a large prime.
+    Somebody whom both trust, or both together, draws two elements $g$ and
+    $h$, so that nobody knows the $x$ for which $h = g^x$.
+    Before Alice commits, she checks that neither is 1, and that
+    $g^q = h^q = 1$.
+
+    To commit to a number $m$ from 0 to $q-1$, draw $r$ evenly from the
+    same numbers and hand over
+    \begin{description}
+      \item[Pedersen] $g^m h^r$
+      \item[ElGamal] $g^r$ and $g^m h^r$
+    \end{description}
+    To open it, hand over $m$ and $r$.
+    Bob checks that both are from 0 to $q-1$, and computes the commitment
+    again.
+  \end{block}
+\end{frame}
+
+Alice's check is there because $G$ is usually a part of a larger group, such
+as all the numbers from 1 to $p - 1$ modulo a prime $p$.
+There, $a^q = 1$ exactly for the elements $a$ of $G$.\autocite[Section
+2]{Pedersen1991}
+And since $q$ is a prime, the powers of any element of $G$ but 1 are all of
+$G$.
+In \cref{sec:att-choice}, Bob chooses a $g$ or an $h$ outside $G$, and reads
+every commitment from an Alice who doesn't check.
+
+The first commitment is due to Pedersen.\autocite[Section 3]{Pedersen1991}
+The second is called an ElGamal
+commitment.\autocite[Section 1]{RuffingMalavolta2017}
+You can recognize it: it is an ElGamal encryption of $g^m$ with the public
+key $h$, for which nobody has the private key.
+The only difference between the two is that the second also shows $g^r$.
+
+\subsection{Pedersen's commitment}
+\label{sec:pedersen}
+
+\leavevmode\ltnote{%
+  \textbf{Try first}: \cref{ex:openings} is the whole proof, asked as two
+  small calculations.
+  Give them two minutes in pairs with paper.
+  Some divide by $r - r'$ without asking if it can be 0; let somebody else
+  in the room ask.
+  In the second part, ask those who are done for the $r$ that goes with
+  $m = 0$.
+}%
+First we ask what each side would need in order to cheat.
+
+\begin{frame}
+  \begin{exercise}[Two openings]\label{ex:openings}
+    Take Pedersen's commitment, $c = g^m h^r$, in a group with $q$ elements,
+    where $q$ is a prime.
+    \begin{enumerate}
+      \item Suppose that Alice can open $c$ both with $m$ and $r$ and with
+        $m'$ and $r'$, where $m \neq m'$.
+        You see all four numbers.
+        What can you compute?
+      \item Bob sees only $c$, but he can compute everything, also
+        logarithms.
+        How many pairs $m$ and $r$ fit $c$?
+        What does he learn about $m$?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Write $h = g^x$.
+Then $g^m h^r = g^{m + xr}$, so two openings of the same commitment give
+\[
+  m + xr = m' + xr' \pmod q .
+\]
+Everything here is known but $x$, and we can solve for it.
+So whoever can open a commitment in two ways knows the logarithm of $h$.
+
+For the second part, take any $m$.
+There is exactly one $r$ that makes $m + xr$ come out right.
+So all $q$ messages fit, each with one $r$, and since Alice drew $r$ evenly,
+none of them is more likely than another.
+
+\begin{frame}
+  \begin{theorem}[Pedersen]\label{thm:pedersen}
+    In the hiding game against Pedersen's commitment, every adversary has
+    the advantage 0, however much they compute.
+    Whoever wins the binding game with probability $\varepsilon$ finds the
+    logarithm of $h$ with probability $\varepsilon$, with hardly more
+    work.\autocite[Theorem 3.1]{Pedersen1991}
+  \end{theorem}
+  \begin{proof}
+    \emph{Hiding.}
+    Alice has checked $g$ and $h$, so $g$ generates $G$ and $h = g^x$ with
+    $x \neq 0$.
+    Then $c = g^{m + xr}$.
+    When $r$ runs through the numbers from 0 to $q - 1$, so does
+    $m + xr$ modulo $q$.
+    So $c$ is each element of $G$ equally often, whatever $m$ is.
+
+    \emph{Binding.}
+    From $m + xr = m' + xr'$ we get $x (r - r') = m' - m$ modulo $q$.
+    Both messages are from 0 to $q-1$ and $m \neq m'$, so this isn't 0.
+    So $r \neq r'$.
+    As $q$ is a prime, dividing by $r - r'$ gives $x$.
+  \end{proof}
+\end{frame}
+
+Take the two halves once more, step by step.
+
+In the first half, why does $m + xr$ run through all the numbers?
+Suppose that two different values $r_1$ and $r_2$ gave the same number.
+Then $x (r_1 - r_2) = 0$ modulo $q$, so the prime $q$ divides $x$ or
+$r_1 - r_2$.
+But both are smaller than $q$ in size and neither is 0.
+So $q$ different values of $r$ give $q$ different numbers, and that is all
+there are.
+The commitments to $m_0$ and to $m_1$ are then drawn in exactly the same
+way.
+No adversary can answer 1 more often for one than for the other, and we
+never had to say what they can compute.
+
+The second half is a reduction, like the one for ElGamal encryption.
+Suppose that there is an adversary, Mallory, who wins the binding game with
+probability $\varepsilon$.
+You get a random $h$ and want its logarithm.
+Give $g$ and $h$ to her, let her play, and compute
+$x = (m' - m) / (r - r')$ from her answer.
+It works each time that she wins.
+So if nobody can compute logarithms in $G$, nobody can win the game other
+than with a negligible probability.
+
+The proof uses that Bob checks how large the numbers are.
+Without that check, nobody needs a logarithm.
+In a group with 1019 elements, $g^{1019} = 1$.
+So a commitment to 640 is also one to $640 + 1019 = 1659$, with the same $r$,
+and a bid of 640 becomes one of 1659.
+\Cref{sec:att-range} does it, with the check and without.
+
+\Cref{ex:where} asks what happens when one of the assumptions is missing.
+
+\begin{exercise}[Which assumption?]\label{ex:where}
+  In each case something has gone wrong with Pedersen's commitment.
+  Which step of the proof fails, and who can cheat, and how?
+  \begin{enumerate}
+    \item Alice is short of time and draws $r$ from 0 to 999.
+    \item Alice chooses $h$ herself, and says that she has forgotten how.
+    \item Alice bids for two contracts, and uses the same $r$ for both.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:where}]
+  Each case takes away one assumption of \cref{thm:pedersen}.
+  \begin{enumerate}
+    \item Then $m + xr$ no longer runs through all numbers, and two likely
+      messages hardly ever fit the same commitment.
+      Bob tries each likely message with each of the thousand values.
+      Binding isn't affected.
+    \item The binding half fails.
+      It says that whoever cheats knows $x$, and she may know it.
+      Then she opens $c$ to any $m'$, with $r' = r + (m - m')/x$.
+      So $h$ has to be chosen in a way that everybody can check, for
+      instance by several people
+      together.\autocite[Section 3]{Pedersen1991}
+    \item The proof is about one commitment with a new $r$.
+      Here $c_1 / c_2 = g^{m_1 - m_2}$, and $r$ is gone.
+      Bob can test a guess of the difference between the bids, and he sees at
+      once if they are equal.
+  \end{enumerate}
+  \Cref{sec:att-assumptions} carries out all three.
+\end{solution}
+
+\subsection<article>{A larger group}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: contrast, between \cref{thm:pedersen} and
+  \cref{ex:full-group}.
+  \textbf{What varies}: whether the number of elements is a prime.
+  \textbf{What stays invariant}: the formula of the commitment.
+
+  It is the counterpart of the exercise in the lecture \emph{Asymmetric
+  cryptography} where Eve always wins against ElGamal encryption, and the
+  same power decides it.
+}%
+Here is a proposal: why not use all the numbers modulo $p$, when we have them?
+
+\begin{exercise}[All numbers modulo $p$]\label{ex:full-group}
+  Let $p$ be a large prime, and choose $g$ such that its powers are
+  \emph{all} the numbers from 1 to $p - 1$.
+  There are $p - 1$ of them, an even number.
+  Commit with $c = g^m h^r$ modulo $p$, with $m$ and $r$ from 0 to
+  $p - 2$, where $h = g^x$ and nobody knows $x$.
+  \begin{enumerate}
+    \item Let $k = (p - 1) / 2$.
+      What is $g^k$, and what is $h^k$, if $x$ is odd?
+    \item Suppose that $x$ is odd.
+      Alice has committed to $m$ with $r$.
+      Open the commitment to another message, without computing any
+      logarithm.
+    \item What goes wrong if $x$ is even?
+      Try to compute $c^k$.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:full-group}]
+  The attack doesn't use any logarithm.
+  \begin{enumerate}
+    \item $g^k$ isn't 1, but its square is $g^{p-1} = 1$, so $g^k = -1$.
+      Then $h^k = (g^k)^x = (-1)^x = -1$ when $x$ is odd.
+    \item Use $m + k$ and $r + k$.
+      Then $g^{m+k} h^{r+k} = c \cdot g^k h^k = c \cdot (-1)(-1) = c$.
+      So Alice can always exchange $m$ for $m + k$, and the commitment isn't
+      binding.
+      The proof fails where we divide: here $r - r' = -k$, and $k$ has a
+      factor in common with $p - 1$, so there is no dividing by it.
+    \item Then $h^k = 1$, so $c^k = g^{mk} h^{rk} = (-1)^m$.
+      Everybody can compute that and see if $m$ is even or odd, so the
+      commitment doesn't hide.
+      The proof fails where $m + xr$ should run through all the numbers:
+      since both $x$ and $p - 1$ are even, $m + xr$ is always even or always
+      odd.
+  \end{enumerate}
+  So one of the two properties is lost, whatever $h$ is, and everybody can
+  see which one by computing $h^k$.
+  The program in \cref{sec:att-group} confirms it for a small $p$, and then
+  tries the same thing in a group with a prime number of elements:
+  \runpython[showcommand, chdir]{examples/wronggroup.py}
+
+  The number $2038$ that the program prints is $-1$ modulo $2039$.
+\end{solution}
+
+\subsection{ElGamal as a commitment}
+\label{sec:elgamal}
+
+\leavevmode\ltnote{%
+  In the room, show \cref{thm:elgamal-commit} and tell the remark under it:
+  point at the two halves of the proof on the board and say what $g^r$ does to
+  each.
+  \Cref{ex:mirror} is for the notes.
+
+  The second half of \cref{thm:elgamal-commit} is a use of the theorem from
+  the lecture \emph{Asymmetric cryptography}; don't prove it again.
+}%
+The other commitment hands over one more number.
+
+\begin{exercise}[One more number]\label{ex:mirror}
+  ElGamal's commitment hands over $g^r$ as well as $g^m h^r$.
+  Go through the two halves of the proof for Pedersen's commitment again:
+  \begin{itemize}
+    \item Hiding: $g^m h^r$ is each element of $G$ equally often.
+    \item Binding: two openings give the logarithm of $h$.
+  \end{itemize}
+  What does $g^r$ change in each of them?
+\end{exercise}
+
+There is only one $r$ from 0 to $q - 1$ that fits $g^r$.
+So the two openings must have $r = r'$, and then $g^m = g^{m'}$, and
+$m = m'$.
+There are no two openings, not for anybody.
+
+But hiding is lost against somebody who can compute everything.
+From $g^r$ they compute $r$, and then they divide $h^r$ away.
+
+\begin{frame}
+  \begin{theorem}[ElGamal as a commitment]\label{thm:elgamal-commit}
+    In the binding game against ElGamal's commitment, every adversary has
+    the advantage 0, however much they compute.
+    For every adversary with advantage $\varepsilon$ in the hiding game there
+    is a program, about as fast, with advantage $\varepsilon / 2$ in the
+    decisional Diffie-Hellman problem.
+  \end{theorem}
+  \only<presentation>{%
+    \begin{remark}[One more number]
+      ElGamal's commitment is $g^r$ and $g^m h^r$.
+      Only one $r$ fits $g^r$, so two openings have the same $r$, and then the
+      same $m$.
+      But whoever can compute $r$ from $g^r$ can read $m$.
+    \end{remark}}
+\end{frame}
+
+The first half we have just proved.
+The second is the theorem on ElGamal encryption from the lecture
+\emph{Asymmetric cryptography}: the commitment \emph{is} an encryption of
+$g^m$, and the hiding game is the game for encryption, where the messages
+are $g^{m_0}$ and $g^{m_1}$.
+
+The two commitments are mirror images of each other.
+Pedersen's is perfectly hiding, and binding as long as logarithms are hard to
+compute.
+ElGamal's is perfectly binding, and hiding as long as the decisional
+Diffie-Hellman problem is hard.
+
+\subsection{In the year 2045}
+\label{sec:years}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:overtime,ex:overtime-run}.
+  \textbf{What varies}: the commitment.
+  \textbf{What stays invariant}: the bid, the group, the random value and
+  the adversary's computer.
+
+  In \cref{tab:years}, \textbf{what varies} is also whether the commitment
+  was opened in time.
+
+  In the room, show \cref{tab:years} and let the students explain one cell
+  each from the two theorems.
+  The program is in the notes.
+}%
+What does it mean that one property needs an assumption about computers and
+the other doesn't?
+It decides what happens when the computers change.
+
+\begin{exercise}[A bid that stays on the noticeboard]
+  \label{ex:overtime}
+  In 2027 a builder publishes a commitment to a bid on a noticeboard
+  that everybody can read.
+  In 2045 somebody has a large quantum computer and can compute discrete
+  logarithms.
+  What can they do with a Pedersen commitment, and what with an ElGamal
+  commitment?
+  Who would want to?
+\end{exercise}
+
+A large quantum computer could compute discrete
+logarithms.\autocite{Shor1997}
+Nobody has such a computer today, in December 2026.
+But we can take a group so small that an ordinary computer breaks it, and
+see what happens.
+We calculate modulo $p = 2039$, where the powers of $g = 4$ repeat after
+$q = 1019$ steps.
+The numbers $m$ and $r$ are then smaller than 1019:
+
+<<[[groups.py]]>>=
+P, Q, G = 2039, 1019, 4
+H = pow(G, 777, P)
+
+
+def pedersen(m, r, h=H, g=G):
+    """Commit to `m` with the random value `r`."""
+    return pow(g, m, P) * pow(h, r, P) % P
+
+
+def elgamal(m, r, h=H):
+    """Commit to `m` with the random value `r`."""
+    return pow(G, r, P), pedersen(m, r, h)
+@
+
+Here are the two checks, Alice's of $g$ and of $h$, and Bob's of the opening,
+which is the same for both commitments:
+
+<<[[groups.py]]>>=
+
+
+def usable(a):
+    """Is `a` an element of the group, and not 1?"""
+    return 1 < a < P and pow(a, Q, P) == 1
+
+
+def opens(commit, commitment, m, r):
+    """Do the numbers `m` and `r` open the commitment?"""
+    if not (0 <= m < Q and 0 <= r < Q):
+        return False
+    return commit(m, r) == commitment
+@
+
+The bid is in thousands of kronor.
+The builder bids 640 and uses the same random value both times, so that
+nothing else differs:
+
+<<[[overtime.py]]>>=
+from groups import G, H, P, Q, elgamal, opens, pedersen
+
+bid, r = 640, 123
+one, two = pedersen(bid, r), elgamal(bid, r)
+print("Pedersen:", one)
+print("ElGamal: ", two)
+@
+
+First we count.
+Which bids fit the commitment, if we try all bids with all random values?
+
+<<[[overtime.py]]>>=
+def fits(commit, commitment):
+    """Return the bids that `commitment` can be opened to."""
+    return {
+        other
+        for other in range(Q)
+        for s in range(Q)
+        if opens(commit, commitment, other, s)
+    }
+
+
+print("Bids that fit Pedersen:", len(fits(pedersen, one)))
+print("Bids that fit ElGamal: ", len(fits(elgamal, two)))
+@
+
+Then we compute the logarithm of $h$, here by trying every exponent.
+With $x$ and $g^r$ we get $h^r = (g^r)^x$, divide it away, and have $g^m$
+left:
+
+<<[[overtime.py]]>>=
+def logarithm(y):
+    """Return the x for which G to the power x is y, modulo P."""
+    return next(x for x in range(Q) if pow(G, x, P) == y)
+
+
+x = logarithm(H)
+print("The logarithm of h:", x)
+print("ElGamal holds", logarithm(two[1] * pow(two[0], -x, P) % P))
+@
+
+In Pedersen's commitment there is no $g^r$ to start from.
+But whoever knows $x$, the bid and $r$ can open it to another bid $m'$.
+Since $g^m h^r = g^{m + xr}$, it is enough to find an $r'$ with
+$m' + xr' = m + xr$:
+
+<<[[overtime.py]]>>=
+for other in (640, 1):
+    s = (r + (bid - other) * pow(x, -1, Q)) % Q
+    fits = opens(pedersen, one, other, s)
+    print(f"Pedersen opens to {other}:", fits)
+@
+
+\begin{example}[When logarithms can be computed]\label{ex:overtime-run}
+  The bid is 640 in both commitments, and the group is so small that
+  the program can try everything:
+  \runpython[showcommand, chdir, timeout=120]{examples/overtime.py}
+\end{example}
+
+All 1019 bids fit Pedersen's commitment, each with its own $r$.
+So the number 2006 says nothing at all about the bid, and no computer
+changes that.
+But the builder can open it to 1 as easily as to 640, as soon as they know
+the logarithm of $h$.
+
+Only one bid fits ElGamal's commitment.
+So the builder is bound to it, and no computer changes that.
+But whoever can compute logarithms can read the bid.
+
+The program is evidence for one small group, and
+\cref{thm:pedersen,thm:elgamal-commit} are the argument for all of them.
+In a real group there are so many exponents that no computer of today can
+try them, or find the logarithm in any other way that we know.
+How many bids fit doesn't depend on the size of the group or on anybody's
+computer.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lR{0.33\linewidth}R{0.33\linewidth}}
+      \toprule
+      & Never opened & Opened in 2027 \\
+      \midrule
+      Pedersen
+        & can't be read; the builder can open it to any bid
+        & nothing: the bid was opened when nobody could cheat \\
+      \addlinespace
+      ElGamal
+        & whoever has a copy can read the bid; the builder can't change it
+        & nothing: the bid is already known \\
+      \bottomrule
+    \end{tabular}
+    \caption{What a large quantum computer in 2045 changes for a
+      commitment made in 2027.}
+    \label{tab:years}
+  \end{table}
+\end{frame}
+
+\Cref{tab:years} has a column for bids that were opened at once.
+They aren't affected.
+It doesn't matter in 2045 that the builder could now open a Pedersen
+commitment to something else, since everybody saw it opened in 2027, when
+that was impossible.\autocite{Jakobsson2026PiB}
+A bid that was never opened, because the builder withdrew it, is another
+matter.
+
+\begin{frame}
+  \begin{remark}[For how long?]
+    Binding has to hold until the commitment is opened.
+    Hiding has to hold for as long as the message is secret, and somebody
+    may have a copy of the commitment.
+  \end{remark}
+\end{frame}
+
+So when you choose a commitment, ask whether what it hides will ever be
+opened, and for how long it would hurt if somebody read it.
+If the answer is \enquote{decades}, let the hiding be the part that
+doesn't depend on anybody's computer.
+
+\subsection<article>{And the commitment from the phone?}
+
+A digest with a random value is less one-sided.
+With 128 random bits, neither its hiding nor its binding holds against
+unlimited computing power, but nobody knows a way for a quantum computer
+to break them in practice.
+The British cyber security centre says that the security of hash functions
+such as SHA-256 is \enquote{not significantly
+affected}\autocite{NCSCUKNextSteps} by quantum computers.
+That commitments from such hash functions can bind also somebody with a
+quantum computer has been
+studied, with good but not final answers.\autocite{Unruh2016Binding}
+
+\subsection{Without any limits}
+\label{sec:both}
+
+\leavevmode\ltnote{%
+  \textbf{Try first}: \cref{ex:both} doesn't say if it can be done.
+  Let those who say no explain what stops her; then ask what Bob would see if
+  $c$ had no opening to $m_1$.
+  Draw the set of all commitments as a circle on the board.
+  The step that needs time is the first one: that $c$ must have an opening
+  to $m_1$ at all.
+
+  \Cref{thm:both} is stronger than \enquote{it can't be done}: it says how
+  much of one property you pay for the other.
+  In the room, show the theorem and tell the idea; the proof stands in the
+  notes.
+  Read the numbers for Pedersen, $0 + 1$, and ElGamal, $1 + 0$, off it.
+}%
+Pedersen's commitment hides whatever computers people have, and ElGamal's
+binds whatever computers people have.
+We would like one that does both.
+
+\begin{frame}
+  \begin{exercise}[Nobody has any limits]\label{ex:both}
+    A commitment scheme hides perfectly: the commitment $c$ is drawn in
+    exactly the same way for all messages.
+    You know nothing else about it.
+
+    Alice has committed to $m_0$, honestly.
+    She can compute as much as she likes.
+    Can she open $c$ to $m_1$?
+    How, or why not?
+  \end{exercise}
+\end{frame}
+
+She can.
+If $c$ can be a commitment to $m_0$, it can also be a commitment to $m_1$.
+Otherwise Bob could tell them apart.
+So there is an opening of $c$ to $m_1$ too.
+Alice searches until she finds it.
+
+This works for every scheme, also for those that nobody has invented yet.
+We can say even more.
+
+\begin{frame}
+  \begin{theorem}[Not both]\label{thm:both}
+    Take any commitment scheme and any two messages $m_0 \neq m_1$, and let
+    the adversaries compute without limits.
+    One of them has the advantage $\alpha$ in the hiding game and one has the
+    advantage $\beta$ in the binding game, such that $\alpha + \beta \geq 1$.
+  \end{theorem}
+  \only<presentation>{%
+    \medskip
+    The idea: ask how often a commitment to $m_0$ also has an opening to
+    $m_1$.
+    Often: Alice searches for it, and wins.
+    Seldom: Bob searches for it, and can tell $m_0$ from $m_1$.}
+\end{frame}
+
+This theorem doesn't say that a construction is secure.
+It says what no construction can do.
+
+\begin{proof}
+  Let $S$ be the commitments that have some opening to $m_1$, and let $p$
+  be the probability that a commitment to $m_0$ is in $S$.
+
+  \emph{Hiding:} choose $m_0$ and $m_1$, and answer 1 if $c$ is in $S$.
+  If $b = 1$, that always happens.
+  If $b = 0$, it happens with probability $p$.
+  So $\alpha = 1 - p$.
+
+  \emph{Binding:} commit to $m_0$ honestly.
+  If $c$ is in $S$, search for an opening to $m_1$, and win.
+  So $\beta = p$.
+\end{proof}
+
+Where did we use what?
+That a commitment to $m_1$ is always in $S$ is the last line of
+\cref{def:commitment}: the second program accepts what the first one made.
+That we may search for an opening, and decide if $c$ is in $S$, is the
+missing limit on computing.
+Nobody can do that for SHA-256 in practice, and so the theorem doesn't
+threaten the commitment from the phone.
+
+Pedersen's commitment has $\alpha = 0$ and then somebody has $\beta = 1$, and
+ElGamal's has it the other way round.
+A scheme can also lie in between, but never below 1.
+So a commitment can't be unconditionally hiding and unconditionally
+binding at the same time.\autocite[Section 12.3]{Thaler2022}
+
+We have proved it for a commitment that is one message from Alice to Bob.
+Suppose that they send several messages before the envelope is closed.
+Then put the whole conversation in the place of $c$.
+The proof is the same, as long as Bob checks the opening against the
+conversation, and not against a secret of his own.
+So here we think of two parties who send messages to each other, and we put
+no limit on what they compute between the messages.
+
+There is one way around it, and it changes that picture.
+If each party has people in two places far apart, then no message can pass
+between the places faster than light.
+With the right timing, that limit can take the place of a limit on
+computing power.\autocite{Kent1999}
+It has been done with one party's and the other's equipment in Geneva and
+Singapore, where the commitment held for 15
+milliseconds,\autocite{LunghiEtAl2013} and later for 24 hours, with
+equipment that kept exchanging messages all
+the time.\autocite{VerbanisEtAl2016}
+
+
+\section{Storing passwords}
+\label{sec:passwords}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOPasswords}.
+
+  In the room this part takes seven minutes: \cref{ex:outside}, then
+  \cref{def:keyed-hash,tab:work}, told, and then \cref{ex:later}.
+  The rest is for the notes, since the students have met stored passwords
+  in an earlier course, and measuring belongs in a laboratory exercise.
+  But don't take the salt for granted.
+  In a study, 9 of 20 students of computer science couldn't say what a
+  salt is, and none of the 10 who weren't reminded about security stored
+  the passwords securely \parencite{Naiakshina2017Password}.
+  See \cref{app:learners}.
+}%
+Here is another thing that we trust a server with.
+When Alice logs in to her choir's website with a password, the site has to
+know whether the password is right.
+It doesn't have to know the password: it can store a digest of it, hash
+what Alice types, and compare.
+Then she needs to trust it less, but not with nothing.
+
+\begin{exercise}[The choir's list]\label{ex:thief}
+  The choir's website stores the SHA-256 digest of each member's
+  password.
+  A thief copies the whole list.
+  What would you do in the thief's place, and in which order?
+\end{exercise}
+
+The thief can't compute a password from its digest, but can guess.
+Each guess takes three steps: think of a password, compute its digest, and
+look for the digest in the list.
+Nothing on the choir's website can stop this or notice it, since the thief
+does it at home.
+
+The order matters more than anything else.
+People choose alike: in a study from 2016, about 4\,\% used
+\texttt{123456}.\autocite[Section 18.3.1]{BonehShoup2023}
+So the thief begins with the most common passwords and goes on to less
+common ones.
+No guess depends on the result of another, so ten computers can share the
+list of guesses and finish ten times as fast.
+
+\subsection<article>{The same password twice}
+\label{sec:salts}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: a salt makes each member a case of their own.
+  It isn't secret, and it doesn't slow a guess down.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:members-run}.
+  \textbf{What varies}: the salt (none, one for all, one each).
+  \textbf{What stays invariant}: the members, their passwords, the hash
+  function and the thief's guesses.
+
+  Keep the row \enquote{found} for last: it is the same in all three
+  columns, which is what surprises.
+  Of 383 questions on a site for programmers, many of those on password
+  hashing showed that the writer didn't know what a salt does
+  \parencite{Hazhirpasand2021Hurdles}.
+}%
+Two of the members, Astrid and Bo, have the same password.
+
+\begin{exercise}[Astrid and Bo]\label{ex:same}
+  Astrid and Bo have the same password, so the list has the same digest
+  twice.
+  What does that tell the thief?
+  How could the site store the passwords so that it doesn't show?
+\end{exercise}
+
+It tells the thief that one right guess gives two accounts, so this is a
+password to start with.
+To make the digests different, the site must hash something more than the
+password, and something that differs between Astrid and Bo.
+A random value will do.
+
+But the site needs that value every time Astrid logs in, so it has to be
+stored next to her digest.
+Then the thief gets it as well.
+This is the difference from a commitment.
+There, Alice kept the random value to herself until the envelope was to be
+opened.
+Here the thief has it from the start.
+
+\begin{definition}[Salt]
+  A \emph{salt} is a random value that is hashed together with a
+  password, and stored next to the digest where anybody who has the list
+  can read it.\autocite[Section 18.4.1]{BonehShoup2023}
+\end{definition}
+
+What use is a random value that the thief knows?
+We let a program be both the site and the thief.
+These are the members, and the thief's guesses are the 15 most common
+passwords in the study:\autocite[Section 18.3.1]{BonehShoup2023}
+
+<<[[members.py]]>>=
+import hashlib
+import secrets
+
+COMMON = """123456 password 12345 12345678 football qwerty
+    1234567890 1234567 princess 1234 login welcome solo abc123
+    admin""".split()
+MEMBERS = {
+    "Astrid": "football",
+    "Bo": "football",
+    "Cem": "princess",
+    "Disa": "kastrull i regn",
+    "Elin": "w7Kq2xVb9TzR",
+}
+
+
+def digest(salt, password):
+    """Return the digest that the site stores."""
+    return hashlib.sha256(salt + password.encode()).hexdigest()
+@
+
+The thief goes through the list, member by member, and guesses.
+A digest that has been computed once is remembered, so the thief never
+does the same work twice:
+
+<<[[members.py]]>>=
+def steal(salts):
+    """Return the digests computed and the members found."""
+    computed, found = {}, []
+    for name, password in MEMBERS.items():
+        stored = digest(salts[name], password)
+        for word in COMMON:
+            guess = salts[name], word
+            if guess not in computed:
+                computed[guess] = digest(salts[name], word)
+            if computed[guess] == stored:
+                found.append(name)
+    return len(computed), found
+@
+
+The site stores the passwords in three ways: without a salt, with one
+salt that is the same for all, and with a salt for each member.
+
+<<[[members.py]]>>=
+shared, new = secrets.token_bytes(16), secrets.token_bytes
+lists = {
+    "no salt": {name: b"" for name in MEMBERS},
+    "one salt": {name: shared for name in MEMBERS},
+    "own salts": {name: new(16) for name in MEMBERS},
+}
+print(f"{'':10}" + "".join(f"{kind:>11}" for kind in lists))
+for name, password in MEMBERS.items():
+    row = f"{name:10}"
+    for salts in lists.values():
+        row += f"{digest(salts[name], password)[:8]:>11}"
+    print(row)
+results = [steal(salts) for salts in lists.values()]
+print(f"{'computed':10}" + "".join(f"{n:11}" for n, _ in results))
+print(f"{'found':10}" + "".join(f"{len(f):11}" for _, f in results))
+@
+
+\begin{example}[Three lists]\label{ex:members-run}
+  The same five members, the same 15 guesses.
+  The table shows the beginning of each stored digest, how many digests
+  the thief computed, and how many passwords the thief found:
+  \runpython[showcommand, chdir]{examples/members.py}
+\end{example}
+
+Without a salt, the thief computes 15 digests and compares each with all
+five members.
+The digests could even have been computed long before, by somebody else,
+since SHA-256 of \texttt{football} is the same everywhere.
+
+With one salt for all, the digests differ from those of any other site, so
+nothing computed in advance is of use.
+But one digest for each guess still serves the whole choir, and Astrid and
+Bo still look the same.
+
+With a salt for each member, no digest can be used twice.
+The thief has to start over with each member, and computes $5 \cdot 15 =
+75$ digests.
+The more members a site has, the more this matters.
+Astrid and Bo no longer look the same, and if Astrid uses the same
+password on another site with a salt of its own, the two lists don't show
+that either.
+
+The last row is the same in all three.
+Three members had common passwords, and they were found.
+A salt does nothing for one member alone: somebody who is only after Astrid's
+password notices no difference between the second and the third list.
+
+\subsection<article>{When Alice logs in}
+\label{sec:slow}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: the time for a guess and the number of guesses
+  decide together.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:cost-run}.
+  \textbf{What varies}: between the columns the hash function, between the
+  rows the password.
+  \textbf{What stays invariant}: the thief and the computer.
+
+  Read it by columns first and then by rows.
+  Let the students say in which row the slow function makes the difference
+  before you do.
+
+  The times are measured when the slides are built, so they change a
+  little; the text gives no exact numbers for that reason.
+}%
+So the salt makes the thief do the work once for each member.
+
+\begin{exercise}[One digest at login]\label{ex:slow}
+  When Alice logs in, the site computes one digest.
+  How could that help her against the thief?
+  Which of the five members would be helped?
+\end{exercise}
+
+The site computes one digest when Alice logs in, and the thief computes one
+for every guess.
+If the hash function takes a second instead of a millionth of a second,
+Alice hardly notices, and the thief has a million times as much to do.
+
+Ordinary hash functions such as SHA-256 are made to be fast.
+For passwords there are functions that are made to be slow, and one of
+them, scrypt, comes with Python.
+We compare three ways to compute what the site stores:
+
+<<[[cost.py]]>>=
+import hashlib
+import secrets
+import time
+
+salt = secrets.token_bytes(16)
+
+
+def fast(guess):
+    """Hash `guess` with SHA-256, without a salt."""
+    return hashlib.sha256(guess).digest()
+
+
+def salted(guess):
+    """Hash `guess` with SHA-256 and a salt."""
+    return hashlib.sha256(salt + guess).digest()
+
+
+def slow(guess):
+    """Hash `guess` with scrypt and a salt."""
+    return hashlib.scrypt(
+        guess, salt=salt, n=2**17, r=8, p=1, maxmem=2**28
+    )
+
+
+def seconds(function, times):
+    """Return the time for a guess, the best of ten rounds."""
+    rounds = []
+    for _ in range(10):
+        start = time.process_time()
+        for number in range(times):
+            function(b"guess %d" % number)
+        rounds.append((time.process_time() - start) / times)
+    return min(rounds)
+@
+
+Times in seconds are hard to read when they are very small or very large,
+so we choose a unit for each:
+
+<<[[cost.py]]>>=
+UNITS = {
+    "years": 365 * 86400,
+    "days": 86400,
+    "hours": 3600,
+    "min": 60,
+    "s": 1,
+    "ms": 1e-3,
+    "us": 1e-6,
+}
+
+
+def show(duration):
+    """Return `duration`, in seconds, in a unit that fits it."""
+    for unit, size in UNITS.items():
+        if duration >= size:
+            break
+    number = duration / size
+    digits = f"{number:.1e}" if number >= 1e4 else f"{number:.1f}"
+    return f"{digits} {unit}"
+@
+
+We take three passwords.
+We assume that \texttt{football} is among the thief's first 100 guesses,
+and that an unusual password is among the first 100 million.
+The third is drawn at random, twelve letters and digits long.
+There are $62^{12}$ such passwords, and on average the thief has to try
+half of them:
+
+<<[[cost.py]]>>=
+cost = {
+    "SHA-256": seconds(fast, 5_000),
+    "with salt": seconds(salted, 5_000),
+    "scrypt": seconds(slow, 1),
+}
+passwords = {
+    "football": 100,
+    "unusual": 10**8,
+    "random": 62**12 // 2,
+}
+
+print(f"{'':10}" + "".join(f"{name:>15}" for name in cost))
+for name, guesses in ({"one guess": 1} | passwords).items():
+    row = [show(guesses * one) for one in cost.values()]
+    print(f"{name:10}" + "".join(f"{cell:>15}" for cell in row))
+@
+
+\begin{example}[The thief's time]\label{ex:cost-run}
+  The first row is measured on an ordinary laptop.
+  The others are that time multiplied by 100, by 100 million, and by half
+  of $62^{12}$ guesses:
+  \runpython[showcommand, chdir, timeout=120]{examples/cost.py}
+\end{example}
+
+Compare the first two columns.
+The salt makes hardly any difference to the time: the input is a few bytes
+longer, and that is all.
+The rest of the difference is chance, since the computer does other things
+too while it measures.
+
+Then look along the rows.
+\texttt{football} falls in minutes at most, in all three columns.
+The random password would last even with a fast hash function.
+It is for the passwords in between that a slow function decides: minutes
+become years.
+The time for one guess and the number of guesses are multiplied, and you
+need to know both to say how long a password lasts.
+
+A real thief is faster than our laptop.
+Hash functions like SHA-256 can be computed on special hardware, and
+attackers can compute \textcquote[Appendix A.2]{NISTSP80063B4}{many billions
+of hashes per second}.
+At ten billion a second, the 100 million guesses take a hundredth of a
+second.
+So don't read the table as a promise.
+Read it as a comparison: the slow function multiplies the thief's work by
+as much as it multiplies the site's.
+
+\begin{remark}[Salt and slow]
+  A \emph{salt} makes the thief do the work once for each member.
+  A \emph{slow hash function} makes each guess cost more.
+  Neither saves a password that is among the first guesses.
+\end{remark}
+
+\subsection{Astrid's password}
+\label{sec:outside}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: the thief can test a guess only because the list
+  holds everything that the test needs.
+  It is posited; we have no study of it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:outside-run}.
+  \textbf{What varies}: between the rows if the site uses a key, and if the
+  thief has got it.
+  \textbf{What stays invariant}: the members, their passwords and the
+  thief's guesses.
+
+  In the room this is the first slide on passwords, so it recalls what a
+  site stores.
+  Expect \enquote{forbid common passwords} and \enquote{lock the account
+  after ten tries}.
+  Ask of each what it does for Astrid, whose password is on the list
+  already, and who counts the tries at the thief's home.
+}%
+Astrid's password is \texttt{football}, and nothing so far has helped her.
+
+\begin{frame}
+  \begin{exercise}[Among the first guesses]\label{ex:outside}
+    For each member, the choir's website stores a salt, and a slow digest of
+    the salt and the password.
+    A thief copies the whole list.
+    Astrid's password is among the thief's first guesses.
+    \begin{enumerate}
+      \item How does the thief find out that a guess is right?
+      \item What could the site do, so that even Astrid's password is safe
+        from a thief who has the whole list?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+The thief does what the site does when somebody logs in: computes the slow
+digest of the salt and the guess, and compares.
+Everything that this takes is in the list, but the password.
+
+So let one thing more be needed, and keep it somewhere else.
+
+\begin{frame}
+  \begin{definition}[Keyed password hash]\label{def:keyed-hash}
+    The site draws a random key $k$, once, and puts it in a module of its own.
+    For the site, the module computes a function $F_k$ that looks random, such
+    as HMAC, and it never gives out $k$.
+    No two members have the same name.
+    For a member with the name $n$ and the password $w$, the site
+    \begin{enumerate}
+      \item draws a new salt $s$, and computes the slow digest $d$ of $s$ and
+        $w$,
+      \item lets the module compute $v = F_k(\langle s, d, n \rangle)$,
+      \item stores $n$, $s$ and $v$, but not $d$.
+    \end{enumerate}
+    When somebody logs in, it computes $v$ again and compares.
+  \end{definition}
+\end{frame}
+
+Two things here come from the lecture \emph{Cryptographic hash functions}.
+We write $\langle s, d, n \rangle$ for the three fields with the length of
+each in front of it, as eight bytes, so that nobody can move a border between
+two fields.
+And that $F$ \emph{looks random}, or is a secure pseudorandom function,
+means that nobody who doesn't know $k$ can tell $F_k$ from a random function,
+other than with a negligible advantage.
+
+To say \enquote{a message authentication code} instead would be too little.
+Such a code has to be hard to forge, and that says nothing about what it
+gives away.
+A code that ends with a copy of the message is just as hard to forge, since
+the rest of it must be right all the same.
+In \cref{sec:att-module} the module computes that one, and the thief finds
+Astrid's password.
+
+The guideline from NIST says that a site should do this too:
+\textcquote[Section 3.1.1.2]{NISTSP80063B4}{perform an additional iteration of
+a keyed hashing or encryption operation using a secret key known only to the
+verifier}.
+The key must be \textcquote[Section 3.1.1.2]{NISTSP80063B4}{stored separately
+from the hashed passwords}, and should be in special hardware.
+Argon2, one of the functions in \cref{tab:slow}, can also take a
+\textcquote[Section 3.1]{rfc9106}{\textins*{s}ecret value} as input beside
+the password and the salt.
+
+What does the list say about \texttt{football} now?
+We play the hiding game with the thief: the thief chooses the passwords.
+
+\begin{theorem}[Nothing to test]\label{thm:keyed-hash}
+  A thief chooses two passwords for each member.
+  A bit $b$ is chosen, and the site stores the first password of everybody if
+  $b = 0$, and the second if $b = 1$.
+  The thief gets the list, but neither the key nor any answers from the
+  module.
+
+  A thief who has the advantage $\alpha$ in guessing $b$ tells $F_k$, with a
+  random $k$, from a random function with the advantage $\alpha / 2$.
+  With $N$ members, that takes the thief's work, $N$ slow digests and $N$
+  questions to the module.
+  So if $F$ looks random, the list gives the thief nothing to test.
+\end{theorem}
+\begin{proof}
+  First let the module compute a random function instead of $F_k$.
+  The members have different names, and $\langle s, d, n \rangle$ can be read
+  in only one way, so the module gets a different input for each.
+  Then each $v$ is a new random value, whatever the password is.
+  So are the salts, and nothing in the list depends on $b$.
+  The thief is right with probability $1/2$.
+
+  Now somebody gives you a module, and you want to know which of the two it
+  computes.
+  Choose $b$ and play the site against the thief: for each of the $N$ members,
+  compute one slow digest and ask the module once.
+  Answer \enquote{$F_k$} if the thief is right.
+  If it is $F_k$, that happens with probability $1/2 + \alpha/2$, and
+  otherwise with probability $1/2$.
+\end{proof}
+
+HMAC with SHA-256 can be the function: the textbook calls it a secure
+pseudorandom function \textcquote[Section
+8.10.5]{BonehShoup2023}{under reasonable assumptions about the compression
+function of $H$}.
+So the list looks the same whether Astrid's password is \texttt{football} or
+twelve random letters, and it doesn't matter how early in the thief's list it
+comes.
+A new password gets a new salt, so a thief who comes back for a newer list
+learns only who has changed their password.
+
+We let the same thief steal from three sites.
+This is what the site and its module compute.
+To save time, scrypt has very low settings here:
+
+<<[[keyedhash.py]]>>=
+import hashlib
+import hmac
+
+
+def fields(*parts):
+    """Put the length of each part in front of it, as 8 bytes."""
+    return b"".join(len(p).to_bytes(8, "big") + p for p in parts)
+
+
+def slow(salt, password):
+    """Return the slow digest of the salt and the password."""
+    word = password.encode()
+    return hashlib.scrypt(word, salt=salt, n=2, r=8, p=1)
+
+
+def looks_random(key, data):
+    """Return HMAC-SHA256 of `data`."""
+    return hmac.digest(key, data, "sha256")
+
+
+def keyed(key, name, salt, password, function=looks_random):
+    """Return what the site stores for one member."""
+    digest = slow(salt, password)
+    return function(key, fields(salt, digest, name.encode()))
+@
+
+The first of the three sites has no key, and stores the slow digest:
+
+<<[[outside.py]]>>=
+import secrets
+
+from keyedhash import keyed, slow
+
+COMMON = ["123456", "password", "football", "princess"]
+MEMBERS = {
+    "Astrid": "football",
+    "Cem": "princess",
+    "Disa": "kastrull i regn",
+}
+
+
+def stored(name, salt, password, key=None):
+    """Return what the site stores, with a key or without."""
+    if key is None:
+        return slow(salt, password)
+    return keyed(key, name, salt, password)
+
+
+def make_list(key=None):
+    """Return the salt and the stored value of each member."""
+    site = {}
+    for name, password in MEMBERS.items():
+        salt = secrets.token_bytes(16)
+        site[name] = salt, stored(name, salt, password, key)
+    return site
+@
+
+The thief tries the common passwords on each member, and uses the key if
+there is one to use:
+
+<<[[outside.py]]>>=
+
+
+def steal(site, key=None):
+    """Return the members whose passwords the thief finds."""
+    found = []
+    for name, (salt, value) in site.items():
+        for guess in COMMON:
+            if stored(name, salt, guess, key) == value:
+                found.append(name)
+    return found
+
+
+key = secrets.token_bytes(32)
+plain, better = make_list(), make_list(key)
+print("no key, thief has the list:     ", steal(plain))
+print("a key, thief has the list:      ", steal(better))
+print("a key, thief has list and key:  ", steal(better, key))
+
+salt, value = better["Astrid"]
+for typed in ("football", "princess"):
+    right = stored("Astrid", salt, typed, key) == value
+    print(f"Astrid logs in with {typed}: {right}")
+@
+
+\begin{example}[The same thief at three sites]\label{ex:outside-run}
+  The thief has four guesses, and two members have passwords among them:
+  \runpython[showcommand, chdir]{examples/outside.py}
+\end{example}
+
+The program tries one thief, and \cref{thm:keyed-hash} covers all who have
+only the list.
+The third row shows what remains.
+A thief who gets the key too is back where we were, and that is why the site
+still needs the salt and the slow function.
+
+The module has a price.
+A thief who is still inside the site can ask the module about guesses, but
+then the guesses pass a place where somebody can count them.
+And if the key is lost, nobody can log in any more.
+
+\subsection{The thief's work}
+\label{sec:thief}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:work}.
+  \textbf{What varies}: one part of the design at a time, between the rows.
+  \textbf{What stays invariant}: the members and the thief's guesses.
+
+  In the room, ask which column each change is made for.
+}%
+We can now write down what the thief has to do.
+A site has $N$ members, and the thief has a list of $G$ guesses.
+A fast digest takes the time $t$ and a slow one the time $T$, both on the
+thief's own hardware.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.36\linewidth}lll@{}}
+      \toprule
+      The site stores & Beforehand? & One member & All members \\
+      \midrule
+      a digest of the password & yes & $G \cdot t$ & $G \cdot t$ \\
+      \addlinespace
+      with one salt for all & no & $G \cdot t$ & $G \cdot t$ \\
+      \addlinespace
+      with a salt for each & no & $G \cdot t$ & $N \cdot G \cdot t$ \\
+      \addlinespace
+      with a salt for each, slow & no & $G \cdot T$ & $N \cdot G \cdot T$ \\
+      \addlinespace
+      and with a key outside the list & no & nothing to test
+        & nothing to test \\
+      \bottomrule
+    \end{tabular}
+    \caption{The time to try $G$ guesses on a stolen list with $N$ members,
+      and if it can be done before the list is stolen.
+      A fast digest takes the time $t$, and a slow one the time $T$.
+      The first three changes don't help a password that comes early among
+      the guesses.
+      The last one does, until the thief gets the key too; then the row
+      before it applies.}
+    \label{tab:work}
+  \end{table}
+\end{frame}
+
+The current guideline of the American standards institute NIST demands a
+salt and a slow function: passwords
+\textcquote[Section 3.1.1.2]{NISTSP80063B4}{SHALL be salted and hashed using
+a suitable password hashing scheme}, and the purpose of such a scheme is
+\textcquote[Section 3.1.1.2]{NISTSP80063B4}{to make each password guess more
+expensive for an attacker who has obtained a hashed password file}.
+
+\subsection{A password for a file}
+\label{sec:file}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: the one who opens the file later has only what
+  was kept, and nobody stands between the file and somebody who guesses.
+  It is posited; we have no study of it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:later}.
+  \textbf{What varies}: what the password opens, an account on a server or a
+  file that everybody has.
+  \textbf{What stays invariant}: Alice, her password, and a random salt.
+
+  Expect \enquote{she remembers the salt too}.
+  Ask what else she remembers after ten years.
+}%
+Until now a server has stood between Alice and the world.
+Take it away.
+
+\begin{frame}
+  \begin{exercise}[Alice in ten years]\label{ex:later}
+    Alice encrypts her diary with a key that is made from her password, and
+    puts it on a disk that everybody can read.
+    In ten years she comes back.
+    She remembers the password and nothing else.
+    \begin{enumerate}
+      \item What more must lie on the disk, for everybody to read?
+      \item A website can lock an account after ten wrong passwords.
+        Who does that here?
+      \item In five years, computers are faster.
+        A website can then switch to a slower hash function.
+        Can Alice?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+This is a message, and Alice is at both ends of it.
+The sender is Alice today, the receiver is Alice in ten years, and the disk
+is the network in between.
+A common textbook describes encrypted disks in that way, as
+\textcquote[Section 1.2]{KatzLindell2015}{the same party communicating with
+itself over time}.
+A protocol is usually defined between
+\textcquote[Definition 1.55]{HAC}{two or more entities}.
+We gain something by letting them be one person at two times: we can ask
+what one asks of any protocol.
+What does the receiver know already, who is in between, and can the receiver
+ask anything back?
+
+The receiver knows the password, and she can't ask her younger self for
+more.
+She needs the salt to compute the same key, and the name and settings of the
+hash function, so they must be sent along in the open.
+A standard for encryption with passwords lists the same three
+things.\autocite[Section 6.2.1]{rfc8018}
+
+Nobody counts wrong guesses.
+On the website, a thief first had to steal the list.
+Here the ciphertext is public from the first day, and each guess is tested at
+home: derive the key and see if the diary can be decrypted.
+
+Alice can encrypt the diary again with a slower function, and put the new
+file on the disk.
+But whoever saved the old one still has it, and guesses there.
+A server can throw old digests away.
+A disk that everybody can read can't be told to forget.
+
+In one way the diary isn't like a call.
+The key for a call can be thrown away when the call is over.
+The key for stored data
+\textcquote{Schneier2010DataAtRest}{must exist as long as the encrypted data
+exists}, at least if somebody is to read it.
+Here it exists in Alice's memory.
+If she forgets the password, nobody can help her.
+
+The key from \cref{sec:outside} needs a module that isn't on the disk.
+If Alice can keep a random key somewhere else for ten years, nobody without it
+can test a guess, but then she has more than a password to look after.
+
+So the settings that Alice chooses today have to be enough for as long as
+the diary is secret.
+In the terms of \cref{tab:work}, she can choose $T$ once, and she can
+choose a password that isn't among the first $G$ guesses for any $G$ that
+anybody can afford.
+With twelve random letters and digits there are $62^{12}$ passwords.
+At ten billion guesses a second, half of them take five thousand years, even
+with a fast function.
+But somebody with a thousand such machines needs five years, so for a diary
+it is worth the trouble to remember a few letters more.
+With a password that people choose, not even a slow function gives a
+promise for ten years.
+
+
+\subsection<article>{Functions made for passwords}
+
+You shouldn't build a slow hash function yourself.
+\Cref{tab:slow} has four that are in use.
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{lR{0.36\linewidth}R{0.3\linewidth}}
+    \toprule
+    Function & What one can set & Needs much memory \\
+    \midrule
+    PBKDF2 & number of repetitions & no \\
+    \addlinespace
+    bcrypt & cost, where one step more doubles the time & no \\
+    \addlinespace
+    scrypt & memory and time together, and how much can run side by side
+      & yes \\
+    \addlinespace
+    Argon2id & memory, number of passes, and number of lanes & yes \\
+    \bottomrule
+  \end{tabular}
+  \caption{Four functions for storing passwords.
+    All of them take a salt.}
+  \label{tab:slow}
+\end{table}
+}
+
+PBKDF2 repeats a fast keyed hash function as many times as you
+say.\autocite[Section 5.2]{rfc8018}
+bcrypt was made so that its cost can be raised as computers get
+faster.\autocite{ProvosMazieres1999}
+PBKDF2 needs hardly any memory, and bcrypt only four
+kilobytes.\autocite[Section 4]{ProvosMazieres1999}
+That is their weakness.
+A thief can build hardware with very many small units that each make
+guesses, and each unit is cheap.
+scrypt was designed to \textcquote[Section 1]{rfc7914}{reduce the advantage
+that attackers can gain by using custom-designed parallel circuits}.
+It has to keep a large table in memory while it runs, so each unit needs
+memory of its own.
+With the values in our program, that table takes 128~MiB.
+Functions of this kind are called
+\emph{memory-hard}.\autocite[Section 18.4.4]{BonehShoup2023}
+
+Argon2 is a newer memory-hard function.
+It has three variants, and its specification says: if you don't know the
+difference between them, \textcquote[Section 4]{rfc9106}{choose Argon2id}.
+One of the two settings it recommends uses 64~MiB of memory, that is $2^{26}$
+bytes, three passes, four lanes and a salt of 128 bits.\autocite[Section
+4]{rfc9106}
+
+How slow is slow enough?
+There is no number that is right for ever, since computers get faster and a
+site has only so much time for each login.
+NIST says that the cost
+\textcquote[Section 3.1.1.2]{NISTSP80063B4}{SHOULD be as high as practical
+without negatively impacting verifier performance}.
+The settings are stored for each password, next to the salt, so that a site
+can raise the cost later and still check old
+passwords.\autocite[Section 3.1.1.2]{NISTSP80063B4}
+
+\subsection<article>{A thief with a quantum computer}
+
+You can read in the textbook that passwords of 16 characters
+\textcquote[Section 18.3.1.2]{BonehShoup2023}{will be insecure once we have a
+quantum computer that is comparable in speed and size to a current classical
+computer}.
+The reasoning is that Grover's algorithm finds one input among $N$ in
+about $\sqrt N$ steps instead of $N$.
+
+Mind the condition.
+We know of no such machine in December 2026.
+What it would cost to search with one is another question: each step needs
+error correction, and the more machines share the search, the more work it is
+in all.\autocite[Sections 2.3 and 5.5]{NCSCGrover2024}
+British researchers have counted this for the search for an AES key, and
+under their assumptions the cost came out close to that of an ordinary
+computer.
+We have no such count for passwords.
+
+But the number of steps is easy to count.
+A random password of twice the length is one among $N^2$, and the root of
+that is $N$.
+So with twice as many random characters, a thief with Grover's algorithm
+needs as many steps as an ordinary thief needs today.
+
+\mode<article>{%
+\section{From a secret to a key}
+\label{sec:kdf}
+}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:kdf}.
+  \textbf{What varies}: whether the secret can be guessed.
+  \textbf{What stays invariant}: that a key is to be made from it with a
+  hash function.
+}%
+A slow hash function is sometimes called a \emph{key derivation function},
+KDF for short.
+The name covers two jobs that are easy to mix up.
+
+In the lecture \emph{Asymmetric cryptography}, Alice and Bob agreed on a
+group element $g^{ab}$ that nobody else knows.
+They need keys for encryption and for message authentication, say two keys
+of 256 bits, one for each purpose.
+They can't just cut up the element: it is a number with structure, and not
+a string of random bits.\autocite[Section 3.3]{rfc5869}
+So they hash it.\autocite[Section 8.10.1]{BonehShoup2023}
+
+The standard way to do that is called HKDF.
+It has two steps, and both use HMAC, the keyed hash function from the
+lecture \emph{Cryptographic hash functions}.\autocite[Section 2]{rfc5869}
+\begin{description}
+  \item[Extract] Hash the secret to one short key.
+    Whatever is unpredictable in the secret is gathered there.
+  \item[Expand] Compute HMAC with that key over the purpose of the key you
+    want and a counter: 1, 2, 3, and so on.
+    Each step gives another 256 bits, and also takes in the one before.
+\end{description}
+Different purposes, such as \texttt{encryption, Alice to Bob}, give keys
+that have nothing to do with each other for somebody who doesn't know the
+short key.
+The same idea, a secret seed and a counter in a keyed hash function, is
+also a way to make as many random-looking bits as one likes out of a few
+that are truly random.
+
+\begin{exercise}[A backup]\label{ex:backup}
+  A chat app encrypts the backup of your messages with a key that it
+  derives with HKDF from a PIN of six digits.
+  Somebody gets hold of the encrypted backup.
+  What do you think of the design?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:backup}]
+  There are a million PINs, and HKDF is fast.
+  Whoever has the backup tries them all, and sees which key gives a backup
+  that makes sense.
+  HKDF can gather what is unpredictable in the secret, but it
+  \textcquote[Section 4]{rfc5869}{cannot amplify entropy}.
+  A secret that can be guessed needs a function that is slow, and
+  \textcquote[Section 4]{rfc5869}{a slowing down mechanism is not part of
+  this specification}.
+  With so few PINs even a slow function doesn't help much: a second for each
+  guess gives twelve days on one computer, and an hour or so on 300.
+  The tutorial on the digital postbox comes back to this, with hardware that
+  counts the guesses.
+\end{solution}
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{lR{0.33\linewidth}R{0.33\linewidth}}
+    \toprule
+    & From a key exchange & A password or PIN \\
+    \midrule
+    Can it be guessed? & no & often \\
+    What is the problem? & not evenly random, and one needs several keys &
+      guesses are cheap \\
+    What to use & HKDF, fast & scrypt or Argon2id, with a salt \\
+    \bottomrule
+  \end{tabular}
+  \caption{Two kinds of secrets to make a key from.}
+  \label{tab:kdf}
+\end{table}
+}
+
+
+\section{Logs and files}
+\label{sec:logs}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOLogs}.
+
+  In the room, show \cref{fig:chain} and ask \cref{ex:rewrite}, and end with
+  the remark that something has to be kept elsewhere: four minutes.
+  Tell the tree with \cref{fig:tree,tab:keep}, two minutes.
+  Then come \cref{ex:shorter,thm:tree} and \cref{ex:versions}.
+  Those who use \cref{ex:receipt} should expect copies, screenshots and
+  signatures.
+  Ask of each what Alice has to keep, and how large it is.
+}%
+We trust a server to remember what happened, and not to change it
+afterwards.
+Think of the digital postbox from the introduction.
+The company behind it keeps a log of every letter that is delivered: when,
+from whom, and to whom.
+
+\begin{exercise}[When did the letter come?]\label{ex:receipt}
+  The landlord says that a letter was delivered to Alice on 4~May.
+  Alice wants to be sure that nobody changes the log later on.
+  She doesn't want to keep a copy of the whole log.
+  What could she keep instead?
+\end{exercise}
+
+She can keep a digest of the log.
+If anybody changes anything in it, the digest changes, and nobody can find
+another log with the same digest.
+The digest is 256 bits long, however long the log is.
+
+But the log grows with every letter.
+To check the digest that she kept in May, Alice has to know exactly how
+the log looked then, and the company has to hash everything from the
+beginning each time.
+There is a neater way.
+
+\subsection{A chain of digests}
+\label{sec:chain}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: whoever can change a chain can recompute it.
+  One digest kept elsewhere covers everything before it, and nothing after
+  it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:chain-run}.
+  \textbf{What varies}: between the rows what Mallory does, between the
+  columns what the log is compared with.
+  \textbf{What stays invariant}: the log before Mallory, and Alice's
+  digest.
+
+  \Cref{ex:merged} takes away one thing in the construction, the value that
+  the chain starts from.
+  It isn't in the time plan, but there is a slide for it at the end.
+
+  \textbf{Try first}: in \cref{ex:rewrite}, let the students mark in the
+  figure what Mallory has to change.
+  Many stop at digest 2; ask what digest 3 was computed from.
+}%
+Let the digest after each entry be computed from the digest before it and
+the new entry.
+The first entry has no digest before it, so there we use a value that is the
+same for every chain: the digest of the empty text.
+\Cref{fig:chain} shows a log with three entries.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \logchain
+    \caption{A chain of digests.
+      Each digest is computed from the entry above it and the digest
+      before it, and the first one from a fixed start value.
+      Alice keeps the last one.}
+    \label{fig:chain}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A letter that came later]\label{ex:rewrite}
+    Mallory works at the company and can change anything on its computers.
+    She wants entry 2 to say that the letter came on 9~May.
+    What does she have to change in
+    \only<article>{\cref{fig:chain}}\only<presentation>{the chain}?
+    Who can notice?
+  \end{exercise}
+\end{frame}
+
+We let a program show it.
+This function computes the chain, and the list that it returns begins with the
+start value:
+
+<<[[hashchain.py]]>>=
+import hashlib
+
+
+def digest(text):
+    """Return the digest of `text`, always 64 characters long."""
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def chain(entries):
+    """Return the start value and the digest after each entry."""
+    digests = [digest("")]
+    for entry in entries:
+        digests.append(digest(digests[-1] + entry))
+    return digests
+@
+
+Alice keeps the last of the digests:
+
+<<[[chain.py]]>>=
+from hashchain import chain
+
+entries = [
+    "3 May 09:12 tax agency -> Alice",
+    "3 May 10:40 dentist -> Alice",
+    "4 May 08:05 landlord -> Alice",
+]
+digests = chain(entries)
+kept = digests[-1]
+@
+
+Then we look at four logs.
+In the first, nothing has happened.
+In the second, Mallory has changed entry 2 and left the digests as they
+were.
+In the third, she has computed all digests again.
+In the fourth, she has left the old entries alone and added a letter that
+never came:
+
+<<[[chain.py]]>>=
+changed = entries[:]
+changed[1] = "9 May 10:40 dentist -> Alice"
+longer = entries + ["4 May 08:30 bank -> Alice"]
+
+cases = {
+    "untouched": (entries, digests),
+    "entry 2 changed": (changed, digests),
+    "and recomputed": (changed, chain(changed)),
+    "entry 4 invented": (longer, chain(longer)),
+}
+@
+
+We check each log in two ways: against the digests that stand in the log
+itself, and against the digest that Alice kept.
+The log may have grown since she wrote it down, so we look for it anywhere in
+the chain.
+
+<<[[chain.py]]>>=
+print(f"{'':18}{'its own digests':17}Alice's digest")
+for name, (log, stored) in cases.items():
+    itself = "fits" if chain(log) == stored else "doesn't fit"
+    alice = "fits" if kept in chain(log) else "doesn't fit"
+    print(f"{name:18}{itself:17}{alice}")
+@
+
+\begin{example}[Four logs, two ways to check]\label{ex:chain-run}
+  Each log is compared with the digests in the log itself, and with the
+  digest that Alice kept after entry 3:
+  \runpython[showcommand, chdir]{examples/chain.py}
+\end{example}
+
+If Mallory changes entry 2, the digest after it no longer fits.
+She has to replace that one, and since it goes into the next one, that one
+too, and so on to the end.
+Nothing stops her: the hash function has no secret, so whoever can write in
+the log can compute all digests again.
+After that, the log looks perfect.
+
+What she can't replace is the digest that Alice wrote down at home.
+With the changed entry the log ends in another digest, unless Mallory finds
+a collision.
+And Alice needs only the last digest, since all the entries before it went
+into it, one after the other.
+
+The last row shows the limit.
+Alice's digest was computed before entry 4 existed, so it says nothing about
+it.
+It covers what came before, in that order, and nothing that comes after.
+To be sure of later entries too, she has to fetch a new digest now and then
+and keep it.
+It doesn't say that the entries were true when they were written either.
+
+Is one digest really enough?
+Somebody else has written the program a little differently, and has an
+argument for it too.
+
+\begin{exercise}[Find the flaw]\label{ex:merged}
+  \enquote{I have no start value: my first digest is the digest of the first
+  entry, and nothing stands before it.
+  Alice keeps only the last digest.
+  A different log is a different input to the hash function.
+  So if it ends in the same digest, Mallory has found a collision.}
+
+  Mallory wants the letters from the tax agency and from the dentist to
+  disappear.
+  Find a log where they aren't, that ends in Alice's digest, without any
+  collision.
+\end{exercise}
+
+\begin{solution}[to \cref{ex:merged}]
+  The last digest is computed from digest 2 followed by entry 3.
+  Mallory makes a log with a single entry: the 64 characters of digest 2,
+  followed by the text of entry 3.
+  Nothing stands before a first entry, so the input to the hash function is
+  the same, and so is the digest.
+  The program is in \cref{sec:att-merged}:
+  \runpython[showcommand, chdir]{examples/merged.py}
+
+  A person who reads the entry sees that something is odd.
+  A program that only compares digests doesn't.
+
+  The argument fails in its third sentence.
+  Two different logs can be the \emph{same} input, since nothing in it shows
+  if it begins with a digest or with an entry.
+
+  With the start value, every input begins with a digest.
+  Mallory's single entry then has the start value before it, and gets another
+  digest.
+\end{solution}
+
+That stops this attack.
+Is there another one?
+Now the argument from the exercise can be carried through.
+
+\begin{theorem}[One digest, one log]\label{thm:chain}
+  Let all digests of $H$ be equally long, at least one byte.
+  Let a chain start from $d_0 = H(\text{empty text})$ and go on with
+  $d_i = H(d_{i-1} \,\|\, e_i)$ for the entries $e_1, e_2, \ldots$
+  Whoever finds two different logs with the same last digest, whatever their
+  lengths, finds a collision of $H$ with hardly more work.
+\end{theorem}
+\begin{proof}
+  Compare the two chains from the end.
+  As long as both have entries left, we have two inputs, each a digest
+  followed by an entry, with the same digest.
+  If the inputs are different, that is a collision.
+  If they are the same, so are the digests they begin with, since those are
+  equally long, and so are the entries.
+  Then we go one step back, and do the same again.
+
+  If we never find a collision, the entries that we have compared are the
+  same.
+  The logs are different, so one of them must have run out of entries before
+  the other.
+  There its digest is $d_0$, the digest of the empty text.
+  The other log has the same digest there, but as the digest of a digest
+  followed by an entry, and that input isn't empty, since a digest isn't.
+  So this is a collision too.
+\end{proof}
+
+So Alice needs the last digest and nothing else, not even the number of
+entries.
+
+\begin{frame}
+  \begin{remark}[Kept elsewhere]
+    A chain of digests protects a log from whoever writes it only if
+    somebody else keeps the last digest.
+    It covers every entry until then, and none after it.
+  \end{remark}
+\end{frame}
+
+A textbook on block chains puts the condition like this: it works
+\textcquote[Section 1.2]{NarayananEtAl2016}{as long as we store the hash
+pointer at the head of the list in a place where the adversary cannot change
+it}.
+There, a \emph{hash pointer} is a digest together with the place where the
+data is.
+
+\subsection{One piece at a time}
+\label{sec:tree}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: one digest and a few more are enough to check
+  one part, from somebody one doesn't trust.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:film,tab:keep}.
+  \textbf{What varies}: what the receiver keeps.
+  \textbf{What stays invariant}: the film, its eight pieces, and that they
+  come from strangers.
+
+  Give the students time to draw in \cref{ex:film}.
+  Those who suggest one digest for each piece have found the middle row;
+  ask them how to shorten the list, and somebody will want to hash it.
+}%
+Alice had to have the whole log to check anything in it.
+Sometimes that is too much to ask.
+
+\begin{exercise}[A film from strangers]\label{ex:film}
+  You download a film in eight pieces, and the pieces come from different
+  strangers.
+  Before that, you got something short from the film's makers, in a way
+  that you trust.
+  What should it be, so that you can check each piece when it arrives?
+  Draw what you compute.
+\end{exercise}
+
+With one digest of the whole film, you find out that something is wrong
+only when all eight pieces are there, and not which piece it was.
+With one digest for each piece, you can check each piece at once, but
+then you need as many digests as there are pieces, and you must get all of
+them in a way that you trust.
+
+What if you hash the digests too?
+Hash them in pairs, and then the results in pairs, until one is left.
+\Cref{fig:tree} shows it.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \filmtree
+    \caption{A tree of digests over a film in eight pieces.
+      To check piece 6, you compute the blue boxes yourself, and need only the
+      three grey ones.}
+    \label{fig:tree}
+  \end{figure}
+\end{frame}
+
+You keep the digest at the top.
+Piece 6 arrives together with three more digests, the grey ones.
+You hash piece 6, hash the result with the first grey digest, that result
+with the second, and that with the third.
+If you end at the digest that you kept, piece 6 is right.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lR{0.17\linewidth}R{0.2\linewidth}R{0.22\linewidth}}
+      \toprule
+      The makers give & You keep & You can check & With each piece \\
+      \midrule
+      a digest of it all & 1 digest & when all has come & nothing \\
+      \addlinespace
+      one for each piece & 8 digests & each piece at once & nothing \\
+      \addlinespace
+      the top of a tree & 1 digest & each piece at once & 3 digests from
+        anybody \\
+      \bottomrule
+    \end{tabular}
+    \caption{Three ways to check a film in eight pieces.}
+    \label{tab:keep}
+  \end{table}
+\end{frame}
+
+The strangers send the grey digests too.
+Can they send false ones?
+
+We build the tree in a program.
+A film seldom has exactly eight pieces.
+We do as a standard for public logs does, and put the first $k$ pieces to the
+left and the rest to the right, where $k$ is the largest power of two that is
+smaller than the number of pieces.\autocite[Section 2.1.1]{rfc9162}
+With eight pieces that gives four on each side, as in \cref{fig:tree}, and with
+six it gives four and two:
+
+<<[[hashtree.py]]>>=
+import hashlib
+
+
+def digest(data):
+    """Return the SHA-256 digest of `data`."""
+    return hashlib.sha256(data).digest()
+
+
+def split(count):
+    """Return the largest power of two that is below `count`."""
+    k = 1
+    while 2 * k < count:
+        k = 2 * k
+    return k
+
+
+def top(pieces):
+    """Return the digest at the top of the tree."""
+    if len(pieces) == 1:
+        return digest(pieces[0])
+    k = split(len(pieces))
+    return digest(top(pieces[:k]) + top(pieces[k:]))
+@
+
+The digests that come with a piece are those of the part that it isn't in, at
+each split.
+With each of them we write on which side it stands.
+We count the pieces from 0:
+
+<<[[hashtree.py]]>>=
+
+
+def proof(pieces, number):
+    """Return the digests that come with the piece at `number`."""
+    if len(pieces) == 1:
+        return []
+    k = split(len(pieces))
+    left, right = pieces[:k], pieces[k:]
+    if number < k:
+        return proof(left, number) + [("right", top(right))]
+    return proof(right, number - k) + [("left", top(left))]
+
+
+def climb(piece, digests):
+    """Return the digest at the top that the digests lead to."""
+    result = digest(piece)
+    for side, other in digests:
+        pair = other + result if side == "left" else result + other
+        result = digest(pair)
+    return result
+@
+
+A stranger sends piece 6, a false piece with the right digests, and a false
+piece with digests from a whole tree of the stranger's own:
+
+<<[[tree.py]]>>=
+from hashtree import climb, proof, top
+
+film = [b"piece %d of the film" % number for number in range(1, 9)]
+fake = film[:5] + [b"something else"] + film[6:]
+kept = top(film)
+right, theirs = proof(film, 5), proof(fake, 5)
+
+print("piece 6, right digests:", climb(film[5], right) == kept)
+print("false, right digests:  ", climb(fake[5], right) == kept)
+print("false, their own:      ", climb(fake[5], theirs) == kept)
+@
+
+Then we let the film have other numbers of pieces, and count the digests that
+come with the first piece, which has the longest way up:
+
+<<[[tree.py]]>>=
+for size in (6, 8, 16, 1000, 65536):
+    pieces = [b"%d" % number for number in range(size)]
+    print(f"{size:6} pieces: {len(proof(pieces, 0)):2} digests")
+@
+
+\begin{example}[Pieces, true and false]\label{ex:tree-run}
+  You keep only the digest at the top.
+  Strangers send the pieces, and the digests that go with them:
+  \runpython[showcommand, chdir]{examples/tree.py}
+\end{example}
+
+These false digests didn't help the stranger.
+You compute your way up to the digest that you got from the makers, so only
+that one has to come in a way that you trust.
+The digests that come with a piece can come from anybody, and you never need
+the other pieces.
+
+\subsection{Why the tree can be trusted}
+\label{sec:tree-proof}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: each property rests on an assumption of its own.
+
+  \textbf{Variation pattern}: contrast, between \cref{ex:shorter} and
+  \cref{thm:tree}.
+  \textbf{What varies}: whether what you keep says how many pieces there are.
+  \textbf{What stays invariant}: the film, the tree and the hash function.
+
+  \textbf{Try first}: if nobody gets started, ask what the program hashes
+  first when the proof is one digest shorter than it should be.
+}%
+We have tried only two false pieces.
+Look for a better one.
+
+\begin{frame}
+  \begin{exercise}[A piece that isn't one]\label{ex:shorter}
+    You keep the digest at the top of a tree over a film in eight pieces.
+    Your program checks a piece of any length: it hashes the piece, then
+    goes on with each digest that comes with it until there are no more, and
+    compares the result with the digest that you kept.
+    It computes $H(x)$ for a piece $x$, and $H(a \,\|\, b)$ for two digests
+    $a$ and $b$.
+    \begin{enumerate}
+      \item Find something that isn't a piece of the film, and that your
+        program accepts.
+        You needn't find any collision.
+      \item What would you change in the program?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Take any digest inside the tree, for instance the one over pieces 5 and 6.
+It is $H(a \,\|\, b)$, where $a$ and $b$ are the digests of the two pieces.
+Now send the 64 bytes $a \,\|\, b$ as a \enquote{piece}, with the two
+digests that lead on from there.
+The program hashes the 64 bytes, gets the digest over pieces 5 and 6, and ends
+at the right one.
+
+The hash function has done nothing wrong here either.
+The program took a pair of digests for a piece, as in \cref{ex:merged}, where a
+digest passed for a part of an entry.
+
+You could demand three digests, if you happen to know that the film has eight
+pieces.
+But then the check rests on something that you must learn in another way.
+It is better to let what you keep say it: hash the number of pieces together
+with the digest at the top.
+Whoever knows the number of pieces and the place of one of them also knows
+the whole way up from there:
+
+<<[[hashtree.py]]>>=
+
+
+def seal(count, highest):
+    """Return the root, from the number and the digest at the top."""
+    return digest(count.to_bytes(8, "big") + highest)
+
+
+def way(count, number):
+    """Return on which side each digest in a proof stands."""
+    if count == 1:
+        return []
+    k = split(count)
+    if number < k:
+        return way(k, number) + ["right"]
+    return way(count - k, number - k) + ["left"]
+@
+
+The list is as long as the proof.
+When the number of pieces doubles, the tree grows by one level, and the longest
+proof by one digest.
+With 65\,536 pieces there are 16.
+In general, with $n$ pieces a proof has at most $\log_2 n$ digests, rounded up:
+the first split leaves at most $k$ pieces, the second at most $k/2$, and so on
+until one is left.
+
+A proof now begins with the number of pieces, and the program refuses every
+proof that doesn't go exactly the right way.
+It also refuses a place that isn't in the tree:
+
+<<[[hashtree.py]]>>=
+
+
+def accepts(root, count, number, piece, digests):
+    """Is this the piece at `number` of `count`, under the root?"""
+    if not 0 <= number < count < 2**64:
+        return False
+    if [side for side, _ in digests] != way(count, number):
+        return False
+    return seal(count, climb(piece, digests)) == root
+@
+
+This is the tree that we keep, for any number of items:
+
+\begin{definition}[Hash tree]\label{def:tree}
+  Let all digests of $H$ be equally long.
+  A \emph{hash tree}, or Merkle tree, over $n \geq 1$ items is
+  computed like this:\autocite[Section 8.9]{BonehShoup2023}
+  \begin{description}
+    \item[One item] The top digest of one item $x$ is $H(x)$.
+    \item[More items] The top digest of $n > 1$ items is $H(a \,\|\, b)$.
+      Here $a$ is the top digest of the first $k$ items and $b$ that of the
+      others, and $k$ is the largest power of two that is smaller than
+      $n$.\autocite[Section 2.1.1]{rfc9162}
+    \item[The root] is $R = H(n \,\|\, T)$, where $T$ is the top digest of all
+      the items, and $n$ is written with eight bytes.
+  \end{description}
+  A \emph{proof} that $x$ is the item at place $i$, from 0 to $n - 1$, is $n$
+  and the digests that are hashed in on the way from $H(x)$ to $T$.
+  From $n$ and $i$ it follows how many they are and on which side each of them
+  stands.
+  The check refuses every other proof, and accepts if the way ends at $R$.
+\end{definition}
+
+\Cref{sec:att-shorter} runs the attack on both trees:
+
+\begin{example}[Two digests as a piece]\label{ex:shorter-run}
+  The stranger sends piece 6, and then the two digests, with a true and a false
+  number of pieces:
+  \runpython[showcommand, chdir]{examples/shorter.py}
+\end{example}
+
+Another repair is common: to let the inputs of $H$ begin with one byte for a
+piece and another for two digests.
+The standard for public logs does that, and says that the difference
+\textcquote[Section 2.1.1]{rfc9162}{is required to give second preimage
+resistance}.
+There, the root is the digest at the top, and the number of entries is signed
+together with it.\autocite[Sections 4.9 and 4.10]{rfc9162}
+Without the number, the first byte stops this attack, but it isn't enough
+against somebody who may choose the root.
+In \cref{sec:att-crooked}, Mallory builds a crooked tree, with three levels
+on one side and four on the other.
+Then place 5 can be opened to two different pieces, one with three digests
+and one with four.
+
+With the number of pieces in the root, we can prove that there is nothing more
+to find.
+
+\begin{frame}
+  \begin{theorem}[One root, one item at each place]\label{thm:tree}
+    \only<article>{Take the hash tree in \cref{def:tree}.}%
+    \only<presentation>{All digests have the same length.
+      Take a tree over $n$ items with $T$ at the top.
+      The root is $R = H(n \,\|\, T)$.
+      A proof is $n$ and digests; $n$ and the place $i$ decide how many
+      digests, and on which side each stands.}
+    Whoever finds a root $R$, a place $i$ and two different items $x$ and
+    $x'$ with accepted proofs, finds a collision of $H$ with hardly more work.
+  \end{theorem}
+  \begin{proof}
+    Compute both ways up to $R$, and compare from the top.
+    Two different inputs with the same digest are a collision.
+    If there are none, both have the same $n$ and the same $T$.
+    Then both go the same way, since $n$ and $i$ decide it.
+    In each step down, the two inputs are the same, so both halves are, and
+    both go on in the same half.
+    At the bottom $H(x) = H(x')$, but $x \neq x'$: a collision.
+  \end{proof}
+\end{frame}
+
+Two equal inputs have the same halves because the program computes one of them
+itself, and that one is always as long as a digest.
+They have the same $n$ because it always takes eight bytes.
+Whoever checks has to know $R$ and $i$, and nothing else.
+False digests don't help the stranger, whatever they are.
+
+The theorem never says that $R$ was computed from a real tree.
+Whoever wants to cheat may choose it.
+So even the one who made the root can't open place $i$ to two different
+items.
+You have seen that before: it is the binding game.
+A root is a binding commitment to a whole list, which can be opened at one
+place at a time.
+It isn't hiding, for the same reason as the digest of \enquote{scissors}:
+whoever can guess a piece can test the guess.
+
+The textbook has a theorem of the same kind for trees where the number of
+pieces is fixed beforehand.\autocite[Theorem 8.8]{BonehShoup2023}
+
+\subsection{A folder that changes}
+\label{sec:versions}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: a signature or a root shows whose version it
+  is, not that it is the newest, nor that others see the same.
+  It is posited; we have no study of it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:versions,ex:versions-run}.
+  \textbf{What varies}: between the rows what the storage sends, between the
+  columns what the reader checks and remembers.
+  \textbf{What stays invariant}: Alice, her folder, her key and the
+  storage.
+
+  \textbf{Try first}: many answer \enquote{nothing, everything is signed}
+  to the second part.
+  Ask what the storage has saved since last week.
+  In the room, tell in one sentence what the program in
+  \cref{ex:versions-run} shows: each way to check stops one thing more, and
+  only a number that Bob remembers stops last week's folder.
+
+  The reader and the writer meet through something stored, and the reader
+  can't ask.
+  In \cref{ex:later} the reader was the same person, and here it is somebody
+  else.
+  What stays invariant is that they don't meet, and that is what makes the
+  old version possible.
+}%
+A film never changes, and most of what we store does.
+We take away a server once more, the one that hands out the newest version.
+
+\begin{frame}
+  \begin{exercise}[The club's folder]\label{ex:versions}
+    Alice leads a hiking club.
+    She has a folder with two files, the route and the time, on a disk that
+    everybody can read, and she changes them now and then.
+    Nobody trusts the \emph{storage}, whoever runs the disk.
+    Bob is a member and knows Alice's public key.
+    \begin{enumerate}
+      \item Alice signs each file.
+        What can the storage show Bob that Alice never decided?
+      \item She signs the root of a hash tree over the folder instead.
+        What can the storage still do?
+      \item How could Bob notice?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+If each file is signed on its own, the storage can send last week's route
+with this week's time.
+Both signatures are right, and Bob goes alone to the wrong lake.
+With one signature on the root, that doesn't work: the root of the mixture
+is one that Alice never signed.
+
+But the storage has saved everything that she ever signed.
+It can send the whole folder from last week, with the right signature on
+the right root.
+To show an old version as if it were the newest is called a \emph{rollback}.
+
+For Bob to notice, he has to remember something from last time.
+If he keeps the root, he sees that the folder is another one than before, but
+not which of the two is newer.
+So Alice signs a number together with the root, one higher for each change,
+and Bob keeps the highest number that he has seen.
+We try it.
+The storage has all signatures that Alice ever made, and sends whichever
+helps:
+
+<<[[versions.py]]>>=
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import ed25519
+
+from hashtree import seal, top
+
+key = ed25519.Ed25519PrivateKey.generate()
+alice = key.public_key()
+disk = []  # all signatures by Alice, saved by the storage
+
+
+def signed(text):
+    """Can the storage show Alice's signature on `text`?"""
+    for signature in disk:
+        try:
+            alice.verify(signature, text.encode())
+            return True
+        except InvalidSignature:
+            pass
+    return False
+
+
+def root(folder):
+    """Return the root of a tree over the two files."""
+    files = [file.encode() for file in folder]
+    return seal(len(files), top(files)).hex()
+@
+
+Alice publishes two versions.
+She signs both the files and the number with the root, so that we can compare
+the two ways:
+
+<<[[versions.py]]>>=
+last_week = ("route: Long Lake", "time: 9:00")
+this_week = ("route: Round Lake", "time: 7:00")
+for number, folder in enumerate([last_week, this_week], start=1):
+    for text in (*folder, f"{number} {root(folder)}"):
+        disk.append(key.sign(text.encode()))
+@
+
+Bob checks in three ways: each file, the root with any number, and the root
+with a number that is at least as high as the one he remembers:
+
+<<[[versions.py]]>>=
+def checks(folder, remembers=2):
+    """Return what Bob says, for each of three ways to check."""
+    numbers = [n for n in (1, 2) if signed(f"{n} {root(folder)}")]
+    files = all(signed(text) for text in folder)
+    return files, bool(numbers), max(numbers, default=0) >= remembers
+
+
+sent = {
+    "this week's": this_week,
+    "one file changed": ("route: Deep Lake", "time: 7:00"),
+    "a mixture": (last_week[0], this_week[1]),
+    "last week's": last_week,
+}
+print(f"{'':18}{'each file':12}{'the root':12}and he remembers 2")
+for name, folder in sent.items():
+    row = ["accepts" if ok else "refuses" for ok in checks(folder)]
+    print(f"{name:18}{row[0]:12}{row[1]:12}{row[2]}")
+@
+
+\begin{example}[What the storage sends, and what Bob accepts]
+  \label{ex:versions-run}
+  Bob checks the signature on each file, or on the root, or on the root and
+  a number that he remembers:
+  \runpython[showcommand, chdir]{examples/versions.py}
+\end{example}
+
+Each column stops one row more than the one before.
+The first needs Alice's key, the second a root, and the third a reader who
+remembers.
+Bob can be kept waiting, since the storage can always send nothing or the
+same as last time, but he can't be taken back.
+
+If Alice has several folders, the text that she signs must also say which
+folder it is, and Bob must compare that with the one that he asked for.
+Otherwise the signature tells him that this is a folder of Alice's, and not
+that it is the right one.
+
+Now Carol joins the club.
+She has never seen the folder, so she remembers nothing, and to her last
+week's folder looks as good as this week's.
+There is nothing in it that could tell her, however it is signed.
+Either Alice also signs a time after which the folder isn't to be used, and
+then she has to come back and sign again even if nothing has changed.
+Or somebody tells Carol the newest number, in a way that she trusts.
+
+\begin{frame}
+  \begin{remark}[Whose, or newest?]
+    A signature on the root shows whose folder it is, and that it is whole.
+    What shows that it isn't an old one is something that the reader kept, or
+    somebody to ask.
+  \end{remark}
+\end{frame}
+
+So Bob is in the same position as Alice was when she kept a digest of the
+company's log, and as Alice in ten years with her diary.
+What the reader brings along decides what the reader can find out.
+
+\subsection<article>{When the key has leaked}
+\label{sec:leaked}
+
+\leavevmode\ltnote{%
+  Notes only, with slides after the summary.
+
+  \textbf{Critical aspect}: a digest that one has kept protects without a
+  secret, and so also when the key has leaked.
+  It is posited; we have no study of it.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:leaked}.
+  \textbf{What varies}: between the rows whether Mallory has the key,
+  between the columns what Alice compares with.
+  \textbf{What stays invariant}: the file, the change, and that Alice is
+  both writer and reader.
+
+  The second question then varies who the reader is.
+}%
+Until now nobody but Alice has had her key.
+What if it leaks?
+
+\begin{exercise}[The same change, twice]\label{ex:leaked}
+  Alice keeps a list of what she has lent to whom, as a file on a disk that
+  everybody can write to.
+  She puts a message authentication code (MAC) beside it, computed with a key
+  that only she has.
+  She also writes the digest of the file on a paper at home.
+  Mallory changes one line in the file.
+  \begin{enumerate}
+    \item What does Alice see when she checks the code, and what when she
+      compares with the paper, if Mallory doesn't have the key?
+      And if she has got a copy of it?
+    \item Suppose that the list is for Bob instead, and that he and Alice
+      share the key.
+      What does he need, to be as well protected as she is?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:leaked}]
+  We let Mallory make the same change without the key and with it:
+
+<<[[leaked.py]]>>=
+import hashlib
+import hmac
+import secrets
+
+
+def code(key, file):
+    """Return the MAC of the file."""
+    return hmac.new(key, file, hashlib.sha256).digest()
+
+
+key = secrets.token_bytes(32)
+file = b"Bob has borrowed my tent"
+paper = hashlib.sha256(file).digest()
+
+changed = b"Bob has borrowed my bike"
+print(f"{'':25}{'the code':12}the paper")
+for name, has in {
+    "Mallory has no key": secrets.token_bytes(32),
+    "Mallory has Alice's key": key,
+}.items():
+    beside = code(has, changed)
+    by_code = hmac.compare_digest(beside, code(key, changed))
+    by_paper = hashlib.sha256(changed).digest() == paper
+    row = ["fits" if ok else "wrong" for ok in (by_code, by_paper)]
+    print(f"{name:25}{row[0]:12}{row[1]}")
+@
+  \runpython[showcommand, chdir]{examples/leaked.py}
+
+  \begin{enumerate}
+    \item Without the key, Mallory can't make the right code for the changed
+      file.
+      With the key she can, and Alice sees nothing.
+      The digest isn't a secret, so there is nothing to leak.
+      It protects because Mallory can't change what stands on the paper,
+      and because she can't find another file with the same digest.
+    \item The digest has to reach him in a way that Mallory can't change,
+      and a new one for each new version of the list.
+      Alice had no such problem: she wrote the digest, and she reads it.
+  \end{enumerate}
+\end{solution}
+
+So here it matters that Alice stores the file for herself.
+For two people who share a key,
+\textcquote[Section 1]{PijnenburgPoettering2020}{\textins*{o}nce any party is
+corrupted, any past or future ciphertext can be decrypted and ciphertexts can
+be forged for any message}.
+For somebody who stores encrypted files for themselves and keeps the digests,
+the same paper says that
+\textcquote[Section 1]{PijnenburgPoettering2020}{even if the device is
+corrupted and its keys became public, all successfully decrypted ciphertexts
+are necessarily authentic}.
+What is lost with the key is only the secrecy.
+
+The price is that she has to keep something for each file, and change it when
+the file changes.
+With a hash tree over all her files, it is one root.
+
+\subsection<article>{Two readers, two histories}
+\label{sec:two-readers}
+
+\leavevmode\ltnote{%
+  Notes only, with slides after the summary.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:forks}.
+  \textbf{What varies}: who has caused it.
+  \textbf{What stays invariant}: what Bob and Carol see.
+
+  \textbf{Critical aspect}: that one reader sees a right history doesn't say
+  that others see the same.
+  It is posited; we have no study of it.
+
+  Most blame the storage at once.
+  Ask if the two versions could have come about with nobody cheating.
+}%
+In the hiking club only Alice writes, and she signs each number once.
+So the storage can keep Bob and Carol at different versions, but one of them
+is only late.
+It can't show them folders that contradict each other.
+
+Let Dan write too.
+To show what a version is built on, each one now has the digest of the version
+before it, like the entries in a log.
+
+\begin{exercise}[Two right histories]\label{ex:forks}
+  Bob and Carol meet at the lake and compare.
+  Both have the same version 1.
+  But Bob has a version 2 that Carol has never seen, and she has another
+  version 2 that he has never seen.
+  Both follow version 1.
+  All signatures and all digests are right.
+  \begin{enumerate}
+    \item Who can have caused this?
+      Find as many explanations as you can.
+    \item What do Bob and Carol have to find out, to tell the explanations
+      apart?
+    \item What would have happened if they had never met?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:forks}]
+  There are at least three explanations.
+  \begin{enumerate}
+    \item The storage can have done it.
+      Alice wrote a version 2, and the storage didn't show it to Dan.
+      So he built on version 1, in good faith, and since then the storage
+      shows Bob the one and Carol the other.
+      This is called a \emph{fork}.
+
+      Nobody has to have cheated, though.
+      If Alice and Dan wrote at the same time, neither could know of the
+      other's version.
+
+      And a writer can have done it.
+      Alice can sign two different versions 2, and give one to Bob and one to
+      Carol.
+    \item First, who has signed.
+      If both are signed by Alice, she has caused it, since one who is honest
+      signs each number once.
+      The two signatures prove it to everybody.
+
+      If one is signed by Alice and the other by Dan, the signatures prove
+      nothing about who is to blame.
+      They have to ask Alice and Dan when they wrote, and what the storage
+      showed them then.
+    \item The storage could have gone on.
+      It shows Bob only what is built on his version 2, and Carol only what
+      is built on hers, and everything fits.
+      What gives it away is a later version that crosses over: if Bob is ever
+      shown one that is built on Carol's, he sees that it doesn't continue
+      his own.
+  \end{enumerate}
+  The program in \cref{sec:att-forks} lets first the storage and then Alice do
+  it:
+  \runpython[showcommand, chdir]{examples/forks.py}
+\end{solution}
+
+Those who built a file system in this way conclude that no more can be had
+\textcquote[Section 3.2]{SUNDR2004}{without on-line trusted parties}.
+The storage can split the readers, but then it has to keep them apart for
+ever.
+
+So what does a chain add?
+A new version can be checked against an old one: nothing in between has been
+taken away or exchanged.
+It doesn't show that the version is the newest, nor that others see the same.
+A number that Bob remembers shows that a version is old, but not that he and
+Carol have got different versions with the same number; for that they have to
+compare the whole list of versions, or the last digest of a chain over it.
+The price of a chain is that the reader has to fetch every link, from the
+version that they remember to the new one.
+With a hash tree over all versions it gets cheaper: one can prove with a few
+digests that an old tree is the beginning of a new one.
+That is called a \emph{consistency
+proof}.\autocite[Section 2.1.4]{rfc9162}
+
+This is what \emph{Certificate Transparency} does, the public logs of
+certificates for websites that the lecture \emph{Asymmetric cryptography}
+mentions.
+A log is a hash tree, and its operator signs the root.
+The operator can't remove a certificate without failing a consistency proof
+towards somebody who has kept an older root.
+But it can show different trees to different people, and the standard says
+so: it is therefore
+\textcquote[Section 1]{rfc9162}{necessary to treat each log as a trusted
+third party}, until the readers have a way to compare what they see.
+
+\subsection<article>{Three that you may have used}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: generalisation, notes only.
+  \textbf{What varies}: the system.
+  \textbf{What stays invariant}: a chain or a tree of digests, and
+  somebody who has the last digest.
+}%
+Git keeps each version of a file under a name that is the digest of its
+contents.\autocite{ProGit}
+A \emph{commit} holds the digest of a tree of all the files, and the
+digests of the commits before it, its parents.
+So a repository contains both kinds of structure: trees over the files, and
+a chain of commits.
+If you know the name of the last commit, nobody can change anything in the
+history before it without you noticing.
+And whoever may write to a repository can make a new history, with new
+names, as Mallory did.
+
+Git was built on SHA-1.
+Collisions for SHA-1 were found in 2017.
+Git uses a variant that detects the known attack, but the project itself
+says that \textcquote{GitHashTransition}{SHA-1 is still weak}, and
+chose SHA-256 as the successor in 2018.
+
+BitTorrent is a way to download files in pieces from strangers.
+In its first version, a small file from the makers has the SHA-1 digest of
+every piece.\autocite{BEP3}
+That is the middle row of \cref{tab:keep}.
+The second version, still a draft in December 2026, has the root of a hash
+tree over each file instead, with SHA-256.\autocite{BEP52}
+
+IPFS is a disk that everybody can read, shared between many computers.
+There, the address of a file or a folder is made from its digest, and that of
+a folder from the addresses of what is in it, as in a hash
+tree.\autocite{IPFSMerkleDAG}
+So you check what you get against the address, and don't have to trust the
+computer that sent it.
+The price is that a new version has a new address.
+Therefore there are also names, made from a public key, with a signed record
+that says which address is the newest.\autocite{IPNSRecord}
+The record has a number, and a time when it stops being valid, just as we
+needed for the hiking club.
+The documentation is open about what is left: a reader may get
+\textcquote{IPNSDocs}{an outdated record}.
+
+\subsection<article>{With a quantum computer}
+
+Both the chain and the tree rest on nobody finding collisions.
+Quantum computers change little there: the security of hash functions such as
+SHA-256
+\textcquote{NCSCUKNextSteps}{is also not significantly affected}.
+A log that is chained today doesn't need to be chained again for that
+reason.
+
+
+\mode<article>{%
+\section{When nobody has kept a digest}
+\label{sec:keyed}
+}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:night}.
+  \textbf{What varies}: how long the key stays on the server.
+  \textbf{What stays invariant}: the log, Mallory, and when she comes.
+}%
+Alice kept a digest on paper.
+Many logs have nobody like her.
+Think of a server that writes its log all night, while everybody is asleep.
+At four in the morning Mallory takes over the server.
+She would like to remove the traces of how she got in.
+
+\begin{exercise}[A key on the server]\label{ex:night}
+  The server and its owner share a key, and the server computes a message
+  authentication code (MAC) for each entry with it.
+  Does that stop Mallory from changing the entries from three o'clock?
+  Could you change something so that it does?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:night}]
+  It doesn't, since the key is on the server, and at four o'clock Mallory
+  has it.
+  She changes the entry and computes a new code.
+
+  The trick is that the server doesn't need the old key any more.
+  After each entry, it replaces its key by the digest of the key, and
+  erases the old one.
+  The owner has the first key in a safe place, and can compute all the
+  others.
+  Mallory finds the key that is there at four o'clock.
+  From it she can compute later keys, but not the one from three o'clock,
+  since that would mean going backwards through the hash function.
+\end{solution}
+
+This is the idea of \textcite{SchneierKelsey1999}, who combined it with a
+chain and with encryption of the entries.
+It is in use: journald, the program that keeps the logs in many Linux systems,
+can seal its log with keys that are replaced.
+It doesn't do so after each entry but every 15 minutes, unless one chooses
+another time.\autocite{SystemdJournalctl}
+And it doesn't hash the key: it squares a number modulo a product of two
+primes, and makes the key from the result.\autocite{SystemdFsprg}
+A review found that it could be tricked into accepting forged old entries,
+which was corrected in version 255 of the surrounding
+system.\autocite{DoerreOttenhues2025}
+
+\subsection<article>{The end of the log}
+\label{sec:cutoff}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:cutoff-run}.
+  \textbf{What varies}: between the columns what the server keeps, a code
+  for each entry or one tag for all of them.
+  \textbf{What stays invariant}: the log, the keys, and what Mallory does.
+
+  Expect \enquote{number the entries}.
+  Ask what the numbers look like when the last two are gone.
+}%
+Mallory can't change the entries from three o'clock now.
+She doesn't have to.
+
+\begin{exercise}[The last two entries]\label{ex:cutoff}
+  The server replaces its key after each entry, as in the solution to
+  \cref{ex:night}, and keeps a code for each entry beside it.
+  At four o'clock Mallory erases the last two entries and their codes, and
+  changes nothing else.
+  \begin{enumerate}
+    \item What does the owner see in the morning?
+    \item What could the server keep instead, so that the owner notices?
+      Mallory gets everything that the server has at four o'clock.
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:cutoff}]
+  The owner sees a shorter log, where each code is right.
+  It is what the log looked like at three o'clock, so nothing in it can be
+  wrong.
+  This is called a \emph{truncation attack}.\autocite[Section
+  1.1]{Hartung2020}
+
+  Numbers don't help, and a chain doesn't either: both show what is missing
+  before an entry, and here nothing comes after.
+
+  What helps is to keep a single tag for the whole log, and to erase the old
+  tag when an entry comes.
+  Then the tag from three o'clock is gone too, and Mallory would need it.
+\end{solution}
+
+Ma and Tsudik were \textcquote[Section 4.3]{Hartung2020}{the first to present
+a mechanism to detect truncations of log files}.
+They have a version with signatures and one with MACs, and in the second each
+new code is hashed together with the tag so far.\autocite[Section
+4]{MaTsudik2007}
+Hirose and Kuwakado prove that such a construction is secure, where the MAC of
+each entry is computed over the tag so far too.\autocite[Sections 3.2 and
+4]{HiroseKuwakado2014}
+In the version here, the new code is added to the tag with $\oplus$, and the
+first tag is secret, which makes the proof short.
+
+\begin{definition}[Running tag]\label{def:running}
+  $F_k(x)$ is HMAC with the key $k$.
+  The owner draws a key $k_0$ and a tag $T_0$, both random and 256 bits long,
+  keeps them in a safe place, and gives a copy to the server.
+  When entry $e_i$ comes, the server computes
+  \[
+    T_i = T_{i-1} \oplus F_{k_{i-1}}(1 \,\|\, e_i)
+    \qquad\text{and}\qquad
+    k_i = F_{k_{i-1}}(0)
+  \]
+  and erases $T_{i-1}$ and $k_{i-1}$.
+  Beside the log it keeps only the newest tag and the newest key.
+  The owner computes the tag of the whole log from $k_0$ and $T_0$, and
+  compares.
+\end{definition}
+
+Each rule stops something of its own.
+\begin{description}
+  \item[A random first tag]
+    Without it, Mallory could hand over an empty log with the first tag.
+  \item[New keys]
+    Mallory's key says nothing about the old codes.
+    The keys also fix the order: with one key for all the entries, the sum
+    would be the same in any order.
+  \item[A first byte]
+    It is 1 for an entry, and the next key is computed from a 0.
+    Otherwise the code of an entry that is the single byte 0 would be the next
+    key.
+    If it is the last entry, Mallory has that key, and could take the entry out
+    of the tag.
+\end{description}
+\Cref{sec:att-cutoff} takes away one rule at a time, and Mallory wins each
+time.
+
+\begin{theorem}[The log until the break-in]\label{thm:running}
+  Fix $n \geq 1$.
+  Let Mallory choose the first $n$ entries, and then take over the server and
+  get $T_n$ and $k_n$.
+  She hands the owner a log and a tag, where the log doesn't begin with those
+  $n$ entries: some of them are changed, moved or missing.
+
+  If HMAC with a random key were a random function, the owner would accept
+  with probability $2^{-256}$.
+  Whoever does better by $\varepsilon$ tells HMAC from a random function with
+  an advantage of at least $\varepsilon / n$, with hardly more work.
+\end{theorem}
+\begin{proof}
+  The key $k_0$ is random and is used only in $F$.
+  Replace $F_{k_0}$ by a random function $f_1$.
+  Then $k_1 = f_1(0)$ is a new random value, and we can replace $F_{k_1}$ by a
+  random function $f_2$, and so on, $n$ times.
+  If Mallory's chance changes by $\varepsilon$ in all, it changes by at least
+  $\varepsilon / n$ in one of the steps, and there she tells the two apart.
+
+  Now
+  \[
+    T_n = T_0 \oplus f_1(1 \,\|\, e_1) \oplus \cdots
+      \oplus f_n(1 \,\|\, e_n) .
+  \]
+  Mallory has never seen $T_0$, which is random.
+  So $T_n$ tells her nothing about the other values in the sum.
+  She also knows $k_n = f_n(0)$, but $1 \,\|\, e$ is never 0, so that tells her
+  nothing about these values either.
+
+  Which tag does the owner expect for her log?
+  It is $T_n$, with a change for each place up to $n$ where her log differs,
+  and with values that she can compute herself for the places after $n$.
+  If her log has no entry at place $i$, the change is $f_i(1 \,\|\, e_i)$.
+  If it has another entry $e'_i$ there, the change is
+  $f_i(1 \,\|\, e_i) \oplus f_i(1 \,\|\, e'_i)$.
+  Both are random values that she knows nothing about, and there is at least
+  one such place.
+  So all $2^{256}$ tags are equally likely to be the right one.
+\end{proof}
+
+The program in \cref{sec:att-cutoff} lets Mallory try, against a code for
+each entry and against the running tag:
+
+\begin{example}[What the owner accepts in the morning]\label{ex:cutoff-run}
+  Mallory has the newest key, and all the codes or the newest tag:
+  \runpython[showcommand, chdir]{examples/cutoff.py}
+\end{example}
+
+The third row is the limit.
+Mallory can write what she likes after she has come, and leave out what she
+likes.
+No construction on the server alone can stop that, since from then on she has
+everything that the server has, and can do all that it does.
+
+The last row is a mistake in the use, and not in the construction.
+If the server's tag and key from three o'clock lie in a backup that Mallory
+finds, she can go back to three o'clock.
+To erase them has to mean everywhere.
+
+
+\section{Who gets a say?}
+\label{sec:say}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOAgree}.
+
+  \textbf{Critical aspect}: a signature shows control of a key, not how
+  many keys a person has.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:turns,tab:say}.
+  \textbf{What varies}: what gives a turn (a key, computing power, deposited
+  money, being a person).
+  \textbf{What stays invariant}: the register, the 200 bands and Mallory.
+
+  In the room, tell \cref{ex:bands} in two sentences and ask
+  \cref{ex:turns}.
+
+  Money and currencies are left out on purpose.
+  In interviews, only a few of 29 users of cryptocurrencies could explain
+  mining \parencite{MaiEtAl2020}, and the word brings opinions that have
+  nothing to do with the question.
+}%
+In the postbox, a company kept the log, and Alice kept a digest to watch
+over it.
+What if there is no company, and nobody whom everybody asks?
+
+\begin{exercise}[A register of names]\label{ex:bands}
+  The bands in a country want a register of band names, so that no two bands
+  have the same one.
+  Whoever enters a name first has it.
+  The entry says which public key the name belongs to, and is signed with
+  that key.
+  So is every later entry about the name.
+  Nobody is trusted to run the register, so everybody who takes part has a
+  copy.
+  What can go wrong, although every signature is right?
+\end{exercise}
+
+Two bands can enter the name \enquote{The Night Buses} on the same evening,
+each with a key of its own.
+Both signatures are right.
+What matters is which entry came first, and with many copies there is no
+single answer to that.
+The copies have to agree on one log, in one order.
+
+As before, we chain the log with digests.
+It is practical to take many entries at a time.
+Such a group of entries is called a \emph{block}, each block has the digest
+of the block before it, and the log is called a \emph{block chain}.
+The chain makes changes visible, but it doesn't say who may add the next
+block.
+The bands could take turns.
+
+\begin{frame}
+  \begin{exercise}[One key, one turn]\label{ex:turns}
+    Bands keep a register of their names, and whoever enters a name first has
+    it.
+    Nobody is in charge.
+    Whoever wants to take part signs up with a public key, and 200 bands
+    have done so.
+
+    The keys take turns.
+    When it is your turn, you choose which new entries go into the next
+    \emph{block}, and sign it.
+    Mallory has one laptop.
+    How does she get to add nearly all the blocks?
+  \end{exercise}
+\end{frame}
+
+She signs up again and again, with a new key each time.
+How long does it take to make them?
+
+<<[[keypairs.py]]>>=
+import time
+
+from cryptography.hazmat.primitives.asymmetric import ed25519, rsa
+
+kinds = {
+    "Ed25519": ed25519.Ed25519PrivateKey.generate,
+    "RSA, 2048 bits": lambda: rsa.generate_private_key(65537, 2048),
+    "RSA, 4096 bits": lambda: rsa.generate_private_key(65537, 4096),
+}
+print(f"{'':16}{'one key pair':>14}{'a thousand':>14}")
+for name, generate in kinds.items():
+    start = time.process_time()
+    for _ in range(5):
+        generate()
+    each = (time.process_time() - start) / 5
+    thousand = each * 1000 / 60
+    print(f"{name:16}{each * 1000:11.2f} ms{thousand:10.2f} min")
+@
+
+\begin{example}[A thousand bands]\label{ex:keypairs-run}
+  The program makes key pairs of three kinds and measures the time:
+  \runpython[showcommand, chdir, timeout=120]{examples/keypairs.py}
+\end{example}
+
+With a thousand keys, Mallory has 1000 of the 1200 turns in each round, five
+out of six.
+Longer keys make her wait longer, but not long enough to stop her.
+A signature shows that somebody has the key.
+It doesn't show that two keys belong to two people.
+
+To take many identities in order to get more say than one should have is
+called a \emph{Sybil attack}.
+Where nobody is in charge of who takes part, it is always possible,
+\textcquote[Abstract]{Douceur2002}{except under extreme and unrealistic
+assumptions}.
+So a turn has to be tied to something that Mallory can't make more of for
+free.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{R{0.25\linewidth}R{0.58\linewidth}}
+      \toprule
+      Turns follow & To get more turns, Mallory needs \\
+      \midrule
+      keys & a moment for each key \\
+      \addlinespace
+      computing power & more computers, and electricity for them \\
+      \addlinespace
+      deposited money & more money \\
+      \addlinespace
+      people & to fool whoever checks that people are different people \\
+      \bottomrule
+    \end{tabular}
+    \caption{The same register with four ways to give out turns.}
+    \label{tab:say}
+  \end{table}
+\end{frame}
+
+Look at the second row of \cref{tab:say}.
+There a thousand keys are of no use to Mallory.
+Her laptop computes no more than before, however many names it goes under.
+
+There are two ways out.\autocite[Section 2.3]{Mohaisen2013}
+Either somebody whom all trust says which keys count.
+A musicians' union could do that, and give each band one key.
+Then the keys that Mallory makes at home count for nothing.
+Or each turn costs something.
+The next sections are about the second way.
+
+Neither of them makes the register true.
+If Mallory enters the name of a band that has played for twenty years and
+never heard of the register, every signature and every digest is right.
+A log can show who wrote something, and when compared with the rest.
+It can't show that it was true.
+
+
+\section{Proof-of-work}
+\label{sec:work}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOAgree}.
+
+  \textbf{Critical aspect}: the work is in finding, not in checking, and
+  earlier tries don't help.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:work-run}.
+  \textbf{What varies}: how many zero bits are asked for.
+  \textbf{What stays invariant}: the blocks, the hash function and the
+  computer.
+
+  In the room, tell the definition and that $b$ zero bits take $2^b$ tries;
+  the programs are in the notes.
+
+  \textbf{Try first}: \cref{ex:number} asks them to invent the puzzle.
+  Many will suggest \enquote{compute a digest many times}; ask how long it
+  takes to check.
+}%
+Turns by computing power need a way to show that one has computed.
+
+\begin{exercise}[Show that you have worked]\label{ex:number}
+  Alice wants to show Bob that her computer has worked for about a
+  minute on a certain block.
+  Bob has no time to spend a minute on checking.
+  Can you build that from a hash function?
+\end{exercise}
+
+Let Alice look for a number.
+She puts it after the block and hashes the two together, and she isn't done
+until the digest begins with a certain number of zero bits.
+Nobody knows a method that is much better than trying one number after
+another.
+Bob computes one digest and looks at how it begins.
+
+<<[[work.py]]>>=
+import hashlib
+import time
+
+
+def zeros(block, number):
+    """Return how many zero bits the digest begins with."""
+    digest = hashlib.sha256(f"{block} {number}".encode()).digest()
+    return 256 - int.from_bytes(digest).bit_length()
+
+
+def find(block, bits):
+    """Return the first number that gives enough zero bits."""
+    number = 1
+    while zeros(block, number) < bits:
+        number += 1
+    return number
+@
+
+How many tries it takes is a matter of luck, so we take the mean over 20
+blocks:
+
+<<[[work.py]]>>=
+print("zero bits      tries   to find    to check")
+blocks = [f"name {number}: Bob" for number in range(20)]
+for bits in (4, 8, 12, 16):
+    start = time.process_time()
+    found = [find(block, bits) for block in blocks]
+    middle = time.process_time()
+    for block, number in zip(blocks, found):
+        zeros(block, number)
+    end = time.process_time()
+    print(
+        f"{bits:9} {sum(found) / 20:10.0f}"
+        f" {(middle - start) / 20 * 1000:6.2f} ms"
+        f" {(end - middle) / 20 * 1000:8.3f} ms"
+    )
+@
+
+\begin{example}[Finding and checking]\label{ex:work-run}
+  For each number of zero bits, the program shows the mean over 20
+  blocks:
+  \runpython[showcommand, chdir, timeout=120]{examples/work.py}
+\end{example}
+
+The time to check stays the same, one digest.
+The time to find grows fast.
+Each bit of a digest is as often 0 as 1, so half of all tries give a first
+bit that is 0, half of those a second one, and so on.
+One more zero bit doubles the expected number of tries: about $2^{b}$ of
+them for $b$ zero bits.
+
+Tossing coins is a good picture.
+If you wait for heads and have had tails ten times, the next toss is no more
+likely to be heads.
+In the same way, a million failed numbers bring Alice no closer.
+That is why anybody can find the next block, also somebody who started a
+moment ago, and why the chance to be first grows with how much one
+computes.\autocite[Section 8.1]{NarayananEtAl2016}
+
+\begin{frame}
+  \begin{definition}[Proof-of-work]
+    A \emph{proof-of-work} for a block is a number that gives the block a
+    digest with enough zero bits.
+    With $b$ zero bits it takes about $2^b$ tries to find, and one digest to
+    check.\autocite[Section 4]{Nakamoto2008}
+  \end{definition}
+\end{frame}
+
+Whoever finds such a number adds the block.
+So nobody has to give out the turns: those with a tenth of the computing
+power find about a tenth of the blocks.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:past}.
+  \textbf{What varies}: how far back the changed block is.
+  \textbf{What stays invariant}: the chain, the change and the puzzle.
+
+  Compare with \cref{ex:chain-run}, where Mallory could recompute the chain
+  for free.
+}%
+In the postbox, Mallory could change an old entry and compute the rest of
+the chain again at once.
+
+\begin{exercise}[Changing the past]\label{ex:past}
+  The register has 20 blocks, each with a proof-of-work.
+  Mallory wants to change what stands in the last block.
+  What does she have to do?
+  And if it is block 10?
+\end{exercise}
+
+The number that fitted the old block doesn't fit the changed one, so she
+has to look for a new one.
+That gives the block a new digest, which goes into the next block, whose
+number doesn't fit any more either.
+
+<<[[rewrite.py]]>>=
+import hashlib
+
+BITS = 12
+
+
+def block(previous, entry):
+    """Return the digest of the next block, and the tries."""
+    number = 0
+    while True:
+        number += 1
+        text = f"{previous} {entry} {number}"
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        if int(digest, 16) >> (256 - BITS) == 0:
+            return digest, number
+
+
+def chain(entries, previous=""):
+    """Return the digests of the blocks, and all the tries."""
+    digests, tries = [], 0
+    for entry in entries:
+        previous, number = block(previous, entry)
+        digests.append(previous)
+        tries += number
+    return digests, tries
+
+
+entries = [f"name {number}: Bob" for number in range(1, 21)]
+digests, tries = chain(entries)
+print("to make 20 blocks:  ", tries, "tries")
+for number in (20, 10):
+    again = [f"name {number}: Mallory"] + entries[number:]
+    _, tries = chain(again, digests[number - 2])
+    print(f"to change block {number}: ", tries, "tries")
+@
+
+\begin{example}[The price of a change]\label{ex:rewrite-run}
+  Each block needs 12 zero bits, about 4000 tries:
+  \runpython[showcommand, chdir, timeout=120]{examples/rewrite.py}
+\end{example}
+
+A change costs the work for that block and for every block after it.
+The numbers depend on luck too: block 10 has ten blocks after it, so we
+expect eleven times as many tries as for the last one.
+And while Mallory works, the others go on adding blocks.
+
+\subsection<article>{What the hash function has to do}
+
+Here we use the hash function in two ways.
+That nobody can change a block without changing its digest rests on
+collisions being out of reach, as for every chain.
+That a proof-of-work takes work rests on something else: that there is no way
+to find a fitting number which is
+\textcquote[Section 1.1]{NarayananEtAl2016}{much better than just trying
+random values}.
+The textbook calls that \emph{puzzle friendliness}.
+\enquote{Much better} is the right strength.
+A way to share some computations between tries has made the search in
+Bitcoin about 20\,\% cheaper.\autocite{Hanke2016}
+
+A quantum computer could also search in fewer steps, with Grover's
+algorithm.
+But researchers who counted what error correction costs, and how badly the
+search is divided between machines, conclude that such attacks on mining in
+Bitcoin \textcquote[Section III-D]{BabbushEtAl2026}{are not practically
+relevant}.
+
+
+\section{Agreeing on one log}
+\label{sec:agree}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOAgree}.
+
+  \textbf{Critical aspect}: two right blocks can follow the same block, so
+  a rule is needed.
+
+  \textbf{Variation pattern}: contrast, in \cref{fig:fork}.
+  \textbf{What varies}: whether one or two blocks follow.
+  \textbf{What stays invariant}: the puzzle, and that everybody is honest.
+
+  In the room, tell \cref{ex:same-moment} with \cref{fig:fork}: cover the
+  second block first.
+  The exercise has a slide after the summary, for a group that needs it.
+
+  \textbf{Try first}: \cref{ex:same-moment} has nobody who cheats, so that
+  nobody blames Mallory.
+}%
+Everybody is looking for the number for block 9.
+
+\begin{exercise}[At the same moment]\label{ex:same-moment}
+  Astrid finds a number for block 9.
+  At nearly the same moment, at the other end of the country, Bo finds one
+  for his block 9.
+  Nobody has cheated.
+  What do the others have in their copies, and how can they come to agree
+  again?
+\end{exercise}
+
+Some hear of Astrid's block first, and some of Bo's.
+Both are right, and the log has split in two.
+Checking the blocks once more doesn't help, since there is nothing wrong
+with either.
+There has to be a rule.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \forkfigure
+    \caption{Two right blocks follow block 8.
+      When somebody finds a block 10 that follows Bo's, that chain has more
+      work in it, and everybody goes on from there.}
+    \label{fig:fork}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \begin{definition}[Which chain to go on from]
+    Go on from the valid chain with the most work in it.
+    \emph{Valid} means that every signature and every proof-of-work in it
+    is right, and that nobody enters a name that is taken.
+  \end{definition}
+\end{frame}
+
+Until block 10 comes, people go on from the block that they heard of first.
+Sooner or later one side gets ahead, and the others change over.
+Astrid's block is then left out, and what stood in it has to be entered
+again.
+So the last blocks of a chain are never quite certain, and one waits for a
+few more blocks before one relies on them.
+
+You will often read \enquote{the longest chain}, also in the paper that
+introduced Bitcoin.
+It adds what it means: the chain
+\textcquote[Section 4]{Nakamoto2008}{which has the greatest proof-of-work
+effort invested in it}.
+If all blocks are equally hard to find it is the same thing.
+
+\subsection{Overtaking the others}
+\label{sec:overtake}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: the rule gives a probability, not a promise, and
+  only under assumptions.
+  It is posited; we know of no study.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:catchup-run}.
+  \textbf{What varies}: Mallory's share.
+  \textbf{What stays invariant}: that she is six blocks behind.
+
+  \textbf{Try first}: in \cref{ex:recurrence}, draw a line of steps on the
+  board, with Mallory one step below the top.
+  The second part is what they need for the third.
+  Say that both solutions of the equation have to be considered, and let the
+  room choose.
+  If the time is short, show \cref{thm:catchup} and leave the proof.
+}%
+Mallory can use the rule.
+Bob has entered \enquote{The Night Buses} in one block, and Mallory wants
+the name.
+She makes a chain of her own from the block before, and there she enters the
+name first.
+If her chain gets ahead of the others', everybody goes over to it, and the
+name is hers.
+So before Bob orders 5000 posters, he waits until some more blocks have been
+added, and Mallory is that many blocks behind.
+Is that enough?
+
+\begin{frame}
+  \begin{exercise}[One block behind]\label{ex:recurrence}
+    Mallory's chain is one block behind the others'.
+    Each new block is hers with probability $q$, and one of the others' with
+    probability $p = 1 - q$, whatever has happened before.
+    Let $P$ be the probability that she ever catches up.
+    \begin{enumerate}
+      \item How far behind can she be after the next block?
+      \item What is the probability that she ever catches up from
+        \emph{two} blocks behind, expressed in $P$?
+      \item Write an equation for $P$, and solve it.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+With probability $q$ she has caught up, and with probability $p$ she is two
+blocks behind.
+From there she first has to get back to one block behind, and that is as hard
+as catching up from one.
+Then she has to do it once more, and nothing that has happened helps her or
+hinders her.
+So the probability is $P^2$, and
+\[
+  P = q + p P^2 .
+\]
+Since $p + q = 1$, this is the same as $(P - 1)(p P - q) = 0$.
+There are two solutions, 1 and $q/p$.
+Which one is it?
+The answer is a theorem about an attack: it says how often the attack works,
+and not that the log is secure.
+
+\begin{frame}
+  \begin{theorem}[Catching up]\label{thm:catchup}
+    Suppose that each new block is Mallory's with probability $q$,
+    independently of the others, that everybody else works on one chain, and
+    that she never gives up.
+    From $z$ blocks behind, she ever catches up with probability
+    $(q/p)^z$ if $q < p$, and 1 if $q \geq p$.\autocite[Section
+    11]{Nakamoto2008}
+  \end{theorem}
+  \begin{proof}
+    From $z$ behind she has to gain one block $z$ times, so it is $P^z$.
+    We have $P = q + p P^2$, so $P$ is 1 or $q/p$.
+
+    If $q \geq p$, then $q/p \geq 1$, and a probability is at most 1.
+    So $P = 1$.
+
+    \only<presentation>{If $q < p$, the probability to catch up within $n$
+      blocks is never above $q/p$, whatever $n$ is.
+      So $P = q/p$.
+      The calculation is in the notes.}%
+    \only<article>{If $q < p$, let $a_n$ be the probability that she has caught
+      up after at most $n$ blocks.
+      Then $a_0 = 0$ and $a_{n+1} \leq q + p a_n^2$.
+      If $a_n \leq q/p$, then
+      $a_{n+1} \leq q + q^2/p = q (p + q)/p = q/p$.
+      So no $a_n$ is above $q/p$.
+      When $n$ grows, $a_n$ grows towards $P$, so $P$ isn't above $q/p$ either.
+      Since $q/p < 1$, only one of the two solutions is left, $P = q/p$.}
+  \end{proof}
+\end{frame}
+
+The step $a_{n+1} \leq q + p a_n^2$ needs a word.
+After a first block that isn't hers she has $n$ blocks left to gain two.
+She must gain the first within $n$ blocks, and then the second in what is
+left, which is at most $n$.
+So the probability is at most $a_n \cdot a_n$.
+
+Being as far as the others isn't enough to win.
+To get ahead of them, Mallory needs one block more, so one can read $z + 1$
+for $z$.
+
+A simulation agrees with the theorem.
+We let Mallory begin six blocks behind, and count how often she gets as far
+as the others:
+
+<<[[catchup.py]]>>=
+import random
+
+random.seed(20)
+RUNS, GIVE_UP = 10_000, 150
+
+
+def catches_up(share, behind=6):
+    """Does Mallory's chain ever get as long as the others'?"""
+    while 0 < behind < GIVE_UP:
+        behind += -1 if random.random() < share else 1
+    return behind == 0
+
+
+print("share   simulated     formula")
+for share in (0.10, 0.30, 0.45, 0.55):
+    wins = sum(catches_up(share) for _ in range(RUNS))
+    exact = min(1, (share / (1 - share)) ** 6)
+    print(f"{share:5.0%}   {wins / RUNS:9.4f}   {exact:9.6f}")
+@
+
+\begin{example}[Six blocks behind]\label{ex:catchup-run}
+  How often does Mallory catch up, for four shares of the computing
+  power?
+  \runpython[showcommand, chdir, timeout=120]{examples/catchup.py}
+\end{example}
+
+The program is only a check on our algebra, for four shares.
+It says nothing about whether the assumptions hold.
+
+With a tenth of the power she has next to no chance, and each block that Bob
+waits divides it by nine.
+With more than half she always catches up in the end, however long he
+waits.
+In between, Bob can compute how long to wait.
+To get the risk below one in a thousand he needs 4 blocks if she has a tenth
+of the power, and 9 if she has 30\,\%.
+He never gets it to 0.
+
+This has happened.
+In May 2018 there was a group of such attacks on Bitcoin Gold, a small currency
+where the computing power to beat was small.
+Together they spent over 17 million dollars twice.\autocite[Section
+4.1]{MorozEtAl2020}
+
+\subsection<article>{If she starts early}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:headstart}.
+  \textbf{What varies}: when Mallory starts.
+  \textbf{What stays invariant}: her share, and how long Bob waits.
+}%
+The theorem lets Mallory begin when she is already $z$ blocks behind.
+Would she wait for that?
+
+\begin{exercise}[A head start]\label{ex:headstart}
+  Bob has sent out his entry, and everybody starts to look for the block that
+  will hold it.
+  At the same moment, and from the same block before it, Mallory starts on her
+  own chain in secret.
+  Bob waits until the others have found $z$ blocks, his own block and $z - 1$
+  more, and then orders his posters.
+  In the meantime she may have found some blocks too.
+  What is the probability that she catches up now?
+  How long should Bob wait?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:headstart}]
+  Let $k$ be the number of blocks that she has found when the others find
+  their block number $z$.
+  The last of these $z + k$ blocks is one of the others'.
+  Her $k$ blocks can stand anywhere among the $z + k - 1$ before it, so
+  \[
+    \Pr[k] = \binom{z + k - 1}{k} p^z q^k .
+  \]
+  If $k \geq z$ she has caught up already.
+  Otherwise she is $z - k$ blocks behind, and \cref{thm:catchup} applies.
+  So the probability is
+  \[
+    1 - \sum_{k = 0}^{z - 1} \binom{z + k - 1}{k} p^z q^k
+      \left(1 - (q/p)^{z - k}\right) .
+  \]
+  The paper that introduced Bitcoin computes almost the same
+  thing.\autocite[Section 11]{Nakamoto2008}
+  There are two differences, and they pull in opposite directions.
+  The paper replaces $\Pr[k]$ by an approximation, a Poisson distribution.
+  Where the risk is small, that makes it look even smaller.
+  And the paper lets the receiver wait for $z$ blocks \emph{after} the one
+  with the payment, but still counts $z$ blocks and not $z + 1$.
+  That makes the risk look larger than it is.
+
+  Say that the risk should be below one in a thousand.
+  If Mallory has 10\,\% of the power, the second difference weighs more, and
+  the paper's number of blocks is enough.
+  If she has 30\,\%, the first weighs more.
+  Then the paper waits for 24 blocks after the one with the payment.
+  Our sum gives 0.0033 for those 25 blocks, more than three times the limit.
+
+  The program in \cref{sec:att-headstart} compares this with
+  \cref{thm:catchup}, and looks for the number of blocks that brings the risk
+  below one in a thousand:
+  \runpython[showcommand, chdir]{examples/headstart.py}
+
+  Bob has to wait longer, and the more so the larger her share is.
+  The theorem was right the whole time.
+  It answered a question about a Mallory who wasn't as clever.
+\end{solution}
+
+\subsection<article>{Those with most of the power}
+\label{sec:most}
+
+\leavevmode\ltnote{%
+  \textbf{Critical aspect}: most of the power gives power over what is
+  written and in which order, not over the keys of others.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:most}.
+  \textbf{What varies}: Mallory's plan.
+  \textbf{What stays invariant}: her share, and the name that she wants.
+
+  The second plan is known from the text before; what is new is to compare
+  the signatures.
+  So the question is about them, and not about which plan works: that follows
+  from the comparison.
+  Many conclude from the first plan that Bob is safe.
+  The last question is for them.
+}%
+With more than half of the power, Mallory overtakes every other chain.
+What does she get out of it?
+
+\begin{exercise}[The Night Buses]\label{ex:most}
+  Bob entered his band's name, \enquote{The Night Buses}, a week ago.
+  Since then Mallory has got hold of more than half of the computing power.
+  She wants the name, and has two plans:
+  \begin{enumerate}
+    \item make an entry where Bob hands the name over to her;
+    \item make the register say that she had it first.
+  \end{enumerate}
+  For each plan, whose signatures does her chain need, and which of them can
+  she make?
+  Bob still has his key.
+  What is it good for afterwards?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:most}]
+  The first plan needs Bob's signature, and no amount of computing power for
+  hashing gives her his key.
+  A chain where she has written the entry anyway isn't valid, and the others
+  ignore it, however much work there is in it.
+
+  The second works.
+  She goes back to the block before Bob's, and makes a chain where her own
+  entry for the name comes first.
+  In that chain nobody had the name yet, so the entry needs only her own
+  signature, and that she can make.
+  When she has overtaken the others, everybody goes over to her chain, and
+  there Bob's entry is refused, since the name is taken.
+
+  Bob's key is as secret as before, and good for nothing: it signs for a name
+  that he no longer has.
+  If he enters another one, she can leave that out of her own blocks, and
+  overtake every chain that has it.
+\end{solution}
+
+\begin{frame}
+  \begin{remark}[What a majority gives]
+    Whoever has most of the computing power decides which entries are in the
+    log, and in which order.
+    They can't sign for anybody else.
+  \end{remark}
+\end{frame}
+
+It isn't enough either that the honest ones have more than half.
+Blocks also have to be rare compared with the time it takes a block to
+spread.\autocite{GarayEtAl2015,PassEtAl2017}
+If the bands found a new block before the last one had reached everybody,
+they would keep working on different chains and waste some of their work,
+while Mallory works on one.
+
+\subsection<article>{Quicker than Bob}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: fusion, of a commitment and a log in
+  \cref{ex:quicker}.
+  \textbf{What varies}: what stands in the entry, and when it is opened.
+  \textbf{What stays invariant}: the register and its rule.
+}%
+Mallory needs no computing power at all if she is quick.
+
+\begin{exercise}[Bob's entry is still waiting]\label{ex:quicker}
+  Bob sends his entry to everybody, and it waits for somebody to put it in a
+  block.
+  Mallory reads it, and sends an entry of her own for the same name.
+  If hers comes into a block first, the name is hers, by the rules of the
+  register.
+  Change the rules, so that reading Bob's entry doesn't help her.
+\end{exercise}
+
+\begin{solution}[to \cref{ex:quicker}]
+  Let Bob enter a commitment to the name and his public key first, and
+  nothing else.
+  When it has some blocks after it, he opens it.
+  The rule is that a name belongs to whoever committed to it first, among
+  those who have opened.
+
+  Hiding keeps Mallory from learning the name while it can still be taken.
+  When he opens, his commitment is already in the log, and hers would come
+  after it.
+  Copying his commitment doesn't help her either, since his key is inside it
+  and binding keeps it there.
+  One more rule is needed: whoever has committed must open within a certain
+  time.
+  Otherwise an older commitment to the same name could turn up years later.
+\end{solution}
+
+
+\mode<article>{%
+\section{Proof-of-stake}
+\label{sec:stake}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{AppliedHashLOAgree}.
+
+  \textbf{Critical aspect}: with deposits, signing costs nothing.
+  What holds back is a deposit that can be lost.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:deposit}.
+  \textbf{What varies}: what backing one more block costs.
+  \textbf{What stays invariant}: two blocks at the same place in the log.
+
+  It isn't in the time plan.
+  Its slides stand after the summary, for questions or if time is left.
+}%
+All that computing takes electricity, and the work is of no other use.
+The turns can follow money instead.
+Everybody who wants a say deposits money in the log, and for each block one
+of them is drawn by lot, with a chance in proportion to the deposit.
+The one who is drawn signs the block.
+
+\begin{exercise}[Two blocks again]\label{ex:deposit}
+  The log has split into two chains once more.
+  With proof-of-work, Mallory has to choose which of them to work on.
+  What does she choose now, when all she has to do is to sign?
+  What could make her choose one?
+\end{exercise}
+
+She signs both.
+Then she is on the right side however it ends, and it costs her nothing.
+If everybody does that, the log never comes together, and it is cheap to
+bring an old split to life again.
+This is known as the problem that there is \emph{nothing at
+stake}.\autocite{BrownCohenEtAl2019}
+
+But she leaves a trace.
+Two signatures by the same key, on two blocks for the same place in the log,
+prove to anybody what she has done.
+So let the rules say that whoever shows the two signatures makes her lose
+her deposit.
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{R{0.32\linewidth}R{0.52\linewidth}}
+    \toprule
+    The say comes from & To back both blocks costs \\
+    \midrule
+    computing power & half of the power for each \\
+    \addlinespace
+    money that can't be lost & nothing \\
+    \addlinespace
+    a deposit that is lost by whoever signs both & the deposit, or a part
+      of it \\
+    \bottomrule
+  \end{tabular}
+  \caption{What it costs to back two blocks for the same place in the
+    log.}
+  \label{tab:deposit}
+\end{table}
+
+\begin{definition}[Proof-of-stake]
+  In a log with \emph{proof-of-stake}, the chance to add the next block is
+  in proportion to money that one has
+  deposited.\autocite[Section 1]{KiayiasEtAl2017}
+\end{definition}
+}
+
+The money does what work did before: it is something that Mallory can't make
+more of for free.
+Would it help her to divide it between many accounts?
+
+\subsection<article>{Many accounts}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, notes only.
+  \textbf{What varies}: between the rows the number of accounts, between the
+  columns what gives a chance.
+  \textbf{What stays invariant}: Mallory's money and the others'.
+}%
+There are 90 others with 10 coins each.
+Mallory has 100 coins, a tenth of all the money.
+She puts them in one account, in ten, or in a hundred, and we draw who may
+add the next block, first with the same chance for each account and then in
+proportion to the money:
+
+<<[[deposits.py]]>>=
+import random
+
+random.seed(27)
+OTHERS = [10] * 90
+
+
+def chance(accounts, weigh):
+    """Return how often Mallory is drawn, in 100 000 draws."""
+    owners = ["others"] * len(OTHERS) + ["Mallory"] * len(accounts)
+    weights = [weigh(money) for money in OTHERS + accounts]
+    draws = random.choices(owners, weights, k=100_000)
+    return draws.count("Mallory") / len(draws)
+
+
+print("accounts     one turn each     by money")
+for number in (1, 10, 100):
+    accounts = [100 // number] * number
+    by_account = chance(accounts, lambda money: 1)
+    by_money = chance(accounts, lambda money: money)
+    print(f"{number:8} {by_account:17.1%} {by_money:12.1%}")
+@
+
+\begin{example}[One account or a hundred]\label{ex:accounts-run}
+  How often is Mallory drawn?
+  \runpython[showcommand, chdir]{examples/deposits.py}
+\end{example}
+
+With the same chance for each account, she gains by having many: it is the
+attack with the thousand keys again.
+In proportion to the money, she has a tenth of the chance whatever she does.
+Ten accounts with a tenth of the money each have together the chance of one
+account with all of it.
+The same is true for computing power.
+
+\subsection<article>{Ethereum}
+
+One block chain that works in this way is Ethereum, which changed
+over from proof-of-work on 15~September 2022.\autocite{deVries2023}
+Those who take part in adding blocks there have deposited money that
+\textcquote{EthereumPoS}{can be destroyed if they act dishonestly}.
+One of the things that is punished is
+\textcquote{EthereumPenalties}{proposing and signing two different blocks
+for the same slot}, where a slot is one place in the log.
+Whoever includes the evidence in a block gets a reward.
+A single mistake costs only a small part of the deposit, and the
+penalty is larger when many are punished at the same
+time.\autocite{EthereumPenalties}
+You may read in older texts that this has never been tried; the textbook on
+block chains wrote in 2016 that one such proposal
+\textcquote[Section 8.5]{NarayananEtAl2016}{has yet to be deployed
+successfully}.
+
+The change is estimated to have cut the electricity that Ethereum itself uses
+by more than 99.8\,\%.
+How much the world saved is \textcquote{deVries2023}{highly uncertain}, since
+the graphics cards could be used for something else.
+
+A deposit has a limit that work doesn't have.
+Money that has been taken out can't be lost any more, but the old keys are
+still there, and with enough of them one can sign another history from long
+ago, for free.\autocite{LewisPyeRoughgarden2023}
+Somebody who has followed the log all the time isn't fooled.
+A newcomer can't tell the two apart.
+In Ethereum, a newcomer needs a recent digest from somebody they
+trust.\autocite{EthereumWeakSubjectivity}
+There is Alice's digest again.
+
+\subsection<article>{With a quantum computer}
+
+A large quantum computer would hardly change mining, as we saw in
+\cref{sec:work}, but it would break the signatures that are used today, which
+rest on discrete logarithms.
+Then a band wouldn't be the only one that can sign for its name.
+With proof-of-stake there is more: the votes on blocks are signatures too.
+A study says that this part of Ethereum is vulnerable to the first quantum
+computers that are large enough,\autocite[Section V-D]{BabbushEtAl2026} and
+such computers don't exist in December 2026.
+Signatures that are made to withstand quantum computers are a subject for
+the lecture on quantum computers.
+
+
+\mode<article>{%
+\section{Other ways to give out turns}
+\label{sec:other}
+}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Variation pattern}: generalisation, in \cref{tab:other}.
+  \textbf{What varies}: the resource, or who is trusted.
+  \textbf{What stays invariant}: that a turn must not be free.
+
+  What the table says about each is backed in \cref{app:blockchains}.
+}%
+There are many names of the form \enquote{proof-of-something}.
+For each of them you can ask the same question as in \cref{tab:say}: what
+does Mallory need for one more turn?
+\Cref{tab:other} answers it for some.
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{lR{0.35\linewidth}R{0.42\linewidth}}
+    \toprule
+    Proof-of- & For one more turn, Mallory needs & What is known \\
+    \midrule
+    space & more disk space
+      & It can be defined and proved secure, but it isn't enough on its own
+        when the space that takes part varies \\
+    \addlinespace
+    personhood & to fool whoever checks people, or to buy somebody's
+        credential
+      & It gives everybody the same, but somebody must be trusted \\
+    \addlinespace
+    elapsed time & more processors with trusted hardware, or to break some
+      & Breaking a small share of them is enough to take over \\
+    \addlinespace
+    authority & a place on a fixed list
+      & Those on the list are known, so nobody can appear twice \\
+    \addlinespace
+    burn & to destroy more money
+      & It shows that money is gone, and has been used much like a
+        deposit \\
+    \addlinespace
+    useful work & more computers
+      & In 2022, researchers wrote that a convincing construction was still
+        missing \\
+    \bottomrule
+  \end{tabular}
+  \caption{Other things that a turn can be tied to.}
+  \label{tab:other}
+\end{table}
+}
+
+The sources are, from the top, for
+space,\autocite{Dziembowski2015,Baig2026FC}
+personhood,\autocite{Borge2017,Siddarth2020}
+elapsed time,\autocite{Chen2017} authority,\autocite{Ekparinya2020}
+burn,\autocite{Karantias2020} and useful work.\autocite{Fitzi2022}
+
+They all fall into the two groups that we have met.
+Space, burnt money and useful work are resources that cost something.
+Personhood, authority and trusted hardware mean that somebody checks, or has
+made, the ones who take part.
+So does a state that keeps a list of its voters.
+
+There is also the idea of a credential that shows that you are a person,
+without showing which person you are.\autocite{Adler2024}
+How one can show something like that without saying more is a question for
+the lecture on zero-knowledge proofs.
+
+Two warnings.
+Proof-of-history, in spite of its name, isn't a way to give out turns.
+It is a clock: somebody hashes over and over, and the number of digests shows
+that time has passed.\autocite{AnzaPoH2026}
+And none of these alone makes everybody agree.
+They decide who may add the next block.
+Which chain to go on from is another rule, such as the one in
+\cref{sec:agree}.\autocite[Section 3]{HylandEtAl2024}
+
+
+\section{An auction without a trusted server}
+\label{sec:auction}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{AppliedHashLOCommit,AppliedHashLOLogs,AppliedHashLOAgree}.
+
+  \textbf{Variation pattern}: fusion, in \cref{ex:auction}.
+  \textbf{What varies}: who cheats, when, and with which computer, all at
+  the same time.
+  The students have to find which part stops whom.
+
+  Don't shorten this one.
+  Groups of three or four, six minutes; then let one group draw their
+  design on the board and let the others attack it.
+  Most designs open the bids too early, before everybody has kept the root.
+  If a group is done, ask how a builder \emph{proves} to others that their
+  bid was dropped.
+  The last question has no answer in one word: ask what they want to buy
+  with the block chain.
+}%
+Now put the parts together.
+
+\begin{frame}
+  \begin{exercise}[A bridge]\label{ex:auction}
+    A town wants a bridge repaired, and the lowest bid wins.
+    The builders bid through a disk that everybody can read and that the
+    town runs.
+    Everybody's public key is known.
+    Nobody trusts the town, or the other builders.
+    \begin{enumerate}
+      \item Design it.
+        What is published, by whom, in which order?
+        What does each builder keep?
+      \item Somebody wants to read a bid before the deadline, change one
+        after it, make one disappear, or show different builders different
+        lists.
+        What stops each of them, on which assumption, and until when?
+      \item What does your design \emph{not} stop?
+      \item Would a block chain help?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:auction}]
+  Here is one design.
+  \begin{enumerate}
+    \item Before the deadline, each builder signs and publishes a commitment
+      to a line such as \enquote{Astrid's bridges: 640000}.
+      The town answers with a signed receipt.
+      At the deadline, the town signs the root of a hash tree over all the
+      commitments, as in \cref{def:tree}.
+      So the signature also covers how many they are.
+      Each builder checks that their own commitment is in the tree, keeps the
+      root, and compares it with the others'.
+      \emph{Then}, and not before, the builders open their commitments, and
+      everybody can see who won.
+    \item Reading a bid early is stopped by hiding.
+      The town can guess likely amounts, but not the random value.
+      This has to hold until the bid is opened, and for a bid that never is,
+      for as long as it is sensitive.
+
+      Changing a bid is stopped by binding, for the builder too, and it has
+      to hold until the bids are opened.
+      Afterwards everybody has seen them.
+
+      If a commitment is missing under the root, its builder sees it, and
+      the receipt together with the signed root proves it to everybody.
+      This rests on the town not finding collisions, and on nobody forging
+      its signatures.
+
+      Different lists give different roots.
+      Two roots that the town has signed for the same auction prove to
+      everybody what it did, like the two signatures in
+      \cref{tab:deposit}.
+      But somebody has to compare.
+    \item The town can refuse to give a receipt.
+      A builder can refuse to open, and one who has sent in two bids through
+      a friend can open the one that fits best.
+      If they agree on it beforehand, any three of five helpers, say, could
+      open a bid together, as in the lectures on multiparty computation.
+      The textbook lets such a bid be
+      \textcquote[Section 8.12]{BonehShoup2023}{discarded}, and a deposit
+      that is lost makes it cost something.
+      Builders can agree on the price beforehand.
+      And everybody sees the bids of those who lost.
+    \item It would give everybody one list in one order, without the town.
+      For that, somebody has to do the work or make the deposits, and the
+      builders get a probability instead of a signature.
+      Here they are few and known to each other, so they can compare one root
+      themselves.
+      With thousands who never meet, it is another matter.
+  \end{enumerate}
+\end{solution}
+
+\Cref{tab:server} goes back to the question that we began with.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{@{}R{0.30\linewidth}R{0.29\linewidth}R{0.32\linewidth}@{}}
+      \toprule
+      We trusted a server to & What does it instead & What is left \\
+      \midrule
+      keep a choice secret, and fixed & a commitment
+        & nobody can be made to open it \\
+      \addlinespace[2pt]
+      limit the guesses & a slow function, a key outside the list
+        & an old copy of a file can be guessed at for ever \\
+      \addlinespace[2pt]
+      send the right file & a digest or a root that you kept
+        & somebody has to have the file \\
+      \addlinespace[2pt]
+      send the newest version & a signed number, and your memory
+        & those who have no memory, and silence \\
+      \addlinespace[2pt]
+      show everybody the same & a chain, and readers who compare
+        & somebody has to compare \\
+      \addlinespace[2pt]
+      say who may write, and in which order & work or deposits
+        & a probability, under assumptions \\
+      \bottomrule
+    \end{tabular}
+    \caption{What the lecture has taken away from the server, and what
+      cryptography doesn't do.}
+    \label{tab:server}
+  \end{table}
+\end{frame}
+
+The right column is as important as the middle one.
+When somebody says that a system needs no trusted party, go through that
+column and ask who does each of these things.
+
+\subsection<article>{Another commitment for the bids}
+
+\leavevmode\ltnote{%
+  Notes only.
+
+  \textbf{Critical aspect}: a proof covers what the definition says, and
+  nothing else.
+  It is posited; we know of no study.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:undercut}.
+  \textbf{What varies}: the commitment (Pedersen's or the digest).
+  \textbf{What stays invariant}: the auction, and that both schemes are
+  hiding and binding.
+}%
+We chose a digest for the auction, and not Pedersen's commitment.
+Does it matter?
+
+\begin{exercise}[One krona less]\label{ex:undercut}
+  The builders use Pedersen's commitment to the amount, $c = g^m h^r$, and
+  sign it.
+  Mallory is a builder too.
+  She sees Astrid's $c$ on the disk before the deadline, and has no idea what
+  $m$ is.
+  How does she bid exactly one krona less?
+  Which of the two games does she win?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:undercut}]
+  She publishes $c' = c / g = g^{m - 1} h^r$ and signs it.
+  When Astrid has opened her bid with $m$ and $r$, Mallory opens hers with
+  $m - 1$ and $r$.
+  Both are right, and Mallory wins the auction.
+  In our small group, with the program from \cref{sec:att-undercut}:
+  \runpython[showcommand, chdir]{examples/undercut.py}
+
+  She has won neither of the games.
+  She never learnt $m$ before it was opened, and she never opened anything
+  in two ways.
+  The definitions say nothing about making a new commitment out of an old
+  one, and so the proof of \cref{thm:pedersen} doesn't either.
+  A scheme where it can't be done is called
+  \emph{non-malleable}.\autocite[Section 8.12]{BonehShoup2023}
+  The digest can be shown to be non-malleable in the random oracle model, and
+  with the name inside it, a copy is of no use either.
+
+  The property isn't only bad.
+  That one can compute with closed envelopes is useful when one wants to add
+  up votes that nobody opens.
+\end{solution}
+
+So when you read that something is proved secure, look for the definition
+first.
+Then ask what your application needs that isn't in it.
+
+One thing is missing in the auction.
+The builders who lost had to show what they bid.
+What we would like is a way to show that something is true about what is in
+the envelopes, without opening them.
+
+\begin{frame}
+  \begin{summary}
+    What to remember from this lecture:
+    \begin{itemize}
+      \item Hiding protects from the one who receives, binding from the one
+        who commits. Each needs its own assumption, for its own time, and
+        no scheme does both against everybody.
+      \item A root binds a whole list, if nobody finds collisions.
+      \item A salt adds work for each member, a slow function for each
+        guess. A key outside the list leaves nothing to test.
+      \item A signature shows whose it is; what you have kept shows that it
+        isn't old.
+      \item Keys are free, so a turn must cost something, or somebody must
+        check who takes part.
+      \item A majority decides what came first, not what others sign.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+The next lecture, \emph{Zero-knowledge proofs}, begins with the closed
+envelopes.
+Take its quiz first, before you read anything about it.
+
+\mode<presentation>{%
+\section{Proof-of-stake}
+
+\begin{frame}
+  \begin{exercise}[Two blocks again]
+    Turns now follow deposited money.
+    For each block, one of those who have a deposit is drawn by lot, with a
+    chance in proportion to it, and signs the block.
+
+    \medskip
+    The log has split into two chains.
+    With proof-of-work, Mallory has to choose which of them to work on.
+    What does she choose now, when all she has to do is to sign?
+    What could make her choose one?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{R{0.32\linewidth}R{0.52\linewidth}}
+      \toprule
+      The say comes from & To back both blocks costs \\
+      \midrule
+      computing power & half of the power for each \\
+      \addlinespace
+      money that can't be lost & nothing \\
+      \addlinespace
+      a deposit that is lost by whoever signs both & the deposit, or a part
+        of it \\
+      \bottomrule
+    \end{tabular}
+    \caption{What it costs to back two blocks for the same place in the
+      log.}
+  \end{table}
+\end{frame}
+
+\begin{frame}
+  \begin{definition}[Proof-of-stake]
+    In a log with \emph{proof-of-stake}, the chance to add the next block is
+    in proportion to money that one has
+    deposited.\autocite[Section 1]{KiayiasEtAl2017}
+  \end{definition}
+\end{frame}
+
+\section{Passwords and blocks}
+
+\begin{frame}
+  \begin{exercise}[Astrid and Bo]
+    Astrid and Bo have the same password.
+    The choir's website stores the SHA-256 digest of each member's password,
+    so the list has the same digest twice.
+
+    \medskip
+    What does that tell the thief?
+    How could the site store the passwords so that it doesn't show?
+  \end{exercise}
+\end{frame}
+
+% The numbers are the output of examples/members.py.
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.40\linewidth}rrr@{}}
+      \toprule
+      & No salt & One salt for all & A salt for each \\
+      \midrule
+      Astrid and Bo look the same & yes & yes & no \\
+      \addlinespace
+      Digests that the thief computes & 15 & 15 & 75 \\
+      \addlinespace
+      Passwords that the thief finds & 3 & 3 & 3 \\
+      \bottomrule
+    \end{tabular}
+    \caption{Five members and a thief with 15 guesses.
+      Three of the members have passwords that are among the guesses.
+      The salts are in the list, so the thief knows them.}
+  \end{table}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[At the same moment]
+    Astrid finds a number for block 9.
+    At nearly the same moment, at the other end of the country, Bo finds one
+    for his block 9.
+    Nobody has cheated.
+
+    \medskip
+    What do the others have in their copies, and how can they come to agree
+    again?
+  \end{exercise}
+\end{frame}
+
+\section{More attacks}
+
+\begin{frame}
+  \begin{exercise}[Two more envelopes]
+    Which of the two games does somebody win, and how?
+    \begin{enumerate}
+      \item Alice commits with $c = m \oplus k$, a one-time pad.
+        The key $k$ is the opening.
+      \item Alice commits with $c = H(r \,\|\, m)$, where $r$ is random and
+        may have any length.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Two more envelopes: Alice wins the binding game}
+    In both cases one $c$ has two openings, without any collision.
+    \begin{enumerate}
+      \item For any $m'$, she says that the key was $k' = c \oplus m'$.
+      \item \texttt{12} followed by \texttt{34} is the same input as
+        \texttt{1} followed by \texttt{234}.
+    \end{enumerate}
+    The first is repaired by another construction, the second by a fixed
+    length for $r$.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Which assumption?]
+    In each case something has gone wrong with Pedersen's commitment.
+    Which step of the proof fails, and who can cheat, and how?
+    \begin{enumerate}
+      \item Alice is short of time and draws $r$ from 0 to 999.
+      \item Alice chooses $h$ herself, and says that she has forgotten how.
+      \item Alice bids for two contracts, and uses the same $r$ for both.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Which assumption: the step that fails}
+    Each case takes away one assumption.
+    \begin{enumerate}
+      \item $m + xr$ no longer runs through all numbers.
+        Bob tries each likely message with each $r$.
+      \item Whoever cheats knows $x$, and Alice may know it.
+        She opens $c$ to $m'$ with $r' = r + (m - m')/x$.
+      \item The proof is about one commitment.
+        Here $c_1 / c_2 = g^{m_1 - m_2}$, and Bob can test a guess of the
+        difference.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[All numbers modulo $p$]
+    The powers of $g$ are all the numbers from 1 to $p - 1$, an even number
+    of them.
+    Commit with $c = g^m h^r$ modulo $p$, where $h = g^x$ and nobody knows
+    $x$.
+    Let $k = (p - 1)/2$.
+    \begin{enumerate}
+      \item What is $g^k$, and what is $h^k$, if $x$ is odd?
+      \item Then open $c$ to another message, without any logarithm.
+      \item What goes wrong if $x$ is even?
+        Try $c^k$.
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{All numbers modulo $p$: one property is always lost}
+    The number of elements isn't a prime, and the proof uses that twice.
+    \begin{enumerate}
+      \item Both are $-1$: the square of $g^k$ is 1, but $g^k$ isn't.
+      \item $g^{m + k} h^{r + k} = c \cdot (-1)(-1) = c$, so it doesn't
+        bind.
+      \item $h^k = 1$, so $c^k = (-1)^m$.
+        Everybody sees if $m$ is even, so it doesn't hide.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Find the flaw]
+    \enquote{Each of my digests is
+    $H(\text{digest before} \,\|\, \text{entry})$, and nothing stands before
+    the first entry.
+    Alice keeps only the last digest.
+    A different log is a different input to the hash function.
+    So if it ends in the same digest, Mallory has found a collision.}
+
+    \medskip
+    Find a log without the first two entries that ends in Alice's digest.
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Find the flaw: where does the digest end?}
+    A log with the single entry \enquote{digest 2 $\|$ entry 3} is the
+    same input as the end of the real log.
+    So two different logs can be the \emph{same} input.
+
+    \medskip
+    Put a fixed start value before the first entry, the digest of the empty
+    text.
+    Then another log with the same last digest needs a collision.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A head start]
+    Mallory starts on her own chain in secret, at the moment when the others
+    start to look for the block with Bob's name, and from the same block.
+    Bob waits until they have found $z$ blocks, his own and $z - 1$ more.
+    In the meantime she may have found some blocks too.
+    What is the probability that she catches up now?
+  \end{exercise}
+\end{frame}
+
+% The numbers are the output of examples/headstart.py.
+\begin{frame}
+  \begin{block}{A head start: wait longer}
+    She has found $k$ blocks when the others find number $z$, counted from
+    Bob's block, with probability $\binom{z + k - 1}{k} p^z q^k$.
+    Then she is $z - k$ behind:
+    \[
+      1 - \sum_{k = 0}^{z - 1} \binom{z + k - 1}{k} p^z q^k
+        \left( 1 - (q / p)^{z - k} \right) .
+    \]
+  \end{block}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lrrrr}
+      \toprule
+      Mallory's share & 10\,\% & 20\,\% & 30\,\% & 40\,\% \\
+      \midrule
+      She starts when she is $z$ behind & 4 & 5 & 9 & 18 \\
+      She starts when the others do & 6 & 13 & 32 & 133 \\
+      \bottomrule
+    \end{tabular}
+    \caption{The smallest $z$ for a risk below one in a thousand.}
+  \end{table}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The same change, twice]
+    Alice has a file on a disk that everybody can write to.
+    Beside it is a MAC, with a key that only she has.
+    On a paper at home she has the file's digest.
+    Mallory changes one line in the file.
+
+    \medskip
+    What does Alice see with each, if Mallory
+    \begin{enumerate}
+      \item doesn't have the key?
+      \item has got a copy of the key?
+    \end{enumerate}
+    What would Bob need, if the file is for him?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{The same change, twice: nothing to leak}
+    When Alice checks the changed file, it goes like this:
+
+    \medskip
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      & The MAC & The paper \\
+      \midrule
+      Mallory has no key & wrong & wrong \\
+      Mallory has the key & fits & wrong \\
+      \bottomrule
+    \end{tabular}
+
+    \medskip
+    The digest isn't secret.
+    It protects because Mallory can't change the paper, or find another file
+    with the same digest.
+
+    \medskip
+    Alice both writes and reads, so she has the right digest.
+    To Bob it must come in a way that Mallory can't change.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Two right histories]
+    Alice and Dan write versions of a folder, and each version has the digest
+    of the one before.
+    Bob and Carol meet and compare.
+    Both have the same version 1, and then different versions 2.
+    All signatures and digests are right.
+    \begin{enumerate}
+      \item Who can have caused this?
+      \item What do they have to find out?
+      \item What if they had never met?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Two right histories: three explanations}
+    It needn't be the storage that has cheated.
+    \begin{enumerate}
+      \item The storage hid Alice's version from Dan: a \emph{fork}.
+        Or they wrote at the same time.
+        Or Alice signed two different versions.
+      \item Two signatures by Alice prove that it was she.
+        One by Alice and one by Dan prove nothing about who is to blame.
+      \item The storage can go on, as long as nobody compares and no version
+        crosses over.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The Night Buses]
+    Bob entered his band's name, \enquote{The Night Buses}, a week ago.
+    Since then Mallory has got hold of more than half of the computing power.
+    She wants the name, and has two plans:
+    \begin{enumerate}
+      \item make an entry where Bob hands the name over to her;
+      \item make the register say that she had it first.
+    \end{enumerate}
+    For each plan, whose signatures does her chain need, and which of them
+    can she make?
+    Bob still has his key.
+    What is it good for afterwards?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{The Night Buses: the order is enough}
+    Only the second plan works.
+    \begin{enumerate}
+      \item The first needs Bob's signature.
+        A chain without it isn't valid, however much work there is in it.
+      \item She makes a chain from the block before Bob's, and enters the name
+        first, with her own signature.
+        When it gets ahead, Bob's entry is refused.
+    \end{enumerate}
+    Bob's key still signs for the name, and the name isn't his.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[One krona less]
+    The builders use Pedersen's commitment to the amount, $c = g^m h^r$, and
+    sign it.
+    Mallory is a builder too.
+    She sees Astrid's $c$ before the deadline, and has no idea what $m$ is.
+    How does she bid exactly one krona less?
+    Which of the two games does she win?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{One krona less: neither game is won}
+    She publishes $c / g = g^{m - 1} h^r$, and waits for Astrid to open
+    with $m$ and $r$.
+    Then she opens with $m - 1$ and $r$.
+
+    \medskip
+    She never learnt $m$ early, and never opened anything in two ways.
+    A scheme where this can't be done is
+    \emph{non-malleable}.\autocite[Section 8.12]{BonehShoup2023}
+    The digest with the bidder's name inside stops her.
+  \end{block}
+\end{frame}
+}

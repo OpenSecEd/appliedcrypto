@@ -9,6 +9,7 @@ PAGES += lecture-asymmetric-crypto.html
 
 SLIDES += ${COURSE_DIR}/one-way-slides.pdf
 SLIDES += ${COURSE_DIR}/applied-hash-slides.pdf
+SLIDES += ${COURSE_DIR}/applied-hash-notes.pdf
 SLIDES += ${COURSE_DIR}/pubkey-slides.pdf
 
 QUIZZES += INL1Quiz-hash.json
@@ -29,6 +30,9 @@ ${COURSE_DIR}/one-way-slides.pdf: lecture-hash-functions/one-way-slides.pdf
 	${LINK}
 
 ${COURSE_DIR}/applied-hash-slides.pdf: lecture-applied-hash/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/applied-hash-notes.pdf: lecture-applied-hash/notes-student.pdf
 	${LINK}
 
 ${COURSE_DIR}/pubkey-slides.pdf: lecture-asymmetric-crypto/pub-key-slides.pdf
