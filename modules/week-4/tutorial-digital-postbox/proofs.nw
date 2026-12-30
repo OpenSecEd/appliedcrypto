@@ -341,3 +341,655 @@ for name in [f"design-{variant}" for variant in variants]:
     different += not same
 sys.exit(1 if different else 0)
 @
+
+
+% The tutorial's proofs in Lean 4.  Sections for the appendix "Proofs checked
+% by machine", after the ProVerif models.  Needs the project in
+% modules/proofs (common.nw there) and leansigns.tex.
+
+\section{The proofs in Lean}
+\label{sec:lean-postbox}
+
+ProVerif looked for attacks when the cryptography is perfect.
+The theorems in the tutorial are about real cryptography, and give a bound
+instead of a yes or a no.
+Here they are once more, written for the proof assistant Lean, which checks
+every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share.
+What you should read here is the statements, and why they say the same as the
+theorems in the tutorial.
+
+<<[[Postbox.lean]]>>=
+import Tilkry.Games
+import Tilkry.Signatures
+
+namespace Tilkry.Postbox
+
+open PKE
+
+<<chosen ciphertexts>>
+
+<<design~B+>>
+
+<<the card game>>
+
+<<Mallory in the proof>>
+
+<<the forger in the proof>>
+
+<<design~B+ keeps letters secret>>
+
+<<equal lengths>>
+
+<<a gap is noticed>>
+
+end Tilkry.Postbox
+@
+
+[[PKE]] is a scheme for public-key encryption and [[Sig]] one for signatures,
+with their games.
+Both are from the lecture \emph{Asymmetric cryptography}.
+
+
+\subsection{Chosen ciphertexts}
+
+Mallory gets the public key.
+She chooses two messages, gets one of them encrypted, and answers 0 or 1.
+In both parts she is a program that may ask for the decryption of a
+ciphertext.
+[[St]] is what she remembers from the first part to the second.
+
+<<chosen ciphertexts>>=
+/-- An adversary with chosen ciphertexts.  A question that isn't allowed
+gets the answer `none`. -/
+structure Mallory (PK M C A St : Type*) where
+  choose : A → PK → Prog C (Option M) ((M × M) × St)
+  answer : A → PK → St → C → Prog C (Option M) Bool
+
+/-- Message number `b` of two. -/
+def pick {M : Type*} (m : M × M) (b : Bool) : M := if b then m.2 else m.1
+
+variable {PK SK C Rk Re A St : Type*} [DecidableEq C]
+variable [Fintype Rk] [Fintype Re] [Fintype A]
+
+/-- One game, with all random choices given. -/
+def ccaRun {M : Type*} (E : PKE PK SK M C Rk Re) (I : Mallory PK M C A St)
+    (b : Bool) (rk : Rk) (re : Re) (a : A) : Bool :=
+  let pk := (E.gen rk).1
+  let sk := (E.gen rk).2
+  let chosen := (I.choose a pk).run fun c => some (E.dec sk c)
+  let c := E.enc pk (pick chosen.1 b) re
+  (I.answer a pk chosen.2 c).run fun c' =>
+    if c' = c then none else some (E.dec sk c')
+
+/-- Mallory's advantage. -/
+noncomputable def ccaAdv {M : Type*} (E : PKE PK SK M C Rk Re)
+    (I : Mallory PK M C A St) : ℚ :=
+  |Pr ((Rk × Re) × A) (fun w => ccaRun E I true w.1.1 w.1.2 w.2 = true)
+    - Pr ((Rk × Re) × A) (fun w => ccaRun E I false w.1.1 w.1.2 w.2 = true)|
+@
+
+
+\subsection{The card game (\cref{def:bplus,def:card-game})}
+
+[[T]] is the set of the texts that Alice can sign with her e-identification,
+and [[L]] of those that the agency can.
+Four functions say what design~B+ does with them.
+\begin{description}
+  \item[ [[card]] ] makes the text of a card from a key, with Alice's name,
+    the service and the two days.
+  \item[ [[isCard]] ] says whether a text is a card for the postbox, whoever's
+    name is on it.
+  \item[ [[key]] ] is the agency's look at a text.
+    In [[i]] it has the number and the day of the letter, and whether Alice's
+    e-identification is blocked.
+    It gives the key if the text is a card, the names and the days are right
+    and nothing is blocked, and otherwise [[none]].
+  \item[ [[letter]] ] makes the text that the agency signs, from [[i]] and
+    what the company chose.
+\end{description}
+Two properties of them are all that the proof needs: what the agency accepts is
+a card for the postbox, and the key that it reads on Alice's own card is the
+one that she wrote.
+
+<<design~B+>>=
+structure Texts (PK T I M L : Type*) where
+  card : PK → T
+  isCard : T → Prop
+  key : I → T → Option PK
+  letter : I → M → L
+  accepted_is_card : ∀ i t ek, key i t = some ek → isCard t
+  card_is_read : ∀ i ek ek', key i (card ek) = some ek' → ek' = ek
+@
+
+The company can ask for two things: that the phone opens a ciphertext, and
+that Alice signs a text.
+The answer is what the phone shows, a [[V]], or a signature.
+If it isn't allowed the answer is [[none]], and Alice's signature on a card
+for the postbox never is.
+In the first part the company ends with two letters, the [[info]] [[i]], and a
+card with a signature.
+So the company even chooses whether the e-identification is blocked, which is
+more than it can do in the tutorial's game.
+The second part gets what the agency sent, if it sent anything.
+
+<<the card game>>=
+/-- What the company may ask for. -/
+inductive Wish (C T : Type*) where
+  | decrypt (c : C)
+  | sign (t : T)
+
+/-- What it ends the first part with. -/
+structure Choice (M I T S St : Type*) where
+  letters : M × M
+  info : I
+  text : T
+  signature : S
+  memory : St
+
+variable {T S I M L V : Type*} {VA KA RA VG KG SG RG : Type*}
+variable [Fintype RA] [Fintype RG]
+
+/-- The company.  It gets the phone's key, Alice's signature on the card, and
+the public keys for signatures of Alice and of the agency. -/
+structure Company (PK S VA VG C T V M I A St : Type*) where
+  choose : A → PK → S → VA → VG →
+    Prog (Wish C T) (Option (V ⊕ S)) (Choice M I T S St)
+  answer : A → St → Option C → Prog (Wish C T) (Option (V ⊕ S)) Bool
+@
+
+Now the rules of the game.
+[[E]] is all of the encryption: the new key, and that key encrypted with the
+phone's.
+[[al]] and [[ag]] are the signatures of Alice and of the agency, and [[view]]
+is what the phone shows after it has decrypted, checked the signature and
+compared the names.
+[[k]] is all keys at once.
+[[answers]] is how the company's wishes are met, when [[sent]] is what it got
+from the agency.
+
+<<the card game>>=
+structure Design (PK SK C Rk Re T S VA KA RA L SG VG KG RG I M V : Type*)
+    where
+  E : PKE PK SK (SG × L) C Rk Re
+  al : Sig VA KA T S RA
+  ag : Sig VG KG L SG RG
+  texts : Texts PK T I M L
+  view : VG → SG × L → V
+
+namespace Design
+variable (D : Design PK SK C Rk Re T S VA KA RA L SG VG KG RG I M V)
+
+open Classical in
+noncomputable def answers (k : Rk × RA × RG) (sent : Option C) :
+    Wish C T → Option (V ⊕ S)
+  | .decrypt c => if sent = some c then none
+      else some (.inl (D.view (D.ag.gen k.2.2).1 (D.E.dec (D.E.gen k.1).2 c)))
+  | .sign t => if D.texts.isCard t then none
+      else some (.inr (D.al.sign (D.al.gen k.2.1).2 t))
+
+/-- The first part of the game. -/
+noncomputable def first (J : Company PK S VA VG C T V M I A St)
+    (k : Rk × RA × RG) (a : A) : Choice M I T S St :=
+  let ek := (D.E.gen k.1).1
+  (J.choose a ek (D.al.sign (D.al.gen k.2.1).2 (D.texts.card ek))
+    (D.al.gen k.2.1).1 (D.ag.gen k.2.2).1).run (D.answers k none)
+
+/-- The key that the agency accepts, if it accepts the card. -/
+def accepts (va : VA) (o : Choice M I T S St) : Option PK :=
+  if D.al.check va o.text o.signature then D.texts.key o.info o.text
+  else none
+
+/-- What the agency encrypts: a signature and the text of letter `m`. -/
+def signed (kg : KG) (i : I) (m : M) : SG × L :=
+  (D.ag.sign kg (D.texts.letter i m), D.texts.letter i m)
+
+/-- What the company answers, with all random choices given. -/
+noncomputable def play (J : Company PK S VA VG C T V M I A St) (b : Bool)
+    (k : Rk × RA × RG) (re : Re) (a : A) : Bool :=
+  let o := D.first J k a
+  let sent := (D.accepts (D.al.gen k.2.1).1 o).map fun ek =>
+    D.E.enc ek (D.signed (D.ag.gen k.2.2).2 o.info (pick o.letters b)) re
+  (J.answer a o.memory sent).run (D.answers k sent)
+
+/-- The company's advantage. -/
+noncomputable def adv (J : Company PK S VA VG C T V M I A St) : ℚ :=
+  |Pr (((Rk × RA × RG) × Re) × A)
+      (fun w => D.play J true w.1.1 w.1.2 w.2 = true)
+    - Pr (((Rk × RA × RG) × Re) × A)
+      (fun w => D.play J false w.1.1 w.1.2 w.2 = true)|
+
+/-- `F` in the proof: the agency accepts another key than the phone's. -/
+def F (J : Company PK S VA VG C T V M I A St) (k : Rk × RA × RG) (a : A) :
+    Prop :=
+  ∃ ek, D.accepts (D.al.gen k.2.1).1 (D.first J k a) = some ek ∧
+    ek ≠ (D.E.gen k.1).1
+@
+
+The bit [[b]] doesn't occur in [[first]], and so not in [[F]].
+That is the sentence \enquote{decided before the agency uses the bit} in the
+proof.
+
+
+\subsection{Mallory and the forger (\cref{thm:letter})}
+
+Mallory makes the keys for signatures herself, so [[RA]] and [[RG]] are among
+her random choices.
+She answers the wish for a signature, and asks for the decryption in her own
+game.
+
+<<Mallory in the proof>>=
+open Classical in
+/-- How Mallory meets a wish: she signs, or has it decrypted. -/
+noncomputable def meets (ka : KA) : Wish C T → Option (V ⊕ S) ⊕ C
+  | .decrypt c => .inr c
+  | .sign t => .inl (if D.texts.isCard t then none
+      else some (.inr (D.al.sign ka t)))
+
+def shows (vg : VG) (_ : Wish C T) (m : Option (SG × L)) :
+    Option (V ⊕ S) := m.map fun m => .inl (D.view vg m)
+
+open Classical in
+/-- Mallory answers 0 if the agency wouldn't have used the phone's key. -/
+noncomputable def mallory (J : Company PK S VA VG C T V M I A St) :
+    Mallory PK (SG × L) C ((RA × RG) × A) (PK × Choice M I T S St) where
+  choose r ek :=
+    let ka := (D.al.gen r.1.1).2
+    let kg := (D.ag.gen r.1.2).2
+    ((J.choose r.2 ek (D.al.sign ka (D.texts.card ek)) (D.al.gen r.1.1).1
+      (D.ag.gen r.1.2).1).relay (D.meets ka) (D.shows (D.ag.gen r.1.2).1)
+      ).result fun o => ((D.signed kg o.info o.letters.1,
+        D.signed kg o.info o.letters.2), (ek, o))
+  answer r _ o c :=
+    if D.accepts (D.al.gen r.1.1).1 o.2 = some o.1 then
+      (J.answer r.2 o.2.memory (some c)).relay (D.meets (D.al.gen r.1.1).2)
+        (D.shows (D.ag.gen r.1.2).1)
+    else .done false
+@
+
+The tutorial lets her go on when the card is wrong and nothing is sent.
+Here she answers 0 then too, which is simpler.
+It makes no difference to her advantage, for without a ciphertext the company
+does the same whatever \(b\) is.
+
+The company can't notice that it is Mallory who meets its wishes:
+
+<<Mallory in the proof>>=
+theorem same_answers (k : Rk × RA × RG) (sent : Option C)
+    (oracle : C → Option (SG × L))
+    (same : ∀ c, oracle c = if sent = some c then none
+      else some (D.E.dec (D.E.gen k.1).2 c)) :
+    Prog.relayed (D.meets (D.al.gen k.2.1).2) (D.shows (D.ag.gen k.2.2).1)
+      oracle = D.answers k sent := by
+  funext q
+  cases q with
+  | decrypt c =>
+    simp only [Prog.relayed, meets, shows, answers, same]
+    split_ifs <;> rfl
+  | sign t => rfl
+
+/-- Mallory answers 1 when the company does, and the phone's key was used. -/
+theorem mallory_run (J : Company PK S VA VG C T V M I A St) (b : Bool)
+    (k : Rk × RA × RG) (re : Re) (a : A) :
+    ccaRun D.E (D.mallory J) b k.1 re (k.2, a) = true ↔
+      D.play J b k re a = true ∧
+        D.accepts (D.al.gen k.2.1).1 (D.first J k a)
+          = some (D.E.gen k.1).1 := by
+  have start : (J.choose a (D.E.gen k.1).1 (D.al.sign (D.al.gen k.2.1).2
+      (D.texts.card (D.E.gen k.1).1)) (D.al.gen k.2.1).1
+      (D.ag.gen k.2.2).1).run (Prog.relayed (D.meets (D.al.gen k.2.1).2)
+        (D.shows (D.ag.gen k.2.2).1) fun c =>
+          some (D.E.dec (D.E.gen k.1).2 c)) = D.first J k a := by
+    rw [D.same_answers k none _ (by simp)]
+    rfl
+  have two : ∀ m₀ m₁ : M, ∀ i, pick (D.signed (D.ag.gen k.2.2).2 i m₀,
+      D.signed (D.ag.gen k.2.2).2 i m₁) b
+      = D.signed (D.ag.gen k.2.2).2 i (pick (m₀, m₁) b) := by
+    intros; cases b <;> rfl
+  have after := fun c₀ => D.same_answers k (some c₀)
+    (fun c => if c = c₀ then none else some (D.E.dec (D.E.gen k.1).2 c))
+    fun c => by simp [eq_comm]
+  simp only [ccaRun, mallory, Prog.run_result, Prog.run_relay, start, two]
+  split_ifs with right
+  · rw [Prog.run_relay, after]
+    simp only [play, right, Option.map_some, and_true]
+  · simp [Prog.run, right]
+@
+
+The forger gets Alice's public key for signatures, and makes all other keys.
+Its first question is Alice's own card.
+Then it opens what the company wants opened, asks for the signatures, and
+hands in the card that the company chose.
+
+<<the forger in the proof>>=
+open Classical in
+noncomputable def asks (k : Rk × RG) : Wish C T → Option (V ⊕ S) ⊕ T
+  | .decrypt c => .inl (some (.inl (D.view (D.ag.gen k.2).1
+      (D.E.dec (D.E.gen k.1).2 c))))
+  | .sign t => if D.texts.isCard t then .inl none else .inr t
+
+noncomputable def forger (J : Company PK S VA VG C T V M I A St)
+    (r : (Rk × RG) × A) (va : VA) : Prog T S (T × S) :=
+  let ek := (D.E.gen r.1.1).1
+  .ask (D.texts.card ek) fun s =>
+    ((J.choose r.2 ek s va (D.ag.gen r.1.2).1).relay (D.asks r.1)
+      fun _ s => some (.inr s)).result fun o => (o.text, o.signature)
+
+/-- If `F` happens, the forger wins. -/
+theorem forger_wins (J : Company PK S VA VG C T V M I A St)
+    (k : Rk × RA × RG) (a : A) (h : D.F J k a) :
+    D.al.Forges k.2.1 (D.forger J ((k.1, k.2.2), a)
+      (D.al.gen k.2.1).1) := by
+  obtain ⟨ek, accepted, other⟩ := h
+  have same : Prog.relayed (D.asks (k.1, k.2.2)) (fun _ s => some (.inr s))
+      (D.al.sign (D.al.gen k.2.1).2) = D.answers k none := by
+    funext q
+    cases q with
+    | decrypt c => simp [Prog.relayed, asks, answers]
+    | sign t =>
+      simp only [Prog.relayed, asks, answers]
+      split_ifs <;> rfl
+  unfold Sig.Forges forger
+  simp only [Prog.run, Prog.asked, Prog.run_result, Prog.asked_result,
+    Prog.run_relay, same]
+  change D.al.check _ (D.first J k a).text (D.first J k a).signature = true ∧
+    (D.first J k a).text ∉ _
+  unfold accepts at accepted
+  split_ifs at accepted with passes
+  refine ⟨passes, fun asked => ?_⟩
+  rcases List.mem_cons.1 asked with own | later
+  · rw [own] at accepted
+    exact other (D.texts.card_is_read _ _ _ accepted)
+  · obtain ⟨q, _, hq⟩ := Prog.asked_relay _ _ _ _ _ later
+    cases q with
+    | decrypt c => simp [asks] at hq
+    | sign t =>
+      simp only [asks] at hq
+      split_ifs at hq with isCard
+      exact isCard (Sum.inr.inj hq ▸ D.texts.accepted_is_card _ _ _ accepted)
+@
+
+\paragraph{The theorem.}
+[[good]] is that the agency used the phone's key.
+When it didn't, the answer can depend on \(b\) only if [[F]] happened.
+
+<<design~B+ keeps letters secret>>=
+/-- Theorem "Design B+ keeps letters secret". -/
+theorem letters_secret (J : Company PK S VA VG C T V M I A St) :
+    D.adv J ≤ ccaAdv D.E (D.mallory J) + D.al.adv (D.forger J) := by
+  let good := fun w : ((Rk × RA × RG) × Re) × A =>
+    D.accepts (D.al.gen w.1.1.2.1).1 (D.first J w.1.1 w.2)
+      = some (D.E.gen w.1.1.1).1
+  let one := fun b (w : ((Rk × RA × RG) × Re) × A) =>
+    D.play J b w.1.1 w.1.2 w.2 = true
+  have hers : ∀ b, Pr ((Rk × Re) × ((RA × RG) × A)) (fun w =>
+      ccaRun D.E (D.mallory J) b w.1.1 w.1.2 w.2 = true)
+        = Pr _ (fun w => one b w ∧ good w) := fun b =>
+    <<Mallory's random choices are the game's>>
+  have bad : |Pr _ (fun w => one true w ∧ ¬ good w)
+      - Pr _ (fun w => one false w ∧ ¬ good w)|
+        ≤ D.al.adv (D.forger J) :=
+    <<without the phone's key>>
+  have split := fun b => Pr_split (one b) good
+  rw [adv, ccaAdv, hers, hers]
+  change |Pr _ (one true) - Pr _ (one false)| ≤ _
+  rw [split true, split false, add_sub_add_comm]
+  exact (abs_add_le _ _).trans (add_le_add le_rfl bad)
+
+end Design
+@
+
+<<Mallory's random choices are the game's>>=
+Pr_equiv
+  { toFun := fun w => (((w.1.1, w.2.1), w.1.2), w.2.2)
+    invFun := fun w => ((w.1.1.1, w.1.2), (w.1.1.2, w.2))
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl }
+  fun w => D.mallory_run J b (w.1.1, w.2.1) w.1.2 w.2.2
+@
+
+If the agency accepted no key, it sent nothing, so the two worlds are the
+same.
+Otherwise it accepted a wrong one, and that is [[F]]:
+
+<<without the phone's key>>=
+by
+  refine (Pr_diff_le (F := fun w => D.F J w.1.1 w.2) ?_).trans ?_
+  · intro w noF
+    refine and_congr_left fun wrong => ?_
+    have nothing : D.accepts (D.al.gen w.1.1.2.1).1 (D.first J w.1.1 w.2)
+        = none := by
+      by_contra some
+      obtain ⟨ek, accepted⟩ := Option.ne_none_iff_exists'.1 some
+      exact noF ⟨ek, accepted, fun h => wrong (accepted.trans (by rw [h]))⟩
+    simp only [one, play, nothing, Option.map_none]
+  ·
+    <<whenever [[F]] happens the forger wins>>
+@
+
+[[F]] doesn't look at the random numbers of the encryption, so we can leave
+them out:
+
+<<whenever [[F]] happens the forger wins>>=
+have regroup : Pr (((Rk × RA × RG) × Re) × A) (fun w => D.F J w.1.1 w.2)
+    ≤ Pr ((RA × ((Rk × RG) × A)) × Re) (fun w => D.al.Forges w.1.1
+      (D.forger J w.1.2 (D.al.gen w.1.1).1)) :=
+  (Pr_mono fun w h => D.forger_wins J w.1.1 w.2 h).trans (le_of_eq (Pr_equiv
+    { toFun := fun w => ((w.1.1.2.1, ((w.1.1.1, w.1.1.2.2), w.2)), w.1.2)
+      invFun := fun w => (((w.1.2.1.1, w.1.1, w.1.2.1.2), w.2), w.1.2.2)
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl } fun _ => Iff.rfl))
+refine regroup.trans ?_
+rw [Pr_swap]
+exact Pr_le_of_fiber _ _ (Pr_nonneg _) fun _ => le_rfl
+@
+
+\paragraph{The lengths.}
+Mallory's two messages must be equally long, or her game doesn't allow them.
+All signatures have the length [[n]], since that is a part of design~B+.
+[[len]] and [[size]] are the lengths of letters and of texts, and the text is
+as long for two letters that are equally long:
+
+<<equal lengths>>=
+theorem equal_lengths
+    (D : Design PK SK C Rk Re T S VA KA RA L SG VG KG RG I M V)
+    (len : M → ℕ) (size : L → ℕ) (sigLen : SG → ℕ) (n : ℕ)
+    (fixed : ∀ s, sigLen s = n)
+    (texts : ∀ i m m', len m = len m' →
+      size (D.texts.letter i m) = size (D.texts.letter i m'))
+    (kg : KG) (i : I) (m m' : M) (same : len m = len m') :
+    sigLen (D.signed kg i m).1 + size (D.signed kg i m).2
+      = sigLen (D.signed kg i m').1 + size (D.signed kg i m').2 := by
+  simp only [Design.signed, fixed, texts i m m' same]
+@
+
+\paragraph{What was checked.}
+\Cref{thm:letter}, for every company that chooses each wish after it has seen
+the answers before, and that Mallory follows the rule about lengths.
+
+\paragraph{What was not checked.}
+\begin{itemize}
+  \item The work of Mallory and of the forger.
+    You can see in [[mallory]] and [[forger]] that each runs the company once.
+  \item That a real card and a real letter are written so that
+    [[accepted_is_card]] and [[card_is_read]] are true.
+  \item That the phone tells Alice when a number is missing.
+    Here what it shows depends only on the letter that it opens.
+    But the company chose what the phone has opened before, so it knows which
+    numbers those had.
+  \item Signatures that are different each time the same text is signed.
+    Here a text has one signature for each key.
+\end{itemize}
+
+
+\subsection{A gap is noticed (\cref{thm:gap})}
+
+Mallory may let the agency have letters for Alice, with what text she likes,
+and decide which cards it refuses.
+She may also have it sign anything else that isn't a letter to Alice.
+[[letter i m]] is the text of letter number [[i]] to Alice.
+
+<<a gap is noticed>>=
+section gap
+variable {VG KG L SG RG M A O : Type*} [Fintype RG] [Fintype A]
+
+/-- What happens at the agency: it has a letter for Alice, and signs it or
+refuses the card, or it signs another text. -/
+inductive Order {L M : Type*} (letter : ℕ → M → L) where
+  | send (m : M)
+  | refuse
+  | other (t : L) (not_a_letter : ∀ i m, letter i m ≠ t)
+
+variable {letter : ℕ → M → L}
+
+/-- The agency gives the letters for Alice the numbers 1, 2, 3 and so on;
+`n` is the last number that it has used. -/
+def numbered : ℕ → Prog (Order letter) (Option SG) O → Prog L SG O
+  | _, .done o => .done o
+  | n, .ask (.send m) next =>
+      .ask (letter (n + 1) m) fun s => numbered (n + 1) (next (some s))
+  | n, .ask .refuse next => numbered (n + 1) (next none)
+  | n, .ask (.other t _) next =>
+      .ask t fun s => numbered n (next (some s))
+@
+
+When the agency refuses, it signs nothing, and still the next letter gets the
+next number.
+[[numbered 0 p]] is Mallory and the agency's counter together, and what it
+asks for is all that the agency's key signs.
+[[last]] is the last number that has been used in the end, so the agency has
+had one letter for Alice with each number from 1 to [[last]], and no others:
+
+<<a gap is noticed>>=
+def last (sign : L → SG) : ℕ → Prog (Order letter) (Option SG) O → ℕ
+  | n, .done _ => n
+  | n, .ask (.send m) next =>
+      last sign (n + 1) (next (some (sign (letter (n + 1) m))))
+  | n, .ask .refuse next => last sign (n + 1) (next none)
+  | n, .ask (.other t _) next => last sign n (next (some (sign t)))
+
+theorem le_last (sign : L → SG) (p : Prog (Order letter) (Option SG) O)
+    (n : ℕ) : n ≤ last sign n p := by
+  induction p generalizing n with
+  | done o => exact le_rfl
+  | ask q next ih =>
+    cases q with
+    | send m => exact (Nat.le_succ n).trans (ih _ (n + 1))
+    | refuse => exact (Nat.le_succ n).trans (ih _ (n + 1))
+    | other t h => exact ih _ n
+
+/-- What the agency signs has a number that it has used. -/
+theorem signed_is_used
+    (number : ∀ i j m m', letter i m = letter j m' → i = j)
+    (sign : L → SG) (p : Prog (Order letter) (Option SG) O) (n i : ℕ)
+    (m : M)
+    (h : letter i m ∈ (numbered n p).asked sign) :
+    n < i ∧ i ≤ last sign n p := by
+  induction p generalizing n with
+  | done o => simp [numbered, Prog.asked] at h
+  | ask q next ih =>
+    cases q with
+    | send m₁ =>
+      rcases List.mem_cons.1 h with this | later
+      · rw [number _ _ _ _ this]
+        exact ⟨Nat.lt_succ_self n, le_last sign _ (n + 1)⟩
+      · have := ih _ (n + 1) later
+        exact ⟨(Nat.lt_succ_self n).trans this.1, this.2⟩
+    | refuse =>
+      have := ih _ (n + 1) h
+      exact ⟨(Nat.lt_succ_self n).trans this.1, this.2⟩
+    | other t not_a_letter =>
+      rcases List.mem_cons.1 h with this | later
+      · exact absurd this (not_a_letter i m)
+      · exact ih _ n later
+@
+
+The phone accepts a letter with the number [[i]], and says that the numbers
+before it that it can't find belong to letters that Alice hasn't got.
+It would be wrong if the agency had never used one of those numbers, and then
+it hasn't used [[i]] either.
+Nor may [[i]] be 0.
+The probability of that is at most the probability that somebody forges a
+signature of the agency:
+
+<<a gap is noticed>>=
+/-- Theorem "A gap is noticed". -/
+theorem gap_noticed (ag : Sig VG KG L SG RG)
+    (number : ∀ i j m m', letter i m = letter j m' → i = j)
+    (mallory : A → VG → Prog (Order letter) (Option SG) (L × SG)) :
+    Pr (RG × A) (fun w =>
+        let sign := ag.sign (ag.gen w.1).2
+        let p := mallory w.2 (ag.gen w.1).1
+        let (text, s) := (numbered 0 p).run sign
+        ag.check (ag.gen w.1).1 text s = true ∧
+          ∃ i m, text = letter i m ∧ ¬ (0 < i ∧ i ≤ last sign 0 p))
+      ≤ ag.adv fun a vg => numbered 0 (mallory a vg) := by
+  refine Pr_mono fun w ⟨passes, i, m, is_letter, unused⟩ =>
+    ⟨passes, fun asked => ?_⟩
+  rw [is_letter] at asked
+  exact unused (signed_is_used number _ _ 0 i m asked)
+
+end gap
+@
+
+\paragraph{What was checked.}
+\Cref{thm:gap}: except when a signature has been forged, the agency has had a
+letter for Alice with each number up to the one that the phone accepts.
+So a number that the phone can't find is a letter that she hasn't got, sent or
+not.
+The forger is Mallory together with the agency's counter.
+
+
+\subsection{The rest, and how to run it}
+\label{sec:lean-postbox-run}
+
+\Cref{thm:back} hasn't been checked in Lean.
+It has been read by people.
+Its proof says that whoever knows all that Alice knows can do all that she can
+do, and in Lean that would be true by the definitions.
+
+Nor has the argument in \cref{sec:oldkey} been checked, that a thief who has
+only the old private keys reads no new letters after \(T\) days.
+It needs two rules for Alice's phone: the first day on a card is the day when
+the phone makes it, and each card has a new key pair.
+Our game has one card and one key pair, and no theft.
+
+[[make check-proofs]] in the tutorial's directory runs this program too.
+It calls the one that all lectures share, with the name of the file and with
+the answer that we expect.
+It takes [[Games.lean]] and [[Signatures.lean]] from the lecture
+\emph{Asymmetric cryptography}.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Postbox"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about cryptography.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Postbox.Design.mallory_run: propext, Classical.choice, Quot.sound
+Postbox.Design.forger_wins: propext, Classical.choice, Quot.sound
+Postbox.Design.letters_secret: propext, Classical.choice, Quot.sound
+Postbox.equal_lengths: propext, Classical.choice, Quot.sound
+Postbox.signed_is_used: propext
+Postbox.gap_noticed: propext, Classical.choice, Quot.sound
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.
