@@ -1,0 +1,450 @@
+% What a machine has checked of the tutorial's protocols.  Woven into an
+% appendix of both editions of the notes; tangled to examples/ and run by
+% "make check-proofs", which needs ProVerif.  The notes build without it.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+\Cref{thm:login,thm:list,thm:onetime} are proved by hand.
+The program ProVerif has gone through two of our protocols too, the login
+and the letters.
+It asks a coarser question than a theorem does, and it never gets tired.
+In the lab with ProVerif, the same week, you learn to use it yourself.
+
+ProVerif lets an adversary see, stop, change and send every message, and
+start as many runs of the protocol as she likes, at the same
+time.\autocite{ProVerifManual}
+There is no limit on their number.
+What she can't do is to break the cryptography.
+In the model it is \emph{perfect}: a signature that she hasn't seen can't be
+guessed, not even with a tiny probability, and a ciphertext tells her
+nothing unless she has the key.
+
+The answers here are from version 2.05, and a program has compared them with
+what is printed (\cref{sec:pv-run}).
+
+
+\section{Perfect cryptography}
+\label{sec:pv-crypto}
+
+First we say what there is.
+\texttt{c} is a channel, and it belongs to the adversary: she reads
+everything that is sent on it, and decides what comes out.
+A private key for signing has the type \texttt{skey}, and \texttt{pk}
+computes the public key from it.
+
+<<[[crypto.pvl]]>>=
+free c: channel.
+
+type skey.
+type pkey.
+fun pk(skey): pkey.
+fun sign(skey, bitstring): bitstring.
+@
+
+Nothing says how a signature is computed.
+Instead we say what can be done with one.
+Anybody can read the text $m$ that is signed, and \texttt{valid} is true
+exactly for the right key, the right signature and the right text.
+
+<<[[crypto.pvl]]>>=
+reduc forall k: skey, m: bitstring; signed(sign(k, m)) = m.
+reduc forall k: skey, m: bitstring;
+  valid(pk(k), sign(k, m), m) = true.
+@
+
+There is no rule that makes a signature without \texttt{k}, and what has no
+rule is impossible.
+That is what \enquote{perfect} means here.
+
+Encryption is described in the same way.
+\texttt{coins} are the random choices in the encryption: with new ones, the
+same letter gives another ciphertext.
+
+<<[[crypto.pvl]]>>=
+type dkey.
+type ekey.
+type coins.
+fun ek(dkey): ekey.
+fun enc(ekey, bitstring, coins): bitstring.
+reduc forall d: dkey, m: bitstring, r: coins;
+  dec(d, enc(ek(d), m, r)) = m.
+@
+
+Last come some words that everybody knows, for what a text is for, and the
+company's name.
+
+<<[[crypto.pvl]]>>=
+type tag.
+const login, letter, card: tag [data].
+const post: bitstring [data].
+@
+
+
+\section{The repaired login}
+\label{sec:pv-login}
+
+The model follows the login game in \cref{def:game}, line by line.
+
+There are two things that we want to change later, so they stand by
+themselves.
+The first is the text that is signed: what it is for, for which service, the
+number \texttt{x} and the connection's value \texttt{b}.
+The second is which names Mallory has a certificate for.
+Here it is every name, also the company's.
+
+<<[[login-full.pvl]]>>=
+letfun text(what: tag, service: bitstring,
+            x: bitstring, b: bitstring) =
+  (what, service, x, b).
+letfun shown(service: bitstring) =
+  true.
+@
+
+To say what we claim, we let the company write in a diary who is at the other
+end when it lets somebody in as Alice.
+The diary is only for the claims, and nobody in the protocol can read it.
+\texttt{phone} and \texttt{mallory} are the two that can be there.
+
+<<[[login.pv]]>>=
+event In(bitstring).
+const phone, mallory: bitstring [data].
+@
+
+This is the company at its end of a connection with the value \texttt{b}.
+\texttt{new} makes something new, here the random number, \texttt{out} sends a
+message, and \texttt{in} waits for one.
+The company builds the text that it expects by itself.
+
+<<[[login.pv]]>>=
+let company(connection: channel, b: bitstring, alice: pkey,
+            who: bitstring) =
+  new n: bitstring;
+  out(connection, n);
+  in(connection, s: bitstring);
+  if valid(alice, s, text(login, post, n, b)) = true then
+  event In(who).
+@
+
+Line 1 of the game: the phone connects to Mallory.
+\texttt{new b} says that the connection has a value that no other connection
+has, and Mallory, who is at the other end, gets to know it.
+She chooses the name and the number.
+
+<<[[login.pv]]>>=
+let at_a_service(k: skey) =
+  new b: bitstring;
+  out(c, b);
+  in(c, (service: bitstring, x: bitstring));
+  if shown(service) then
+  out(c, sign(k, text(login, service, x, b))).
+@
+
+Line 2: the phone logs in at the company.
+Their connection is a channel of its own, which Mallory can't use.
+But the phone lets her see all that is sent there.
+
+<<[[login.pv]]>>=
+let at_the_company(k: skey) =
+  new b: bitstring;
+  new safe: channel;
+  company(safe, b, pk(k), phone)
+  | ( in(safe, n: bitstring);
+      let s = sign(k, text(login, post, n, b)) in
+      out(c, (b, n, s));
+      out(safe, s) ).
+@
+
+Line 3: everything else that Alice signs with the same key.
+Mallory chooses it all, as long as the first part isn't \texttt{login}.
+
+<<[[login.pv]]>>=
+let other_texts(k: skey) =
+  in(c, (what: tag, u: bitstring, v: bitstring, w: bitstring));
+  if what <> login then
+  out(c, sign(k, text(what, u, v, w))).
+@
+
+Line 4: Mallory connects to the company.
+It is the same company, with the same check.
+Only the channel is hers this time.
+
+<<[[login.pv]]>>=
+let mallory_at_the_company(alice: pkey) =
+  new b: bitstring;
+  out(c, b);
+  company(c, b, alice, mallory).
+@
+
+The first claim is that Mallory never gets in.
+The second is one that we hope is false: that the phone never gets in either.
+If it were true, the protocol would do nothing at all, and the first claim
+would be true for no good reason.
+
+<<[[login.pv]]>>=
+query event(In(mallory)).
+query event(In(phone)).
+@
+
+Then everything is started.
+The sign \texttt{!} means \enquote{as many as anybody likes}.
+
+<<[[login.pv]]>>=
+process
+  new k: skey;
+  out(c, pk(k));
+  ( !at_a_service(k) | !at_the_company(k) | !other_texts(k)
+  | !mallory_at_the_company(pk(k)) )
+@
+
+This is the answer.
+ProVerif puts a \texttt{not} before each claim: it is true that Mallory
+doesn't get in, and false that Alice's phone doesn't.
+
+<<[[login-full.txt]]>>=
+RESULT not event(In(mallory)) is true.
+RESULT not event(In(phone)) is false.
+@
+
+\paragraph{With something missing.}
+We take away one part of the signed text at a time, with and without the
+connection's value, and let Mallory have false certificates or not.
+That makes 16 protocols, and ProVerif goes through all of them:
+
+<<[[login-table.txt]]>>=
+                              Mallory's certificates
+The phone signs               true ones    also false ones
+purpose, name, number, value  proved       proved
+name, number, value           attack       attack
+purpose, number, value        proved       proved
+purpose, name, value          proved       proved
+purpose, name, number         proved       attack
+name, number                  attack       attack
+purpose, number               attack       attack
+purpose, name                 attack       attack
+@
+
+The upper half has the value.
+There only the purpose is needed, as the proof of \cref{thm:login} said: it
+didn't use the name or the number.
+The lower half hasn't.
+There all three parts are needed, and they are enough only as long as nobody
+gets a false certificate.
+That is \cref{ex:locks}.
+The four lines of the lower half are proposal~C in \cref{ex:remove},
+proposal~A, a login that Mallory's shop can use, and proposal~B.
+
+\paragraph{What was checked.}
+With any number of logins, letters and other texts at the same time, and
+everything readable for Mallory, she never gets in as Alice on a connection
+of her own.
+
+\paragraph{What was not checked.}
+That two connections never have the same value is built into the model.
+\Cref{thm:login} has it as $\delta[M]$, and it is a claim about TLS.
+There are no probabilities, so the model says nothing about how secure a real
+signature scheme is, or about two equal numbers.
+In the model a list of parts is never mistaken for another list, so the
+flaw in \cref{ex:ambiguous} can't be seen.
+
+
+\section{A letter on the disk}
+\label{sec:pv-letter}
+
+This is the construction in \cref{sec:model}, for one letter at a time.
+The agency checks that the card is made for it, and signed by the reader.
+The letter says from whom and to whom it is.
+Public keys for signatures take the place of the names.
+
+<<[[letter-full.pvl]]>>=
+letfun cardok(sender: pkey, reader: pkey, e: ekey, s: bitstring) =
+  valid(reader, s, (card, (sender, reader, e))).
+letfun lettertext(sender: pkey, reader: pkey, m: bitstring) =
+  (letter, sender, reader, m).
+@
+
+The agency gets a card from somewhere, perhaps from the adversary.
+If it is in order, the agency signs the letter and encrypts it with the key
+on the card.
+
+<<[[letter.pv]]>>=
+free diagnosis: bitstring [private].
+event Sent(pkey, pkey, bitstring).
+event Accepted(pkey, pkey, bitstring).
+
+let agency(a: skey, reader: pkey, m: bitstring) =
+  in(c, (e: ekey, s: bitstring));
+  if cardok(pk(a), reader, e, s) = true then
+  new r: coins;
+  event Sent(pk(a), reader, m);
+  out(c, enc(e, (m, sign(a, lettertext(pk(a), reader, m))), r)).
+@
+
+The phone opens what the disk gives it.
+
+<<[[letter.pv]]>>=
+let phone(id: skey, d: dkey, sender: pkey) =
+  in(c, x: bitstring);
+  let (m: bitstring, s: bitstring) = dec(d, x) in
+  if valid(sender, s, lettertext(sender, pk(id), m)) = true then
+  event Accepted(sender, pk(id), m).
+@
+
+Alice uses the same e-identification for other things, such as the login.
+The adversary may have any text signed that doesn't say that it is a card.
+
+<<[[letter.pv]]>>=
+let other_texts(id: skey) =
+  in(c, (what: tag, rest: bitstring));
+  if what <> card then
+  out(c, sign(id, (what, rest))).
+@
+
+There are three claims now.
+The adversary never gets the letter \texttt{diagnosis}; what Alice accepts
+was sent to her by the agency; and one that should be false, that Alice
+never accepts anything.
+
+<<[[letter.pv]]>>=
+query attacker(diagnosis).
+query by: pkey, whom: pkey, text: bitstring;
+  event(Accepted(by, whom, text)) ==>
+  event(Sent(by, whom, text)).
+query by: pkey, whom: pkey, text: bitstring;
+  event(Accepted(by, whom, text)).
+@
+
+The agency writes the secret letter to Alice, and any other letters to
+anybody, Alice too, just as the adversary wishes.
+There is no disk in the model.
+It would only do what the adversary does already.
+
+<<[[letter.pv]]>>=
+process
+  new a: skey; new id: skey; new d: dkey;
+  out(c, (pk(a), pk(id), ek(d)));
+  out(c, sign(id, (card, (pk(a), pk(id), ek(d)))));
+  ( !agency(a, pk(id), diagnosis)
+  | !( in(c, (other: pkey, m: bitstring)); agency(a, other, m) )
+  | !other_texts(id)
+  | !phone(id, d, pk(a)) )
+@
+
+<<[[letter-full.txt]]>>=
+RESULT not attacker(diagnosis[]) is true.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+\Cref{sec:pv-card,sec:pv-reader} have the answers when the signature on the
+card isn't checked, and when the letter doesn't say to whom it is.
+
+\paragraph{What was checked.}
+With any number of letters to anybody, and other texts signed with Alice's
+key, the letter stays secret, and Alice accepts only letters that the agency
+wrote to her.
+
+\paragraph{What was not checked.}
+That a letter is new, or that no letter is missing: the lists, the addresses,
+and the numbers and dates of letters, lists and cards aren't in the model.
+Nor is the question to the issuer whether the e-identification is blocked.
+\Cref{thm:list} is about the lists.
+The sender's name as associated data isn't there either, nor $c_0$ and $c_1$
+as two parts: the model has one perfect encryption.
+So the attack in \cref{ex:strip} can't be seen.
+A real ciphertext shows how long the letter is, and may show whose key it is
+made for.
+And no key is stolen in the model; that is \cref{thm:onetime}.
+
+
+\section{How to run it}
+\label{sec:pv-run}
+
+With ProVerif installed, \texttt{make check-proofs} runs every model and
+compares the answers with the printed ones.
+First it runs the programs from the tutorial and from \cref{app:attacks}, which
+stop if what we say about them isn't true.
+The steps of one attack are shown by
+\texttt{proverif -lib crypto -lib letter-no-card letter.pv}, in
+\texttt{examples}.
+
+One function gives ProVerif the cryptography, the lines that vary and the
+protocol, in that order, and returns the lines with the results.
+
+<<[[proverif.py]]>>=
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).parent
+
+
+def results(variant, model):
+    """Return ProVerif's RESULT lines for one variant of a model."""
+    command = ["proverif", "-lib", "crypto", "-lib", variant, model]
+    run = subprocess.run(command, cwd=HERE, stdout=subprocess.PIPE)
+    lines = run.stdout.decode().splitlines()
+    return [line for line in lines if line.startswith("RESULT")]
+@
+
+The variants that are printed are compared word by word.
+Where a line is broken doesn't matter: we broke the long ones.
+
+<<[[proverif.py]]>>=
+different = 0
+for answer in sorted(HERE.glob("*-*.txt")):
+    if answer.name == "login-table.txt":
+        continue
+    name = answer.stem
+    found = " ".join(results(name, name.split("-")[0] + ".pv"))
+    same = found.split() == answer.read_text().split() != []
+    print(f"{name:20}", "as printed" if same else "DIFFERENT")
+    different += not same
+@
+
+The table is made from \texttt{login-full.pvl}, by leaving out parts of the
+text and by changing the rule for certificates.
+\enquote{Proved} means that Mallory never gets in, and that Alice can.
+
+<<[[proverif.py]]>>=
+FULL = (HERE / "login-full.pvl").read_text()
+PARTS = dict(purpose="what", name="service", number="x", value="b")
+
+
+def verdict(parts, false_certificates):
+    """Return what ProVerif says when the text has only `parts`."""
+    signed = ", ".join(PARTS[part] for part in parts)
+    model = FULL.replace("(what, service, x, b)", f"({signed})")
+    if not false_certificates:
+        model = model.replace("  true.", "  service <> post.")
+    with tempfile.TemporaryDirectory() as directory:
+        variant = Path(directory) / "variant.pvl"
+        variant.write_text(model)
+        mallory, alice = results(str(variant), "login.pv")
+    if not alice.endswith("is false."):
+        return "nobody gets in"
+    if mallory.endswith("is true."):
+        return "proved"
+    return "attack" if mallory.endswith("is false.") else "unknown"
+
+
+table = [
+    " " * 30 + "Mallory's certificates",
+    f"{'The phone signs':30}true ones    also false ones",
+]
+for has_value in [True, False]:
+    for missing in [None, "purpose", "name", "number"]:
+        parts = [part for part in PARTS if part != missing]
+        if not has_value:
+            parts.remove("value")
+        name = ", ".join(parts)
+        true_ones = verdict(parts, False)
+        false_ones = verdict(parts, True)
+        table.append(f"{name:30}{true_ones:13}{false_ones}")
+same = table == (HERE / "login-table.txt").read_text().splitlines()
+print(f"{'login-table':20}", "as printed" if same else "DIFFERENT")
+different += not same
+sys.exit(1 if different else 0)
+@

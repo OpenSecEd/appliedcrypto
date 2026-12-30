@@ -1,0 +1,634 @@
+% The attacks of the tutorial as programs: first the ones that we wrote,
+% and then what ProVerif finds when something is missing in a model.
+% Woven into an appendix of both editions of the notes; tangled to
+% examples/.  The models are run by "make check-proofs".
+
+\chapter{Attacks}
+\label{app:attacks}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in each section.
+
+  \textbf{What varies}: one part of a signed text, or one check, that is
+  missing.
+  \textbf{What stays invariant}: the protocol, what the adversary can do,
+  and the question.
+
+  The students write models of their own in the lab with ProVerif.
+  The two in this chapter are of the tutorial's protocol for letters, which
+  isn't the lab's.
+}%
+Each section here belongs to an exercise or a theorem in the tutorial.
+Read the exercise first, and try it.
+
+The protocols that are attacked are wrong on purpose.
+Don't copy them.
+
+A line with \texttt{assert} stops the program if what we say about its output
+isn't true.
+\texttt{pack} and \texttt{num} are from \cref{sec:proof}: they write each
+part of a text after its length, and a number in eight bytes.
+
+
+\section{Every signature against every version (\cref{ex:remove})}
+\label{sec:att-login}
+
+The program behind \cref{ex:login-run} tries all of Alice's signatures
+against five versions of the login.
+A version is the list of parts that the signed text has.
+
+<<[[login.py]]>>=
+import secrets
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+from parts import pack
+
+PARTS = ["purpose", "name", "number", "connection"]
+
+
+def text(values, version):
+    """Return the bytes to sign: the parts that `version` has."""
+    return pack(*[v for p, v in zip(PARTS, values) if p in version])
+@
+
+The company builds the text that it expects by itself, and never takes it
+from whoever wants to be let in.
+Then a signature on any other text fails, whatever that text is.
+
+<<[[login.py]]>>=
+def accepts(public_key, signature, number, connection, version):
+    """Return whether the company lets in who sent `signature`."""
+    values = [b"login", b"post.example", number, connection]
+    try:
+        public_key.verify(signature, text(values, version))
+    except InvalidSignature:
+        return False
+    return True
+@
+
+Alice has signed four texts.
+In the letter, the number is Mallory's idea of what it should say.
+In the last one the name is right, since Mallory showed a false certificate,
+but the connection is another one than Mallory's own to the company, which
+has the value \texttt{b}.
+
+<<[[login.py]]>>=
+alice = Ed25519PrivateKey.generate()
+old, n = secrets.token_bytes(32), secrets.token_bytes(32)
+b, b1, b2, b3 = [secrets.token_bytes(32) for _ in range(4)]
+
+SIGNED_BY_ALICE = {
+    "letter": [b"letter", b"post.example", n],
+    "shop": [b"login", b"shop.example", n, b1],
+    "old login": [b"login", b"post.example", old, b2],
+    "false certificate": [b"login", b"post.example", n, b3],
+}
+@
+
+What remains is to try every signature against every version.
+
+<<[[login.py]]>>=
+VERSIONS = [
+    ["number"],
+    ["name", "number"],
+    ["purpose", "name"],
+    ["purpose", "name", "number"],
+    PARTS,
+]
+
+print(f"{'The phone signs':24}Mallory gets in with")
+for version in VERSIONS:
+    works = []
+    for what, values in SIGNED_BY_ALICE.items():
+        signature = alice.sign(text(values, version))
+        if accepts(alice.public_key(), signature, n, b, version):
+            works.append(what)
+    name = "all four" if version == PARTS else ", ".join(version)
+    print(f"{name:24}{', '.join(works) or '-'}")
+    assert bool(works) == (version != PARTS)
+@
+
+The first line of the output is the login that the tutorial begins with, and
+a letter, a shop or a false certificate is enough to get in there.
+The next three are the proposals A, B and C.
+A program like this one shows what these four signatures can do, and nothing
+about a fifth.
+
+
+\section{The shop with the old login (\cref{ex:oldlogin})}
+\label{sec:att-oldlogin}
+
+The company checks the repaired login, and does everything right.
+
+<<[[oldlogin.py]]>>=
+import secrets
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+from parts import pack
+
+
+def company_accepts(public_key, signature, number, connection):
+    """Check the repaired login, as the company does."""
+    expected = pack(b"login", b"post.example", number, connection)
+    try:
+        public_key.verify(signature, expected)
+    except InvalidSignature:
+        return False
+    return True
+@
+
+Mallory has connected to the company, and has got a number and the value of
+that connection.
+\texttt{wanted} is the text that she needs a signature on.
+
+<<[[oldlogin.py]]>>=
+number, connection = [secrets.token_bytes(32) for _ in range(2)]
+wanted = pack(b"login", b"post.example", number, connection)
+@
+
+Her shop sends it to Alice's app as the \enquote{number}.
+The app has been told that this shop uses the old login, so it signs what it
+gets, with one key or the other.
+
+<<[[oldlogin.py]]>>=
+identity = Ed25519PrivateKey.generate()
+for_old_services = Ed25519PrivateKey.generate()
+
+print("The app answers old services with    Mallory gets in")
+for name, key in [
+    ("the same key", identity),
+    ("a key pair of their own", for_old_services),
+]:
+    signature = key.sign(wanted)
+    lets_in = company_accepts(
+        identity.public_key(),
+        signature,
+        number,
+        connection,
+    )
+    print(f"{name:37}{lets_in}")
+    assert lets_in == (key is identity)
+@
+
+The repair is a key pair that the company has never heard of.
+Better still is to have no such shops.
+
+
+\section{Numbered lists (\cref{ex:numbers})}
+\label{sec:att-numbers}
+
+The agency publishes several lists on the same day.
+Each has a number, and a time until when it is valid, in hours; the
+exercise has only the number.
+The letters are left out here, and only their addresses are in the lists.
+
+<<[[morning.py]]>>=
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+from parts import num, pack, unpack, value
+
+NAMES = [b"list", b"tax.example", b"Alice"]
+list_key = Ed25519PrivateKey.generate()
+
+
+def signed_list(day, number, until, letters):
+    """Return a list that says which number it has, signed."""
+    numbers = [num(day), num(number), num(until)]
+    text = pack(*NAMES, *numbers, *letters)
+    return text, list_key.sign(text)
+@
+
+The phone goes through the rules one at a time.
+With \texttt{check\_until} it also uses the time.
+
+<<[[morning.py]]>>=
+def read(answer, highest, day, hour, check_until):
+    """Say what a phone makes of the disk's `answer`."""
+    text, signature = answer
+    list_key.public_key().verify(signature, text)
+    names, letters = unpack(text)[:3], unpack(text)[6:]
+    list_day, number, until = map(value, unpack(text)[3:6])
+    if names != NAMES:
+        return "another list"
+    if list_day != day or number < highest:
+        return "old list"
+    if check_until and hour >= until:
+        return "old list"
+    return f"all is well, letters: {len(letters)}"
+@
+
+On day 3 there are two lists, and the disk shows the first of them in the
+evening.
+The signature on it is right, and so are the names and the day.
+
+<<[[morning.py]]>>=
+morning = signed_list(3, 2, 12, [b"h1", b"h2"])
+evening = signed_list(3, 3, 24, [b"h1", b"h2", b"h3"])
+assert "letters: 3" in read(evening, 1, 3, 20, True)
+
+print("Day 3, 20:00. The disk shows list 2; there is a list 3.")
+for check_until in [False, True]:
+    print("With an end time:" if check_until else "Numbers only:")
+    for seen in [3, 1]:
+        result = read(morning, seen, 3, 20, check_until)
+        print(f"  a phone that has seen list {seen}: {result}")
+        fooled = seen == 1 and not check_until
+        assert result.startswith("all is well") == fooled
+@
+
+With numbers only, look at the phone that has seen list 1.
+It doesn't know that there is a list 3, and says that all is well with one
+letter missing.
+With the time, both phones refuse.
+
+
+\section{The thief and the agency (\cref{ex:oldcard})}
+\label{sec:att-oldcard}
+
+A card is signed with an e-identification.
+Nothing is encrypted here, so the public keys are only names.
+
+<<[[oldcard.py]]>>=
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+from parts import num, pack, unpack, value
+
+NAMES = [b"card", b"tax.example", b"Alice"]
+LONGEST = 90  # days that a card may last
+
+
+def card(identity, number, key, first):
+    """Return a signed card for `key`, from the day `first`."""
+    numbers = [num(first), num(first + LONGEST)]
+    text = pack(*NAMES, num(number), key, *numbers)
+    return identity.public_key(), text, identity.sign(text)
+@
+
+The agency checks everything that is written on the card, and that the issuer
+says that the signature is made with an e-identification of Alice's.
+Whether it also compares the number with the earlier ones is what we vary.
+Whether an e-identification is blocked matters in the next two sections: then
+its cards are refused, and their numbers don't count.
+
+<<[[oldcard.py]]>>=
+class Agency:
+    """Keep one card for Alice, and encrypt to the key on it."""
+
+    def __init__(self, issued, blocked, check_number):
+        self.issued, self.blocked = issued, blocked
+        self.check_number = check_number
+        self.taken, self.kept = [], None
+
+    def in_order(self, answer, today):
+        """Check the signature, names, days and issuer."""
+        signer, text, signature = answer
+        signer.verify(signature, text)
+        first, last = map(value, unpack(text)[5:])
+        return (
+            unpack(text)[:3] == NAMES
+            and first <= today <= last <= first + LONGEST
+            and signer in self.issued
+            and signer not in self.blocked
+        )
+
+    def highest(self):
+        """Return the highest number that counts."""
+        blocked = self.blocked
+        counts = [n for who, n in self.taken if who not in blocked]
+        return max(counts, default=0)
+
+    def receive(self, answer, today):
+        """Take the card if it is in order."""
+        number = value(unpack(answer[1])[3])
+        if self.check_number and number <= self.highest():
+            return
+        if self.in_order(answer, today):
+            self.taken.append((answer[0], number))
+            self.kept = answer
+
+    def key(self, today):
+        """Return the key for a letter, if the card is in order."""
+        if self.kept and self.in_order(self.kept, today):
+            return unpack(self.kept[1])[4].decode()
+        self.kept = None
+        return "nobody: the letter waits"
+@
+
+The thief needs nothing but a copy of the old card.
+
+<<[[oldcard.py]]>>=
+def main():
+    """Let the thief hand over the old card after the new one."""
+    alice = Ed25519PrivateKey.generate()
+    old = card(alice, 1, b"the key in the stolen phone", 1)
+    new = card(alice, 2, b"the key in the new phone", 50)
+    for check_number in [False, True]:
+        agency = Agency([alice.public_key()], [], check_number)
+        agency.receive(old, today=1)
+        agency.receive(new, today=50)
+        agency.receive(old, today=51)
+        print("Newest card:" if check_number else "Any valid card:")
+        print(f"  letters are encrypted to {agency.key(52)}")
+        assert ("new" in agency.key(52)) == check_number
+    agency.receive(card(alice, 2, b"a third key", 50), today=52)
+    assert "new" in agency.key(53)
+
+
+if __name__ == "__main__":
+    main()
+@
+
+Without the number the agency forgets the new key, and does so for good
+reasons: the signature is right, the names are right, and today is one of the
+card's days.
+The last two lines of the function try a card with the \emph{same} number as
+the newest one, and it is refused too.
+
+
+\section{A thief who knows the PIN (\cref{ex:oldcard})}
+\label{sec:att-thief}
+
+Now the thief can sign as Alice, and logs in as her too.
+On day 49 the thief hands over a card of their own, with the highest number
+that fits in eight bytes.
+On day 50 Alice sees that the phone is gone, has her e-identification blocked,
+and gets a new one.
+On day 52 she hands over a card that is signed with that.
+The thief tries once more on day 53, with the same card.
+
+<<[[thief.py]]>>=
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+from oldcard import Agency, card
+from parts import value
+
+HIGHEST = value(b"\xff" * 8)
+stolen, new = [Ed25519PrivateKey.generate() for _ in range(2)]
+issued = [stolen.public_key(), new.public_key()]
+
+
+def letters(ask):
+    """Return who can read the letters of days 49, 51 and 54."""
+    blocked = []
+    false = card(stolen, HIGHEST, b"the thief", 49)
+    agency = Agency(issued, blocked, check_number=True)
+    agency.receive(card(stolen, 1, b"Alice's old phone", 1), 1)
+    agency.receive(false, 49)
+    readers = [agency.key(49)]
+    if ask:
+        blocked.append(stolen.public_key())
+    readers.append(agency.key(51))
+    agency.receive(card(new, 2, b"Alice's new phone", 52), 52)
+    agency.receive(false, 53)
+    return [*readers, agency.key(54)]
+@
+
+What we vary is whether the agency asks the issuer.
+
+<<[[thief.py]]>>=
+for ask in [False, True]:
+    print("Asks the issuer:" if ask else "Checks the number only:")
+    readers = letters(ask)
+    for day, reader in zip([49, 51, 54], readers):
+        print(f"  day {day}, a letter for {reader}")
+    assert readers[0] == "the thief"
+    assert ("waits" in readers[1] and "new" in readers[2]) == ask
+@
+
+\begin{example}[The thief as Alice]\label{ex:thief-run}
+  The highest number wins, if nobody asks.
+  \runpython[showcommand, chdir]{examples/thief.py}
+\end{example}
+
+The letter of day 49 is lost in both cases.
+Until somebody tells the issuer, the thief \emph{is} Alice, for everybody who
+sees only signatures.
+On day 51 the false card is already there, so it wouldn't be enough to ask when
+a card comes.
+
+
+\section{Which numbers count (\cref{ex:oldcard})}
+\label{sec:att-lockout}
+
+In our first version, the number had to be higher than on \emph{every} card
+from Alice before, also on those that were signed with an e-identification that
+is blocked by now.
+The thief is the same as in \cref{sec:att-thief}, and the agency asks the
+issuer.
+We vary only which numbers count.
+
+<<[[lockout.py]]>>=
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+
+from oldcard import Agency, card
+from parts import value
+
+HIGHEST = value(b"\xff" * 8)
+
+
+class FirstVersion(Agency):
+    """Count the numbers on blocked cards too."""
+
+    def highest(self):
+        """Return the highest number on any card before."""
+        return max([n for _, n in self.taken], default=0)
+@
+
+Alice blocks the stolen e-identification on day 50.
+Then she tries with her next number, and with the highest one that there is.
+
+<<[[lockout.py]]>>=
+for version in [FirstVersion, Agency]:
+    stolen, new = [Ed25519PrivateKey.generate() for _ in range(2)]
+    issued, blocked = [stolen.public_key(), new.public_key()], []
+    agency = version(issued, blocked, check_number=True)
+    agency.receive(card(stolen, 1, b"Alice's old phone", 1), 1)
+    agency.receive(card(stolen, HIGHEST, b"the thief", 49), 49)
+    assert agency.key(49) == "the thief"
+    blocked.append(stolen.public_key())
+    first = version is FirstVersion
+    print("Every number:" if first else "Without the blocked:")
+    for day, number in [(52, 2), (53, HIGHEST)]:
+        phone = b"Alice's new phone"
+        agency.receive(card(new, number, phone, day), day)
+        name = "number 2" if number == 2 else "the highest number"
+        print(f"  {name}, a letter for {agency.key(day)}")
+        assert ("waits" in agency.key(day)) == first
+@
+
+\begin{example}[Alice's new card]\label{ex:lockout-run}
+  The thief can no longer sign, but the false card was there first.
+  \runpython[showcommand, chdir]{examples/lockout.py}
+\end{example}
+
+With the first version no letter can be sent to Alice any more, whatever card
+she hands over.
+Now the blocking takes away the thief's number together with the card.
+
+
+\section{Two texts of the same length (\cref{thm:onetime})}
+\label{sec:att-length}
+
+In the theft game Mallory chooses two texts with the same number of bytes, and
+has to say which of them was sent.
+Here she only looks at how long the block is.
+
+We write the letter in two ways, with JSON and with \texttt{pack}, and
+encrypt it with a new key each time.
+The signature is left out, since it always has the same length.
+
+<<[[length.py]]>>=
+import json
+import secrets
+
+from cryptography.hazmat.primitives.ciphers.aead import (
+    ChaCha20Poly1305,
+)
+
+from parts import num, pack
+
+
+def with_json(text):
+    """Write a letter as JSON."""
+    letter = ["letter", "tax.example", "Alice", 7, text]
+    return json.dumps(letter).encode()
+
+
+def with_lengths(text):
+    """Write a letter with the length of each part first."""
+    names = [b"letter", b"tax.example", b"Alice"]
+    return pack(*names, num(7), text.encode())
+
+
+def send(letter):
+    """Encrypt a letter with a new key."""
+    cipher = ChaCha20Poly1305(ChaCha20Poly1305.generate_key())
+    return cipher.encrypt(bytes(12), letter, b"tax.example")
+@
+
+Mallory chooses \texttt{Pay 40} and \texttt{Pay "4}, with six bytes each.
+Then she plays the game a thousand times.
+
+<<[[length.py]]>>=
+TEXTS = ["Pay 40", 'Pay "4']
+
+for name, write in [("JSON", with_json), ("lengths", with_lengths)]:
+    sizes = [len(send(write(text))) for text in TEXTS]
+    right = 0
+    for _ in range(1000):
+        bit = secrets.randbelow(2)
+        block = send(write(TEXTS[bit]))
+        right += (len(block) == sizes[1]) == bit
+    print(f"{name:8} {sizes[0]} and {sizes[1]} bytes:", end=" ")
+    print("always right" if right == 1000 else "she has to guess")
+    assert (right == 1000) == (name == "JSON")
+@
+
+\begin{example}[How long is the block?]\label{ex:length-run}
+  Which of the two texts was sent?
+  \runpython[showcommand, chdir]{examples/length.py}
+\end{example}
+
+JSON puts a backslash before the quotation mark, and the block gets one byte
+longer.
+So with JSON the two letters in the proof of \cref{thm:onetime} aren't equally
+long.
+
+
+\section{The agency and the card (\cref{sec:model})}
+\label{sec:pv-card}
+
+A program can also search for attacks by itself.
+ProVerif takes a protocol and a claim about it, and looks for a proof of the
+claim or for an attack.
+Here and in the next section it gets the protocol for letters on the disk,
+with one thing missing.
+The protocol itself is written down in \cref{sec:pv-letter}, and how to read
+such a model in \cref{sec:pv-crypto,sec:pv-login}.
+Start there if you have never seen one.
+
+First, the agency takes whatever public key it gets, and doesn't ask for
+Alice's signature on the card.
+
+<<[[letter-no-card.pvl]]>>=
+letfun cardok(sender: pkey, reader: pkey, e: ekey, s: bitstring) =
+  true.
+letfun lettertext(sender: pkey, reader: pkey, m: bitstring) =
+  (letter, sender, reader, m).
+@
+
+<<[[letter-no-card.txt]]>>=
+RESULT not attacker(diagnosis[]) is false.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is true.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+There are three claims about the protocol, and a line that begins
+with \texttt{RESULT} for each of them.
+\emph{Is false} means that ProVerif has found an attack, and it also lists
+the attack step by step.
+The last claim is one that we hope is false, as \cref{sec:pv-login}
+explains.
+
+The attack:
+\begin{enumerate}
+  \item Mallory makes a key pair of her own, and gives the agency the public
+    key as Alice's.
+  \item The agency encrypts Alice's letter with it, and Mallory reads it.
+\end{enumerate}
+It is still true that every letter that Alice accepts is from the agency and
+to her.
+The signature does its work, and the letter is no secret.
+The repair is to check the signature on the card.
+
+
+\section{A letter to Bob (\cref{ex:forward})}
+\label{sec:pv-reader}
+
+The card is checked again, but the signed letter doesn't say to whom it is.
+
+<<[[letter-no-reader.pvl]]>>=
+letfun cardok(sender: pkey, reader: pkey, e: ekey, s: bitstring) =
+  valid(reader, s, (card, (sender, reader, e))).
+letfun lettertext(sender: pkey, reader: pkey, m: bitstring) =
+  (letter, sender, m).
+@
+
+<<[[letter-no-reader.txt]]>>=
+RESULT not attacker(diagnosis[]) is true.
+RESULT event(Accepted(by,whom,text)) ==>
+    event(Sent(by,whom,text)) is false.
+RESULT not event(Accepted(by,whom,text)) is false.
+@
+
+In the solution to \cref{ex:forward}, Bob opens his letter and encrypts it
+again to Alice.
+ProVerif found another way, which we hadn't thought of:
+\begin{enumerate}
+  \item Bob signs a card with his own name and \emph{Alice's} public key.
+    The signature is right, since he may sign what he likes.
+  \item The agency writes a letter to Bob, and encrypts it with the key on
+    his card.
+  \item The disk shows the block to Alice.
+    Her phone can open it, and finds a valid signature from the agency.
+\end{enumerate}
+The card says that Bob \emph{wants} letters encrypted with that key, not that
+he has the private one.
+The receiver's name in the signed letter closes both ways.

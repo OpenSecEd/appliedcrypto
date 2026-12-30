@@ -15,7 +15,18 @@ ASSIGNMENTS += assignments/how-tor-works.md
 ASSIGNMENTS += assignments/tor-second-generation-onion-router.md
 ASSIGNMENTS += assignments/lab-proverif.html.md
 
+SLIDES += ${COURSE_DIR}/postbox-protocol-slides.pdf
+SLIDES += ${COURSE_DIR}/postbox-protocol-notes.pdf
+
 include ../module.mk
+
+${COURSE_DIR}/postbox-protocol-slides.pdf: \
+		tutorial-protocol-design-postbox/slides.pdf
+	${LINK}
+
+${COURSE_DIR}/postbox-protocol-notes.pdf: \
+		tutorial-protocol-design-postbox/notes-student.pdf
+	${LINK}
 
 # Note: Canvas treats module/page selectors as regexes.
 .PHONY: pull-pages

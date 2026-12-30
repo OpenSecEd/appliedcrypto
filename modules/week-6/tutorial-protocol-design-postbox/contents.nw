@@ -1,0 +1,2476 @@
+\mode*
+
+\section{A postbox, message by message}
+\label{sec:start}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOAttack}.
+
+  \Cref{fig:design} is design~B+, which the first tutorial hands over.
+  Go through it quickly: it is the background that stays the same for the
+  whole meeting, and nothing in it is the answer to an exercise.
+  Don't ask for its flaws yet.
+}%
+In the tutorial \emph{Real-world crypto I} we designed a digital postbox.
+We go on with design~B+, in which the company that runs the postbox can't
+read the letters.
+Here it is again, for a letter from the tax agency to Alice.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \designflow
+    \caption{Design~B+ as messages.
+      Alice's card has her public key for letters, $\ek_A$, and her
+      signature.
+      $c_0$ is a new key $k$, encrypted to $\ek_A$.
+      $c_1$ is the letter with the agency's signature, encrypted with $k$.}
+    \label{fig:design}
+  \end{figure}
+\end{frame}
+
+\begin{description}
+  \item[Registration (1)] Alice's phone makes a new key pair for letters: a
+    public key $\ek_A$, to encrypt with, and a private key $\dk_A$.
+    It also makes a \emph{card}: the word \str{card}, the postbox's name,
+    her own name, $\ek_A$, and the first and the last day of the card.
+    The first day is today, never later.
+    Alice signs the card before anybody else sees it.
+    She logs in, and the company keeps the card in its directory.
+  \item[Sending (2 and 3)] The agency gets the card, and checks it: the
+    signature, that Alice's e-identification isn't blocked, the names and the
+    days.
+    It shows the card in its public log, which it signs every day.
+    It signs the letter, with the word \str{letter}, both names, a number
+    and the day.
+    It encrypts the letter and the signature with a new key $k$, and
+    encrypts $k$ to $\ek_A$.
+  \item[Reading (4)] Alice logs in, and the phone fetches what is stored.
+    It decrypts, checks the agency's signature, and tells Alice if a number
+    is missing.
+    Each day it also reads the log at the agency, and tells her if there is a
+    card that it didn't make.
+\end{description}
+
+All messages go over TLS connections, and the company shows its
+certificate each time.
+Alice signs with another key pair, $\pk_A$ and $\sk_A$, and has a
+certificate that says that it is hers.
+That is her e-identification, or e-ID.
+She uses it at many services, and it has a PIN that only she knows.
+
+The company can't use a key of its own, since the agency refuses a card that
+Alice hasn't signed.
+The first tutorial left another question open: how does the login work?
+
+A design says which parts there are.
+It leaves open what exactly is sent, when, and what each party does with
+what it gets.
+Those answers make it a \emph{protocol}.
+
+
+\section{The login}
+\label{sec:login}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOAttack}.
+
+  \textbf{Try first}: \cref{ex:relay} asks for an attack, and says that all
+  connections are protected, so that nobody gets stuck on breaking TLS.
+  It doesn't say what is missing in the signed text.
+  Let them work in pairs, with pen and paper, and ask for the messages in
+  order.
+  Most of the time belongs to the first question.
+  The second is what a login is worth when the letters are encrypted.
+  If a pair is stuck there, ask what the phone checks before it signs a
+  \enquote{number}.
+  The first tutorial has a shop that gets a card signed, in its notes; here
+  the login itself signs it.
+  Don't point that out: let the students see it.
+  Students have been found to take the sender and the recipient as
+  honest \parencite{Thompson2018Misconceptions}; if a pair is stuck, ask
+  who Alice talks to, and who that is.
+}%
+Both registration and reading begin with the login.
+A password would have to be sent, so the company uses Alice's
+e-identification instead, as in \cref{fig:login}.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \loginflow
+    \caption{How the company, \texttt{post.example}, lets Alice in.
+      $\Sign(\sk_A, n)$ is a signature on $n$ with her private key.
+      The company checks the certificate, and the signature on the number
+      that it chose for this connection.}
+    \label{fig:login}
+  \end{figure}
+\end{frame}
+
+The number is new for each login.
+Once the phone is logged in, it may do two things: fetch the stored
+letters, or register a new card.
+The latter is needed when Alice changes phones.
+
+\begin{frame}
+  \begin{exercise}[Mallory's shop]\label{ex:relay}
+    The company sends a new random number $n$, and Alice's phone answers
+    with $\Sign(\sk_A, n)$.
+    Whoever is logged in can fetch the stored letters, and register a new
+    card, with Alice's signature on it.
+
+    Mallory runs a web shop, where Alice logs in with the same
+    e-identification, in the same way.
+    Every connection is encrypted, and every certificate is right.
+    \begin{enumerate}
+      \item How does Mallory log in as Alice at the company?
+        Write down the messages.
+      \item What can she do there, and what can't she?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Your first two lines are those of \cref{fig:login}, with the shop in the
+company's place.
+Try it before you read on.
+
+Mallory can't make Alice's signature, and she can't break into a
+connection.
+But she doesn't have to: she is at the end of one of them, as in
+\cref{fig:relay}.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, between
+  \cref{fig:login,fig:relay}.
+
+  \textbf{What varies}: who is at the other end of the phone's connection.
+  \textbf{What stays invariant}: what the phone does, what the company
+  does, and that every connection is protected.
+
+  Point at the signature in the two figures: it is the same, bit by bit,
+  or at least equally good.
+}%
+\begin{frame}
+  \begin{figure}
+    \centering
+    \relayflow
+    \caption{Alice wants to log in at the shop.
+      The shop asks her to sign the number that it got from the company.}
+    \label{fig:relay}
+  \end{figure}
+\end{frame}
+
+The company sees a right answer to its own new number, and lets Mallory
+in as Alice.
+She can fetch everything that is stored there, but the letters are encrypted
+to Alice's key.
+And she can register a card with her own key, but the agency uses only cards
+that Alice has signed.
+
+Can she get Alice to sign one?
+The phone signs any \enquote{number} that a service sends, also one that is
+the text of a card with Mallory's key.
+Then the next letter is encrypted to Mallory.
+The phone has signed a card without knowing it.
+It finds the card in the agency's log the day after, but by then the letter may
+have been read.
+
+An attack in which somebody passes a challenge on to the one who can
+answer it is called a \emph{relay}.
+It is a kind of \emph{man-in-the-middle
+attack}.\autocite[Section 21.11.1]{BonehShoup2023}
+
+\subsection{What the signature has to say}
+\label{sec:parts}
+
+The signature shows that Alice signed $n$.
+It doesn't say why she did, or for whom.
+So the phone should sign a text that does.
+How much does the text have to say?
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOAttack}.
+
+  \textbf{Critical aspect}: a signature says who signed which text; what
+  for, to whom, when, and over which connection it says only if the text
+  does.
+  That this is critical is posited; no study found so far.
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:remove} and
+  \cref{tab:remove}.
+
+  \textbf{What varies}: which part the signed text lacks.
+  \textbf{What stays invariant}: Alice's key, the company, and the three
+  things that Mallory has.
+
+  Give each group one proposal, and let them tell the others.
+  Fill in \cref{tab:remove} on the board while they do; it has no slide.
+  Each of Mallory's three things breaks one of the proposals: a group that
+  is stuck can take them one at a time.
+}%
+\begin{frame}
+  \begin{exercise}[Three proposals]\label{ex:remove}
+    What should the phone sign with $\sk_A$, when Alice logs in at
+    \texttt{post.example}?
+    \begin{description}
+      \item[A] $(\str{post.example}, n)$
+      \item[B] $(\str{login}, \str{post.example})$
+      \item[C] $(\str{login}, \str{post.example}, n)$
+    \end{description}
+    The name is the one in the certificate of whoever the phone is
+    connected to.
+    The company accepts only its own name and its own $n$.
+
+    Mallory can suggest what Alice writes in a letter, which the phone
+    signs with $\sk_A$ too, as $(\mathit{to}, m)$ in proposal~A and as
+    $(\str{letter}, \mathit{to}, m)$ in B and C.
+    She has found an old login in a log.
+    And a careless certificate authority has given her a certificate for
+    \texttt{post.example}.
+
+    How does she get in with each of them?
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+
+All three can be broken.
+\begin{description}
+  \item[Proposal A] Mallory begins a login at the company, and gets $n$.
+    She suggests a letter to \texttt{post.example}, with the text $n$.
+    The phone signs $(\str{post.example}, n)$, as a letter, and that is the
+    right answer to $n$ as well.
+  \item[Proposal B] She sends the signature from the log.
+    It is right for every number, since the number isn't in it.
+  \item[Proposal C] She leads Alice's phone to her own computer, and shows
+    the false certificate there.
+    At the same time she opens a connection to the company, and gets $n$.
+    She sends $n$ to the phone, which signs
+    $(\str{login}, \str{post.example}, n)$.
+    That is what the company expects.
+\end{description}
+
+False certificates have existed.
+In 2011 the certificate authority DigiNotar was broken into, and the
+attacker got certificates for names under \texttt{google.com} and for many
+others.\autocite[Section 13.8.1]{BonehShoup2023}
+
+In proposal~C all that is signed is true: it is a login, for the company, and
+the number is new.
+But there are two connections.
+One goes from the phone to Mallory, and one from Mallory to the company.
+The signature doesn't say which one it was made for.
+
+From the keys of a TLS connection both of its ends can compute a value $b$
+that identifies the connection.\autocite[Section 4.1]{rfc9266}
+Mallory's two connections have two different values, and the phone can sign
+the one that it sees.
+This is called \emph{channel binding}.\autocite[Sections 21.8 and
+21.11.1]{BonehShoup2023}
+The value belongs to the connection and not to the login, so the standard
+allows only one login on each connection.\autocite[Section 4.1]{rfc9266}
+
+\begin{frame}
+  \begin{block}{The repaired login}
+    \only<presentation>{\small}%
+    The phone connects with TLS 1.3, and the company sends a new random
+    number $n$.
+    The phone answers with
+    \[
+      \Sign(\sk_A, (\str{login}, \str{post.example}, n, b)).
+    \]
+    \begin{itemize}
+      \item The name is the one in the certificate at the other end.
+      \item $b$ is a value that both ends compute from the connection's
+        keys. Another connection has another value.
+      \item Each connection is used for one login only.
+    \end{itemize}
+    The company accepts only exactly this text, with its own name, and with
+    the $n$ and the $b$ of this connection.
+
+    With $\sk_A$ the phone signs only texts that begin with a word for what
+    they are for, and never a bare number, for any service.
+    Each part is written after its length.
+  \end{block}
+\end{frame}
+
+The last lines are a part of the protocol, as much as the rest.
+Other texts that Alice signs begin with \str{letter}, or with \str{card}.
+The phone writes that word itself, and never lets a service choose it.
+\Cref{ex:oldlogin} asks why this has to hold for \emph{every} service, and
+\cref{ex:ambiguous} what the lengths are for.
+
+\mode<article>{%
+  \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{@{}R{0.4\linewidth}R{0.32\linewidth}R{0.2\linewidth}@{}}
+      \toprule
+      The phone signs & Mallory gets in with & Such an attack is called \\
+      \midrule
+      $n$ & what Alice signs in her shop & relay \\
+      \addlinespace
+      $(\str{post.example}, n)$ & a letter that says $n$
+        & use across protocols \\
+      \addlinespace
+      $(\str{login}, \str{post.example})$ & an old login & replay \\
+      \addlinespace
+      $(\str{login}, \str{post.example}, n)$
+        & what Alice signs behind a false certificate & relay \\
+      \addlinespace
+      $(\str{login}, \str{post.example}, n, b)$ & none of these & \\
+      \bottomrule
+    \end{tabular}
+    \caption{What is missing in the signed text decides which attack
+      works.}
+    \label{tab:remove}
+  \end{table}
+}
+
+\Cref{tab:remove} gives the attacks their names.
+A \emph{replay} uses something from an earlier run of a
+protocol.\autocite[Section 10.5]{MenezesEtAl1996}
+The word \str{login} looks like the least important part, and TLS 1.3
+has such a word for the same reason: every signature there covers a line
+that says what the signature is for,
+\textcquote[Section 4.5.2]{rfc9846}{helping against potential
+cross-protocol attacks}.
+
+Channel binding has a price.
+The one who checks the login has to be the one at the end of the TLS
+connection, and in a large service those can be two different computers.
+
+A program can try all the signatures against all the versions, as in
+\cref{ex:login-run}.
+Another one searches for attacks by itself, and \cref{sec:pv-login} has
+what it found.
+
+
+\subsection{Is that enough?}
+\label{sec:proof}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOProve}.
+
+  \textbf{Critical aspect}: a proof holds for its game, which says what the
+  adversary may do, and when (posited, no study found so far).
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:textbook}.
+
+  \textbf{What varies}: when Mallory may talk to Alice's phone.
+  \textbf{What stays invariant}: the protocol, the signature scheme, and
+  what it means to win.
+
+  Three minutes are enough: let them guess, and then point at the word
+  \emph{then} on the slide.
+}%
+We have broken four versions.
+That doesn't show that there is no attack on the fifth.
+For that we need a proof, and before the proof a statement of what is
+claimed.
+The textbook seems to have one already.
+
+\begin{frame}
+  \begin{exercise}[Who is wrong?]\label{ex:textbook}
+    Boneh and Shoup prove that the \emph{first} login, where the phone
+    signs only $n$, is secure if the signature scheme
+    is.\autocite[Theorem 18.7]{BonehShoup2023}
+    Their adversary plays this game:
+    \begin{enumerate}
+      \item She gets $\pk_A$.
+      \item She sends the phone any numbers that she likes, and gets them
+        signed.
+      \item Then she gets a new number from the company, and has to sign
+        it.
+    \end{enumerate}
+    We have just broken that login.
+    Who is wrong?
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+
+Nobody is.
+In their game, the adversary can't talk to the phone any more when she
+gets the company's number.
+The relay does exactly that.
+The theorem is true, and doesn't cover our situation: Alice may be in the
+shop at the very moment when Mallory wants to log in.
+(The book says so too, a few chapters
+later.\autocite[Section 21.11.1]{BonehShoup2023})
+
+So we need a game with more in it.
+
+\begin{frame}
+  \begin{definition}[The login game]\label{def:game}
+    Mallory gets $\pk_A$.
+    She can have certificates for any names, also a false one for
+    \texttt{post.example}.
+    As often as she likes, and in any order, she can
+    \begin{enumerate}
+      \item let the phone connect to her, choose $V$ and $x$, and get a
+        signature on $(\str{login}, V, x, b')$, with that connection's $b'$;
+      \item let the phone log in at the company, and see the number, the
+        value and the signature;
+      \item get any text signed whose first part isn't \str{login};
+      \item connect to the company herself, get a number $n$, and answer it
+        when she likes.
+    \end{enumerate}
+    She wins if the company accepts one of her answers in 4.
+    $\adv_{\operatorname{login}}[M]$ is the probability that Mallory's program
+    $M$ wins.
+  \end{definition}
+\end{frame}
+
+The first line is Mallory's shop, and also Mallory behind a false
+certificate: she chooses the name $V$ and the number $x$.
+The second is more than she should be able to see, since that
+connection is encrypted.
+We give it to her anyway: if she can't win with it, she can't win without
+it.
+The third is everything else that the key is used for: letters, cards, and
+what somebody may think of next year.
+The fourth is what she wants.
+
+What the proof builds on is the game for
+signatures.\autocite[Attack Game 13.1]{BonehShoup2023}
+A \emph{forger} $F$ gets a public key, may ask for signatures on texts of
+its choice, and wins if it can produce a valid signature on a text that it
+has \emph{not} asked for.
+$\adv_{\operatorname{sig}}[F]$ is the probability that it does.
+The signature scheme is secure if no efficient $F$ wins with more than a
+\emph{negligible} probability, one that is so small that it doesn't matter in
+practice.
+Exactly, that means below $1/n^c$ for every $c$, once the key length $n$ is
+large enough.
+For a key of a fixed length, the theorem below still compares two numbers.
+
+\begin{frame}
+  \only<presentation>{%
+    \small
+    \begin{block}{The game for signatures}
+      A \emph{forger} $F$ gets a public key, and signatures on any texts that
+      it asks for.
+      It wins with a valid signature on a text that it hasn't asked for.
+      The probability is $\adv_{\operatorname{sig}}[F]$.
+    \end{block}}
+  \begin{theorem}[The repaired login]\label{thm:login}
+    For every $M$ in the login game, let $\delta[M]$ be the probability that
+    two of the TLS connections that the phone or the company takes part in
+    have the same value.
+    There is a forger $F$, which does little more than run $M$ once, such that
+    \[
+      \adv_{\operatorname{login}}[M] \leq
+      \adv_{\operatorname{sig}}[F] + \delta[M] .
+    \]
+  \end{theorem}
+\end{frame}
+
+This theorem is a promise.
+If the signature scheme is secure and TLS keeps its connections apart, no
+efficient adversary wins the login game with more than a negligible
+probability.
+That $\delta[M]$ is negligible is an assumption about TLS, as the other one
+is about signatures.
+In TLS 1.3 the value is computed from the connection's secret keys and all
+that the two ends had sent by then, the server's certificate
+too,\autocite[Section 7.1]{rfc9846} and the standard says that such values
+are \textcquote[Appendix F.1]{rfc9846}{unique and secret}.
+Older versions keep the promise only with an
+extension.\autocite[Section 2]{rfc9266}
+That is why the block says TLS~1.3.
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOProve}.
+
+  \textbf{Critical aspect}: each step of a proof uses something in the
+  protocol (posited, no study found so far).
+
+  Go through steps 1 to 3 at the board, and let the students answer the last
+  question in pairs before the next slide.
+  It is the step where the protocol's design is used.
+
+  \textbf{Variation pattern}: contrast, between \cref{thm:login} and
+  proposals A and C in \cref{ex:remove}.
+  \textbf{What varies}: which part of the signed text is gone.
+  \textbf{What stays invariant}: the forger.
+
+  Two minutes for the question under the last step: it ties each part of the
+  text to the line that needs it.
+  Which parts the proof did \emph{not} use is for \cref{ex:locks}.
+}%
+\begin{frame}
+  \begin{block}{The proof: a forger that uses Mallory}
+    $F$ gets $\pk_A$ from its own game, and runs $M$.
+    \begin{enumerate}
+      \item It gives $\pk_A$ to $M$, and plays both the phone and the
+        company, with their ends of the connections.
+      \item When the phone should sign something, $F$ asks its own game
+        for the signature.
+      \item When $M$ connects to the company, $F$ chooses the number $n$.
+        When $M$ answers with $\sigma$, $F$ checks $\sigma$ as the company
+        does.
+        If it is valid, $F$ hands in
+        $(\str{login}, \str{post.example}, n, b)$ and $\sigma$.
+    \end{enumerate}
+    When is that a forgery?
+    What has to be true of the text, and why is it?
+  \end{block}
+\end{frame}
+
+$M$ can't tell the difference between $F$ and the real game, since
+everything that it sees is computed in the same way.
+So it wins as often as it would have.
+What remains is that the text that $F$ hands in has to be new.
+Compare it with everything that $F$ has asked for:
+
+\begin{frame}
+  \begin{block}{The last step}
+    \only<presentation>{\small}%
+    $F$ hands in $(\str{login}, \str{post.example}, n, b)$, where $b$ is the
+    value of a connection between $M$ and the company.
+    It has asked for signatures on
+    \begin{description}
+      \item[$(\str{login}, V, x, b')$] in lines 1 and 2 of the game:
+        $b'$ is the value of a connection that the phone is an end of.
+        The phone is no end of $M$'s, so it is another connection, and
+        $b' \neq b$ unless two connections have the same value;
+      \item[texts in line 3:] another first part.
+    \end{description}
+    Two connections have the same value with probability $\delta[M]$.
+    In all other cases in which $M$ wins, the text is new, and $F$ wins
+    too.\hfill\qedsymbol
+
+    \medskip
+    Which line fails for proposal~C?
+    And for proposal~A?
+  \end{block}
+\end{frame}
+
+Try it before you read on.
+
+Proposal~C lacks $b$, so the first line no longer says that the text is
+new: there the proof stops, and there the false certificate begins.
+Proposal~A lacks the word \str{login} too, so the second line fails as well:
+a letter can be the same text as a login.
+That is a good way to read a proof about a protocol, and a good way to
+design one.
+Look for the step where each part is used.
+If a part isn't used anywhere, either it isn't needed or the claim is too
+weak.
+
+The company's rule matters just as much as the phone's.
+In the proof it compares with the number and the value of the connection
+where the answer came.
+A company that keeps a list of numbers that are waiting for an answer, and
+accepts any of them, doesn't run this protocol.
+
+\begin{remark}[Repair the protocol, not the proof]
+  We could have proved something about proposal~C as well, with one more
+  condition: \enquote{if Mallory has no false certificate}.
+  That theorem is true, and the attack is still there.
+  When a proof needs a condition, ask first whether the protocol can be
+  changed so that the condition isn't needed.
+\end{remark}
+
+\begin{exercise}[Two parts too many?]\label{ex:locks}
+  The proof used the word \str{login} and the value $b$.
+  It didn't use the name or the number.
+  \begin{enumerate}
+    \item Suppose that a phone uses an old version of TLS, where Mallory can
+      give two connections the same value.
+      She has no false certificate.
+      Prove that she still can't get in, if the company's numbers have
+      256~bits.
+    \item What does Mallory need to have, then, to get in at the repaired
+      login?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:locks}]
+  Both answers come from comparing the texts once more.
+  \begin{enumerate}
+    \item The forger is the same, and we compare the texts again without
+      looking at $b$.
+      Without a false certificate, the texts in line 1 have another name
+      than \str{post.example}, so they are other texts.
+      Those in line 2 have another number, unless the company has chosen the
+      same number twice.
+      If it takes part in at most $q$ logins, there are at most
+      $\binom{q}{2}$ pairs of them, and the numbers of a pair are equal with
+      probability $2^{-256}$.
+      So
+      \[
+        \adv_{\operatorname{login}}[M] \leq
+        \adv_{\operatorname{sig}}[F] + \binom{q}{2} \cdot 2^{-256} .
+      \]
+      With $q = 2^{40}$ logins, about a million million, the last term is
+      less than $2^{-177}$.
+    \item Two connections with the same value, \emph{and} either a false
+      certificate or two equal numbers.
+      The name and the number are a second lock on the same door.
+      They cost almost nothing, and they help if TLS, or the program that
+      uses it, has a flaw.
+  \end{enumerate}
+\end{solution}
+
+A machine has gone through the login too, in a coarser model.
+\Cref{sec:pv-login} says what it checked and what it didn't.
+
+\begin{exercise}[Without the commas]\label{ex:ambiguous}
+  A programmer writes proposal~C as one string: \texttt{login}, the
+  service's name and the number, one after the other.
+  The phone signs any number that a service sends, whatever its length.
+  Mallory has no false certificate, but she may choose the name of her
+  shop.
+
+  How does she get in at \texttt{post.example}?
+  Which step in the solution to \cref{ex:locks} fails?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:ambiguous}]
+  She calls her shop \texttt{post.ex}.
+  When the company sends $n$, she sends the phone the \enquote{number}
+  that consists of \texttt{ample} followed by $n$.
+  The phone signs \texttt{loginpost.example} followed by $n$, which is
+  what the company expects.
+
+  The step from \emph{another name} to \emph{another text} fails.
+  It holds only if two different lists of parts are never written as the
+  same string, and \cref{thm:login} needs it too.
+  That is why the repaired login writes each part after its length.
+\end{solution}
+
+This is how our programs do it.
+The length always takes four bytes.
+The number of a letter, a card or a day always takes eight.
+
+<<[[parts.py]]>>=
+def pack(*parts):
+    """Write each part after its length."""
+    return b"".join(len(p).to_bytes(4, "big") + p for p in parts)
+
+
+def num(number):
+    """Write a number so that it always takes the same space."""
+    return number.to_bytes(8, "big")
+
+
+def value(part):
+    """Read a number that `num` has written."""
+    return int.from_bytes(part, "big")
+
+
+def unpack(data):
+    """Return the parts that `pack` joined to `data`."""
+    parts, rest = [], data
+    while rest:
+        end = 4 + int.from_bytes(rest[:4], "big")
+        parts.append(rest[4:end])
+        rest = rest[end:]
+    if pack(*parts) != data:
+        raise ValueError("not a list of parts")
+    return parts
+@
+
+A format such as JSON marks where the parts end too.
+It has another flaw, which we meet in \cref{sec:onetime}.
+
+\mode<article>{%
+\subsection{Three real signatures}
+\label{sec:real}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOAttack}.
+
+  In the notes only.
+  \textbf{Variation pattern}: generalization, in \cref{tab:real}.
+  \textbf{What varies}: the system.
+  \textbf{What stays invariant}: the four questions.
+}%
+The questions that we have asked of the login can be asked of every signed
+text: what is it for, for whom is it, is it new, and which connection or
+key does it go with?
+In the lecture \emph{Ciphers} you met three questions for a whole protocol:
+who the parties are and when they meet, what each of them has, and what
+somebody in between can do.
+The four here are for one signed text in it.
+
+Try them on something that you use.
+\Cref{tab:real} has the answers for three systems.
+The third is the names in IPFS, a public disk that we come to in
+\cref{sec:disk}: a name there leads to a text that its owner has signed.
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \small
+  \begin{tabular}{@{}R{0.13\linewidth}R{0.25\linewidth}%
+    R{0.25\linewidth}R{0.24\linewidth}@{}}
+    \toprule
+    & TLS 1.3, a client with a certificate & WebAuthn (passkeys)
+      & A signed name on a public disk (IPNS) \\
+    \midrule
+    What for & a line that says that it is a client's signature in TLS 1.3
+      & a field that says that it is a login
+      & a line that says that it is an IPNS record \\
+    \addlinespace
+    For whom & the server's certificate is among the messages that are
+      signed
+      & the site's address, as the browser sees it
+      & everybody \\
+    \addlinespace
+    New & the server's random value is among them too
+      & the site's random challenge
+      & a number that grows, and a time when it expires \\
+    \addlinespace
+    Which connection & all messages so far, with the values that the key is
+      made from
+      & nothing
+      & there is no connection \\
+    \bottomrule
+  \end{tabular}
+  \caption{What is signed in three systems, as their standards had it in
+    December 2026.}
+  \label{tab:real}
+\end{table}
+}
+
+In TLS the client signs a hash of everything that the two have sent so
+far.\autocite[Section 4.5.2]{rfc9846}
+That is the simplest way to forget nothing.
+
+WebAuthn is what passkeys use.
+It signs a type, a challenge and the site's address, which is called the
+\emph{origin}.\autocite[Section 5.8.1]{WebAuthn3}
+So Mallory's shop gets nowhere.
+Earlier versions of the standard had a field for the connection as well,
+but it isn't expected to be used any longer.\autocite[Section
+5.8.1]{WebAuthn3}
+What is signed is then our proposal~C, and there a false certificate is
+enough: the browser sees the right address, and the challenge can be passed on.
+
+IPNS is something else, and we will need it in \cref{sec:construct}.
+It is a signed text for whoever wants to read it, at any
+time.\autocite{IPNSRecord}
+Nobody asks a question first, so nobody can put a random number in it.
+
+\begin{exercise}[The same proof for a letter]\label{ex:letterproof}
+  The agency signs
+  \[
+    (\str{letter}, \str{tax.example}, \str{Alice}, i, d, m),
+  \]
+  where $i$ is the letter's number, $d$ the date and $m$ what it says.
+  Alice accepts a letter if the signature is valid, and it says
+  \str{letter} and the two right names.
+  Mallory can have the agency write any letters to anybody, and she wins
+  if Alice accepts a letter that the agency hasn't written to her.
+  \begin{enumerate}
+    \item Prove that $\adv_{\operatorname{letter}}[M] \leq
+      \adv_{\operatorname{sig}}[F]$ for some $F$.
+    \item Here is no $\delta$, and nobody chose a random number.
+      What do we lose?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:letterproof}]
+  $F$ gets the agency's public key from its own game, and asks that game
+  for each signature that $M$ wants.
+  When Alice accepts a text $t$ with the signature $\sigma$, $F$ hands in
+  both.
+  $t$ says that it is a letter from the agency to Alice.
+  If the agency hasn't written that letter to her, $F$ has never asked for
+  a signature on $t$: everything that it asked for is another letter, or a
+  letter to somebody else.
+  So $F$ wins whenever $M$ does.
+
+  We lose that the letter is new.
+  Mallory can show Alice the same letter twice, or show her last year's
+  letter only, and that isn't a win in this game.
+\end{solution}
+
+
+\section{Without the company}
+\label{sec:construct}
+
+In the first half the company was honest, and Mallory was somebody else.
+We now ask what we need the company for at all.
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  \textbf{Critical aspect}: somebody in between has several tasks, and
+  cryptography can do some of them (posited, no study found so far).
+
+  The first tutorial ended with this question, for the students to think
+  about at home.
+  Two minutes: collect the tasks on the board, one line each, and leave room
+  beside them, since \cref{tab:tasks} fills the other columns.
+  Expect \emph{stores the letters}.
+  If nothing about keys or about the latest letter comes up, ask what Alice
+  and the agency believe because the company says so.
+  What happens if the company cheats comes with the table.
+}%
+\begin{frame}
+  \begin{exercise}[What did the company do?]\label{ex:company}
+    Take out your list from the first tutorial, or make one now: what does
+    the company do in design~B+, for Alice and for the agency?
+  \end{exercise}
+\end{frame}
+
+Keep your list; we fill it in later.
+Now suppose that nobody wants to be the company, or that nobody trusts the
+one who does.
+All that we have is a disk.
+
+\subsection{A disk that everybody can read}
+\label{sec:disk}
+
+\begin{frame}
+  \begin{block}{The disk}
+    Anybody can use it, and it does four things:
+    \begin{description}
+      \item[Put] a block, which is any piece of data. Its address is the
+        hash of the block.
+      \item[Get] the block at an address.
+      \item[Publish] a list under a name. The name is the hash of a public
+        key, and the list has to be signed with that key pair.
+      \item[Look up] the list under a name.
+    \end{description}
+    Whoever runs it sees everything, and answers as they like: with what
+    was asked for, with something else, with something old, or not at all.
+  \end{block}
+\end{frame}
+
+There are such disks.
+IPFS is a network of computers that anybody can join.
+A block's address is made from a hash of the block, together with some
+information about its format.\autocite{IPFSContent}
+A name that can be updated is the hash of a public
+key.\autocite{IPNSRecord}
+What is stored there is public, unless whoever stored it encrypted
+it.\autocite{IPFSPrivacy}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  The groups read for 2 minutes, construct for 10, and attack each other
+  for 4.
+  Then ask the whole room, for one minute: the disk gives you last month's
+  list; which of your checks fails?
+  \textbf{What varies} between this and the first half: who is in between.
+  \textbf{What stays invariant}: the letter, the agency, Alice and the
+  goals.
+
+  A group that is stuck on goals 1 and 2: which key does the agency use, and
+  why does it believe in it?
+  A login has no place when Alice reads, and it can take some time before a
+  group drops it: there is nobody to log in to.
+
+  Goal 3 is the hard one.
+  The notes have three questions after the exercise.
+  Give them to a group that is stuck, one at a time.
+}%
+\begin{frame}
+  \begin{exercise}[A postbox on the disk]\label{ex:construct}
+    \only<presentation>{\small}%
+    Construct a protocol by which the tax agency sends Alice letters, with
+    only the disk in between.
+    It can \emph{put} a block at its hash and \emph{get} it, and
+    \emph{publish} a signed list under the hash of its public key and
+    \emph{look it up}.
+    \begin{enumerate}
+      \item Only Alice can read a letter.
+      \item Alice can tell that it is from the agency, to her, and
+        unchanged.
+      \item She gets to see the latest letters, at most a day late, or she
+        notices that she doesn't.
+    \end{enumerate}
+    Alice has her e-identification, and the agency has a certificate.
+    They can talk to each other \emph{once}, over a safe connection, before
+    the first letter.
+    Write down each message: exactly what is encrypted or signed, with
+    which key, and what the receiver checks.
+
+    Then swap papers with another group.
+    You run their disk: what can you do?
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+The third goal is the hardest.
+If you are stuck there, take these questions one at a time:
+\begin{enumerate}
+  \item The disk gives you last month's answer. Which of your checks fails?
+  \item Can the phone ask the agency? What can the agency say beforehand?
+  \item What if there is no letter today?
+\end{enumerate}
+
+
+\subsection{One way to do it}
+\label{sec:model}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  This is one construction, not the answer.
+  Set it beside what the groups have, and let them say what theirs does
+  better.
+  Two minutes for all of it: show \cref{fig:disk} and the steps for reading,
+  and only point at the slides in between.
+  The card is the directory, signed by Alice.
+}%
+Here is one construction to compare yours with.
+\Cref{fig:disk} shows where things are.
+
+\begin{frame}
+  \begin{figure}
+    \centering
+    \diskflow
+    \caption{The agency puts encrypted letters on the disk, and publishes
+      a signed list of their addresses.}
+    \label{fig:disk}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Before the first letter, once}
+    \only<presentation>{\small}%
+    \begin{enumerate}
+      \item Alice's phone makes a new key pair, $(\ek_A, \dk_A)$, and a
+        \emph{card} for it:
+        \[
+          (\str{card}, \str{tax.example}, \str{Alice}, j, \ek_A,
+          \text{first day}, \text{last day}).
+        \]
+        $j$ is one more than on her last card, and the first day is today.
+        She signs the card with her e-identification.
+      \item Alice logs in at the agency, and hands over the card.
+      \item The agency checks the signature with Alice's certificate.
+        Does the issuer say that this e-ID isn't blocked?
+        Does the text say \str{card}, the agency's name and Alice?
+        Is $j$ higher than on every earlier card whose e-ID isn't blocked?
+        Is today one of its days, and are they at most $T$?
+        It keeps only the newest card.
+      \item The agency makes a key pair for a list only for Alice, and gives
+        her the public key.
+        Its hash is the list's name on the disk.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+$T$ is a number that the agency chooses, for example 90.
+Before the last day, Alice hands over a new card, always with a new key pair.
+A card for a later day is refused, since today has to be one of its days.
+The phone keeps the old private keys, since there may be letters that she
+hasn't read yet, and tries them from the newest to the oldest.
+
+In design~B+ the card lay in the company's directory.
+Now it goes straight to the agency, and it has a number, so that an old one
+doesn't replace a new one.
+What the agency believes is Alice's signature, so why does she log in?
+For what goes the other way: the agency gives her the key of \emph{her}
+list, and tells a new phone which number her last card had.
+And if somebody has tricked Alice into signing a card, it is no use to them
+unless they can log in as Alice too.
+There is no log here.
+If a letter is encrypted to somebody else's key, Alice's phone finds it in her
+list, and can't open it.
+
+What we still trust is the issuer of her e-identification, who says which
+key is hers and whether it is blocked, and that only Alice knows her PIN.
+\Cref{sec:pv-card} shows what happens if the agency doesn't check her
+signature, and \cref{ex:oldcard} asks what the number is for.
+
+\begin{frame}
+  \begin{block}{To send letter number $i$ on day $d$}
+    \only<presentation>{\small}%
+    \begin{enumerate}
+      \item Check the days on the card once more, and ask the issuer whether
+        the e-identification that signed it is blocked.
+        If something is wrong, throw the card away, and let the letter wait
+        for a new one.
+      \item Sign
+        $\ell = (\str{letter}, \str{tax.example}, \str{Alice}, i, d, m)$.
+        Call the signature $\sigma$.
+      \item Choose a new key $k$, and compute
+        \[
+          c_0 = \Enc(\ek_A, k), \qquad
+          c_1 = \AuthEnc(k, (\ell, \sigma)),
+        \]
+        with \str{tax.example} as associated data.
+      \item Put $(c_0, c_1)$ on the disk, at its address $h_i$.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{When a new day $d$ begins}
+    Publish, also if there is no new letter,
+    \[
+      (\str{list}, \str{tax.example}, \str{Alice}, d, h_1, \dots, h_i)
+    \]
+    with all letters so far, signed with the list's key.
+    The agency signs one list for each day, and never one for an earlier day.
+  \end{block}
+\end{frame}
+
+As in the login, each part of a text is written after its length, in
+everything that is signed or encrypted.
+
+\begin{frame}
+  \begin{block}{To read, on day $d$}
+    \only<presentation>{\small}%
+    \begin{enumerate}
+      \item Look up the list.
+        Check the signature with the key that Alice got from the agency.
+        Does the text say \str{list}, from this agency, to Alice?
+      \item Is it from today, and not older than the last one that the phone
+        saw of this list?
+        Does it begin with all the letters of that one?
+      \item Get each block that is new since then, and check that its hash is
+        the address.
+      \item Decrypt it, and check $\sigma$ with the agency's certificate.
+        Does $\ell$ say \str{letter}, from the agency, to Alice, with the
+        number of its place in the list?
+    \end{enumerate}
+    If something is missing or old, or can't be opened: tell Alice.
+
+    \medskip
+    This trusts the clocks.
+    If the phone's is set back, a new phone takes an old list for today's.
+    Just after midnight, today's may not be out yet.
+  \end{block}
+\end{frame}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  \textbf{Critical aspect}: when the receiver gets the message decides where
+  \emph{new} can come from (posited, no study found so far).
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:new}, between the login
+  in \cref{sec:parts} and the letter here.
+  \textbf{What varies}: whether the receiver is there and can ask.
+  \textbf{What stays invariant}: Alice and the agency, and the question of
+  what makes a text new.
+
+  Two minutes, for the whole room.
+}%
+\begin{frame}
+  \begin{exercise}[A login and a letter]\label{ex:new}
+    In the login, the company chose a new number $n$, so an old answer was of
+    no use.
+
+    Where does \emph{new} come from when Alice reads a letter?
+    Who could have chosen it, and who couldn't?
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+
+It comes from the date, and the agency chose it when it signed the list.
+In the login, the one who had to be convinced was there, and could ask a
+question that nobody had heard before.
+When Alice reads, it is her phone that has to be convinced, and it can't ask
+the agency.
+The disk could answer, but the disk is Mallory.
+So the agency has to say \emph{when}, beforehand, and the phone has to know
+what day it is, or remember what it saw last.
+
+The other three questions, what for, for whom and with which key, have the
+same kind of answer as in the login.
+
+A new phone, or one that was restored from an old backup, remembers nothing
+that is of use here.
+It has only the date.
+
+Each list says whose letters it lists, and from whom, although the key is
+there for one list only.
+A phone reads many lists, and a signature on a list says nothing about
+which list Alice asked for.
+So the phone compares what the text says with what it asked for, and
+remembers the last day and letters of each list by itself.
+
+
+\mode<article>{%
+\subsection{What it promises}
+\label{sec:promise}
+}
+
+Every step has a reason, and most of them have a proof.
+
+\paragraph{Goals 1 and 2: secret, and from the agency to Alice.}
+To sign a text that names the receiver, and then encrypt it with the
+sender's name as associated data, reaches these two
+goals.\autocite[Theorem 13.9]{BonehShoup2023}
+The theorem has conditions, and ours meet them:
+\begin{itemize}
+  \item the signature scheme is secure, and the length of a signature
+    depends on nothing but the text;\autocite[Section
+    13.7.3]{BonehShoup2023}
+  \item $c_0$ and $c_1$ together are a public-key encryption with associated
+    data that is secure against chosen ciphertexts, and they are if $\Enc$
+    is, and the cipher for $c_1$ is a secure authenticated
+    one;\autocite[Section 12.7 and Exercise 12.5]{BonehShoup2023}
+  \item each has the right public key of the other, from the card and from
+    the certificate.
+\end{itemize}
+Such combinations are easy to get wrong:
+\textcquote[Section 13.7.3]{BonehShoup2023}{small variations can be
+insecure}.
+\Cref{ex:forward,ex:strip} have two that are.
+\Cref{sec:pv-letter} says what a machine has checked of ours.
+
+The theorem doesn't say that a letter is new.
+That is goal 3.
+
+\paragraph{Goal 3: at most a day late.}
+What a list is worth can be proved in the same way as for the login.
+First somebody has to say what is claimed.
+
+\begin{exercise}[A game for the third goal]\label{ex:listgame}
+  Write the third goal of \cref{ex:construct} as a game, like
+  \cref{def:game}.
+  What may Mallory do, and when does she win?
+  What do you have to assume?
+\end{exercise}
+
+Try it before you read on.
+Here is ours.
+
+\begin{definition}[The list game]\label{def:listgame}
+  Mallory runs the disk, and sees everything that is put there.
+  As often as she likes, and in any order, she can
+  \begin{enumerate}
+    \item choose a letter that the agency sends to Alice;
+    \item let the next day begin, and then the agency publishes its list;
+    \item let Alice's phone look up its list, and choose the answer.
+  \end{enumerate}
+  She wins if the phone, on some day, accepts another list than the one that
+  the agency made when that day began.
+  $\adv_{\operatorname{list}}[M]$ is the probability that Mallory's program
+  $M$ wins.
+\end{definition}
+
+She doesn't win by not answering, since then the phone accepts nothing, and
+tells Alice.
+
+\begin{theorem}[The list of the day]\label{thm:list}
+  Suppose that the phone's clock and the agency's show the right day.
+  For every $M$ in the list game there is a forger $F$, which does little
+  more than run $M$ once, such that
+  $\adv_{\operatorname{list}}[M] \leq \adv_{\operatorname{sig}}[F]$.
+\end{theorem}
+
+\begin{proof}
+  $F$ gets the list's public key from its own game.
+  All other keys it makes itself, and it plays the agency and the phone.
+  It asks its game for a signature on each day's list.
+
+  Suppose that the phone accepts a list $t$ on day $d$.
+  The phone has the list's key from the agency itself, so the signature on
+  $t$ is valid with that key.
+  And $t$ says \str{list}, the two names and $d$, since the phone's clock is
+  right.
+  The agency signs only one list with these names and this day, and that is
+  the one that it made when day $d$ began, since its clock is right.
+  So if $t$ isn't that one, $F$ has never asked for a signature on $t$, and
+  it hands in $t$ with its signature.
+\end{proof}
+
+This theorem is a promise too.
+If the phone says that all is well on day $d$, it has the list with all the
+letters that were sent before $d$ began.
+
+That it also gets the letters is another claim, with an assumption of its
+own.
+To give Alice another block than the one in the list, the disk needs two
+blocks with the same hash.
+If nobody can find such a collision, she gets the right blocks or none.
+
+The list is made for one day, and an agency that wants to be faster can choose
+an hour.
+\Cref{ex:numbers} is about another way, with a number on each list.
+
+Can it be so fast that Alice is never behind?
+No, not as long as the phone can't ask the agency.
+Suppose that the agency writes a letter now, and that the disk goes on
+answering as if it hadn't.
+As long as the last list without the letter is valid, the phone gets exactly
+what it would have got if there had been no letter.
+If it says that all is well in the one case, it says so in the other,
+whatever program it runs.
+So Alice can be behind for as long as a list is valid, in every protocol of
+this kind.
+\Cref{thm:list} was a promise, and this is a limit: it says what no protocol
+on the disk can give her.
+
+The clocks can't be proved away either.
+\begin{itemize}
+  \item If Mallory can set the clock of a new phone back to day~1, the list
+    of day~1 is today's list.
+    The phone sees exactly what it would have seen on day~1.
+    An old phone does better: it never goes back past the last list that it
+    saw.
+  \item If Mallory can set the agency's clock ahead for a moment, the agency
+    signs the list of a day that hasn't come, and letters from the days in
+    between are missing in it.
+    That is why it never signs a list for a day that it has signed for, or
+    for an earlier one.
+    With the right time again it can't sign today's list, so the agency
+    notices.
+    Alice notices if she looks before the day of the early list.
+    On that day itself her phone takes it for today's, and is fooled until the
+    next list.
+  \item If the clocks are right and it is just after midnight, today's list
+    may not be out yet.
+    The phone can't tell that from a disk that hides it.
+    It asks again for a while, before it worries Alice.
+\end{itemize}
+
+Nothing is said about a phone that gets no list, and there is nothing to
+say: silence can't be prevented, only noticed.
+And only Alice notices.
+Nothing goes back to the agency, so it never learns whether she got the
+letter.
+
+\paragraph{A shared key instead.}
+Perhaps your group let Alice and the agency agree on a secret key when they
+met, and used authenticated encryption for the letters and the lists.
+That reaches the three goals with no signature on any letter, and it is less
+work.
+But the agency then has to keep a secret for each of its readers.
+Whoever steals them can read all the letters, and write new ones.
+With our cards, the agency has only public keys for its readers.
+And Alice can't show such a letter to anybody else as the agency's, since she
+could have written it herself.
+
+
+\mode<article>{%
+\subsection{What the phone notices}
+\label{sec:phone}
+}
+
+The letters are signed and numbered, so why do we need the list?
+With the numbers alone, as in design~B+, the phone sees a gap, but not that
+the \emph{last} letter is missing.
+A signature says that a letter exists.
+Only the list says which letters there \emph{are}.
+
+The list has the same weakness, one level up.
+Last month's list is genuine too.
+This is what a replay becomes when the message is stored: an old version is
+put back.\autocite[Section 10.5]{MenezesEtAl1996}
+It is called a \emph{rollback}.\autocite[Section 3.3]{SiRiUS2003}
+Valid isn't the same as latest.
+
+A new phone without the date can't see it, whatever program it runs.
+We proved that in the lecture \emph{Ciphers}: with only the key, nobody can
+tell an old version from the newest one.
+The disk can stop showing new lists to a phone that remembers, but it can't
+make it accept an older one.
+If the disk had never shown Alice the list of day 2, her phone would
+remember day 1 and find nothing wrong.
+The date is what does the work, and that is why the agency has to sign a
+list every day.
+\Cref{tab:disk} shows three phones that differ in just this.
+
+IPFS works in the same way, and its documentation says what one gets: a
+name always leads to a valid record,
+\textcquote{IPFSNames}{at the cost of potentially resolving to an outdated
+record}.
+Its records have a number and a time when they expire.\autocite{IPNSRecord}
+
+
+\subsection{Who does the company's work now?}
+\label{sec:tasks}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:tasks}, one task in
+  each row.
+  \textbf{What varies}: who is in between.
+  \textbf{What stays invariant}: the letter and its goals.
+
+  Go back to the list from \cref{ex:company}, and ask the three questions
+  before you show the table.
+  The rows that nobody does deserve as much time as the others.
+  Then say what the second row means: the keys are the access control.
+}%
+Take out your list from \cref{ex:company}.
+For each task on it: what happens if the company does it wrong, on purpose?
+Would anybody notice?
+And who does the task when there is only a disk?
+
+Compare with \cref{tab:tasks}.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}R{0.2\linewidth}R{0.28\linewidth}%
+      R{0.22\linewidth}R{0.23\linewidth}@{}}
+      \toprule
+      The company & If it cheats & On the disk & What is left \\
+      \midrule
+      says which key is Alice's & a false card is refused; an old one works
+        until its last day & a numbered card, signed by Alice
+        & trust in who issues the e-ID, and that only she can use it \\
+      \addlinespace[3pt]
+      lets only Alice fetch & others get the ciphertext; nobody notices
+        & everybody fetches, she can open
+        & everybody has the ciphertext \\
+      \addlinespace[3pt]
+      says which letters there are & it hides the last one; she notices later
+        & a signed list every day
+        & she notices if it is kept from her \\
+      \addlinespace[3pt]
+      keeps the letters & it deletes one; she notices a gap
+        & nobody & pay somebody, or keep copies \\
+      \addlinespace[3pt]
+      sees who gets letters & it tells others; nobody notices
+        & everybody can see it & more see it than before \\
+      \addlinespace[3pt]
+      stops a stolen key & it doesn't; nobody notices
+        & nobody & block the e-ID; then a new card \\
+      \bottomrule
+    \end{tabular}
+    \caption{The company's tasks in design~B+, and who does them when there
+      is no company.}
+    \label{tab:tasks}
+  \end{table}
+\end{frame}
+
+Three rows were taken over by cryptography.
+Three were not.
+
+Look at the second row.
+There is no login when Alice reads.
+Everybody may fetch her letters, and that is fine, since only she can open
+them.
+
+\begin{frame}
+  \begin{block}{The keys are the access control}
+    The company looked at who asks, and then handed out the letter or
+    refused.
+    That is access control by a guard.
+
+    \medskip
+    The disk refuses nobody.
+    Now the encryption decides who can read, and the signatures decide whose
+    letters and lists count.
+
+    \medskip
+    The limit: what somebody has been able to read can't be taken back.
+    And everybody has the ciphertext, also somebody who gets a quantum
+    computer in twenty years.
+  \end{block}
+\end{frame}
+
+\Cref{sec:quantum} goes on from the last sentence.
+
+Nobody has promised to keep the letters.
+A computer in IPFS deletes what it thinks that nobody needs, unless
+somebody has asked it to keep it.\autocite{IPFSPersistence}
+Alice or the agency has to run such a computer, or pay for one.
+But whoever does that needs to be trusted for one thing only, and there
+can be several of them.
+
+The company saw who got letters, when, and how large they were.
+Now everybody can see that a list grows, when, and by how much.
+The list's name is the hash of a key and doesn't say whose it is.
+But whoever also sees which computer asks for it, as others in IPFS
+can,\autocite{IPFSPrivacy} can work out that the list is Alice's.
+\Cref{sec:finding} has more about that.
+
+And nobody can change their mind.
+If Alice's key is stolen, she can have her e-identification blocked, and then
+the agency sends nothing more to that key.
+But the company could also refuse to hand out the letters that it had.
+The disk hands them out to anybody, for as long as somebody keeps them.
+
+\begin{remark}[What does the server do?]
+  A server that we have to trust does several things at once.
+  Take them one at a time, and ask for each: can the receiver check it
+  instead?
+
+  What can be checked needs no trust.
+  That something is kept, sent on or forgotten can't be proved with a
+  signature.
+\end{remark}
+
+
+\section{A letter that Alice saves}
+\label{sec:when}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives:
+  \cref{ProtocolLOConstruct,ProtocolLOKeys}.
+
+  \textbf{Critical aspects}: who the parties of a protocol are, and when
+  they meet.
+  Both are posited: no study found so far.
+
+  \textbf{Variation pattern}: first a contrast, in \cref{ex:when}, between
+  the agency's letters and Alice's own on the same disk: \emph{who} the
+  receiver is varies, and that it is later stays invariant.
+  \Cref{ex:new} had the other one, where \emph{when} varies.
+  Then fusion, in \cref{tab:when}.
+  \textbf{What varies}: who the receiver is, and whether the receiver can
+  ask.
+  \textbf{What stays invariant}: the letter, and the two questions.
+
+  That storage is a message to oneself is an old idea
+  \parencite{Schneier2010DataAtRest}.
+
+  Three minutes for \cref{ex:when}, and three for the table.
+  Say plainly, after the exercise, that to store something is to send it to
+  oneself.
+  Alice has already done so once today: what the phone remembers of the last
+  list.
+}%
+The login and the letter differ in \emph{when} the message is received.
+The company is there when Alice logs in, and can choose a number.
+When Alice opens a letter, the agency isn't there to answer.
+
+\begin{frame}
+  \begin{exercise}[When the phone is in the sea]\label{ex:when}
+    Alice wants to save a letter, so that she can read it even if her phone
+    ends up in the sea.
+    The phone encrypts it, and puts it on the disk.
+    \begin{enumerate}
+      \item How does Alice know, later, that what she gets is the latest
+        that she saved?
+      \item How does she get the key that opens it?
+      \item What is different from the agency's letters on the same disk?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+
+The phone is in the sea, and with it all that it remembered.
+Whatever Alice uses to open the letter has to come from somewhere else: a
+password that she knows, a paper in a drawer, or another device.
+The same holds for knowing that it is the latest one.
+The disk can always return an older one, and if Alice has kept nothing, she
+can't tell.
+
+What she keeps can be small.
+A hash of what she stored is enough.
+It needs no secrecy, only a place where nobody else can change it.
+Then she notices every change, and every older version, even if somebody has
+stolen the key and can encrypt whatever they
+like.\autocite[Section 1]{PijnenburgPoettering2020}
+This works because she is both the one who writes and the one who reads.
+Bob can do the same only if the hash reaches him, and that is one more
+message to protect.
+
+The disk is the same as for the agency's letters, and both are read later.
+What is different is who the receiver is.
+Alice gave the agency a public key, and kept the private one: two people,
+with a key each.
+Here the one who encrypts and the one who decrypts are the same person.
+The later Alice has only what the earlier one kept for her, and she can't
+ask.
+
+So to store a file on a disk, and read it later, is to send oneself a
+message.\autocite[Chapter 2, introduction]{BonehShoup2023}
+It is a protocol, although the usual definition asks for
+\textcquote[Definition 1.55]{MenezesEtAl1996}{two or more entities}: as in
+\emph{Ciphers}, we let one person at two different times count as two.
+What we gain is that we can ask the same questions as before.
+
+What the phone remembers of the last list is such a message as well.
+Alice's phone sends it to itself, to a later day, and that is what makes the
+later one able to see that something is missing.
+A new phone is a later self that got no such message.
+
+In \emph{Ciphers} we sorted messages by two questions: is the receiver
+somebody else or oneself, and does the message arrive now or later?
+Today we have added a third: is there somebody in between who has to be
+trusted?
+
+\begin{exercise}[Two phones on the table]\label{ex:phones}
+  Alice has bought a new phone, and has the old one beside it.
+  Her letters should go from the old one to the new one, over a network that
+  she doesn't trust.
+  Somebody proposes that the new phone shows a new secret key on its screen,
+  and that the old one takes a picture of it and encrypts the letters with
+  it.
+  \begin{enumerate}
+    \item What can somebody do who films the screen?
+    \item Change what the screen shows, so that a film is of no use.
+    \item How does the new phone know that what it gets is from the old one?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:phones}]
+  A secret on a screen is a secret that somebody can film.
+  \begin{enumerate}
+    \item Decrypt all that is sent, and also send something else to the new
+      phone, encrypted with the right key.
+    \item The new phone makes a key pair, and shows the \emph{public} key.
+      The old phone encrypts to it.
+      Whoever has filmed the screen can't decrypt.
+    \item Not from the encryption: everybody who has seen the public key can
+      encrypt to it.
+      So both phones show a digest of the ciphertext, one of what it sent
+      and the other of what it got, and Alice compares them.
+  \end{enumerate}
+  The letters are new, since the key pair was made just now.
+  Alice does what the certificate and the number did in the login, and she
+  can, because she is at both ends at the same time.
+\end{solution}
+
+\Cref{tab:when} puts the same letter in all four places.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{@{}R{0.25\linewidth}R{0.31\linewidth}R{0.35\linewidth}@{}}
+      \toprule
+      The letter goes & How does the receiver know that it is new? & How does
+        the key that opens it get there? \\
+      \midrule
+      from the agency to Alice, while she is logged in
+        & the two are on one connection, made just now
+        & they agree on it now, with the help of a certificate \\
+      \addlinespace
+      from the agency to Alice, later, on the disk
+        & a date, and what the phone remembers
+        & Alice has it, and has sent a card before \\
+      \addlinespace
+      from Alice's old phone to her new one, now
+        & the new phone made a key pair just now
+        & the new phone shows a new public key, and the old one encrypts to
+          it \\
+      \addlinespace
+      from Alice to herself, later
+        & only if she has kept something elsewhere
+        & only if she has kept something elsewhere \\
+      \bottomrule
+    \end{tabular}
+    \caption{One letter, sent in four ways.}
+    \label{tab:when}
+  \end{table}
+  \only<presentation>{\vspace{-6pt}\footnotesize
+    To store something is to send it to oneself, later.
+    What the phone remembers of the last list is such a message.\par}
+\end{frame}
+
+\emph{When} decides whether the receiver can ask.
+In the first and the third row there is somebody to ask, and something new
+can be made for just this message.
+In the other two there is only what was arranged before.
+\emph{When} and \emph{who} together decide how the key can get there: a
+public key can be sent ahead to somebody else, but the later Alice must have
+the private key, and it has to come from the earlier one.
+
+Here the likeness between a conversation and a stored file has its limit.
+The key of a conversation can be thrown away when the conversation is over.
+For stored data, writes Bruce Schneier,
+\textcquote{Schneier2010DataAtRest}{\textins*{a}ny
+encryption keys must exist as long as the encrypted data exists}.
+More exactly: a file that somebody still has to read needs a key that still
+exists.
+When nobody has to read it any more, the key can go, and \cref{sec:onetime}
+makes use of that.
+
+\begin{frame}
+  \begin{summary}
+    What to remember from today:
+    \begin{itemize}
+      \item A signed text has to say what it is for, for whom it is, that
+        it is new, and which connection or key it goes with.
+      \item A proof holds for its game. When it needs a condition, try first
+        to change the protocol.
+      \item Valid isn't the same as latest.
+      \item Take the server's tasks one at a time. Without a guard, the keys
+        are the access control. But they can't make anybody keep or send
+        anything.
+      \item To store something is to send it to oneself, later. The later
+        one can't ask, and has only what was kept.
+      \item \emph{When} decides whether the receiver can ask. \emph{When} and
+        \emph{who} together decide how the key can get there.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+The rest is for whoever wants to go further.
+
+
+\section{What is recorded today}
+\label{sec:quantum}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOKeys}.
+
+  \textbf{Critical aspect}: what lies on the disk is already recorded
+  (posited, no study found so far).
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:quantum}.
+  \textbf{What varies}: letter or login.
+  \textbf{What stays invariant}: the year, Alice's keys, and the quantum
+  computer.
+
+  Not in the time plan; the slides are for questions.
+  Some believe that a quantum computer breaks all encryption, also with a
+  shared key \parencite{Kunde2024QuantumMisconceptions}.
+  Here it opens $c_0$, and gets $k$ from it.
+}%
+A large quantum computer, if somebody builds one, could compute a private
+key from the public one, for the algorithms that are most used
+today.\autocite{NISTIR8547}
+Suppose that somebody has one in twenty years.
+
+\begin{frame}
+  \begin{exercise}[Twenty years later]\label{ex:quantum}
+    This year Alice logged in at the agency, and got a letter on the disk.
+    Mallory has a copy of all that was sent and stored, encrypted as it was.
+
+    In twenty years, she gets a large quantum computer.
+    What can she do with the login?
+    What can she do with the letter?
+    What should we have changed first?
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+
+\begin{frame}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.2\linewidth}R{0.32\linewidth}R{0.38\linewidth}@{}}
+      \toprule
+      & The letter & The login \\
+      \midrule
+      She computes & Alice's key for reading & Alice's key for signing \\
+      \addlinespace
+      She gets & $k$ from $c_0$, and the letter
+        & signatures on any text \\
+      \addlinespace
+      What it opens from this year & everything that is on the disk
+        & no login: the numbers are used. But she can read what was sent in
+        that connection, if its key exchange can be broken too \\
+      \addlinespace
+      So change & now & the signature: before the computer exists; the key
+        exchange: now \\
+      \bottomrule
+    \end{tabular}
+    \caption{A letter and a login from the same year, twenty years later.}
+    \label{tab:quantum}
+  \end{table}
+\end{frame}
+
+\Cref{tab:quantum} sets the two beside each other.
+To collect what is encrypted today in order to decrypt it later is called
+\emph{harvest now, decrypt later}.\autocite[Section 1]{NISTIR8547}
+With letters on a public disk, nobody has to break into anything to
+collect them.
+A login has to be secure only when it takes
+place.\autocite[Section 3.1.2]{NISTIR8547}
+What was said in the connection, such as the name of Alice's list, is a
+stored ciphertext like the others, if somebody recorded it.
+
+So the encryption of $k$, and the key exchange in TLS, change first.
+A common way is a \emph{hybrid}: derive the key from two secrets, one from
+Diffie--Hellman and one from an algorithm that is made to resist quantum
+computers.
+Done right, Mallory then has to break both.
+(The word is also used for $c_0$ and $c_1$ together, a public-key method for
+a key and a cipher for the letter.
+That is something else.)
+There is a standard for this in TLS 1.3 since August
+2026,\autocite{RFC10024} and Signal does it for the first message to
+somebody who is offline.\autocite{SignalPQXDH}
+Signal's document on that protocol also says what is left:
+\textcquote[Section 4.1]{SignalPQXDH}{Authentication in PQXDH is not
+quantum-secure.}
+
+Signatures can't wait for ever either.
+If a signature is to be checked again in twenty years, as on a contract,
+Mallory could by then have made one with an old date.
+To change them takes time too.\autocite[Section 3]{NISTIR8547}
+
+
+\mode<article>{%
+\section{More to think about}
+\label{sec:more}
+}
+
+We return to two things that we passed over: what a thief gets, and what
+others can see.
+
+\mode<article>{%
+\subsection{If the phone is stolen}
+\label{sec:onetime}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOKeys}.
+
+  In the notes only.
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: one key pair for many letters, or one for each.
+  \textbf{What stays invariant}: the thief, the time of the theft, and the
+  copy of the disk.
+}%
+A thief who gets the private keys in Alice's phone, the old ones too, can open
+every letter that has ever been on the disk.
+Each letter has its own $k$, and that doesn't help: every $c_0$ is encrypted to
+one of those keys.
+A protocol where a stolen key doesn't open old messages is called
+\emph{forward secret}.
+With private keys that are kept, ours isn't, and the
+standard for encryption to a public key says the same about
+itself.\autocite[Section 9.7.4]{RFC9180}
+
+\begin{exercise}[Letters already read]\label{ex:onetime}
+  Alice wants a thief to get nothing from the letters that she has already
+  read.
+  She can talk to the agency once a year.
+  How can the protocol be changed, and what does she lose?
+\end{exercise}
+
+\begin{solution}[to \cref{ex:onetime}]
+  She hands over a whole set of cards at once, each with a public key of its
+  own, and the agency uses each card for one letter.
+  When the phone has read a letter, it deletes the private key that opened
+  it.
+  A thief who comes later finds the ciphertext on the disk, and no key.
+
+  The price is that Alice can't read the letter again from the disk.
+  If she wants to keep it, the phone has to encrypt it with another key, and
+  then that key can be stolen.
+  A key that opens something later can be stolen until then.
+  And the cards can run out before the year has passed.
+\end{solution}
+
+This is an idea and not yet a protocol.
+What does the agency do when it has no cards left?
+How does the phone know which key opens a block?
+And the phone must not need a key that it has deleted.
+
+\begin{definition}[Cards for one letter each]\label{def:onetime}
+  Everything is as in \cref{sec:model}, except for this:
+  \begin{enumerate}
+    \item Alice hands over many cards at one login, with the numbers that
+      follow on her last one.
+      Card number $j$ has a public key $\ek_j$ of its own.
+      The agency checks each of them as before, keeps them all, and throws
+      away those that are left of an earlier set.
+    \item Each letter is encrypted with the key on the unused card that has
+      the lowest number, $j$.
+      The number $j$ stands beside the letter's address in the list.
+      If the last day of a card has passed, the agency throws it away and
+      takes the next one.
+    \item No card is used twice.
+      When there are none left, the letter waits until Alice has handed over
+      new ones.
+    \item The phone opens only blocks that are new since the last list that
+      it saw, and a new phone only those that are for its own cards.
+      When Alice has read a letter, the phone deletes the letter, $k$ and
+      $\dk_j$.
+    \item The private keys are never in a backup.
+  \end{enumerate}
+\end{definition}
+
+The phone sees in the list which cards have been used, so it can tell Alice in
+good time that she needs new ones.
+A card also has a last day, at most $T$ days away.
+If Alice comes only once a year, the agency has to let $T$ be a year.
+That has a price: somebody who copies the keys in the phone, unseen, can read
+the \emph{new} letters until the set is replaced, for up to a year.
+Alice can make that time shorter, since she can hand over a new set at any
+login.
+If the agency used a card twice instead of waiting, the phone couldn't delete
+the key after the first letter.
+And Mallory could bring that about, by having many letters sent.
+
+What exactly does this give?
+We need a game where something is stolen.
+
+\begin{definition}[The theft game]\label{def:theft}
+  Mallory runs the disk, and names a card number $j$.
+  Alice and the agency use cards for one letter each.
+  \begin{enumerate}
+    \item As often as she likes, Mallory has the agency send any letter to
+      Alice, or gives the phone any block and sees what it makes of it.
+    \item When the agency is about to use card $j$, she chooses two texts
+      with the same number of bytes, $m_0$ and $m_1$.
+      A bit $b$ is chosen, and the agency sends $m_b$.
+    \item She goes on as in line~1.
+      The phone doesn't tell her what it finds in that letter.
+    \item When the phone has read that letter, and deleted it together with
+      $k$ and $\dk_j$, she steals the phone and gets everything in it.
+      Then she answers 0 or 1.
+  \end{enumerate}
+  Let $p_b$ be the probability that she answers 1 when the agency sent
+  $m_b$.
+  Then $\adv_{\operatorname{theft}}[M] = |p_1 - p_0|$.
+\end{definition}
+
+\begin{theorem}[One card for each letter]\label{thm:onetime}
+  Suppose that all signatures are equally long.
+  For every $M$ in the theft game there is an adversary $A$ in the game that
+  defines security against chosen ciphertexts, for $\Enc$ and $\AuthEnc$
+  taken together, who does little more than run $M$ once and has the same
+  advantage.
+\end{theorem}
+
+This is a promise: if the encryption is secure, no efficient thief does
+noticeably better than guessing which of the two texts it was.
+
+\begin{proof}
+  $A$ gets a public key from its own game, and puts it on card $j$.
+  All other key pairs it makes itself: those on the other cards, the one
+  behind Alice's e-identification, the agency's and the list's.
+  So it can play the phone and the agency.
+
+  For the letter in line~2 it signs both texts, and lets its own game encrypt
+  one of the two letters with their signatures.
+  They are equally long, as they have to be: each part is written after its
+  length, which always takes the same space, and so do the numbers and the
+  days.
+  No other letter is encrypted with that key, since no card is used twice.
+
+  When the phone should open a block with key $j$, $A$ asks its own game;
+  the block isn't the letter in line~2 itself, whose text the phone doesn't
+  tell.
+  At the theft $A$ hands over everything that is in the phone.
+  It can, because it has all of that, and the one key that it doesn't have
+  is the one that the phone has deleted.
+  Then it answers what $M$ answers.
+\end{proof}
+
+The program that we wrote first used JSON for the letters, and for that
+program the theorem was false.
+JSON writes a quotation mark inside a text as two characters.
+So two texts of the same length can give letters of different length, the
+ciphertexts show it, and Mallory wins every time.
+\Cref{sec:att-length} has the attack.
+We changed how a letter is written, and not the theorem.
+
+The length of the text itself still shows.
+Whoever wants to hide that too can fill up every text to the next multiple of
+a thousand bytes, before it is signed.
+
+The deletion is used in one step, the theft.
+With one key pair for many letters, $A$ would have to hand over the key from
+its own game, which it doesn't have.
+There the proof stops, and there the thief opens the old letters.
+
+Signal does this with its \emph{one-time prekeys}.
+A server hands out one of them to each sender and deletes it, and the
+receiver deletes the private key after
+use.\autocite[Sections 3.3 and 3.4]{SignalX3DH}
+When there are none left, a key that is used by many senders has to do, and
+the server can bring that about by refusing to hand them out.
+Then the old messages are safe only from the day when that key has been
+deleted,\autocite[Section 4.7]{SignalX3DH} and the first message can be
+replayed.\autocite[Section 4.2]{SignalX3DH}
+
+It is the \emph{receiver's} key that matters here.
+If somebody steals the agency's signing key, they can write false letters,
+but not read old ones.\autocite[Section 13.7.5]{BonehShoup2023}
+And one-time keys don't help against the quantum computer in
+\cref{sec:quantum}, since it needs only the public key and $c_0$.
+
+\mode<article>{%
+\subsection{Who gets letters?}
+\label{sec:finding}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  In the notes only.
+  \textbf{Variation pattern}: contrast.
+  \textbf{What varies}: where the letter is put.
+  \textbf{What stays invariant}: the letter, and who can open it.
+}%
+How does Alice find her letters, and what do others learn from that?
+\Textcite{BoskBuchegger2016} study two ways on a file system that
+everybody can read.
+
+\begin{description}
+  \item[An outbox] The sender has one place, and every reader looks there.
+    If all of the agency's letters are in the same list, nobody sees who
+    looks for what.
+    But each reader has to try to decrypt every letter, and the encryption
+    must not show whose key it is made for.
+    Everybody can also count the letters that they can't open.
+  \item[An outbox for each reader] This is what we did.
+    The list's name is the hash of a random public key, so Bob can't guess
+    it.
+    If he comes across the list, he sees it grow, but not whose it is.
+    Whoever runs the disk sees that the same computer looks up the same
+    list every day.
+  \item[An inbox] Each reader has one place, and all senders put letters
+    there.
+    Whoever runs the disk sees which inboxes one sender writes
+    to.\autocite[Section 5]{BoskBuchegger2016}
+\end{description}
+
+None of them hides who fetches, unless everybody fetches everything.
+Another way is to put something between Alice and the disk that mixes her
+requests with those of others.
+
+
+\section{More attacks}
+\label{sec:attacks}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOAttack}.
+
+  These have slides after the summary, outside the time plan, for a group
+  that is quick or a question that comes up.
+  \textbf{Variation pattern}: generalization, in
+  \cref{ex:oldlogin,ex:numbers,ex:oldcard,ex:forward,ex:strip},
+  \cref{ex:reflection,ex:down}.
+  \textbf{What varies}: the protocol.
+  \textbf{What stays invariant}: the questions that find the flaw.
+
+  \Cref{ex:forward} is a check: the reason for the receiver's name has been
+  given before, and the students find out what happens without it.
+}%
+First a program tries the proposals from \cref{ex:remove}.
+Alice has signed four texts that Mallory has got hold of, and none of them
+is meant to let anybody but her in at the company.
+The program is in \cref{sec:att-login}.
+
+\begin{frame}
+  \begin{exercise}[All against all]\label{ex:login-all}
+    Mallory has four texts that Alice has signed:
+    \begin{itemize}
+      \item a letter to \str{post.example} that says $n$;
+      \item a login at Mallory's shop, with $n$;
+      \item an old login at \str{post.example};
+      \item a login behind a false certificate for \str{post.example}, with
+        $n$.
+    \end{itemize}
+    Which of them lets her in, if the phone signs only $n$?
+    And with proposals A, B and C, and the repaired login?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[Four signatures, five versions]\label{ex:login-run}
+    The program tries them all.
+    \runpython[showcommand, chdir]{examples/login.py}
+  \end{example}
+\end{frame}
+
+Then follow seven protocols.
+Each has a flaw: a signed or authenticated text doesn't say something that it
+should, or it does and nobody checks it.
+Try each one before you read the answer that follows.
+
+\begin{frame}
+  \begin{exercise}[A shop that is slow to change]\label{ex:oldlogin}
+    The company has changed to the repaired login, and so have most
+    services.
+    One web shop still uses the first one, and sends a number to be signed.
+    So Alice's app does as the shop wants, but only there.
+    For all others it uses the repaired login, with the same key.
+
+    Mallory runs that shop.
+    Can she get in at the company?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:oldlogin}]
+  Yes.
+  She connects to the company, and gets $n$ and $b$.
+  Then she sends Alice's phone the \enquote{number}
+  $(\str{login}, \str{post.example}, n, b)$.
+  The phone signs it without looking at it, and that is exactly the
+  signature that the company wants.
+  The same trick gives her Alice's signature on a card.
+
+  The company did nothing wrong, and can't see it.
+  In the login game, line 3 is broken: a bare number can be a text whose
+  first part is \str{login}.
+  The app must not sign a bare number for anybody.
+  If the old shop has to work, it gets a key pair of its own.
+  \Cref{sec:att-oldlogin} has the program that tries both.
+\end{solution}
+
+\begin{frame}[fragile]
+  \begin{example}[The old shop asks]\label{ex:oldlogin-run}
+    Mallory's shop sends a \enquote{number} to be signed.
+    \runpython[showcommand, chdir]{examples/oldlogin.py}
+  \end{example}
+\end{frame}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  \textbf{Critical aspect}: valid isn't the same as latest (posited, no
+  study found so far).
+
+  \textbf{Variation pattern}: contrast, in \cref{ex:numbers}.
+  \textbf{What varies}: what makes a list old, a number or a time.
+  \textbf{What stays invariant}: the disk's answer, a genuine list from the
+  same morning, and the two phones.
+
+  A hint: what does a phone know that last looked yesterday?
+}%
+\begin{frame}
+  \begin{exercise}[Faster letters]\label{ex:numbers}
+    \only<presentation>{\small}%
+    With one list for each day, a letter waits until the next day.
+    An agency that wants to be faster publishes a new list after each letter,
+    and numbers its lists, $v = 1, 2, 3, \dots$:
+    \[
+      (\str{list}, \str{tax.example}, \str{Alice}, d, v, h_1, \dots, h_i).
+    \]
+    The phone wants a list from today, and refuses a number that is lower
+    than the highest one that it has seen.
+
+    You run the disk.
+    What can you do?
+    Which sentence about the agency's list no longer holds?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:numbers}]
+  You show the morning's list in the evening.
+  The agency no longer signs only one list for each day, and there the proof
+  of \cref{thm:list} fails.
+\end{solution}
+
+\begin{frame}
+  \begin{exercise}[The morning's list]\label{ex:morning}
+    On day 3 the agency publishes list 2 in the morning, and list 3 after
+    lunch.
+    In the evening the disk shows list 2.
+
+    What does a phone say that has seen list 3?
+    And one that last saw list 1?
+  \end{exercise}
+\end{frame}
+
+Try it before you read on.
+
+\begin{frame}[fragile]
+  \begin{example}[Two phones in the evening]\label{ex:numbers-run}
+    First with numbers only, and then with a time in each list.
+    \runpython[showcommand, chdir]{examples/morning.py}
+  \end{example}
+\end{frame}
+
+A number tells the phone that a list is old only if it has seen a higher
+one.
+The second half of the output has the repair: the agency writes in each list
+until when it is valid, and has the next one ready by then.
+The program is in \cref{sec:att-numbers}.
+
+\begin{frame}
+  \begin{exercise}[A new phone]\label{ex:oldcard}
+    \only<presentation>{\small}%
+    Alice's card at the agency has no number:
+    \[
+      (\str{card}, \str{tax.example}, \str{Alice}, \ek_A,
+      \text{first day}, \text{last day}).
+    \]
+    The agency takes a card from anybody, since it can check Alice's
+    signature, and it encrypts to the key on the last card that it got.
+
+    A thief takes Alice's phone, with $\dk_A$ in it.
+    Her e-identification is there too, but it needs a PIN that the thief
+    doesn't know.
+    Alice gets a new phone, makes a new key pair, and hands over a new card.
+
+    What does the thief do?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:oldcard}]
+  Hands over the old card once more.
+  It is signed by Alice, and today is still one of its days.
+  The agency encrypts the next letter to the old key, and the thief opens
+  it.
+  A valid card isn't the same as the latest one, just as with the lists.
+
+  With a number on each card, and an agency that remembers the highest one,
+  the old card is refused.
+  What is left is the time before the new card arrives.
+  \Cref{sec:att-oldcard} has the program.
+\end{solution}
+
+\begin{frame}[fragile]
+  \begin{example}[The thief and the card]\label{ex:oldcard-run}
+    Alice hands over a new card on day 50, and the thief the old one on day
+    51.
+    \runpython[showcommand, chdir]{examples/oldcard.py}
+  \end{example}
+\end{frame}
+
+The number is of no use against a thief who knows the PIN too, and neither is
+the last day.
+Then the thief can log in and sign, and makes a card with a key of their own,
+a higher number and new days.
+For the agency that is Alice.
+Nothing on a card can show the difference, so the agency has to ask somebody
+who knows.
+When Alice has had her e-identification blocked, the issuer says so, and the
+agency sends nothing until there is a card that is signed with her new one.
+Only the blocking stops a thief who can use her e-identification.
+The agency asks before \emph{each} letter, since the false card may have
+come first.
+\Cref{sec:att-thief} has a program for this as well.
+What was sent before she had it blocked, the thief has read.
+
+The blocking has to reach the numbers too.
+In our first version, a new card needed a higher number than \emph{every} card
+before.
+A thief who hands over a card with the highest number that can be written has
+then locked Alice out for good, also after the blocking: no card of hers can
+have a higher one.
+So a number counts only as long as the e-identification that signed the card
+isn't blocked.
+\Cref{sec:att-lockout} has the attack on the first version.
+
+\begin{frame}
+  \begin{exercise}[A letter to Bob]\label{ex:forward}
+    The agency signs $(\str{letter}, \str{tax.example}, m)$, and encrypts the
+    text and the signature to the receiver.
+    Bob gets such a letter: \enquote{You owe us 40\,000 kronor.}
+    What can he do to Alice?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:forward}]
+  He decrypts it, and encrypts the text and the signature again, to Alice.
+  She sees a letter from the agency, with a valid signature.
+  The agency has signed it, but not for her.
+  That is why the receiver's name is in the signed text.
+  \Cref{sec:pv-reader} has another way, in which Bob doesn't have to send
+  anything to Alice.
+\end{solution}
+
+\begin{frame}
+  \begin{exercise}[Whose letter?]\label{ex:strip}
+    The company \texttt{lab.example} does it the other way round.
+    It encrypts the text $m$ to the receiver, $c = \Enc(\ek, m)$, and sends
+    $c$ together with its signature on $c$.
+    There are no names in $m$.
+    The text is an invention that the company sends to the patent office.
+    What can Mallory do?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:strip}]
+  She takes away the signature, and signs $c$ herself.
+  The patent office sees an invention from Mallory.
+  She doesn't know what it says.
+  That is why the sender's name goes into the encryption, as associated
+  data, and into the signed text.
+  It doesn't help the company to sign its own name together with $c$:
+  Mallory does the same with hers.\autocite[Exercise
+  13.16]{BonehShoup2023}
+\end{solution}
+
+\begin{frame}
+  \begin{exercise}[Phone and laptop]\label{ex:reflection}
+    Alice's phone and laptop share a secret key $K$.
+    To show that it is there, each device answers a random number $n$ with a
+    message authentication code on it, $\operatorname{MAC}(K, n)$.
+    A device can be asked and ask at the same time.
+    Mallory wants the phone to believe that she is the laptop.
+    What does she do?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:reflection}]
+  The phone sends her $n$.
+  She sends the same $n$ back to the phone, as if the laptop wanted to know
+  whether the phone is there.
+  The phone answers with $\operatorname{MAC}(K, n)$, and Mallory returns
+  that.
+  This is a \emph{reflection attack}.\autocite[Section
+  10.5]{MenezesEtAl1996}
+  With a signature it would not have worked, since the two would have had
+  different keys.
+  Here the key doesn't say who computed the code, so the text has to:
+  $\operatorname{MAC}(K, (\str{laptop}, n))$.
+\end{solution}
+
+\begin{frame}
+  \begin{exercise}[Old phones]\label{ex:down}
+    A new version of the postbox can use a hybrid of Diffie--Hellman and an
+    algorithm that is made to resist quantum computers.
+    Old phones can't.
+    So the phone begins by sending a list of what it can do, and the company
+    chooses the best.
+    After that, the two agree on a key.
+    What does Mallory do on the way between them?
+  \end{exercise}
+\end{frame}
+
+\begin{solution}[to \cref{ex:down}]
+  She removes the best from the list.
+  Both then use something weaker, and each believes that the other can't
+  do better.
+  The repair is to let both sign everything that has been sent so far, the
+  list too, or authenticate it with the new key.
+  TLS 1.3 does so.\autocite[Appendix F.1]{rfc9846}
+
+  It helps only as long as Mallory can't break the weakest signature that
+  the two accept, at the time when they talk.
+  If they only authenticate with the new key, she must not be able to break
+  the weakest key exchange either, while they talk: then she has the new key
+  as well.
+\end{solution}
+
+
+\mode<article>{%
+\subsection{The phone as a program}
+\label{sec:program}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{ProtocolLOConstruct}.
+
+  \textbf{Variation pattern}: contrast, in \cref{tab:disk}.
+
+  \textbf{What varies}: what the disk answers (down), and what the phone
+  has to compare with (across).
+  \textbf{What stays invariant}: the letters, the keys and the
+  signatures, all of them valid.
+
+  In the room, the groups that run each other's disk find the old list
+  themselves.
+  \Cref{ex:phones-three} asks for a prediction before the slide with the
+  answers.
+}%
+The construction in \cref{sec:model} is short enough to run.
+We take the parts in the order in which a letter needs them.
+
+First encryption to a public key.
+The sender makes a temporary key pair, and derives $k$ from a
+Diffie--Hellman exchange between it and Alice's key.
+The temporary public key takes the place of $c_0$.
+This is a form of ElGamal encryption, and it is secure against chosen
+ciphertexts under an assumption on Diffie--Hellman, if we model the hash
+function as a random oracle and the cipher that $k$ is used in
+is secure too.\autocite[Theorem 12.4]{BonehShoup2023}
+Both public keys go into the derivation, so that $k$ belongs to this
+letter and this reader.
+
+<<[[disk.py]]>>=
+from hashlib import sha256
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+)
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+    X25519PublicKey,
+)
+from cryptography.hazmat.primitives.ciphers.aead import (
+    ChaCha20Poly1305,
+)
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+from parts import num, pack, unpack, value
+
+
+def letter_key(shared, temporary, public):
+    """Derive the key of one letter from a Diffie-Hellman secret."""
+    info = b"letter key" + temporary + public
+    return HKDF(SHA256(), 32, None, info).derive(shared)
+@
+
+To seal a letter is to sign it and then encrypt it, with both names in
+their places.
+\texttt{pack} is from \cref{sec:proof}, and writes each part after its
+length.
+The program leaves out the letter's date.
+The nonce is always zero.
+That is allowed only because each key encrypts one single letter.
+
+<<[[disk.py]]>>=
+SENDER = b"tax.example"
+READER = b"Alice"
+NONCE = bytes(12)
+
+
+def seal(number, letter, signing_key, public_key):
+    """Sign `letter` for its reader and encrypt it to them."""
+    text = pack(b"letter", SENDER, READER, num(number), letter)
+    signature = signing_key.sign(text)
+    temporary = X25519PrivateKey.generate()
+    start = temporary.public_key().public_bytes_raw()
+    key = letter_key(
+        temporary.exchange(public_key),
+        start,
+        public_key.public_bytes_raw(),
+    )
+    cipher = ChaCha20Poly1305(key)
+    sealed = cipher.encrypt(NONCE, pack(text, signature), SENDER)
+    return start + sealed
+@
+
+The reader undoes it in the opposite order.
+A valid signature isn't enough: the text has to say that it is a letter,
+from this sender, to this reader, and with the number that the reader
+expects.
+If something is wrong, this program stops with an error, where a phone would
+tell Alice.
+
+<<[[disk.py]]>>=
+def unseal(number, block, private_key, sender_key):
+    """Decrypt `block`, check the signature, return the letter."""
+    start = block[:32]
+    key = letter_key(
+        private_key.exchange(
+            X25519PublicKey.from_public_bytes(start),
+        ),
+        start,
+        private_key.public_key().public_bytes_raw(),
+    )
+    cipher = ChaCha20Poly1305(key)
+    sealed = block[32:]
+    text, signature = unpack(cipher.decrypt(NONCE, sealed, SENDER))
+    sender_key.verify(signature, text)
+    *names, letter = unpack(text)
+    if names != [b"letter", SENDER, READER, num(number)]:
+        raise ValueError("not this letter from this sender to me")
+    return letter
+@
+
+The disk is a dictionary in this program, and it has no key.
+Nothing that follows depends on it being honest.
+
+<<[[disk.py]]>>=
+blocks = {}
+
+
+def put(block):
+    """Store `block` on the disk and return its address."""
+    address = sha256(block).digest()
+    blocks[address] = block
+    return address
+@
+
+The list has its own key pair, apart from the one that signs letters.
+Then whoever steals the list's key can hide the latest letters, but not write
+any.
+Nor can they leave out an earlier one, since the letters are numbered.
+
+<<[[disk.py]]>>=
+agency = Ed25519PrivateKey.generate()
+list_key = Ed25519PrivateKey.generate()
+alice = X25519PrivateKey.generate()
+
+
+def signed_list(day, addresses):
+    """Return the list of letters for one day, signed."""
+    text = pack(b"list", SENDER, READER, num(day), *addresses)
+    return text, list_key.sign(text)
+
+
+texts = [b"Your tax return", b"Pay by 12 March", b"Welcome back"]
+letters = [
+    put(seal(number, text, agency, alice.public_key()))
+    for number, text in enumerate(texts, start=1)
+]
+lists = {day: signed_list(day, letters[:day]) for day in [1, 2, 3]}
+@
+
+There is a new letter on each of the three days.
+
+The phone reads.
+It has two ways to tell that a list is old: what it remembers, which is the
+last list that it saw, and what day it is.
+Both can be left out, so that we can see what each is good for.
+A list from tomorrow is refused too.
+Otherwise whoever has stolen the list's key could show the phone a list from a
+day far ahead, and after that it would refuse every real one.
+It opens only the letters that are new since the last list.
+
+<<[[disk.py]]>>=
+def read(answer, get, last=(0, []), today=None):
+    """Say what a phone makes of the disk's `answer`."""
+    if answer is None:
+        return "no answer"
+    text, signature = answer
+    list_key.public_key().verify(signature, text)
+    names, day = unpack(text)[:3], value(unpack(text)[3])
+    addresses = unpack(text)[4:]
+    if names != [b"list", SENDER, READER]:
+        return "another list"
+    last_day, seen = last
+    if day < last_day or addresses[: len(seen)] != seen:
+        return "old list"
+    if today is not None and day != today:
+        return "wrong day"
+    for number in range(len(seen) + 1, len(addresses) + 1):
+        block = get(addresses[number - 1])
+        if block is None:
+            return "missing block"
+        if sha256(block).digest() != addresses[number - 1]:
+            return "wrong block"
+        unseal(number, block, alice, agency.public_key())
+    return f"letters: {len(addresses)}"
+@
+
+It is day 3, and there are three letters.
+The disk answers in five ways, to three phones.
+The first has seen the list of day 2.
+The second is new, and remembers nothing.
+The third is new too, but knows what day it is.
+
+<<[[disk.py]]>>=
+ANSWERS = {
+    "what was asked for": (lists[3], blocks.get),
+    "another block": (lists[3], lambda address: blocks[letters[0]]),
+    "a list, but no block": (lists[3], lambda address: None),
+    "the list of day 1": (lists[1], blocks.get),
+    "nothing": (None, blocks.get),
+}
+
+print(f"{'The disk returns':22}{'remembers':15}{'new':15}new, date")
+for name, (answer, get) in ANSWERS.items():
+    remembers = read(answer, get, last=(2, letters[:2]))
+    new = read(answer, get)
+    new_date = read(answer, get, today=3)
+    print(f"{name:22}{remembers:15}{new:15}{new_date}")
+    if name == "the list of day 1":
+        assert (remembers, new_date) == ("old list", "wrong day")
+        assert new == "letters: 1"
+@
+
+\begin{frame}
+  \begin{exercise}[Three phones]\label{ex:phones-three}
+    It is day 3, and there are three letters.
+    The disk returns the list of day 1, with its signature.
+
+    What does a phone say that remembers the list of day 2?
+    One that is new?
+    And one that is new, but knows what day it is?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[Five answers from the disk]\label{tab:disk}
+    The program tries this answer and four others.
+    \runpython[showcommand, chdir]{examples/disk.py}
+  \end{example}
+\end{frame}
+
+The interesting line is the fourth.
+The list of day 1 is genuine, with a valid signature.
+The new phone finds one letter, and has no reason to think that there are
+others.
+So Alice doesn't pay by 12 March.

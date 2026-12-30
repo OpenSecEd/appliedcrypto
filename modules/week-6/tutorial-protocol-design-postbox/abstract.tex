@@ -1,0 +1,50 @@
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Attack: CO2, CO4.  Prove: CO1, CO2.  Construct: CO2, CO3, CO4.
+% Keys: CO4.
+
+\emph{Overview}
+A design says which parts a system has.
+A protocol says who sends what to whom, when, and what each of them checks.
+We take a design of a digital postbox, write it down message by message,
+and look for what an adversary can do with the messages.
+One of its protocols is attacked, repaired and then proved secure, and we
+ask what the proof doesn't say.
+In the second half we take away the company that runs the postbox.
+The letters now lie on a disk that everybody can read, and you construct
+the protocol that makes it work.
+What did the company do, that we had to trust it for?
+
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{ProtocolLOAttack}\label{ProtocolLOAttack}%
+  analyse a protocol that is written down message by message, and
+  construct an attack on it if there is one;
+\end{restatable}
+\begin{restatable}{lo}{ProtocolLOProve}\label{ProtocolLOProve}%
+  state as a game what a protocol has to achieve, prove that it does so by
+  a reduction, and say what each step of the proof uses;
+\end{restatable}
+\begin{restatable}{lo}{ProtocolLOConstruct}\label{ProtocolLOConstruct}%
+  construct a protocol on storage that you have no reason to trust, for
+  others and for yourself, and evaluate what still has to be trusted;
+\end{restatable}
+\begin{restatable}{lo}{ProtocolLOKeys}\label{ProtocolLOKeys}%
+  judge what somebody gets from a stolen key or a quantum computer, for
+  messages that are stored for a long time.
+\end{restatable}
+
+\emph{Prerequisites}
+You know hash functions, authenticated encryption, public-key encryption,
+signatures and certificates, and what it means that a signature scheme is
+secure.
+You have met protocols in the lectures on protocol design.
+The design that we start from comes from the tutorial \emph{Real-world
+crypto I: the digital postbox}; we go through it again here.
+
+\emph{Reading}
+\Textcite[Chapter 21]{BonehShoup2023} treat protocols that agree on a key,
+and attack several of them in the same way as we do.
