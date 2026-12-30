@@ -1,0 +1,329 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains and defines.
+
+One system goes through most of the lecture, the digital postbox.
+Its parts and their goals stay the same.
+What varies is the adversary's computer, and then what each part is
+built on.
+At the end the system varies: five systems that differ in who reads, and in
+when.
+
+The four objectives serve the outcomes of the whole course:
+\cref{QuantumLOFalls} the ones on concepts and on threats,
+\cref{QuantumLOHow} the ones on terminology and on concepts,
+\cref{QuantumLOInstead} the one on concepts, and \cref{QuantumLOOrder}
+the one on threats and countermeasures.
+The one on documentation is served a little, when the parameters of a standard
+are held against the students' own condition (\cref{ex:params}).
+
+\paragraph{Level}
+The course is at Master's level.
+Three arguments are carried out in the room:
+\begin{itemize}
+  \item why whoever finds periods can factor (\cref{thm:factor});
+  \item why a reading after the Fourier step shows the period
+    (\cref{thm:arrows}), which makes an attack derived from beginning to end;
+  \item when the toy encryption decrypts correctly (\cref{thm:noise}).
+\end{itemize}
+In them, amplitudes are complex numbers, a step is a linear map, and learning
+with errors is defined as a problem with an advantage.
+The students construct the encryption.
+That no quantum computer searches faster than about \(\sqrt{N}\)
+(\cref{thm:search}) is told as a result, and so is that the parameters of a
+standard fail our condition.
+The notes have the argument, and an exercise where the students judge the
+parameters.
+They also add more proofs: the one for discrete logarithms (\cref{thm:dlog}),
+where the room is told the result in one sentence; that half of all
+bases work for factoring; that a reading is enough also when the period
+doesn't fit the memory; and that the toy encryption is secure against somebody
+who listens if learning with errors is hard.
+Two theorems about changed constructions, \cref{thm:fo,thm:hybrid}, are stated
+with the idea of the proof or only with a source.
+The text says which theorems are attacks and which are promises.
+What a cipher, a hash function, a signature and a certificate are for is left
+to the prerequisites, and so is how to calculate with powers.
+A \emph{gate} gets one paragraph, since it is what we count; circuits and error
+correction are only named.
+
+\paragraph{Storage and other systems}
+That a stored file is a message to oneself is introduced in the lecture
+\emph{Ciphers}.
+Here it is used.
+In \cref{ex:plan} \emph{when} the reader reads decides what can be recorded,
+and \emph{who} the reader is decides if a public key is needed at all.
+We posit that this is a critical aspect of what a protocol is.
+We found no study of how students learn it.
+
+\paragraph{Attacks}
+Broken versions are kept as contrasts, where one thing is changed:
+\begin{itemize}
+  \item \cref{ex:noerrors}: Bob's errors, left out and there;
+  \item \cref{ex:changes}: the same random numbers for many bits, or new ones;
+  \item \cref{ex:active}: Alice answers every ciphertext, or checks it first;
+  \item \cref{ex:combine}: three ways to make one key of two secrets;
+  \item \cref{ex:subgroup}: a group with many small parts or a group of prime
+    order, and then Alice checks what she gets, or doesn't;
+  \item \cref{ex:onetime}: a key used once, and twice.
+\end{itemize}
+In the first two, a step of a proof fails, or Alice can no longer read.
+In the third, the proof is right but its game doesn't have the attack.
+There, and in the fourth and the fifth, the construction is repaired, and the
+promise is about the repaired one: \cref{def:fo} with \cref{thm:fo}, and
+\cref{def:hybrid} with \cref{thm:hybrid}.
+All are in the notes, and have slides after the summary for questions, or
+if time is left.
+Their programs are in \cref{app:attacks}.
+
+\paragraph{The lecture and the labs}
+No lab has quantum computers or lattices.
+The programs in this lecture are short, and are shown as evidence for one case
+each, beside the argument.
+The discrete logarithms that the students compute elsewhere in the course are
+the ordinary attack that \cref{thm:dlog} is compared with.
+
+\paragraph{Time}
+The time is two times 45 minutes, with a break after \cref{sec:period}.
+\Cref{tab:time} plans 84.5 of the 90 minutes.
+It counts two to four minutes for an exercise with its discussion, seven for
+\cref{ex:plan}, two to three for a proof, and one to one and a half for other
+slides.
+These are estimates, and nobody has tried the plan.
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    & In the room & Minutes \\
+    \midrule
+    \cref{sec:postbox} & \cref{ex:postbox} & 4 \\
+    \cref{sec:boxes} & \cref{ex:boxes,ex:phase} & 10 \\
+    \cref{sec:reading} & \cref{ex:reading} & 4.5 \\
+    \cref{sec:factoring} & \cref{ex:powers}, \cref{thm:factor} & 8 \\
+    \cref{sec:waves} & \cref{ex:positions,ex:arrows}, two pictures & 13 \\
+    & Slides with the outline & 1 \\
+    \midrule
+    \cref{sec:search} & \cref{ex:again,ex:grow}, \cref{thm:search} told &
+      8 \\
+    \cref{sec:who} & \cref{ex:who}, \cref{def:pqc} & 3 \\
+    \cref{sec:nearly} & \cref{ex:nearly}, \cref{def:lwe} & 5 \\
+    \cref{sec:onebit} & \cref{ex:onebit}, \cref{thm:noise}, ML-KEM told &
+      9 \\
+    \cref{sec:fallen} & \cref{def:hybrid} & 1.5 \\
+    \cref{sec:order,sec:now} & \cref{ex:plan}, what to do now & 10 \\
+    & The summary & 1.5 \\
+    & Slides with the outline & 1 \\
+    & Questions & 5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The time plan, 40.5 minutes before the break and 44 after it.}
+  \label{tab:time}
+\end{table}
+
+\Cref{sec:machine,sec:rows,sec:qkd,sec:proof,sec:active,sec:onetime} stand in
+the notes only, and so do \cref{sec:compiled,sec:power,sec:back,sec:oneday}.
+Several of them, and \cref{tab:fallen}, have slides after the summary.
+So do some parts that the notes ask or argue for, and that the room is only
+told: \cref{ex:readings,ex:params}, the three steps of \cref{thm:search}, the
+list of what falls to a period, the sizes of signatures, and the two questions
+for each part of a system.
+If there is time left, take \cref{ex:params} first.
+If the time gets short, skip the slide about ML-KEM, and then the proof of
+\cref{thm:noise}.
+Don't cut \cref{ex:plan}: it joins the whole lecture.
+
+
+\section{What falls and what stands (\cref{QuantumLOFalls})}
+\label{sec:design-falls}
+
+\QuantumLOFalls*
+
+\paragraph{What falls is decided by the mathematical problem below a part,
+and not by its goal or by the length of its key.}
+\emph{Offered:} a contrast in \cref{tab:parts-fall}: one system and one
+adversary, and parts that rest on problems with a period and without.
+\Cref{sec:rows} generalizes the period from factoring to discrete
+logarithms, in the notes.
+\emph{Possible to learn:} partly.
+Factoring is shown from beginning to end.
+That discrete logarithms fall in the same way is only told in the room, and
+many of the students knew from before which parts fall.
+What they can discern here is why.
+
+\paragraph{Against a search, a quantum computer gains much less than
+against a period.}
+\emph{Offered:} a contrast in \cref{tab:double}: the same change, a key
+twice as long, for a search and for a period; and an argument,
+\cref{thm:search}.
+\Cref{ex:grow} asks for a choice before the table is shown.
+\emph{Possible to learn:} partly.
+The square root is argued for in the notes and told in the room.
+That the period gives so much more is told, as a number of gates.
+The lecture \emph{Ciphers} has already asked how the search divides
+between several computers.
+
+\paragraph{One part can lose one property and keep another.}
+\emph{Offered:} a contrast in \cref{tab:oneday}, in the notes only: the same
+credential and the same quantum computer, and forging against linking.
+\emph{Possible to learn:} for this example, by those who read.
+
+
+\section{What the computer does (\cref{QuantumLOHow})}
+\label{sec:design-how}
+
+\QuantumLOHow*
+
+\paragraph{Amplitudes have a direction and can cancel; chances can't.}
+\emph{Offered:} a contrast in \cref{ex:boxes-run} and \cref{tab:paths}:
+two boxes that can't be told apart when used once, and differ when used
+twice.
+In \cref{ex:phase} the direction varies and the length doesn't.
+\Cref{ex:arrows} generalizes it to four arrows.
+\emph{Possible to learn:} yes.
+
+\paragraph{A reading gives one answer, at random.}
+\emph{Offered:} a contrast in \cref{ex:reading-run}: the same memory and
+the same search, read at once and after one, two, three and four steps.
+\emph{Possible to learn:} yes.
+The fourth step matters: more steps don't make the answer surer.
+
+\paragraph{The gain comes from structure in the problem.}
+\emph{Offered:} a contrast between \cref{thm:arrows}, where the list
+repeats, and \cref{thm:search}, where a test says nothing about any other key.
+\Cref{ex:waves} shows a list that repeats and one that doesn't, in a picture.
+\Cref{ex:noorder} asks first what the pictures will look like.
+\emph{Possible to learn:} yes, that a period makes the difference.
+How Mallory gets from the place to the period is an exercise in the notes,
+\cref{ex:readings}, and is only told in the room.
+
+\paragraph{The place that is read depends on the distance between the
+positions, and not on where they start.}
+\emph{Offered:} a contrast in the last question of \cref{ex:arrows}: the start
+varies, the distance doesn't.
+\emph{Possible to learn:} yes.
+Without it, the theorem looks like a trick that worked for one value.
+
+\paragraph{A search can't gain more than the square root.}
+\emph{Offered:} the whole argument for \cref{thm:search}, in the notes: three
+steps, and then the calculation.
+In the room only the result is told.
+\emph{Possible to learn:} by those who read.
+So the last part of the objective, to argue for what a search can gain at most,
+rests on the notes.
+We accepted that to keep the lecture within its time.
+The students know the square root from the lecture \emph{Ciphers}, and nothing
+later in the lecture builds on the argument, while the attack on factoring
+builds on each step of the one about the period.
+The three steps have a slide after the summary, and take about a minute and a
+half.
+
+
+\section{What to use instead (\cref{QuantumLOInstead})}
+\label{sec:design-instead}
+
+\QuantumLOInstead*
+
+\paragraph{Post-quantum cryptography runs on ordinary computers.}
+\emph{Offered:} \cref{ex:who}, a show of hands before the definition, and a
+contrast in \cref{tab:who} in the notes: the same goal, and who needs quantum
+equipment.
+\emph{Possible to learn:} yes, if the hands show that they disagree.
+
+\paragraph{The noise is what makes the equations hard.}
+\emph{Offered:} a contrast in \cref{ex:nearly-run}: the same equation,
+exact and nearly right; \cref{ex:unknowns} lets the number of unknowns
+grow, in the notes.
+\emph{Possible to learn:} yes, that a small error spreads over all
+answers.
+That nobody is known to have a practical way at the real sizes is told; it
+can't be shown.
+
+\paragraph{The same noise limits the one who decrypts.}
+\emph{Offered:} \cref{ex:params}, where the number of unknowns and the size of
+the noise vary, and the condition in \cref{thm:noise} stays.
+\emph{Possible to learn:} by those who read.
+In the room, \cref{thm:noise} shows why there is a limit, but nobody varies
+anything, and that ML-KEM's parameters fail the condition is only told.
+So the part of the objective that is about judging parameters rests on the
+notes.
+We accepted that for the same reason as for the search in
+\cref{sec:design-how}: the exercise needs time to calculate, which a reader
+has.
+The room keeps the construction and the proof that the exercise builds on.
+The exercise has a slide after the summary.
+
+\paragraph{The goal stays, the sizes and the order of the messages change.}
+\emph{Offered:} a contrast in \cref{fig:kem} and \cref{tab:sizes}, in the
+notes: the same goal with old and new methods.
+\emph{Possible to learn:} by those who read; in the room it is told.
+
+\paragraph{Its security is an assumption too.}
+\emph{Offered:} \cref{thm:cpa} says which one, and
+\cref{ex:noerrors,ex:changes} what happens without a part of it.
+\Cref{tab:fallen} is a contrast: methods that fell, and the kind of computer
+that did it.
+All of it is in the notes.
+\emph{Possible to learn:} by those who read; in the room it is told.
+
+\paragraph{A hybrid holds as long as one part does only if the two are
+combined in the right way, and each is secure against somebody who asks.}
+\emph{Offered:} two contrasts, in the notes.
+In \cref{ex:combine,ex:hybrid-run}, the same two exchanges and three ways to
+derive the key.
+In \cref{ex:subgroup,ex:subgroup-run}, the same derivation, and Alice's group
+and check change one at a time.
+\Cref{ex:repaired-run} puts the repaired Diffie-Hellman into the first
+contrast.
+\Cref{def:hybrid} is on a slide.
+\emph{Possible to learn:} by those who read; in the room the right way is
+told.
+
+
+\section{What to replace first (\cref{QuantumLOOrder})}
+\label{sec:design-order}
+
+\QuantumLOOrder*
+
+\paragraph{How long a part must hold decides when it has to be replaced.}
+\emph{Offered:} a contrast in \cref{ex:plan}: five systems, where the same kind
+of mathematics hides something for years, shows who somebody is for a moment,
+or decides who owns something for as long as nobody moves it.
+\Cref{tab:order} does it for the parts of one postbox, in the notes.
+\emph{Possible to learn:} yes.
+The lecture \emph{Asymmetric cryptography} has the first contrast, a
+secret and a login.
+
+\paragraph{Whether somebody must record depends on when the reader reads.}
+\emph{Offered:} a contrast in \cref{ex:plan} between the connection, where
+Mallory has to be there, and the folder, where she doesn't; and between Alice's
+own backup, which needs no public key, and the folder that others read.
+\Cref{ex:backups}, in the notes, keeps the reader and lets only the public key
+vary.
+\emph{Possible to learn:} yes, and best by those who take the backup and the
+folder together.
+
+\paragraph{The program that runs is what leaks, not the one that was
+written.}
+\emph{Offered:} a contrast in \cref{ex:divisions}, in the notes: the same line
+of code, and two settings of the compiler.
+\emph{Possible to learn:} by those who read.
+
+The dates of the authorities, and how far the change has come, are told.
+They are facts of December 2026, and have to be checked before each time
+the lecture is given.

@@ -198,7 +198,7 @@ CIRG: no primary source found.
 
 **Wording.** Hybrid key agreement is already in everyday use. In September 2026 about 70 % of
 the browser traffic at Cloudflare used it [CloudflareVisibility2026], and in March 2026 half
-(49 %) of some 684 000 popular web domains chose it by default, up from 31 % in July 2025
+(49 %) of 684 494 much visited web domains that use TLS 1.3 chose it by default, up from 31 % in July 2025
 [Wickramasinghe2026]. OpenSSH, Signal and iMessage use hybrids too
 [OpenSSHPQ, SignalPQXDH, SignalSPQR2025, ApplePQ32024]. Authentication is still classical
 almost everywhere: three measurements of web servers in 2026 found no post-quantum
@@ -213,7 +213,8 @@ Ratchet, so that keys are renewed post-quantum as well [SignalSPQR2025].
 
 **Qualifications.**
 - Give date and unit: traffic, front servers and origin servers differ (70 %, 49 %, 15 %).
-- About 94 % of the domains with hybrids get them from a large provider, not from their owner
+- By the authors' estimate, 94 % of the domains with hybrids have settings that are managed by
+  the provider of the infrastructure, not by their owner
   [Wickramasinghe2026].
 - Mail: 6.4 % against 44 % for the web, British organisations, 2026 [Loizou2026].
 - PQXDH's first specification had flaws that formal analysis found; not exploitable in the

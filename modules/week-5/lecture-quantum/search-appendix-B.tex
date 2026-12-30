@@ -5,9 +5,8 @@
 %
 % Author's note (verification and reproduction), common to all chapters:
 %   tool            : scholar, through the KTH tunnel (SCHOLAR_PROXY)
-%   scripts, sheets : tilkry-worktrees/scratch/evidence-B/ (run-B*.sh, sheets/,
-%                     v/ = verdicts, words/ = searches by meaning made first)
-%   progress        : tilkry-worktrees/scratch/evidence-B/B-progress.md
+%   not in this repository: the scripts, the sheets, the verdicts, and the
+%                     searches by meaning, which were made first
 %   provenance      : ltnotes.bib (CLAIM/FOUND-VIA/QUOTE/VERIFIED/COUNTER)
 
 \chapter{Harvest now, decrypt later}\label{app:hndl}
@@ -42,7 +41,7 @@ gives no hits in that column, although the paper is in the
 archive.\footnote{\url{https://eprint.iacr.org/2024/1049}.} A zero for IACR therefore
 doesn't show that the archive has no such paper.
 
-% Author's note: session tilkry-pq-hndl; queries in run-B1.sh; S2's cell for S3
+% Author's note: session tilkry-pq-hndl; S2's cell for S3
 %   failed again on retry (HTTP 429).
 \begin{table}[tbp]
   \begin{sidecaption}{Queries and hits per database, 23 December 2026.
@@ -200,7 +199,7 @@ notes could state the attack as a fact.
 %   screening       : agent evidence-B, sheets B1-001 (top 15) and B1-rest-001
 %                     (40 of the rest, seed 20261223); context and labels in the
 %                     session
-%   check by meaning: scratch/evidence-B/check-B1 (2 questions)
+%   check by meaning: made, with 2 questions
 %   chaining        : 19 works citing arXiv:2603.01091 (OpenAlex), titles read
 %   hit-list table  : scholar sessions export tilkry-pq-hndl -f table
 %                     --bearing-only --lang en --label search-hndl
@@ -229,8 +228,8 @@ potential corrections. A search for reported errors and for measured sizes was
 made as described in \cref{app:hndl:method}, with the queries of
 \cref{tab:pqstd-queries}.
 
-% Author's note: session tilkry-pq-standards; run.sh; correction lists in
-%   web/err203.xlsx and web/err204.xlsx (csrc.nist.gov), read 2026-12-23.
+% Author's note: session tilkry-pq-standards; NIST's lists of corrections
+%   to FIPS 203 and 204 (csrc.nist.gov) were read 2026-12-23.
 \begin{table}[tbp]
   \begin{sidecaption}{Queries and hits per database, 23 December 2026. S =
     supporting query, C = counter-query. The abbreviations of the databases are
@@ -723,12 +722,13 @@ for TLS, as an informational document.\autocite{DraftTLSMLKEM}
 
 Counted as traffic, in September 2026 \enquote{about 70\,\% of browser-generated traffic
 hitting Cloudflare's network} used the hybrid.\autocite{CloudflareVisibility2026} Counted as
-servers the figure is lower. Of a panel of 684\,494 domains from a list of the million most
-popular, 31\,\% chose a hybrid group by
+servers the figure is lower. Of the 684\,494 domains that always answered with TLS 1.3, out
+of a list of the million most popular, 31\,\% chose a hybrid group by
 default in July 2025 and 49\,\% in March
 2026.\autocite[Sec.~5.1]{Wickramasinghe2026} A second study found 49.3\,\% of 32\,011
-domains.\autocite{Dubey2026} The change was made by a few large providers: they manage
-94\,\% of the domains that use a hybrid.\autocite[Sec.~5.2]{Wickramasinghe2026} Of the
+domains.\autocite{Dubey2026} By the authors' estimate, the settings of
+94\,\% of those that use a hybrid are managed by the provider of the infrastructure and not
+by the owner.\autocite[Secs.~4.4 and 5.2]{Wickramasinghe2026} Of the
 servers behind Cloudflare \enquote{just about 15\,\%} support
 it.\autocite{CloudflareVisibility2026} Mail lags: among British organisations 44.0\,\% of the
 web services but 6.4\,\% of the mail services support a post-quantum

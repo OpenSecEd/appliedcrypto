@@ -1,0 +1,3778 @@
+\mode*
+
+\section{The postbox again}
+\label{sec:postbox}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOFalls}.
+
+  \textbf{Try first}: \cref{ex:postbox} is the pre-test of the whole
+  lecture, and can be a poll with one question for each part.
+  Listen for the two extremes, that everything falls and that nothing
+  does.
+  Of 19 security experts and students in Germany, five overestimated
+  quantum computers, and one thought that the methods against public keys
+  may work on symmetric encryption too
+  \parencite{Kunde2024QuantumMisconceptions}.
+  Three of 12 instructors in a US survey named beliefs that encryption is
+  infallible or already broken, by quantum computers for example
+  \parencite{Huang2026Dissertation}.
+  Those who have read the earlier notes know what falls.
+  Ask them why, and most of them have only been told.
+  Don't comment on the answers: we come back to them in \cref{sec:search}.
+  In the room, go on to the two boxes at once.
+  \Cref{tab:parts} is in the notes only, and \cref{tab:parts-fall} repeats it.
+}%
+In the introduction to the course, the tax agency sent Alice a letter
+through a digital postbox.
+Since then you have met what such a postbox can be built of.
+Here is one way to build it.
+
+\begin{frame}
+  \begin{exercise}[Tomorrow]\label{ex:postbox}
+    Alice reads a letter from the tax agency in her digital postbox.
+    \begin{enumerate}
+      \item Her phone and the server agree on a key with Diffie-Hellman.
+      \item The server shows its certificate, and signs.
+      \item Alice logs in by signing a fresh random number.
+      \item All that the two send is encrypted with AES and has a tag.
+      \item The agency has signed the letter.
+      \item The server keeps the SHA-256 hash of each letter, so that a
+        change is noticed.
+    \end{enumerate}
+    Mallory gets a large quantum computer tomorrow.
+    Which of the six can she break?
+    For each: have you been told so, or can you say \emph{why}?
+  \end{exercise}
+\end{frame}
+
+Write down an answer for each of the six before you read on.
+
+You may remember from the lecture \emph{Asymmetric cryptography} that parts 1,
+2, 3 and 5 fall, and from the lecture \emph{Ciphers} that a search gets faster.
+This lecture is about why.
+It begins with what Mallory has to find.
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.42\linewidth}R{0.48\linewidth}@{}}
+      \toprule
+      Part & What Mallory has to find \\
+      \midrule
+      1. Key agreement & \(x\), from \(g^x\) \\
+      \addlinespace[2pt]
+      2. Certificate, 3. login, 5. the letter's signature &
+        the private key, from the public key \\
+      \addlinespace[2pt]
+      4. Encryption and tag & the secret key, one of \(2^{128}\) \\
+      \addlinespace[2pt]
+      6. Hash & another letter with the same hash \\
+      \bottomrule
+    \end{tabular}
+    \caption{The parts of the postbox, and the problem below each of them.}
+    \label{tab:parts}
+  \end{table}
+
+The rows of \cref{tab:parts} are different mathematical problems.
+To know which of them a quantum computer solves, we need to know what it
+does.
+We come back to the table in \cref{sec:search}.
+
+
+\section{What a quantum computer does}
+\label{sec:how}
+
+Two things make a quantum computer different from yours.
+We find the first one with two boxes, and the second one with a cipher that
+has sixteen keys.
+
+\subsection{Two boxes}
+\label{sec:boxes}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOHow}.
+
+  \textbf{Critical aspect}: amplitudes have a direction and can cancel;
+  chances can't.
+  We posit this aspect from the subject; we looked for no study of it.
+
+  \textbf{Try first}: almost any course in probability makes
+  \cref{ex:boxes} look trivial, with the answer \enquote{half}.
+  Don't say that there can be more than one kind of box.
+}%
+We begin with a single bit.
+
+\begin{frame}
+  \begin{exercise}[Two boxes in a row]\label{ex:boxes}
+    A box takes in a bit and gives out a bit.
+    You put in 0 a thousand times, and read what comes out.
+    About half are 0 and half are 1.
+    It is the same when you put in 1.
+
+    Now you connect two such boxes in a row.
+    You put in 0, and read only what comes out of the second box.
+    How often do you read 0?
+  \end{exercise}
+\end{frame}
+
+If the box tosses a coin, the answer is half of the times.
+The second box tosses again, and what the first one did doesn't matter.
+But a box can pass the test in the exercise without tossing a coin.
+
+We describe the bit by two numbers, one for 0 and one for 1.
+For the coin box they are the chances of 0 and 1.
+The box spreads each of them evenly over 0 and 1.
+For the other box, the \emph{quantum box}, the chances are the
+\emph{squares} of the two numbers.
+Then a number may be negative.
+This box also spreads both numbers evenly, but what goes from 1 to 1
+changes its sign.
+The square roots make the chances sum to one.
+
+<<[[boxes.py]]>>=
+from math import sqrt
+
+
+def coin(zero, one):
+    return (zero + one) / 2, (zero + one) / 2
+
+
+def quantum(zero, one):
+    return (zero + one) / sqrt(2), (zero - one) / sqrt(2)
+
+
+print("                    chance of 0, chance of 1")
+bit = coin(1, 0)
+print("coin box, once:    ", [round(c, 2) for c in bit])
+bit = coin(*bit)
+print("coin box, twice:   ", [round(c, 2) for c in bit])
+
+bit = quantum(1, 0)
+print("quantum box, once: ", [round(a**2, 2) for a in bit])
+bit = quantum(*bit)
+print("quantum box, twice:", [round(a**2, 2) for a in bit])
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Both kinds of box]\label{ex:boxes-run}
+    We put in 0, once through one box and once through two:
+    \runpython[showcommand, chdir]{examples/boxes.py}
+  \end{example}
+\end{frame}
+
+After one box you can't tell which kind it was.
+After two you can: the quantum boxes always give 0.
+The second box has undone what the first one did, and no coin can do that.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      Way through the two boxes & Coin box, chance &
+        Quantum box, amplitude \\
+      \midrule
+      \(0 \to 0 \to 0\) & \(1/4\) & \(+1/2\) \\
+      \(0 \to 1 \to 0\) & \(1/4\) & \(+1/2\) \\
+      \emph{Together for 0} & \(1/2\) & \(1\) \\
+      \addlinespace
+      \(0 \to 0 \to 1\) & \(1/4\) & \(+1/2\) \\
+      \(0 \to 1 \to 1\) & \(1/4\) & \(-1/2\) \\
+      \emph{Together for 1} & \(1/2\) & \(0\) \\
+      \bottomrule
+    \end{tabular}
+    \caption{The four ways from 0 through two boxes.
+      The numbers for the quantum box are squared at the end, when all
+      ways to the same result have been added.}
+    \label{tab:paths}
+  \end{table}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:boxes-run,tab:paths}.
+
+  \textbf{What varies}: the kind of box, a coin box or a quantum box.
+  \textbf{What stays invariant}: the bit that goes in, the number of
+  boxes, and what one box alone gives.
+
+  Stay at the row with the minus sign.
+  It is the only sign in the table that differs, and all the rest of the
+  lecture comes from it.
+}%
+\Cref{tab:paths} shows why.
+There are two ways to end at 1.
+Chances are never negative, so for the coin box the two ways can only add
+to each other.
+For the quantum box one of them has a minus sign, and they cancel.
+
+The numbers that we square are the \emph{amplitudes} that you met in
+Grover's algorithm, in the lecture \emph{Ciphers}.
+Here is the exact definition, for any number of quantum bits, which are called
+\emph{qubits}.
+
+\begin{frame}
+  \begin{definition}[Qubits, amplitudes, steps]\label{def:amplitude}
+    The memory of \(n\) qubits is described by \(2^n\) complex numbers
+    \(\alpha_0, \alpha_1, \dots\), the \emph{amplitudes}, one for each value
+    that \(n\) bits can have, with
+    \(|\alpha_0|^2 + |\alpha_1|^2 + \dots = 1\).
+    \begin{description}
+      \item[Reading] (measurement) gives \emph{one} value, \(i\) with the
+        chance \(|\alpha_i|^2\).
+        After it, the memory holds only that value.
+      \item[A step] gives each value \(j\) the new amplitude
+        \(\sum_i u_{ji} \alpha_i\).
+        The numbers \(u_{ji}\) are fixed, and such that the squares always
+        sum to 1.\autocite[Section 1.2]{deWolf2026}
+    \end{description}
+  \end{definition}
+  \only<presentation>{\small
+    A machine builds its steps from a few small ones, called \emph{gates}.
+    We count gates, or, in a search, tests of a key.}
+\end{frame}
+
+\(|\alpha|\) is the length of the complex number \(\alpha\).
+A memory where several amplitudes aren't 0 is said to be in a
+\emph{superposition} of those values.
+If you think of \(\alpha\) as an arrow in the plane, \(|\alpha|\) is how long
+the arrow is.
+An arrow that is turned a full turn times \(t\) is multiplied by
+\(e^{2\pi i t}\).
+Half a turn is \(-1\), and a quarter of a turn is \(i\).
+
+The sum in a step says that the amplitudes of all ways to the same value are
+added, as in \cref{tab:paths}.
+They can help each other or cancel.
+This is called \emph{interference}.\autocite[Section 1.4]{deWolf2026}
+Such a step is a multiplication by a matrix \(U\), of the kind that is called
+\emph{unitary}.
+Since it keeps the sum of the squares, it keeps the distance between any two
+memories too: \(U\alpha - U\beta = U(\alpha - \beta)\) is as long as
+\(\alpha - \beta\).
+We need that in \cref{sec:search}.
+
+Not every such step is cheap.
+A real machine has a small set of basic steps, called \emph{gates}, that each
+act on one or a few qubits.
+Everything else is built from them, as exactly as one
+wants.\autocite[Sections 1.4 and 2.2]{deWolf2026}
+When we count the time of an algorithm, we count gates.
+When we count a search, we count tests of a key.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:phase}.
+  \textbf{What varies}: the direction of one amplitude.
+  \textbf{What stays invariant}: its length, and the two boxes.
+
+  The first complex calculation, by hand.
+  \Cref{ex:arrows} does the same with four arrows.
+}%
+Now put something between the two boxes.
+
+\begin{frame}
+  \begin{exercise}[Something between the boxes]\label{ex:phase}
+    A bit that is 0 goes through a quantum box.
+    Both amplitudes are now \(1/\sqrt{2}\).
+    Then the amplitude of 1 is multiplied by \(z\), a number of length 1, and
+    the bit goes through a second quantum box.
+    That box makes \((\alpha_0 + \alpha_1)/\sqrt{2}\) and
+    \((\alpha_0 - \alpha_1)/\sqrt{2}\) of the two amplitudes.
+    \begin{enumerate}
+      \item What is the chance to read 0 if \(z = 1\)?
+        If \(z = -1\)?
+        If \(z = i\)?
+      \item You read the bit just \emph{before} the second box instead.
+        For which of the three can you notice that something was there?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\mode<presentation>{%
+\begin{frame}
+  \begin{remark}[A direction can't be read]
+    \begin{itemize}
+      \item After the second box, the amplitude of 0 is \((1 + z)/2\).
+        The chance is 1 for \(z = 1\), 0 for \(z = -1\) and a half for
+        \(z = i\).
+      \item Before the second box, each chance is a half for all three.
+      \item To be read, a direction must first be turned into a length, by
+        letting amplitudes meet.
+    \end{itemize}
+  \end{remark}
+\end{frame}
+}
+
+After the second box, the amplitude of 0 is \((1 + z)/2\).
+So the chance is 1 for \(z = 1\), and 0 for \(z = -1\).
+For \(z = i\), the arrow \(1 + i\) has the length \(\sqrt{2}\).
+So the chance is \(2/4\), a half.
+
+Before the second box, both amplitudes have the length \(1/\sqrt{2}\), for all
+three.
+So each chance is a half, and you notice nothing.
+We can turn an arrow without changing any chance: a direction can't be read.
+It must first be turned into a length, by letting amplitudes meet.
+That is what all algorithms in this lecture do.
+
+And if you read the bit between the boxes and then let it go on?
+Then you get 0 or 1, and from there on the bit \emph{is} what you read.
+The other way is gone, and there is nothing left for it to cancel.
+The second box gives half and half again, just as the coin box.
+
+
+\subsection{Reading the memory}
+\label{sec:reading}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOHow}.
+
+  \textbf{Critical aspect}: a reading gives one answer, at random.
+  Asked whether \(N\) qubits give out only \(N\) bits, students had 54\,\%
+  and 61\,\% of the points after the lectures, in two courses with 35 and
+  18 students \parencite{HuLiSingh2024}.
+  One of six interviewed instructors said that students bring the idea of
+  \enquote{every path simultaneously} from the media
+  \parencite{Meyer2023Hype}.
+  We found no study that asked learners about key search.
+
+  \textbf{Try first}: \cref{ex:reading} is worded so that \enquote{she gets
+  the right key} looks right.
+}%
+With four qubits there are 16 amplitudes, one for each value from 0 to 15.
+With \(n\) qubits there are \(2^n\), and one step can change all of them.
+That sounds like a machine that does \(2^n\) things at the same time, so
+let us see what comes out of it.
+
+\begin{frame}
+  \begin{exercise}[Sixteen keys]\label{ex:reading}
+    A toy cipher has 16 keys, from 0 to 15.
+    Mallory has a plaintext and its ciphertext.
+    She lets four qubits hold all 16 keys, with equal amplitudes.
+    The computer then makes \emph{one} evaluation of the cipher on this memory.
+    After it, a fifth qubit says for each key in the memory whether it fits.
+
+    Mallory reads the five qubits.
+    What does she get?
+  \end{exercise}
+\end{frame}
+
+She gets one key, chosen at random, and the answer for that key.
+All keys had the same amplitude, \(1/4\), so each of them has the chance
+\(1/16\).
+The rest of the memory is lost when she reads it.
+She could have tossed coins to choose a key and tested it on her own
+computer.
+A textbook says about this step that it
+\textcquote[Section 2.3]{deWolf2026}{does not give more than classical
+randomization}.
+
+To gain anything, Mallory must change the amplitudes \emph{before} she
+reads.
+That is what the steps of Grover's algorithm do.
+The program makes eight new memories for each number of steps, and reads
+each memory once.
+The right key is 11.
+
+<<[[reading.py]]>>=
+from math import sqrt
+from random import choices, seed
+
+KEYS = 16
+RIGHT = 11
+seed(1)
+
+amplitude = [1 / sqrt(KEYS)] * KEYS
+for steps in range(5):
+    chances = [a**2 for a in amplitude]
+    reads = choices(range(KEYS), chances, k=8)
+    print(steps, "steps:", *[f"{key:2}" for key in reads], end="  ")
+    print(f" chance of {RIGHT}: {chances[RIGHT]:.2f}")
+
+    amplitude[RIGHT] = -amplitude[RIGHT]
+    mean = sum(amplitude) / KEYS
+    amplitude = [2 * mean - a for a in amplitude]
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Eight readings each]\label{ex:reading-run}
+    A step makes one evaluation of the cipher, and then mixes the amplitudes:
+    \runpython[showcommand, chdir]{examples/reading.py}
+  \end{example}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:reading-run}.
+
+  \textbf{What varies}: the number of steps before the reading.
+  \textbf{What stays invariant}: the 16 keys, the right key and the
+  reading.
+
+  Ask what the last line means before you explain it.
+}%
+The first line is \cref{ex:reading}: eight keys at random.
+Each step makes one evaluation, and still it takes three of them before the
+right key is almost sure to come out.
+The steps make the amplitudes of the wrong keys cancel, a little at a time.
+With a fourth step it gets worse.
+So the steps don't collect more and more knowledge.
+They turn the amplitudes, and Mallory has to stop at the right time.
+
+\begin{frame}
+  \begin{remark}[Not all answers at once]
+    A quantum computer doesn't try all answers and pick the right one.
+    \begin{itemize}
+      \item The memory has an amplitude for every answer, but a reading
+        gives \emph{one} answer, at random.
+      \item \(n\) qubits give out at most \(n\) bits, not
+        \(2^n\).\autocite[Chapter 15]{deWolf2026}
+      \item An algorithm has to make the wrong answers cancel before
+        the reading.\autocite{Aaronson2021}
+    \end{itemize}
+  \end{remark}
+\end{frame}
+
+How well that can be done depends on the problem.
+In a search it goes slowly, and \cref{sec:search} shows that it must.
+
+
+\section{One attack, from beginning to end}
+\label{sec:period}
+
+First we turn factoring into another question.
+Then we let interference answer it.
+Last we do the same with discrete logarithms.
+
+\subsection{Factoring}
+\label{sec:factoring}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{QuantumLOHow,QuantumLOFalls}.
+
+  \textbf{Critical aspect}: the gain comes from structure in the problem.
+  Here the students find the structure, without any quantum computer.
+
+  \textbf{Try first}: \cref{ex:powers}.
+  Most will see that the list repeats.
+  The last question is hard.
+  After two minutes, ask what \(2^6 - 1\) is, and what it has to do with
+  21.
+}%
+The public key in RSA has a number \(N\) that is the product of two primes.
+Whoever finds the primes can compute the private key.
+
+\begin{frame}
+  \begin{exercise}[A list of powers]\label{ex:powers}
+    Compute \(2^0, 2^1, 2^2, \dots, 2^{12}\) modulo 21.
+    What do you see?
+    How could the list help you to find the factors of 21?
+  \end{exercise}
+\end{frame}
+
+<<[[powers.py]]>>=
+powers = [pow(2, a, 21) for a in range(13)]
+print("a:          ", *[f"{a:2}" for a in range(13)])
+print("2**a mod 21:", *[f"{value:2}" for value in powers])
+@
+
+\begin{frame}[fragile]
+  \begin{example}[The powers of 2]\label{ex:powers-run}
+    The list for 21:
+    \runpython[showcommand, chdir]{examples/powers.py}
+    \only<presentation>{%
+      The \emph{period} is \(r = 6\): the smallest \(r > 0\) with
+      \(2^r = 1\).
+      So 21 divides
+      \[
+        2^6 - 1 = (2^3 - 1)(2^3 + 1) = 7 \cdot 9 .
+      \]
+      The largest number that divides both 7 and 21, \(\gcd(7, 21)\), is 7.}
+  \end{example}
+\end{frame}
+
+The list starts again after six steps, since \(2^6 = 64 = 3 \cdot 21 + 1\).
+So 21 divides \(2^6 - 1\).
+And that number is a product:
+\[
+  2^6 - 1 = (2^{6/2} - 1)(2^{6/2} + 1) = 7 \cdot 9 .
+\]
+The product is divisible by 21, but neither 7 nor 9 is.
+So one factor of 21 must be in 7 and the other in 9.
+The largest number that divides both 7 and 21 is 7, and for 9 and 21 it is
+3.
+We have found that \(21 = 7 \cdot 3\).
+
+The \emph{period} of \(a\) modulo \(N\) is the smallest \(r > 0\) with
+\(a^r = 1\) modulo \(N\).
+You have met it as the \emph{order} of \(a\), in the lecture \emph{Asymmetric
+cryptography}.
+We write \(\gcd(x, N)\) for the largest number that divides both \(x\) and
+\(N\).
+
+\begin{frame}
+  \begin{theorem}[Who finds periods can factor]\label{thm:factor}
+    Let \(a\) have the period \(r\) modulo \(N\).
+    If \(r\) is even, and \(c = a^{r/2}\) isn't \(-1\) modulo \(N\), then
+    \(\gcd(c - 1, N)\) is a factor of \(N\) other than 1 and \(N\).
+  \end{theorem}
+  \begin{proof}
+    \(N\) divides \(a^r - 1 = c^2 - 1 = (c - 1)(c + 1)\).
+    \begin{itemize}
+      \item If the \(\gcd\) were \(N\), then \(a^{r/2} = 1\).
+        But \(r\) is the \emph{smallest} number with \(a^r = 1\).
+      \item If it were 1, then \(N\) would divide \(c + 1\), so
+        \(c = -1\).
+        We assumed that it isn't.\qedhere
+    \end{itemize}
+  \end{proof}
+\end{frame}
+
+The second case uses that a number that divides a product, and has no factor in
+common with the first part, divides the second part.
+
+This is a reduction: a program that finds periods becomes a program that
+factors.\autocite[Section 5.2]{deWolf2026}
+Everything around it is fast on an ordinary computer, also for large numbers.
+The power \(a^{r/2}\) takes repeated squaring, and the \(\gcd\) takes Euclid's
+algorithm.
+
+The theorem has two conditions.
+With \(N = 21\) and \(a = 5\) the period is 6 and \(5^3 = 20 = -1\), so that
+\(a\) is of no use.
+Then one takes another \(a\).
+
+\begin{theorem}[Half of them work]\label{thm:half}
+  Let \(N = pq\) for two different odd primes.
+  If \(a\) is chosen at random among the numbers from 1 to \(N - 1\) that have
+  no factor in common with \(N\), then the conditions in \cref{thm:factor} hold
+  with a probability of at least one half.
+\end{theorem}
+\begin{proof}
+  Let \(r_p\) and \(r_q\) be the periods of \(a\) modulo \(p\) and modulo
+  \(q\).
+  Then \(a^t = 1\) modulo \(N\) exactly when both divide \(t\), so \(r\) is the
+  smallest number that both divide.
+  Let \(v(t)\) be how many times 2 divides \(t\).
+  Then \(v(r)\) is the larger of \(v(r_p)\) and \(v(r_q)\).
+
+  \emph{If the conditions fail, then \(v(r_p) = v(r_q)\).}
+  If \(r\) is odd, both are 0.
+  Otherwise \(c = a^{r/2}\) is \(-1\) modulo \(N\), and so modulo \(p\) and
+  modulo \(q\).
+  Then neither \(r_p\) nor \(r_q\) divides \(r/2\), although both divide
+  \(r\).
+  That is only possible if both contain as many factors 2 as \(r\) does.
+
+  \emph{That happens at most half of the time.}
+  Modulo \(p\) there is a \(g\) whose powers are all the numbers from 1 to
+  \(p - 1\).\autocite[Section 6]{Shor1997}
+  So \(a = g^e\) modulo \(p\), where \(e\) is random from 0 to \(p - 2\).
+  The period of \(g^e\) is \((p - 1)/\gcd(e, p - 1)\).
+  When \(e\) is odd, it has all the factors 2 of \(p - 1\), and when \(e\) is
+  even it has fewer.
+  As \(p - 1\) is even, each happens half of the time.
+  So whatever number \(v(r_q)\) is, \(v(r_p)\) is equal to it with a
+  probability of at most one half.
+  Here we use that \(a\) modulo \(p\) and \(a\) modulo \(q\) are independent,
+  which is the Chinese remainder theorem.
+\end{proof}
+
+Peter Shor's paper has the statement for all odd numbers with at least two
+different primes.\autocite[Section 5]{Shor1997}
+Each attempt is checked by dividing, so Mallory knows when she has succeeded.
+
+What is left is the period.
+How long does it take to find it?
+
+<<[[period.py]]>>=
+from math import gcd
+
+
+def period(a, n):
+    steps, value = 1, a
+    while value != 1:
+        steps, value = steps + 1, value * a % n
+    return steps
+
+
+print("      N  a  steps  factors")
+for n, a in (21, 2), (3233, 3), (1022117, 2):
+    r = period(a, n)
+    half = pow(a, r // 2, n)
+    one, other = gcd(half - 1, n), gcd(half + 1, n)
+    print(f"{n:7}  {a}  {r:5}  {one}, {other}")
+@
+
+\begin{example}[Walking along the list]\label{ex:period-run}
+  An ordinary computer multiplies until it gets 1:
+  \runpython[showcommand, chdir]{examples/period.py}
+\end{example}
+
+There soon are many steps.
+The numbers in real keys have more than 600 digits, and nobody can walk
+along such a list.
+There are better ways to factor than this one.
+But no way is publicly known that is fast for large numbers on an ordinary
+computer.\autocite[Section 3.A]{BagourdEtAl2025}
+Nobody has proved that there is none.
+
+
+\subsection{Something that can be read}
+\label{sec:waves}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOHow}.
+
+  \textbf{Critical aspect}: the gain comes from structure in the problem.
+
+  \textbf{Try first}: \cref{ex:positions}.
+  The likely wrong answer is that she can now see the distance six.
+  She would need two readings of the \emph{same} memory, and the first one
+  destroys it.
+}%
+A quantum computer can have an amplitude for every position in the list, and
+with one evaluation each position gets its power beside it.
+We know from \cref{sec:reading} that this alone gives nothing.
+
+But Mallory needn't read everything at once.
+To read only a part of the memory works as in \cref{def:amplitude}.
+The amplitudes that agree with what was read remain, and grow by the same
+factor until their squares sum to 1 again.
+
+\begin{frame}
+  \begin{exercise}[A memory full of positions]\label{ex:positions}
+    Mallory's memory holds pairs of a position \(a\), from 0 to 23, and the
+    value \(2^a\) modulo 21, with equal amplitudes.
+    She reads only the value, and gets 4.
+    What agrees with it stays, with equal amplitudes: the positions
+    \[
+      2, 8, 14, 20 .
+    \]
+    We see this list.
+    Mallory doesn't: she can only read.
+
+    She reads the position too.
+    What does she learn about the period?
+    What if she does it all once more?
+  \end{exercise}
+\end{frame}
+
+The four amplitudes are \(1/2\) each.
+When she reads the position, she gets one of them, for example 14.
+That says nothing about the distance to the next.
+If she starts again, the value will probably be another one, and the
+positions with that value start somewhere else.
+
+So she must not read the position yet.
+First she does one more operation.
+We say that there are \(M\) positions.
+
+\begin{frame}
+  \begin{definition}[Fourier transform]\label{def:fourier}
+    The \emph{Fourier transform} of \(M\) positions is the operation where a
+    position \(a\) with the amplitude \(\alpha\) sends
+    \[
+      \alpha \cdot \frac{1}{\sqrt{M}} \, e^{2\pi i \, ab/M}
+    \]
+    to each place \(b\) from 0 to \(M - 1\).
+    At each place, all that arrives is added.\autocite[Section
+    4.1]{deWolf2026}
+  \end{definition}
+  \only<presentation>{%
+    All arrows from \(a\) are equally long.
+    The one to place \(b\) is turned by \(ab/M\) of a full turn.}
+\end{frame}
+
+So the arrows from one position are equally long, and the arrow to place
+\(b\) is turned by \(ab/M\) of a full turn.
+With \(M = 2\) it is the quantum box in \cref{sec:boxes}.
+That the squares still sum to 1, as \cref{def:amplitude} asks, is shown with
+the same sum as in \cref{thm:arrows}.\autocite[Section 4.1]{deWolf2026}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:arrows}.
+
+  \textbf{What varies}: first the place \(b\), and then, in the last question,
+  where the positions start.
+  \textbf{What stays invariant}: the distance between the positions.
+
+  Let them draw the arrows.
+  Those who are done can find all places where the sum isn't 0.
+}%
+Mallory has the positions 2, 8, 14 and 20 left, out of \(M = 24\).
+
+\begin{frame}
+  \begin{exercise}[Four arrows]\label{ex:arrows}
+    Mallory has four positions left: \(a = 2, 8, 14, 20\).
+    Each sends one arrow to the place \(b\), and the arrow is turned by
+    \(ab/24\) of a full turn.
+    \begin{enumerate}
+      \item Draw the four arrows for \(b = 1\), and add them.
+      \item Do the same for \(b = 2\) and for \(b = 4\).
+      \item If the value had been another one, the positions would have been
+        \(3, 9, 15, 21\).
+        What changes?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+For \(b = 1\) the arrows are turned by \(2/24\), \(8/24\), \(14/24\) and
+\(20/24\).
+From one to the next there is a quarter of a turn, so they point in four
+directions, and the sum is 0.
+For \(b = 2\) there is half a turn between them.
+They are two pairs of opposite arrows, and the sum is 0 again.
+For \(b = 4\) there is \(24/24\) between them, a full turn.
+All four point in the same direction, and the sum is four times as long as one
+arrow.
+
+With the positions \(3, 9, 15, 21\), every arrow to place \(b\) is turned by
+\(b/24\) more than before.
+Their sum is turned by the same angle, and has the same length.
+So where the positions start makes no difference to any chance.
+That was what stood in Mallory's way in \cref{ex:positions}.
+Only the distance between the positions is left.
+
+\begin{frame}
+  \begin{theorem}[Where the arrows add]\label{thm:arrows}
+    Let \(M = rk\), and let the memory hold the \(k\) positions
+    \(s, s + r, s + 2r, \dots\) with equal amplitudes.
+    After the Fourier transform, a reading gives the place \(b\) with the
+    chance \(1/r\) if \(k\) divides \(b\), and never otherwise.
+  \end{theorem}
+  \begin{proof}
+    From each position to the next, the arrow is turned by \(rb/M = b/k\) of a
+    turn, that is, multiplied by \(z = e^{2\pi i b/k}\).
+    \begin{itemize}
+      \item If \(k\) divides \(b\), then \(z = 1\).
+        The \(k\) arrows have length
+        \(\frac{1}{\sqrt{k}} \cdot \frac{1}{\sqrt{M}}\), and point the same
+        way.
+        The chance is \((k/\sqrt{kM})^2 = k/M = 1/r\).
+      \item Otherwise \(z \neq 1\) but \(z^k = 1\), and
+        \(1 + z + \dots + z^{k-1} = (z^k - 1)/(z - 1) = 0\).\qedhere
+    \end{itemize}
+  \end{proof}
+\end{frame}
+
+There are \(r\) places that \(k\) divides, and their chances sum to 1, as they
+should.
+The place that Mallory reads is \(b = ck\) for some \(c\) from 0 to
+\(r - 1\), and every \(c\) is equally likely.
+She doesn't know \(k\) or \(c\).
+But she knows \(b\) and \(M\), and
+\[
+  \frac{b}{M} = \frac{ck}{rk} = \frac{c}{r} .
+\]
+
+\leavevmode\ltnote{%
+  The step from the reading to the period, which is often only told.
+  \textbf{Try first}: \cref{ex:readings}, in the notes.
+  Expect \enquote{the period is 3}, from the first reading alone.
+  In the room it is only told, as step 3 of Shor's algorithm.
+  A slide after the summary has the four readings.
+}%
+What does she do with it?
+
+  \begin{exercise}[Four readings]\label{ex:readings}
+    Mallory reads a place \(b = ck\), so \(b/M = c/r\) for a random \(c\).
+    She doesn't know \(c\), \(k\) or \(r\).
+    With \(M = 24\), she does it all four times, and reads
+    \[
+      b = 8, \quad 0, \quad 12, \quad 8 .
+    \]
+    What can the period of 2 modulo 21 be?
+    How can she check it?
+  \end{exercise}
+
+She shortens the fractions as far as possible: \(8/24 = 1/3\), \(0/24 = 0\)
+and \(12/24 = 1/2\).
+The fraction \(c/r\) can be shortened, so the number below the line (the
+\emph{denominator}) needn't be \(r\), but it always divides \(r\).
+So 3 and 2 divide the period, and it is a multiple of 6.
+She tests 6 on her ordinary computer: \(2^6 = 1\) modulo 21.
+It is the period, and \cref{thm:factor} gives the factors.
+The reading 0 told her nothing.
+
+\paragraph{When the period doesn't fit.}
+We chose 24 positions since 6 divides 24.
+Mallory can't do that, for she doesn't know the period.
+And a real machine has qubits, so \(M\) is a power of 2.
+Then the arrows nearly cancel at most places, and are nearly in step close to
+the multiples of \(M/r\).
+
+The next program computes the sums and draws the chance of each place.
+
+\begin{frame}
+  \begin{exercise}[A list in no order]\label{ex:noorder}
+    A program computes the chance to read each place, for two lists with 64
+    positions.
+    First the list has the powers of 2 modulo 21.
+    Then it has six other values, in no order.
+    What do you expect the two pictures to look like?
+  \end{exercise}
+\end{frame}
+
+<<[[waves.py]]>>=
+from cmath import exp, pi
+from hashlib import sha256
+
+SIZE = 64
+
+
+def chances(values):
+    chance = [0] * SIZE
+    for seen in set(values):
+        left = [a for a in range(SIZE) if values[a] == seen]
+        for b in range(SIZE):
+            waves = [exp(2j * pi * a * b / SIZE) for a in left]
+            chance[b] += abs(sum(waves) / SIZE) ** 2
+    return chance
+
+
+def draw(chance):
+    for level in 0.16, 0.12, 0.08, 0.04:
+        line = ["#" if c > level else " " for c in chance]
+        print("".join(line).rstrip())
+    print("-" * SIZE)
+
+
+print("The powers of 2 modulo 21:")
+draw(chances([pow(2, a, 21) for a in range(SIZE)]))
+print("Six values in no order:")
+hashes = [sha256(bytes([a])).digest() for a in range(SIZE)]
+draw(chances([h[0] % 6 for h in hashes]))
+@
+
+\begin{frame}[fragile]
+  \begin{example}[A period, and none]\label{ex:waves}
+    With 64 positions.
+    The higher the bar, the larger the chance to read that place:
+    \runpython[showcommand, chdir]{examples/waves.py}
+  \end{example}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:waves}.
+
+  \textbf{What varies}: whether the list repeats itself.
+  \textbf{What stays invariant}: the size of the memory, the number of
+  different values, the step and the reading.
+
+  \textbf{Try first}: \cref{ex:noorder}.
+  In the room, half a minute: let everybody say one sentence about the lower
+  picture to a neighbour, and then show both.
+}%
+For the powers of 2 there are six bars, and the period is six.
+Without a period there is only the bar at place 0, where the arrows always
+point the same way.
+It says nothing.
+All other places have small chances, and no pattern.
+
+How does Mallory get the period from a reading that is only \emph{close} to a
+multiple of \(M/r\)?
+She looks for a fraction with a small number below the line.
+
+\begin{theorem}[Only one fraction fits]\label{thm:fraction}
+  Let \(M > N^2\).
+  For each \(b\) there is at most one fraction \(c/r\) with \(r \le N\) and
+  \(|b/M - c/r| \le 1/(2M)\).
+\end{theorem}
+\begin{proof}
+  Suppose that \(c/r\) and \(c'/r'\) are two different ones.
+  Then \(cr' - c'r\) isn't 0, so
+  \[
+    \left| \frac{c}{r} - \frac{c'}{r'} \right|
+    = \frac{|cr' - c'r|}{rr'} \ge \frac{1}{N^2} > \frac{1}{M} .
+  \]
+  But both are at most \(1/(2M)\) from \(b/M\), so they are at most \(1/M\)
+  apart.
+\end{proof}
+
+The period is smaller than \(N\), so with \(M > N^2\) the fraction is
+\(c/r\).
+An old method, \emph{continued fractions}, finds it
+quickly.\autocite[Section 5.4]{deWolf2026}
+In Python it is [[limit_denominator]].
+And a reading as close as the theorem asks for comes with a chance of at least
+\(4/\pi^2\), which is about 40\,\%.\autocite[Section 5.3]{deWolf2026}
+We don't prove that here.
+
+For \(N = 21\) the smallest power of 2 above \(21^2 = 441\) is 512.
+The program in \cref{sec:attack-shor} carries out the whole attack.
+It computes the amplitudes one by one, and does the rest as Mallory would.
+
+\begin{example}[Shor's algorithm for 21]\label{ex:shor}
+  The program goes on until \(2^r = 1\) modulo 21:
+  \runpython[showcommand, chdir]{examples/shor.py}
+\end{example}
+
+After each reading it takes the smallest number that all the numbers below the
+line divide, as Mallory did with her four readings.
+
+What the program leaves out is the quantum computer.
+It computes \(512\) sums with about 85 arrows each.
+A quantum computer holds the 512 positions in nine qubits, and the
+Fourier transform takes a number of gates that grows as the square of the
+number of qubits.\autocite[Section 4.5]{deWolf2026}
+
+\begin{frame}
+  \begin{block}{Shor's algorithm}
+    \begin{enumerate}
+      \item Make a memory with all positions \(a\) and their powers.
+      \item Read the power, and take the Fourier transform of what is left.
+      \item Read a place \(b\).
+        On an ordinary computer, find \(r\) from \(b/M \approx c/r\), and then
+        the factors.
+    \end{enumerate}
+    The number of gates grows roughly as the \emph{square} of the length of
+    \(N\).\autocite[Section 5.2]{deWolf2026}
+    A key twice as long takes about four times as many.
+  \end{block}
+  \only<presentation>{%
+    Two places instead of one give \(x\) from \(g^x\), so Diffie-Hellman
+    falls in the same way.\autocite[Section 6.2]{deWolf2026}}
+\end{frame}
+
+Peter Shor published the algorithm in the 1990s, and he proved that it
+works.\autocite{Shor1997}
+The square counts on fast methods for multiplying large
+numbers.\autocite[Section 5.2]{deWolf2026}
+The proof assumes that the computer makes no errors, or corrects
+them.\autocite{Cai2024}
+
+
+\mode<article>{%
+\subsection{Discrete logarithms}
+\label{sec:rows}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOFalls}.
+
+  \textbf{Critical aspect}: what falls is decided by the problem below.
+  \textbf{Variation pattern}: generalization.
+  \textbf{What varies}: the problem, first factoring and then discrete
+  logarithms.
+  \textbf{What stays invariant}: a list that repeats itself, and the arrows
+  that cancel.
+
+  \textbf{Try first}: in \cref{ex:rows}, let the students look for the first
+  row inside the second.
+
+  In the room, one sentence on the slide about Shor's algorithm: the postbox
+  uses Diffie-Hellman, so they must have heard that it falls too.
+  \Cref{ex:rows} and \cref{thm:dlog} have slides after the summary.
+}%
+Diffie-Hellman has nothing to factor.
+We use the numbers from the lecture \emph{Asymmetric cryptography}:
+\(p = 23\) and \(g = 2\).
+Alice has the secret \(x = 6\) and sent \(g^x = 18\).
+Bob sent 3.
+
+<<[[rows.py]]>>=
+p, g = 23, 2
+from_alice = 18
+
+for b in range(5):
+    start = pow(from_alice, b, p)
+    row = [start * pow(g, a, p) % p for a in range(11)]
+    print(f"b = {b}: ", *[f"{value:2}" for value in row])
+@
+
+\begin{exercise}[Mallory's table]\label{ex:rows}
+  Mallory saw \(18 = 2^x\) modulo 23, and wants \(x\).
+  She writes down \(2^a \cdot 18^b\) modulo 23, with \(a = 0, 1, \dots,
+  10\) in each row, since 2 has 11 different powers:
+  \runpython[showcommand, chdir]{examples/rows.py}
+  Find \(x\) in two ways: from the first row alone, and from two rows.
+  Which of them could work when the rows are too long to write down?
+\end{exercise}
+
+In the first row, 18 stands at \(a = 6\), so \(x = 6\).
+That is the ordinary attack: go along the row until you meet what Alice sent.
+
+With two rows you see it in another way.
+Every row is the row above it, moved six steps to the left.
+What falls out at the left comes back at the right.
+Multiplying by 18 is the same as multiplying by 2 six times, so again
+\(x = 6\).
+
+The first way looks for one place in a row, and that is a search.
+But the shift is the same in the whole table.
+It is a period, and that is what arrows can show.
+With \(x\) Mallory computes \(3^6 = 16\) modulo 23, the key of Alice and Bob.
+
+\begin{block}{A period in two directions}
+  Let \(g\) have \(q\) different powers, and \(h = g^x\).
+  \[
+    g^a h^b = g^{a + xb}
+  \]
+  Two pairs \((a, b)\) have the same value exactly when \(a + xb\) is the
+  same modulo \(q\): one row down, and \(x\) steps to the left.
+
+  As before, a quantum computer finds this without writing down the table.
+  It reads two places \((c, d)\) with \(d = cx\) modulo \(q\), and so
+  \(x = d/c\).\autocite[Section 6.2]{deWolf2026}
+\end{block}
+
+Why does it read such places?
+We use the same steps as for factoring, once for each direction.
+
+\begin{theorem}[A discrete logarithm in one reading]\label{thm:dlog}
+  Let \(g\) have \(q\) different powers, with \(q\) prime, and \(h = g^x\).
+  Mallory's memory holds all pairs \((a, b)\) from 0 to \(q - 1\) with the
+  value \(g^a h^b\).
+  She reads the value, takes the Fourier transform of \(a\) and of \(b\),
+  and reads two places \((c, d)\).
+  Then \(d = cx\) modulo \(q\), and \(c\) is random from 0 to \(q - 1\).
+\end{theorem}
+\begin{proof}
+  If the value is \(g^w\), the pairs left are \((w - xb, \, b)\), one for
+  each \(b\), and each has the amplitude \(1/\sqrt{q}\).
+  The arrow from such a pair to \((c, d)\) is turned by
+  \[
+    \frac{c(w - xb) + db}{q} = \frac{cw}{q} + \frac{b(d - cx)}{q}
+  \]
+  of a turn.
+  The first part is the same for all \(b\).
+  So from one \(b\) to the next, the arrow is multiplied by
+  \(z = e^{2\pi i (d - cx)/q}\), and \(z^q = 1\).
+
+  If \(q\) doesn't divide \(d - cx\), then \(z \neq 1\), and the \(q\) arrows
+  cancel as in \cref{thm:arrows}.
+  Such a pair \((c, d)\) is never read.
+
+  If \(q\) divides \(d - cx\), all \(q\) arrows point the same way.
+  There are two Fourier transforms, so each arrow has the length
+  \(\frac{1}{\sqrt{q}} \cdot \frac{1}{\sqrt{q}} \cdot \frac{1}{\sqrt{q}}\).
+  Together they have the length \(1/\sqrt{q}\), and the chance is \(1/q\).
+
+  For each \(c\) there is exactly one such \(d\).
+  So every \(c\) is read with the chance \(1/q\), and that makes 1 in all.
+\end{proof}
+
+A program has checked all cases with small numbers of this theorem and of
+\cref{thm:arrows} (\cref{sec:check-arrows}), and in the same way
+\cref{thm:factor,thm:half,thm:fraction} (\cref{sec:check-factor}).
+
+If \(c\) isn't 0, Mallory divides: \(x = d/c\) modulo \(q\).
+Suppose that she reads \((3, 7)\), with \(q = 11\).
+The inverse of 3 modulo 11 is 4, and \(7 \cdot 4 = 28 = 6\) modulo 11.
+She fails only if \(c = 0\), one time in \(q\), and then she tries again.
+We have again let the period fit the memory.
+A real machine uses a power of 2 that is larger than
+\(q\).\autocite[Section 6.2]{deWolf2026}
+
+Compare with the ordinary attack, to try \(x = 1, 2, 3, \dots\)
+For a \(q\) of 256 bits it needs up to \(2^{256}\) attempts.
+There are better ones, but on the elliptic curves that are used today they
+still need about \(2^{128}\) steps.\autocite[Section 15.3.1]{BonehShoup2023}
+Mallory's memory has a value for every pair, but she never has the table.
+She computes it once, and reads twice: first the value, and then the two
+places.
+
+Nothing here depends on what is multiplied, only that \(g\) has the order
+\(q\).
+In X25519 and in many signatures, points on an \emph{elliptic curve} take
+the place of the numbers modulo \(p\), and the method works for them
+too.\autocite{ProosZalka2003,RoettelerEtAl2017}
+The keys are shorter than those of RSA with the same strength today.
+Therefore a \emph{smaller} quantum computer is enough to break
+them.\autocite{ProosZalka2003}
+
+
+\mode<article>{%
+\subsection{How large a computer?}
+\label{sec:machine}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOFalls}.
+
+  Told, not varied.
+  \Cref{tab:machine} has to be checked before each time the lecture is
+  given.
+  If a student asks for a year, say that nobody knows, and that
+  \cref{sec:order} shows how one can decide without knowing.
+}%
+Nobody is publicly known to have such a computer.
+Those of today are small, and they make errors.
+On machines that can be used over the internet, a group of researchers
+could in 2025
+\textcquote[Section 7]{BagourdEtAl2025}{only
+\textelp{} factor very small integers such as 15 and 21}.
+
+The errors can be corrected.
+Many \emph{physical} qubits together keep one \emph{logical} qubit, which is
+more reliable than each of them.
+In an experiment, 101 physical qubits kept one logical
+qubit.\autocite{AcharyaEtAl2025}
+To break RSA with 2048 bits takes about 1\,400 logical
+qubits.\autocite{Gidney2025}
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}lrll@{}}
+      \toprule
+      & Year & Physical qubits & Time \\
+      \midrule
+      To break RSA-2048, & 2019 & 20 million & 8 hours \\
+      estimated & 2025 & less than 1 million & less than a week \\
+      & 2026 & 381\,000 & 9 days \\
+      \midrule
+      Most qubits used in computations & 2026 & at most a few hundred & \\
+      \bottomrule
+    \end{tabular}
+    \caption{What is needed, and what exists (December 2026).}
+    \label{tab:machine}
+  \end{table}
+
+\Cref{tab:machine} compares the computer that is
+needed\autocite{GidneyEkera2021,Gidney2025,MundadaEtAl2026} with those that
+exist.\autocite{CainEtAl2026}
+The first two rows make the same assumptions about the machine.
+Between them nothing was built: better algorithms and better error
+correction made the number smaller.
+The estimates of 2026 go further down, but they assume machines that are
+better in other ways, and fewer qubits often mean a longer
+time.\autocite{Baradziej2026}
+More qubits than in the last row have been built.
+There is a chip with 1\,121,\autocite[Section 1]{MundadaEtAl2026} and 6\,100
+atoms have been held in place, though not yet to compute with
+them.\autocite[Section 1]{CainEtAl2026}
+So the number of qubits alone says little.
+
+So we know that the distance is large, and that it has shrunk on paper.
+A smaller number of qubits
+\textcquote[Abstract]{Baradziej2026}{compresses a resource threshold, not a
+calendar}: nobody can read a year out of the table.
+
+
+\section{What is left?}
+\label{sec:search}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOFalls}.
+
+  \textbf{Critical aspects}: what falls is decided by the mathematical
+  problem below a part; and a search gains much less than a period.
+
+  Begin the second half here.
+  Let the students answer \cref{ex:again} before you show
+  \cref{tab:parts-fall}.
+  Say that the same methods with elliptic curves fall too.
+  If the first round was a poll, run the same poll again.
+}%
+Now we know what the quantum computer is good at.
+
+\begin{frame}
+  \begin{exercise}[Tomorrow, again]\label{ex:again}
+    Go back to your six answers about the postbox.
+    \begin{enumerate}
+      \item Diffie-Hellman between the phone and the server
+      \item The server's certificate and signature
+      \item Alice's signature when she logs in
+      \item AES, with a tag
+      \item The agency's signature on the letter
+      \item The SHA-256 hash of the letter
+    \end{enumerate}
+    Parts 1, 2, 3 and 5 rest on factoring or on discrete logarithms, and so on
+    a period.
+    What about 4 and 6?
+    And is what was sent under part 4 safe?
+  \end{exercise}
+\end{frame}
+
+We begin with the four that rest on a period.
+
+  \begin{block}{What falls to a period}
+    A large quantum computer that corrects its errors computes the private
+    key from the \emph{public} key, for
+    \begin{itemize}
+      \item RSA (factoring),
+      \item Diffie-Hellman, ElGamal and Schnorr (discrete logarithms),
+      \item the same methods with elliptic
+        curves.\autocite[Section 1]{RoettelerEtAl2017}
+    \end{itemize}
+    Mallory needs no messages, only the public key.
+  \end{block}
+
+AES and SHA-256 are built to have no structure that an attacker can use.
+Nobody has publicly shown one, like a period, that a quantum computer could
+use against the whole of AES.\autocite{BonnetainNayaSchrottenloher2019}
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.27\linewidth}R{0.27\linewidth}%
+        R{0.36\linewidth}@{}}
+      \toprule
+      Part & Mallory has to & With a large quantum computer \\
+      \midrule
+      1. Key agreement & find \(x\) from \(g^x\) &
+        \emph{falls}: there is a period \\
+      \addlinespace[2pt]
+      2. Certificate, 3. login, 5. letter's signature &
+        find the private key from the public key &
+        \emph{falls}: there is a period \\
+      \addlinespace[2pt]
+      4. Encryption and tag & search among \(2^{128}\) keys &
+        \emph{stands} \\
+      \addlinespace[2pt]
+      6. Hash & find another letter with the same hash &
+        \emph{stands} \\
+      \bottomrule
+    \end{tabular}
+    \caption{The six parts of the postbox again, for an attacker with a large
+      quantum computer.}
+    \label{tab:parts-fall}
+  \end{table}
+  \only<presentation>{%
+    Part 4 stands, but its key came from part 1.
+    Whoever recorded both can read the letter.}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:parts-fall}.
+
+  \textbf{What varies}: the problem below the part.
+  \textbf{What stays invariant}: the postbox, the goals and Mallory's
+  computer.
+
+  The last question of \cref{ex:again} is the fusion of the table: the cipher
+  stands, but its key came from part 1.
+}%
+Notice that parts 1 and 4 belong together.
+Mallory can't break AES.
+But she doesn't have to, if the AES key was agreed on with Diffie-Hellman
+and she has recorded what was sent.
+A part that stands doesn't help if its key comes from a part that falls.
+
+What remains is to search, and there interference helps only a little.
+In \cref{ex:reading-run} it took three steps with 16 keys.
+Could a better algorithm do it in one?
+
+\begin{frame}
+  \begin{theorem}[How fast a search can be]\label{thm:search}
+    One of \(N\) keys is right, and the only way to learn anything about it is
+    to test.
+    A quantum computer that finds it with a chance of at least \(1/2\),
+    whichever key it is, needs at least
+    \(\frac{\sqrt{N}}{2\sqrt{2}} - \frac{1}{2}\) tests.
+    For large \(N\) that is about a third of \(\sqrt{N}\).
+  \end{theorem}
+  \only<presentation>{%
+    A test of one key says nothing about the others.\autocite{BBBV1997}}
+\end{frame}
+
+  \begin{block}{Why a search takes time}
+    Compare with a run where \emph{no} key is right.
+    \begin{enumerate}
+      \item A test changes only the amplitudes at the right key.
+        No other step makes the two runs more different.
+      \item The squares sum to 1 over all \(N\) keys.
+        So the amplitude at a key is on average at most \(1/\sqrt{N}\).
+      \item To see a clear difference takes in the order of \(\sqrt{N}\)
+        tests.
+    \end{enumerate}
+  \end{block}
+
+\leavevmode\ltnote{%
+  In the room, only the result.
+  Ask first what the computer knows after a test that says no.
+  The three steps are on a slide after the summary.
+
+  \textbf{Variation pattern}: contrast between \cref{thm:arrows}, where all
+  positions tell about the same \(r\), and \cref{thm:search}, where a test of
+  one key says nothing about another.
+}%
+The argument is known as the \emph{hybrid method}.\autocite{BBBV1997}
+Here is the whole calculation.
+
+\begin{proof}
+  We assume that the algorithm reads its memory only at the end.
+  An algorithm that reads earlier can be rewritten so that it
+  doesn't.\autocite[Exercise 2.8]{deWolf2026}
+  Let it make \(T\) tests, and compare two runs: one where no key is right, and
+  one where key \(k\) is.
+  Let \(D_k\) be the distance between the two memories at the end.
+
+  \emph{How far apart can they get?}
+  Look at the run where no key is right.
+  Just before test number \(t\), let \(a_{t,k}\) be the length of the part of
+  the memory that asks about key \(k\).
+  A test gives different results in the two runs only for that part, and moves
+  it by at most \(2 a_{t,k}\).
+  All other steps are the same in both runs, and keep the distance
+  (\cref{sec:boxes}).
+  So
+  \[
+    D_k \le 2 \, (a_{1,k} + a_{2,k} + \dots + a_{T,k}) .
+  \]
+  For each \(t\), the squares \(a_{t,k}^2\) sum to at most 1 over the \(N\)
+  keys.
+  Then the numbers \(a_{t,k}\) themselves sum to at most \(\sqrt{N}\), by the
+  Cauchy--Schwarz inequality.
+  Adding up over all keys gives \(\sum_k D_k \le 2T\sqrt{N}\).
+
+  \emph{How far apart must they be?}
+  Let \(q_k\) be the chance that the algorithm answers \(k\) when no key is
+  right.
+  These chances sum to at most 1.
+  When \(k\) is right, it answers \(k\) with a chance of at least \(1/2\).
+  The part of the memory that gives the answer \(k\) has the length
+  \(\sqrt{q_k}\) in one run and at least \(\sqrt{1/2}\) in the other.
+  So \(D_k \ge \sqrt{1/2} - \sqrt{q_k}\), and by the same inequality
+  \(\sum_k D_k \ge N/\sqrt{2} - \sqrt{N}\).
+
+  Together, \(2T\sqrt{N} \ge N/\sqrt{2} - \sqrt{N}\), that is
+  \[
+    T \ge \frac{\sqrt{N}}{2\sqrt{2}} - \frac{1}{2} . \qedhere
+  \]
+\end{proof}
+
+For a key of 128 bits, \(\sqrt{N}\) is \(2^{64}\).
+The proof holds for every algorithm, also those that nobody has thought of.
+But it has an assumption, and that is where the cipher comes in: the only way
+to learn about the key is to test it.
+If AES had some structure, the theorem would say nothing about it.
+
+\paragraph{How Grover's algorithm gets there.}
+Draw the memory as an arrow of length 1 in a plane.
+Upwards is the amplitude of the right key, and to the right all the wrong keys
+together.
+At the start all amplitudes are \(1/\sqrt{N}\), so the arrow points up by an
+angle \(\theta\) with \(\sin\theta = 1/\sqrt{N}\).
+A step first changes the sign of the right key: the arrow goes from the angle
+\(\varphi\) to \(-\varphi\).
+Then the last line of the program mirrors it in
+the direction where all amplitudes are equal, which has the angle \(\theta\).
+It ends at \(2\theta - (-\varphi) = \varphi + 2\theta\).
+So each step turns the arrow by \(2\theta\), and after \(t\) steps the chance
+to
+read the right key is
+\[
+  \sin^2\bigl((2t + 1)\theta\bigr) .
+\]
+With 16 keys, \(\sin\theta = 1/4\), and this gives the numbers in
+\cref{ex:reading-run}.
+After about \(\frac{\pi}{4}\sqrt{N}\) steps the arrow points straight up, and
+then it goes down on the other side.
+
+An ordinary search adds \(1/N\) to the \emph{chance} with each test.
+Grover's algorithm adds about \(2/\sqrt{N}\) to the \emph{amplitude}, and the
+chance is its square.
+That is where the root comes from.
+Its number of steps can't be improved at all.\autocite{Zalka1999}
+
+\paragraph{What does that mean for AES?}
+For a key of 128 bits, Grover's algorithm needs about \(2^{64}\) steps, one
+after the other.
+You know from the lecture \emph{Ciphers} that it helps little to share them
+between several quantum computers.
+Here is why.
+Let \(S\) computers search one part each, of \(N/S\) keys.
+By \cref{thm:search}, the one that has the right key in its part needs about
+\[
+  \sqrt{N/S} = \sqrt{N} \, / \sqrt{S}
+\]
+steps.
+So \(S\) computers win only a factor \(\sqrt{S}\) in time, and together they
+do \(\sqrt{S}\) times as much work as one alone.
+A million of them, about \(2^{20}\), would need \(2^{54}\) steps each.
+No other way to share the search is better.\autocite{Zalka1999}
+The US standards institute NIST says that AES can still be used with all its
+key lengths.\autocite{NISTPQCFAQ}
+Its British counterpart in these matters, the National Cyber Security
+Centre, says the same about AES and about SHA-256.\autocite{NCSCUKNextSteps}
+Germany's authority BSI advises 256 bits for what has to be protected for a
+long time.\autocite[Chapter 3]{BSITR021021}
+
+\paragraph{And for SHA-256?}
+Here the authorities seem to disagree, until we ask what Mallory has to find.
+
+In the postbox there is one letter, and she needs \emph{another} one with the
+same hash.
+NIST places methods in categories from 1 to 5, and against this SHA-256 has the
+highest, the same as AES-256.\autocite[Tables 6 and 8]{NISTIR8547}
+
+It is another matter if somebody may choose \emph{both} letters, to show one of
+them now and the other one later.
+Then \emph{any} two letters with the same hash will do, a collision, and that
+is easier to find.
+Against this SHA-256 has category 2, and SHA-384 has category
+4.\autocite[Table 8]{NISTIR8547}
+BSI advises at least 384 bits when nobody may find a collision and the
+protection has to last long.\autocite[Chapter 4]{BSITR021021}
+
+So the two agree about our postbox, and SHA-256 can stay.
+If you build a system where collisions matter and that has to last long,
+SHA-384 follows both.
+
+Could we save RSA too with longer keys?
+
+\begin{frame}
+  \begin{exercise}[One key may grow]\label{ex:grow}
+    You may make one key twice as long: the one for AES, or the one for RSA.
+    Mallory has a large quantum computer.
+    Which do you choose, and why?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      Twice as long a key & Ordinary computer &
+        Quantum computer \\
+      \midrule
+      AES, from 128 to 256 bits & \(2^{128}\) times more &
+        \(2^{64}\) times more \\
+      RSA, from 2048 to 4096 bits & very much more & about 4 times more \\
+      \bottomrule
+    \end{tabular}
+    \caption{How much more work the attacker has when the key is made twice as
+      long.
+      Computed from \(2^n\), \(2^{n/2}\) and the square of the length.}
+    \label{tab:double}
+  \end{table}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:double}.
+  \textbf{What varies}: a search or a period.
+  \textbf{What stays invariant}: the change, a key twice as long.
+
+  \textbf{Try first}: \cref{ex:grow}, a show of hands.
+}%
+Choose AES: \cref{tab:double} shows why.
+For the user, RSA with twice as long keys gets slower too.
+Against somebody who can find periods, the user can't win that race.
+RSA and Diffie-Hellman have to be replaced.
+AES and SHA-256 don't, if you follow the advice above for what has to last
+long.
+
+
+\section{Post-quantum cryptography}
+\label{sec:instead}
+
+We need new methods for key agreement and for signatures.
+They must rest on problems where nobody knows a period.
+
+
+\subsection{Who needs a quantum computer?}
+\label{sec:who}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOInstead}.
+
+  \textbf{Critical aspect}: post-quantum cryptography runs on ordinary
+  computers.
+  In interviews with 19 security experts and students, eight used
+  \enquote{post-quantum cryptography} and \enquote{quantum cryptography} for
+  the same thing \parencite{Kunde2024QuantumMisconceptions}.
+
+  \textbf{Try first}: \cref{ex:who}, a show of hands.
+}%
+The name of these methods is easy to misunderstand.
+
+\begin{frame}
+  \begin{exercise}[Who needs what?]\label{ex:who}
+    The postbox changes to \emph{post-quantum cryptography}.
+    Who needs a quantum computer now: Alice's phone, the server, both,
+    or neither of them?
+  \end{exercise}
+\end{frame}
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.27\linewidth}R{0.29\linewidth}%
+        R{0.31\linewidth}@{}}
+      \toprule
+      To agree on a key with & Alice and Bob need & The attacker may have \\
+      \midrule
+      Diffie-Hellman & ordinary computers & an ordinary computer \\
+      \addlinespace[2pt]
+      Post-quantum cryptography & ordinary computers &
+        a quantum computer \\
+      \addlinespace[2pt]
+      Quantum key distribution & special equipment for sending light &
+        a quantum computer \\
+      \bottomrule
+    \end{tabular}
+    \caption{Three ways to the same goal, a shared key.}
+    \label{tab:who}
+  \end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:who}.
+  \textbf{What varies}: who has special equipment.
+  \textbf{What stays invariant}: the goal, a shared key.
+}%
+Neither of them.
+Only Mallory may have one.
+
+\begin{frame}
+  \begin{definition}[Post-quantum cryptography]\label{def:pqc}
+    \emph{Post-quantum cryptography} is cryptography for ordinary computers
+    that is believed to be secure also against an attacker with a large
+    quantum computer.
+  \end{definition}
+\end{frame}
+
+The word \emph{believed} matters.
+We come back to it in \cref{sec:proof,sec:trust}.
+
+
+\mode<article>{%
+\subsection{A key sent with light}
+\label{sec:qkd}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  The third row of \cref{tab:who} needs an explanation for those who ask.
+}%
+The last row of \cref{tab:who} is another idea, with a similar name.
+In \emph{quantum key distribution} Alice sends single particles of light.
+Whoever measures them on the way changes them, and that can be noticed.
+There are mathematical proofs that the key is secret whatever the
+attacker can compute.\autocite[Section 1]{RennerWolf2023}
+
+But the method needs special equipment, and Alice and Bob must already have
+a way to know that they are talking to each other.
+Several authorities, among them the US National Security Agency, recommend
+against it as things stand.
+Researchers in the field answer that some of the objections are wrong and
+that others can be solved.\autocite{RennerWolf2023}
+It doesn't replace signatures, and a phone can't use it over the ordinary
+internet.
+In this course we leave it there.
+
+
+\subsection{Equations that are nearly right}
+\label{sec:nearly}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOInstead}.
+
+  \textbf{Critical aspect}: the noise is what makes the equations hard.
+  We posit this aspect from the subject; we looked for no study of it.
+
+  \textbf{Try first}: \cref{ex:nearly}.
+  Most expect the answers to lie close to each other.
+}%
+The most used of the new methods hide a secret in equations.
+Equations are easy to solve, so there must be something more to it.
+
+\begin{frame}
+  \begin{exercise}[Nearly twelve]\label{ex:nearly}
+    A secret number \(s\) is between 0 and 96.
+    \begin{enumerate}
+      \item You learn that \(35 \cdot s\) is 12 modulo 97.
+        How many numbers can \(s\) be?
+      \item You learn only that \(35 \cdot s\) is \emph{nearly} 12 modulo 97,
+        at most two away.
+        How many numbers can \(s\) be now?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+<<[[nearly.py]]>>=
+Q = 97
+
+print("exactly 12:", [s for s in range(Q) if 35 * s % Q == 12])
+print("nearly 12: ", [s for s in range(Q) if 10 <= 35 * s % Q <= 14])
+@
+
+\begin{frame}[fragile]
+  \begin{example}[Exactly and nearly]\label{ex:nearly-run}
+    We test all the numbers:
+    \runpython[showcommand, chdir]{examples/nearly.py}
+  \end{example}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:nearly-run}.
+  \textbf{What varies}: whether the equation is exact.
+  \textbf{What stays invariant}: the numbers 35, 12 and 97.
+  Then \cref{ex:unknowns} lets the number of unknowns grow.
+}%
+The exact equation has one solution.
+The nearly right one has five, since each of the numbers from 10 to 14 comes
+from exactly one \(s\).
+They are spread out over all the numbers.
+A small error on one side is not a small error on the other.
+
+With more unknowns it gets worse.
+
+<<[[unknowns.py]]>>=
+from itertools import product
+from math import sumprod
+from random import randrange, seed
+
+Q = 31
+seed(3)
+
+
+def count(rows, answers, off):
+    fits = 0
+    for secret in product(range(Q), repeat=len(rows[0])):
+        fits += all(
+            (sumprod(row, secret) - answer + off) % Q <= 2 * off
+            for row, answer in zip(rows, answers)
+        )
+    return fits
+
+
+for n in 1, 2, 3:
+    rows = [[randrange(Q) for _ in range(n)] for _ in range(n)]
+    answers = [randrange(Q) for _ in range(n)]
+    print(f"{n} unknowns:", end=" ")
+    print("exactly", count(rows, answers, 0), end=", ")
+    print("nearly", count(rows, answers, 2))
+@
+
+\begin{example}[As many equations as unknowns]\label{ex:unknowns}
+  We count the secrets that fit, now modulo 31 to save time:
+  \runpython[showcommand, chdir]{examples/unknowns.py}
+\end{example}
+
+Each new unknown, with its equation, makes five times as many.
+There are more equations in real use, or the secret itself is known to be
+small, so that only one secret fits everything.
+But nobody is known to have a practical way to find it, at the sizes that are
+used.
+The method from school (\emph{Gaussian elimination}) is to subtract equations
+from each other until one unknown is left.
+With errors it fails: the errors are added in each step, until they cover
+all the numbers.
+
+\begin{frame}
+  \begin{definition}[Learning with errors, LWE]\label{def:lwe}
+    Choose a table (a \emph{matrix}) \(A\) of random numbers modulo \(q\), with
+    \(n\) columns.
+    Choose two lists (\emph{vectors}) with \emph{small} random entries, a
+    secret \(s\) and errors \(e\), and compute \(b = As + e\) modulo \(q\).
+    \begin{description}
+      \item[Search] Given \(A\) and \(b\), find \(s\).
+      \item[Decide] Given \(A\) and \(b\), say whether \(b\) was made like this
+        or is only random numbers.
+    \end{description}
+    The \emph{advantage} of an adversary that decides is
+    \[
+      \bigl| \Pr[\text{says \enquote{made}} \mid b = As + e]
+        - \Pr[\text{says \enquote{made}} \mid b \text{ random}] \bigr| .
+    \]
+  \end{definition}
+  \only<presentation>{\small
+    Sources:\autocite{Regev2009,Peikert2016Decade}\par\medskip}
+\end{frame}
+
+Oded Regev defined the problem.\autocite{Regev2009}
+\enquote{Small} is a part of the problem: one has to say from which numbers,
+and
+with which chances, the entries are chosen.
+In Regev's paper \(s\) can be any numbers.
+We take small ones, and that doesn't make the problem easier, up to a few more
+equations.\autocite[Section 4.2.1]{Peikert2016Decade}
+We say that LWE is \emph{hard} if every efficient adversary has a
+\emph{negligible} advantage: so small that it doesn't matter in practice.
+Exactly, it is below \(1/n^c\) for every \(c\), once \(n\) is large enough.
+For given sizes, as in a standard, one instead estimates how many steps the
+best known attack takes.
+
+Whoever can search can also decide: find \(s\), and look whether
+\(b - As\) is small.
+The other direction is less obvious, but it holds for many choices of
+\(q\).\autocite[Lemma 4.2]{Regev2009}
+
+The problem is usually pictured as points in a grid with very many
+dimensions, a \emph{lattice}, where one looks for the point closest to a
+given one.
+Therefore this is called \emph{lattice cryptography}.
+With two dimensions you see the closest point at once.
+ML-KEM-768, which we meet soon, has \(3 \cdot 256 = 768\) unknowns modulo
+3329.\autocite[Table 2]{FIPS203}
+
+
+\subsection{To encrypt one bit}
+\label{sec:onebit}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOInstead}.
+
+  \textbf{Critical aspect}: the same noise limits the one who decrypts.
+  We posit this aspect from the subject; we looked for no study of it.
+
+  Fusion of \cref{sec:nearly} with ElGamal encryption, which the students
+  know.
+
+  \textbf{Try first}: \cref{ex:onebit} lets them construct the scheme.
+  If they are stuck on the first question, write \(b\) as \(As + e\) and
+  multiply out.
+  The scheme is the one by Lindner and Peikert
+  \parencite{LindnerPeikert2011}.
+}%
+How can one encrypt with this?
+We write \(x \cdot y\) for the sum of the products of two lists, entry by
+entry, and \(A^T\) for the table with rows and columns exchanged (the
+\emph{transpose}).
+All calculations are modulo \(q\).
+From here on \(r\) is a list that Bob chooses, and not a period.
+
+\begin{frame}
+  \begin{exercise}[From equations to encryption]\label{ex:onebit}
+    Alice has small random lists \(s\) and \(e\), and a random table \(A\) with
+    \(n\) rows and \(n\) columns.
+    She publishes \(A\) and \(b = As + e\).
+    Bob chooses small random lists \(r\) and \(e'\), and sends
+    \(u = A^T r + e'\).
+    \begin{enumerate}
+      \item Alice can compute \(s \cdot u\) and Bob \(b \cdot r\).
+        How different are the two numbers?
+      \item How can Bob use that to send one bit to Alice?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+Both numbers contain the same large part, \(s \cdot (A^T r) = (As) \cdot r\).
+What is left is small: \(b \cdot r - s \cdot u = e \cdot r - s \cdot e'\).
+It is Diffie-Hellman again, but only nearly: two people get \emph{almost} the
+same number.
+If Bob adds a bit as 0 or 1 it drowns in the difference.
+So he makes the bit as large as possible.
+
+\begin{frame}
+  \begin{block}{Encryption from LWE}
+    \begin{description}
+      \item[Alice's keys] \(s\) is private; \(A\) and \(b = As + e\) are
+      public.
+      \item[Bob encrypts] the bit \(m\) with new small \(r\), \(e'\) and
+      \(e''\):
+        \[
+          u = A^T r + e', \qquad
+          v = b \cdot r + e'' + m \lfloor q/2 \rfloor .
+        \]
+      \item[Alice decrypts] She computes \(v - s \cdot u\).
+        If it is closer to 0 than to \(\lfloor q/2 \rfloor\), counted around
+        modulo \(q\), the bit is 0, and otherwise 1.
+    \end{description}
+  \end{block}
+\end{frame}
+
+Here it is with \(q = 97\) and \(n = 4\).
+
+<<[[onebit.py]]>>=
+from random import Random
+
+Q, N = 97, 4
+rng = Random(5)
+
+
+def small():
+    return [rng.choice([-1, 0, 1]) for _ in range(N)]
+
+
+def times(row, column):
+    return sum(x * y for x, y in zip(row, column))
+
+
+A = [[rng.randrange(Q) for _ in range(N)] for _ in range(N)]
+s = small()
+b = [(times(row, s) + error) % Q for row, error in zip(A, small())]
+print("Alice's private key:", s)
+print("Alice's public key, A and b:")
+for row, value in zip(A, b):
+    print("  ", row, value)
+
+for bit in 0, 1:
+    r, errors = small(), small()
+    u = [(times(col, r) + e) % Q for col, e in zip(zip(*A), errors)]
+    v = (times(b, r) + rng.choice([-1, 0, 1]) + bit * 48) % Q
+    print(f"Bob sends the bit {bit}: {u} {v}")
+    print("  Alice computes", (v - times(s, u)) % Q)
+@
+
+\begin{example}[Two bits]\label{ex:onebit-run}
+  All small numbers are \(-1\), 0 or 1, and
+  \(\lfloor q/2 \rfloor = 48\):
+  \runpython[showcommand, chdir]{examples/onebit.py}
+\end{example}
+
+The first time she gets 95, which is two away from 0.
+The second time the errors happen to cancel, and she gets exactly 48.
+Is that always so?
+
+\begin{frame}
+  \begin{theorem}[When decryption is right]\label{thm:noise}
+    Let every entry of \(s, e, r, e'\) and \(e''\) be at most \(B\) in size.
+    If
+    \[
+      2nB^2 + B < \tfrac{1}{2} \lfloor q/2 \rfloor ,
+    \]
+    then Alice always gets the bit that Bob sent.
+  \end{theorem}
+  \begin{proof}
+    Since \((As) \cdot r = s \cdot (A^T r)\),
+    \[
+      v - s \cdot u = m \lfloor q/2 \rfloor
+        + \underbrace{e \cdot r + e'' - s \cdot e'}_{\text{the noise}} .
+    \]
+    \(e \cdot r\) and \(s \cdot e'\) have \(n\) products each, of size at most
+    \(B^2\).
+    So the noise is at most \(2nB^2 + B\), less than half the way from 0 to
+    \(\lfloor q/2 \rfloor\).
+  \end{proof}
+\end{frame}
+
+The last step uses that 0 and \(\lfloor q/2 \rfloor\) are at least
+\(\lfloor q/2 \rfloor\) apart in both directions around the circle.
+A number that is less than half of that away from one of them is closer to it
+than to the other.
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:params}.
+  \textbf{What varies}: first the number of unknowns, then all the parameters.
+  \textbf{What stays invariant}: the condition in \cref{thm:noise}.
+
+  The last question is the important one.
+  Most will first think that they have calculated wrongly.
+  In the room, only tell the answer to the last.
+  The exercise is on a slide after the summary.
+}%
+A program has tried all cases with one unknown (\cref{sec:check-noise}).
+Now you can judge parameters.
+
+  \begin{exercise}[Is it large enough?]\label{ex:params}
+    Decryption is always right if
+    \(2nB^2 + B < \frac{1}{2} \lfloor q/2 \rfloor\).
+    \begin{enumerate}
+      \item With \(q = 97\) and \(B = 1\), how large can \(n\) be?
+      \item Why would Alice want a larger \(n\)?
+        Why not simply make the errors 0?
+      \item ML-KEM-768, the US standard for agreeing on a key (2024), has
+        \(n = 768\), \(B = 2\) and \(q = 3329\).\autocite{FIPS203}
+        Does it satisfy the condition?
+        What do you conclude?
+    \end{enumerate}
+  \end{exercise}
+
+\mode<presentation>{%
+\begin{frame}
+  \begin{remark}[ML-KEM-768 beside our toy]
+    \begin{itemize}
+      \item It has \(n = 768\), \(q = 3329\) and small numbers up to 2.
+        Our condition fails: \(2 \cdot 768 \cdot 4 + 2 = 6146\), and half of
+        1664 is 832.
+      \item But it is about the worst case.
+        The products mostly cancel, and the noise is typically about 39.
+        Decryption fails with a probability of
+        \(2^{-164.8}\).\autocite[Table 1]{FIPS203}
+      \item Bob must have Alice's public key before he can answer.
+        She sends 1\,184 bytes and he 1\,088.
+        Diffie-Hellman with X25519 takes 32 each.\autocite{RFC7748}
+    \end{itemize}
+  \end{remark}
+\end{frame}
+}
+
+\emph{How large can \(n\) be?}
+Half of 48 is 24, and \(2n + 1 < 24\) gives \(n \le 11\).
+
+\emph{Why larger?}
+With \(n = 4\) Alice has only \(3^4 = 81\) possible secrets, and Eve, who only
+listens, can test them all.
+With \(n = 11\) there are \(3^{11} = 177\,147\), which is nothing for a
+computer.
+And without errors Eve solves the equations with the method from school.
+So security asks for many unknowns and errors that are large enough, and
+correct
+decryption asks for the opposite.
+The way out is a larger \(q\), which makes the keys longer.
+
+\emph{What about the standard?}
+\(2 \cdot 768 \cdot 4 + 2 = 6146\), but half of 1664 is only 832.
+The condition isn't satisfied, by far.
+Still, the standard isn't wrong.
+Our condition is about the worst case, where all 1536 products have the largest
+size and the same sign.
+But each product is as often negative as positive, and they nearly cancel.
+The numbers that ML-KEM-768 uses have the variance 1, and so has each
+product.
+The variance of the sum is about 1537, so its typical size is
+\(\sqrt{1537} \approx 39\), and 832 is 21 times that.
+So the condition is \emph{sufficient}, but not \emph{necessary}.
+ML-KEM accepts that decryption can fail, if it is rare enough.
+According to the standard it happens with a probability of
+\(2^{-164.8}\).\autocite[Table 1]{FIPS203}
+Our calculation leaves something out: ML-KEM also rounds the numbers that
+Bob sends to make them shorter, and that adds noise.
+
+ML-KEM differs from this toy in two more ways.
+It has polynomials in the place of numbers, which makes the keys smaller, and
+it
+sends 256 bits at once.
+And it checks how the ciphertext was made, which \cref{sec:active} is about.
+
+
+\mode<article>{%
+\subsection{What the security rests on}
+\label{sec:proof}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOInstead}.
+
+  In the notes only.
+  \textbf{Critical aspect}: the security of the new methods is an assumption.
+  \Cref{thm:cpa} shows which one, and \cref{ex:noerrors} what happens when a
+  part of it is missing.
+  The proof has the same form as the one for ElGamal encryption, with two
+  replacements instead of one.
+
+  \Cref{ex:noerrors,ex:changes,ex:active,ex:onetime} have slides under
+  \enquote{More proofs and attacks}, after the summary, and so has the proof of
+  \cref{thm:dlog}.
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:noerrors-run,ex:active-run,ex:checked-run,ex:onetime-run}.
+  \textbf{What varies}: one line, Bob's errors, Alice's check or how often a
+  key is used.
+  \textbf{What stays invariant}: the attack.
+}%
+We have seen that Alice can read the message.
+Why can't Eve?
+We use the same game as in the lecture \emph{Ciphers}, but Eve also gets the
+public key.
+She sends two messages, one of them is chosen at random and encrypted, and she
+guesses which.
+Here a message is one bit, so the two messages are 0 and 1.
+She gets the encryption of a bit \(m\) that was chosen at random, and guesses
+\(m\).
+Someone who knows nothing wins half of the time.
+
+The theorems in this lecture are of different kinds.
+\Cref{thm:factor,thm:arrows,thm:dlog} say that an \emph{attack} works.
+\Cref{thm:search} says what no attack can do, and \cref{thm:noise} that Alice
+can read what Bob sends.
+The next one is a \emph{promise} about the method, and it is only as good as
+its assumption and its game.
+
+\begin{theorem}[Security against somebody who listens]\label{thm:cpa}
+  For every adversary \(\mathcal{A}\) in this game, there are two adversaries
+  \(\mathcal{D}_1\) and \(\mathcal{D}_2\) that decide LWE with \(n\) unknowns,
+  and take about as long time as \(\mathcal{A}\), such that
+  \[
+    \bigl| \Pr[\mathcal{A} \text{ wins}] - \tfrac{1}{2} \bigr|
+    \le \mathrm{Adv}(\mathcal{D}_1) + \mathrm{Adv}(\mathcal{D}_2) .
+  \]
+  \(\mathcal{D}_1\) gets \(n\) equations, and \(\mathcal{D}_2\) gets \(n + 1\).
+\end{theorem}
+\begin{proof}
+  We change the game in two steps, and ask each time whether the adversary can
+  notice.
+
+  \emph{First, replace \(b\) by random numbers.}
+  \(\mathcal{D}_1\) gets \(A\) and \(b\), where \(b\) is either \(As + e\) or
+  random.
+  It chooses a bit \(m\), encrypts it with \((A, b)\) as Bob would, and gives
+  all
+  of it to \(\mathcal{A}\).
+  If \(\mathcal{A}\) wins, it says \enquote{made}.
+  So the chance that \(\mathcal{A}\) wins changes by exactly
+  \(\mathrm{Adv}(\mathcal{D}_1)\).
+
+  \emph{Then, replace \(u\) and \(b \cdot r + e''\) by random numbers.}
+  Together these are \(n + 1\) equations with small errors in Bob's unknowns
+  \(r\).
+  The table of these equations is \(A^T\) with \(b\) as the last row.
+  It is random, because \(b\) is random after the first step.
+  So this is again LWE.
+  \(\mathcal{D}_2\) gets such a table and \(n + 1\) numbers, adds
+  \(m\lfloor q/2 \rfloor\) to the last one, gives it to \(\mathcal{A}\), and
+  says
+  \enquote{made} if \(\mathcal{A}\) wins.
+
+  Now \(v\) is a random number plus \(m \lfloor q/2 \rfloor\).
+  That is a random number, whatever \(m\) is.
+  \(\mathcal{A}\) sees nothing that depends on \(m\), and wins with the chance
+  \(1/2\).
+\end{proof}
+
+Notice the order.
+The second step needs that \(b\) is random, and only the first step gives that.
+Both steps use LWE, but not with the same unknowns: first Alice's \(s\), and
+then Bob's \(r\).
+Both \(s\) and \(r\) are small here, so it is the variant of LWE with small
+secrets, as in \cref{def:lwe}, that has to be hard.
+And notice what the theorem doesn't say.
+It doesn't say that LWE is hard.
+That is an assumption, just as for discrete logarithms.
+The difference is that nobody knows a period in it.
+
+\begin{exercise}[Bob saves some time]\label{ex:noerrors}
+  Bob's programmer notices that Alice decrypts correctly also when \(e'\) and
+  \(e''\) are 0, and leaves them out.
+  Which step of the proof fails?
+  What can Eve do?
+\end{exercise}
+
+The second step fails, since the equations for \(r\) no longer have errors.
+Eve knows \(A\) and \(u = A^T r\), and solves for \(r\) with the method from
+school, if \(A\) can be inverted.
+Then she computes \(v - b \cdot r = m\lfloor q/2 \rfloor\), and reads the bit.
+The program would pass every test that only looks at whether Alice gets the
+right message.
+
+\begin{example}[With and without errors]\label{ex:noerrors-run}
+  The program in \cref{sec:attack-noerrors} does this for a thousand bits, and
+  then tries the same when Bob adds his errors:
+  \runpython[showcommand, chdir]{examples/noerrors.py}
+\end{example}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:changes}.
+  \textbf{What varies}: which rule is broken: Alice's errors, the size of
+  \(s\), or how often \(r\) is used.
+  \textbf{What stays invariant}: the scheme and the three questions.
+
+  The second change is there because it breaks something else: the promise
+  about secrecy stays, and Alice can no longer read.
+}%
+\begin{exercise}[Three more changes]\label{ex:changes}
+  Each of these is proposed to make the program faster or simpler:
+  \begin{enumerate}
+    \item Alice leaves out her errors \(e\).
+    \item Alice chooses the entries of \(s\) from all numbers modulo \(q\), and
+      not only small ones.
+    \item Bob has many bits to send, and uses the same \(r\) for all of them,
+      with new errors for each bit.
+  \end{enumerate}
+  For each: can Alice still decrypt?
+  Which step of the proof fails, if any, and what can Eve do then?
+\end{exercise}
+
+\emph{Without \(e\)}, Alice decrypts even better, but the first step fails.
+Eve solves \(b = As\) and has Alice's private key.
+
+\emph{With a large \(s\)}, no step fails: the first one then uses LWE as Regev
+defined it.
+But the noise has the term \(s \cdot e'\), and that is now large.
+So the condition in \cref{thm:noise} no longer holds.
+% Tried on 29 December 2026 with toy.py: 200 keys with 200 bits each, 49 %
+% wrong on average.
+We tried it with \(q = 97\) and \(n = 4\), and about half of the bits were
+wrong.
+The small secret is there for Alice, and not to stop Eve.
+
+\emph{With one \(r\)}, Alice still decrypts.
+But the second step made one number with \(b\) random, and now there are
+many with the same \(b\) and \(r\).
+Eve subtracts two of them:
+\[
+  v_1 - v_2 = (m_1 - m_2) \lfloor q/2 \rfloor + e''_1 - e''_2 .
+\]
+That is close to 0 if the bits are the same, and to \(q/2\) if they aren't.
+So she knows all the bits as soon as she knows one of them.
+
+\begin{example}[One \(r\), and two other ways]\label{ex:reuse-run}
+  The program in \cref{sec:attack-reuse} does this to a thousand bits:
+  \runpython[showcommand, chdir]{examples/reuse.py}
+\end{example}
+
+There are two repairs.
+Bob can choose a new \(r\) for each bit.
+Or Alice can publish one \(b\) for each bit in a message, with its own \(s\).
+Then each bit gives a new equation for \(r\), and the second step holds
+again.
+The last two lines of the run try them both.
+
+
+\mode<article>{%
+\subsection{When Mallory sends ciphertexts}
+\label{sec:active}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  It explains the check in ML-KEM, and gives a second reason to use a standard
+  instead of the toy.
+  \textbf{Variation pattern}: contrast, first between \cref{thm:cpa} and
+  \cref{ex:active}, and then between \cref{ex:active-run,ex:checked-run}.
+  \textbf{What varies}: first what the adversary may do, with the same scheme;
+  then the scheme, with the same adversary.
+  The construction is repaired, \cref{def:fo}, and the promise in
+  \cref{thm:fo} is about the repaired one.
+}%
+\Cref{thm:cpa} is about Eve, who only listens.
+Mallory does more.
+
+\begin{exercise}[Mallory writes to Alice]\label{ex:active}
+  Alice uses the scheme with \(q = 97\) and \(n = 4\), and the same key all the
+  time.
+  Mallory can see how Alice reacts, and from that which bit she got.
+  \begin{enumerate}
+    \item Mallory catches a ciphertext \((u, v)\) from Bob.
+      How can she change it so that Alice gets the other bit?
+    \item She makes a ciphertext of her own: \(u = (20, 0, 0, 0)\) and
+      \(v = 15\).
+      What does she learn from the bit that Alice gets?
+  \end{enumerate}
+\end{exercise}
+
+To flip the bit she adds 48 to \(v\).
+In the second question Alice computes \(15 - 20 s_1\), where \(s_1\) is the
+first
+entry of her private key.
+That is 15 if \(s_1 = 0\), and \(-5\) if \(s_1 = 1\), and both are closest to
+0.
+But it is 35 if \(s_1 = -1\), and that is closer to 48.
+So Alice's bit tells whether \(s_1 = -1\).
+With \(v = -15\) it tells whether \(s_1 = 1\).
+Two ciphertexts for each entry give the whole private key.
+
+\begin{example}[Eight questions]\label{ex:active-run}
+  The program in \cref{sec:attack-active} uses only the bits that Alice gets:
+  \runpython[showcommand, chdir]{examples/active.py}
+\end{example}
+
+\Cref{thm:cpa} isn't wrong.
+In its game the adversary may not ask Alice to decrypt anything.
+Against Mallory we need a game where she may, for every ciphertext but the one
+that she has to break.
+The standard is clear about this.
+The encryption inside ML-KEM is called K-PKE, and
+\textcquote[Section 3.2]{FIPS203}{shall not be used as a stand-alone scheme}.
+So the construction has to be changed, and the method for it is by Fujisaki
+and Okamoto.\autocite[Section 12.6]{BonehShoup2023}
+Bob's random numbers come from the message, and then Alice can check them.
+
+\begin{definition}[The check of Fujisaki and Okamoto]\label{def:fo}
+  Write \(\Enc(p, m; r)\) for the encryption of \(m\) with the public key
+  \(p\), where \(r\) stands for \emph{all} the random numbers that Bob uses.
+  Let \(H_1\) and \(H_2\) be two hash functions.
+
+  To agree on a key with Alice, Bob
+  \begin{enumerate}
+    \item chooses a random \(m\), so long that nobody can guess it;
+    \item computes \(c = \Enc(p, m; H_1(m))\) and sends it;
+    \item uses the key \(k = H_2(m)\).
+  \end{enumerate}
+  Alice
+  \begin{enumerate}
+    \item decrypts \(c\), and gets \(m'\);
+    \item computes \(\Enc(p, m'; H_1(m'))\);
+    \item uses the key \(H_2(m')\) if this is the same as \(c\), and refuses
+      otherwise.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}[An Alice who checks]\label{ex:checked-run}
+  Another program in \cref{sec:attack-active} tries the same attack on this
+  Alice.
+  Then it changes the numbers in what Bob sent, one at a time:
+  \runpython[showcommand, chdir]{examples/checked.py}
+\end{example}
+
+She refuses all of the 1536 changed ciphertexts.
+The first Alice still gets the right message from 760 of them, and wouldn't
+have noticed that somebody had changed them.
+
+Here is the promise about the changed construction:
+
+\begin{theorem}[Security against Mallory]\label{thm:fo}
+  Assume that
+  \begin{itemize}
+    \item nobody who only listens can find a random message \(m\) from its
+      encryption;
+    \item Alice always decrypts correctly, and if somebody encrypts again what
+      she gets from a ciphertext, whichever it is, that almost never gives the
+      same ciphertext back;
+    \item \(H_1\) and \(H_2\) behave like random functions.
+  \end{itemize}
+  If Bob encrypts a file with authenticated encryption under \(k\), and sends
+  it with \(c\), then no efficient Mallory learns anything about the file,
+  also if she may ask Alice to decrypt everything else that she
+  likes.\autocite[Theorems 12.2 and 12.10]{BonehShoup2023}
+\end{theorem}
+
+The idea of the proof is that Alice's answers are of no use.
+If Mallory made \(c\) by the rules, she has computed \(H_1(m)\), so she knows
+\(m\) and the answer.
+If she didn't, Alice refuses, except when Mallory has been very lucky.
+So whatever she can do with Alice's answers, she could have done by listening.
+
+For our scheme the first assumption follows from \cref{thm:cpa}, if \(n\) is
+large enough for LWE to be hard and \(m\) has, say, 256 bits.
+The second one is \cref{thm:noise}, and that Bob's numbers are random.
+The third one is an idealization, as for all proofs of this kind.
+And here is a detail for this very lecture: a quantum computer can compute a
+hash function for many messages at once.
+A proof against Mallory with such a computer must allow
+that,\autocite{BonehEtAl2011} and the proof of \cref{thm:fo} doesn't.
+
+ML-KEM uses this method with some changes.\autocite[Section 3.2]{FIPS203}
+Its Alice doesn't refuse openly: a ciphertext that wasn't made by the rules
+gives her a key that Mallory can't connect with anything.
+
+
+\mode<article>{%
+\subsection{What the new methods look like from outside}
+\label{sec:sizes}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOInstead}.
+
+  \textbf{Critical aspect}: the goal stays, the sizes and the order of the
+  messages change.
+  \textbf{Variation pattern}: contrast, in \cref{fig:kem,tab:sizes}.
+  \textbf{What varies}: the method, old or new.
+  \textbf{What stays invariant}: the goal, a shared key or a signature.
+}%
+Those who build a postbox don't look inside the methods.
+They need to know what goes in, what comes out and how large it is.
+In August 2024 NIST published three standards.
+\emph{ML-KEM} is for agreeing on a key,\autocite{FIPS203} and
+\emph{ML-DSA}\autocite{FIPS204} and \emph{SLH-DSA}\autocite{FIPS205} are for
+signatures.
+The first two rest on lattices, and SLH-DSA on hash functions.
+
+  \begin{figure}[htbp]
+    \centering
+    \kempicture
+    \caption{Two ways for Alice and Bob to get a shared key.
+      In both, each of them sends one value.}
+    \label{fig:kem}
+  \end{figure}
+
+\Cref{fig:kem} shows a difference that matters for those who write programs.
+In Diffie-Hellman both send the same kind of value, and can do so at the same
+time.
+In ML-KEM Bob needs Alice's public key before he can answer.
+Such a method is called a \emph{key encapsulation mechanism}, or KEM.
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      To agree on a key & Alice sends & Bob sends \\
+      \midrule
+      X25519 (Diffie-Hellman on a curve) & 32 & 32 \\
+      ML-KEM-768 & 1\,184 & 1\,088 \\
+      \midrule
+      To sign & Public key & Signature \\
+      \midrule
+      ECDSA with P-256 (a curve) & 64 & 64 \\
+      RSA-3072 & 384 & 384 \\
+      ML-DSA-44 & 1\,312 & 2\,420 \\
+      SLH-DSA-128s & 32 & 7\,856 \\
+      \bottomrule
+    \end{tabular}
+    \caption{Sizes in bytes, from RFC 7748, 7518 and 8017 and from FIPS 203
+      to 205.}
+    \label{tab:sizes}
+  \end{table}
+
+The new methods reach the same goals, but they are larger, as
+\cref{tab:sizes} shows with the numbers from the
+standards.\autocite{RFC7748,RFC7518,RFC8017,FIPS203,FIPS204,FIPS205}
+ML-KEM and ML-DSA are fast enough: in a measurement on TLS 1.3
+\textcquote[Abstract]{Demir2026}{\textins*{t}he main cost is bandwidth}.
+SLH-DSA is much slower to sign with than ML-DSA.\autocite{NCSCUKNextSteps}
+The signatures in \cref{tab:sizes} are at about the same level of security.
+ML-KEM-768 is one step higher than X25519, but it is the size that NIST
+recommends as the default.\autocite[Section 8]{FIPS203}
+
+Two more methods are chosen but not yet standards, as of December 2026.
+FN-DSA has smaller signatures than ML-DSA, and rests on
+lattices.\autocite{Perlner2026FNDSA}
+HQC is a KEM that rests on codes for correcting errors.\autocite{NISTIR8545}
+
+
+\mode<article>{%
+\subsection{A signature from a hash function}
+\label{sec:onetime}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  The lecture \emph{Applied hash functions} sends the students here for
+  signatures from hash functions.
+
+  \textbf{Try first}: \cref{ex:onetime}.
+  \textbf{What varies} in \cref{ex:onetime-run}: the number of signatures
+  made with one key.
+}%
+How can a hash function sign?
+Here is a \emph{Lamport signature},\autocite[Section 14.1]{BonehShoup2023} for
+a message of eight bits.
+
+Alice makes two long random values for each bit, one for 0 and one for 1.
+These 16 values are her private key.
+The hashes of the 16 values are her public key.
+To sign, she shows one value for each bit of the message: the one for 0 if
+the bit is 0, and the one for 1 if it is 1.
+Everybody can hash the values and compare them with the public key.
+To sign something else, Mallory would have to invert the hash function.
+
+\begin{exercise}[The same key again]\label{ex:onetime}
+  Alice signs the messages 10110010 and 01101100 with the same key.
+  Mallory sees both signatures.
+  Which other messages can she sign now?
+\end{exercise}
+
+\begin{example}[One signature, then two]\label{ex:onetime-run}
+  The program in \cref{sec:attack-onetime} counts the messages for which
+  Mallory has seen all the values:
+  \runpython[showcommand, chdir]{examples/onetime.py}
+\end{example}
+
+After one signature she can sign only the message that Alice signed.
+The two messages differ in six bits.
+For those six she now has both values, and \(2^6 = 64\).
+Two of the 64 are those that Alice signed herself, so Mallory can sign 62
+others.
+So each key may be used only once.
+
+SLH-DSA is built from pieces of this kind.
+One small public key stands for a huge number of such keys, put together with
+hash trees, and each signature uses a part chosen from the
+message.\autocite[Section 3]{FIPS205}
+That is why the signatures are so large.
+In return the security rests only on properties of hash
+functions,\autocite[Section 1.1]{FIPS205} which we need anyway.
+
+
+\section{Can we trust the new methods?}
+\label{sec:trust}
+
+\mode<article>{%
+\subsection{What has fallen, and to what}
+\label{sec:fallen}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOInstead}.
+
+  \textbf{Critical aspect}: the security of the new methods is a belief too.
+  We posit this aspect from the subject; we looked for no study of it.
+
+  \textbf{Try first}: \cref{ex:hedge}.
+  The students who have read the notes of \emph{Asymmetric cryptography}
+  know the answer; let the others find it.
+}%
+Our belief that a problem is hard comes from the many who have tried to
+solve it.
+Factoring has been tried for much longer than the new problems.
+
+  \begin{exercise}[A bad day in 2032]\label{ex:hedge}
+    The postbox changes from Diffie-Hellman to ML-KEM in 2027.
+    Mallory records what is sent.
+    In 2032 somebody finds a fast way to break ML-KEM, on an ordinary
+    computer.
+    Nobody has a large quantum computer yet.
+    What does Mallory learn?
+    What could the postbox have done in 2027 to prevent it?
+  \end{exercise}
+
+She learns everything that was sent with keys from ML-KEM, and the postbox
+would have been safer without the change.
+It could have done both, a \emph{hybrid}.
+Then Mallory has to break Diffie-Hellman \emph{and} ML-KEM.
+
+You have met this in the lecture \emph{Asymmetric cryptography}, against Eve,
+who only listens.
+Mallory also sends, and that makes it harder to do right.
+Alice and Bob have two secrets, and need one key.
+
+\leavevmode\ltnote{%
+  In the notes only; \cref{def:hybrid} is on a slide, and the exercise and the
+  runs have slides under \enquote{More proofs and attacks}.
+  Those come after \cref{def:hybrid}, so they ask another question: which part
+  of the definition stops which attack.
+
+  \textbf{Critical aspect}: that a hybrid holds as long as one part does is a
+  property of how the two are combined and of each of them, and doesn't come by
+  itself.
+  \textbf{Variation pattern}: contrast, twice.
+  In \cref{ex:combine,ex:hybrid-run} \textbf{what varies} is how the key is
+  derived, and \textbf{what stays invariant} the two exchanges and that
+  Diffie-Hellman has fallen.
+  In \cref{ex:subgroup,ex:subgroup-run} the derivation stays, and ML-KEM is
+  what falls.
+  There first the group varies, and then only Alice's check.
+  \Cref{ex:repaired-run} repeats the first two attacks, and only Alice's
+  Diffie-Hellman has changed.
+  What Mallory may ask is the same all the time.
+}%
+\begin{exercise}[Three ways to make one key]\label{ex:combine}
+  Alice uses the same two public keys for a long time.
+  Her public key in Diffie-Hellman is \(g^x\).
+  Bob sends \(c_1 = g^y\), and both get the secret \(k_1 = g^{xy}\).
+  Alice computes \(k_1 = c_1^x\) modulo \(p\) from any number \(c_1\) that
+  she gets, as when you first met Diffie-Hellman.
+  Bob also sends \(c_2\) for ML-KEM, and they get the secret \(k_2\).
+  Three keys are proposed:
+  \[
+    k_1 \oplus k_2, \qquad \KDF(k_1, k_2), \qquad \KDF(k_1, k_2, c_1, c_2) .
+  \]
+  Mallory wants the key that belongs to Bob's \((c_1, c_2)\).
+  She has a quantum computer, so she can find \(k_1\), but ML-KEM stands.
+  She may send Alice any other pair, and see which key Alice gets.
+  Which of the three keys can she find, and how?
+\end{exercise}
+
+\emph{With XOR}, Mallory sends her own \(c_1'\) together with Bob's \(c_2\).
+Alice gets \(k_1' \oplus k_2\).
+Mallory knows \(k_1'\), so now she has \(k_2\).
+ML-KEM hasn't been broken: Alice has given the secret away.
+
+\emph{With \(\KDF(k_1, k_2)\)} that doesn't work, since Mallory can't take
+\(k_1'\) out of the result.
+But Alice computes the same \(k_1\) from \(c_1\) and from \(c_1 + p\), where
+\(p\) is the prime in Diffie-Hellman, for they are the same number modulo
+\(p\).
+So Mallory sends \((c_1 + p, c_2)\), which isn't Bob's pair.
+This Alice takes it, and gets just the key that belongs to Bob's.
+The fault is that two different messages give one key.
+No choice of \(\KDF\) helps against that: this combination
+\textcquote[Section 4.6.3]{NISTSP800227}{does not preserve IND-CCA security,
+regardless of the properties of the KDF}.
+IND-CCA is the name of the game where Mallory may ask Alice.
+\Cref{def:hybrid} below hashes \(c_1\) into \(k_1\), and refuses
+\(c_1 \ge p\).
+Each of them stops this attack.
+\(c_1\) and \(c_2\) go into \(\KDF\) anyway, so that the combination doesn't
+depend on such a detail of the part that has fallen
+(\cref{sec:attack-hybrid}).
+
+\emph{With \(c_1\) and \(c_2\) too}, every other pair gives another input to
+\(\KDF\), and so a key that has nothing to do with Bob's.
+
+\begin{example}[Two attacks on three ways]\label{ex:hybrid-run}
+  The program in \cref{sec:attack-hybrid} carries out both attacks on all three
+  ways, with a small prime and an Alice who checks nothing.
+  It prints whether Mallory finds the key of Bob's pair:
+  \runpython[showcommand, chdir]{examples/hybrid.py}
+\end{example}
+
+So it has to be the third way.
+But is that enough?
+
+\begin{exercise}[The other one falls]\label{ex:subgroup}
+  Now the postbox uses \(\KDF(k_1, k_2, c_1, c_2)\).
+  Alice has the same Diffie-Hellman key all the time, and doesn't check
+  \(c_1\).
+  ML-KEM falls in 2032, and nobody has a quantum computer.
+  What can Mallory do?
+
+  Begin with \(c_1 = p - 1\), which is \(-1\) modulo \(p\).
+  What can Alice's \(c_1^x\) be, and how can Mallory find out which?
+\end{exercise}
+
+\((-1)^x\) is 1 if \(x\) is even, and \(-1\) otherwise.
+Mallory makes \(c_2\) herself, as everybody can with a public key, so she knows
+\(k_2\).
+Then she computes the key for both cases, and sees which of them Alice gets.
+Now she knows one binary digit of \(x\).
+
+The lecture \emph{Asymmetric cryptography} stopped after one such step.
+How she goes on depends on \(p\).
+If 4 divides \(p - 1\), there is a number with only four different powers.
+That gives the next digit, and with 8 she gets one more.
+All this she can do long before 2032.
+If she gets the whole of \(x\), she has \(k_1\) for everything that she has
+recorded, and in 2032 she gets \(k_2\) too.
+Nobody has solved a discrete logarithm for large numbers.
+
+\begin{example}[Questions with few answers]\label{ex:subgroup-run}
+  The program in \cref{sec:attack-subgroup} does this for two primes, and then
+  against an Alice who checks \(c_1\).
+  It prints how many binary digits of \(x\) Mallory finds, and whether she has
+  the key of Alice and Bob on the day when ML-KEM falls:
+  \runpython[showcommand, chdir]{examples/subgroup.py}
+\end{example}
+
+The way to combine the two was right.
+But one of them was never secure against somebody who may ask Alice, and on the
+day when the other one falls, it is alone.
+What was missing is the check that you know from the lecture \emph{Asymmetric
+cryptography}: is this one of the powers of \(g\)?
+
+So this is how we do it:
+
+\begin{frame}
+  \begin{definition}[Hybrid key exchange]\label{def:hybrid}
+    In a \emph{hybrid key exchange} two key exchanges are done side by side,
+    an old one and a post-quantum one.
+    With Diffie-Hellman and ML-KEM:
+    \begin{itemize}
+      \item \(g\) has \(q\) different powers modulo \(p\), with \(q\) prime.
+        Alice has the public key \(g^x\), and Bob sends \(c_1 = g^y\).
+        Alice refuses unless \(1 < c_1 < p\) and \(c_1^q = 1\).
+        Both compute \(k_1 = H(c_1, g^{xy})\).
+      \item With ML-KEM, Bob sends \(c_2\), and both get \(k_2\).
+      \item The key is \(k = \KDF(k_1, k_2, c_1, c_2)\).
+    \end{itemize}
+  \end{definition}
+  It is secure as long as one of the two is secure against somebody who may ask
+  Alice, and \(\KDF\) behaves like a random function.\autocite{Giacon2018}
+  We don't know which one will fall, so both must be.
+\end{frame}
+
+\begin{example}[The repaired one]\label{ex:repaired-run}
+  Now Alice does as \cref{def:hybrid} says.
+  The program in \cref{sec:attack-subgroup} tries the two attacks in
+  \cref{ex:hybrid-run} again:
+  \runpython[showcommand, chdir]{examples/repaired.py}
+\end{example}
+
+She refuses \(c_1 + p\), and \(c_1\) is a part of \(k_1\) too.
+XOR is as bad as before: to repair Diffie-Hellman doesn't repair the way to
+combine.
+But \(\KDF(k_1, k_2)\) now stands against both attacks.
+Why then have \(c_1\) and \(c_2\) in \(\KDF\)?
+Because \(\KDF(k_1, k_2)\) doesn't contain \(c_2\).
+Suppose that ML-KEM falls in such a way that Mallory can change \(c_2\) and
+\(k_2\) stays the same.
+Then we have the first attack again, from the other side.
+We don't know how a method will fall, so we take both with us.
+
+That some attacks failed is no proof, but there is one.
+Like \cref{thm:fo} it is a promise:
+
+\begin{theorem}[A hybrid stands as long as one part does]\label{thm:hybrid}
+  If one of the two key exchanges is secure against somebody who may ask Alice
+  about every other ciphertext, and \(\KDF\) behaves like a random function,
+  then the hybrid in \cref{def:hybrid} is secure against
+  her too.\autocite[Theorem 1 and Lemma 6]{Giacon2018}
+\end{theorem}
+
+Here there is also a proof that lets Mallory compute the hash function on a
+quantum computer.\autocite{DonEtAl2022}
+
+It doesn't matter how the other exchange has fallen, or which of the two it is.
+But we don't know which one it will be.
+So \emph{both} must be secure against somebody who may ask Alice, and not only
+against somebody who listens.
+\begin{itemize}
+  \item ML-KEM is made for that, with the method in \cref{def:fo}.
+  \item Diffie-Hellman in \cref{def:hybrid} makes its key in the same way as
+    ElGamal for real messages, in the lecture \emph{Asymmetric cryptography}.
+    As there, the promise needs the check of \(c_1\), a hash function that
+    behaves like a random function, and a stronger assumption than
+    CDH.\autocite[Theorem 12.4, Remark 12.1 and Exercise
+    12.5(c)]{BonehShoup2023}
+    To hash \(c_1\) too isn't needed for the promise, but it makes the proof
+    simpler.\autocite[Remark 12.2]{BonehShoup2023}
+\end{itemize}
+With elliptic curves the check looks different, but it is there.
+In a standard for encryption to a public key, HPKE, the one who receives
+\textcquote[Section 7.1.4]{RFC9180}{MUST validate the ephemeral public key},
+which is what we call \(c_1\).
+
+There are faster ways that leave something out, such as X-Wing.
+Each of them is made for certain methods, and needs a proof of its
+own.\autocite{BarbosaEtAl2024}
+
+The hybrid in TLS 1.3, the protocol that protects web connections, is called
+X25519MLKEM768.
+It has been a standard since August 2026.\autocite{RFC10024}
+It puts the two secrets after each other, and what was sent comes in later,
+when TLS derives its keys from the secret and a hash of the messages so
+far.\autocite[Section 7.1]{RFC9846}
+The standard warns that its security analysis
+\textcquote[Section 6]{RFC10024}{relies crucially on the TLS 1.3 message
+transcript, and one cannot assume a similar hybridization is secure in other
+protocols}.
+So don't copy only the first half.
+
+The exercise is invented, but methods do fall.
+
+\mode<all>{%
+\newcommand{\fallentable}{%
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Method & Year & What happened & Computer \\
+    \midrule
+    SIKE & 2022 & broken in ten minutes, lowest level & ordinary \\
+    Rainbow & 2022 & broken in a weekend, lowest level & ordinary \\
+    HAWK & 2026 & withdrawn after a new attack & ordinary \\
+    RSA, Diffie-Hellman & & fall to Shor's algorithm & quantum \\
+    ML-KEM, ML-DSA & & no practical attack known & \\
+    \bottomrule
+  \end{tabular}}}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \fallentable
+  \caption{What has fallen, and to what computer (December 2026).}
+  \label{tab:fallen}
+\end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:fallen}.
+  \textbf{What varies}: the method, and the computer that broke it.
+  \textbf{What stays invariant}: that each was believed to be secure.
+
+  Check the last row before each time the lecture is given.
+  For November and December 2026 we cite the judgement of cryptographers
+  outside the company, not that of the company itself.
+}%
+SIKE\autocite{CastryckDecru2023} and Rainbow\autocite{Beullens2022} were
+candidates in NIST's own competition.
+SIKE was built on an idea from 2011, and Rainbow was from 2005.
+The attack on SIKE took about three hours for its highest level of security.
+Neither rests on lattices.
+HAWK does.
+The new attack about halves the size of the problem that has to be solved,
+and with larger keys HAWK wouldn't be better than the
+others.\autocite{HawkWithdrawal2026}
+
+In November 2026 a new \emph{quantum} algorithm was published for the kind of
+lattices that ML-KEM and ML-DSA use.\autocite{Anthropic2026Lattices}
+A group of independent cryptographers writes that for the standards it
+\textcquote{CIRG2026Lattices}{requires vastly more computation than the best
+previously known attacks}, but that it is reasonable to expect that it will
+be improved.
+They advise to go on with the change, to choose the highest level of security
+that each application can support, and to use
+hybrids.\autocite{CIRG2026Lattices}
+NIST
+\textcquote{NISTStatement2026}{remains confident in the security} of its
+standards.
+The attacks on HAWK and on lattices come from Anthropic, the company that
+makes the AI model that helped to write this text.
+Therefore we cite others for how serious they are.
+
+Not everybody wants hybrids.
+They make a system more complicated, and one day they have to be changed
+again.\autocite{NCSCUKNextSteps}
+NIST leaves the choice to each application,\autocite{NISTIR8547} while
+Germany's authority recommends them.\autocite{BSIPostQuantum}
+
+  \begin{remark}[Two different risks]
+    Both the old methods and the new ones can fall:
+    \begin{itemize}
+      \item The old methods fall if somebody builds a large quantum computer.
+      \item The new methods fall if somebody finds a better algorithm.
+    \end{itemize}
+    A hybrid protects as long as only one of the two has happened, if each half
+    is used as the proofs assume.
+  \end{remark}
+
+
+\mode<article>{%
+\subsection{The program that runs}
+\label{sec:compiled}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOOrder}.
+
+  \textbf{Critical aspect}: the program that runs is what leaks, not the
+  one that was written.
+  Some of 44 developers of cryptographic libraries who answered a survey
+  relied on constant-time source code without looking at what the compiler
+  made of it \parencite{Jancar2022Timing}.
+
+  \textbf{Try first}: \cref{ex:source}.
+  The expected answer is that nothing here can leak, since the students
+  have learned to look for branches and tables.
+}%
+A method can be secure and its program not.
+You know that a program can leak its secret through the time that it takes.
+So programs are written without \mintinline{c}{if} on secrets, and without
+looking up secrets in tables.
+
+Here is the last step when a key is decrypted in ML-KEM.
+Like Alice in \cref{ex:onebit-run}, it looks whether a number is closer to 0 or
+to half of 3329.
+
+  \begin{exercise}[One line of C]\label{ex:source}
+    The number \mintinline{c}{t} is secret, from 0 to 3328:
+<<[[to_bit.c]]>>=
+#include <stdint.h>
+
+uint16_t to_bit(uint16_t t)
+{
+    return (((t << 1) + 3329 / 2) / 3329) & 1;
+}
+@
+    Can the time that this line takes depend on the secret?
+  \end{exercise}
+
+There is no branch and no table.
+But there is a division, and on many processors a division takes longer for
+some numbers than for others.
+Yet the program was meant to run in constant time.
+When a compiler sees a division by a constant, it usually makes a
+multiplication of it, and that takes the same time for all numbers on most
+processors.
+Does it always?
+We let the compiler show us the machine code, and look for divisions.
+
+<<[[divisions.py]]>>=
+from subprocess import check_output
+
+for setting in "-O2", "-Os":
+    command = ["gcc", setting, "-S", "-o", "-", "to_bit.c"]
+    code = check_output(command, text=True)
+    lines = [line for line in code.splitlines() if "div" in line]
+    found = [line.split()[0] for line in lines]
+    print(f"gcc {setting}: divisions {found}")
+@
+
+  \begin{example}[Two settings]\label{ex:divisions}
+    \mintinline{text}{-O2} asks for a fast program, and
+    \mintinline{text}{-Os} for a small one:
+    \runpython[showcommand, chdir]{examples/divisions.py}
+  \end{example}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{ex:divisions}.
+  \textbf{What varies}: the setting of the compiler.
+  \textbf{What stays invariant}: the line of C.
+
+  The result is for the compiler and the processor that the notes were built
+  with, in December 2026 gcc 15.2.0 for x86-64.
+  Another version may give something else, which is the point.
+  Then the sentence after the example, \enquote{only one of the programs has
+  the division}, has to be changed.
+  The build stops with a message if gcc is missing or if that sentence is no
+  longer true.
+}%
+The same line, and only one of the programs has the division.
+This is no invented example.
+The line stood in the program that the designers of the method had published
+as a model, and which others copied.
+All these programs were
+\textcquote[Section 1]{KyberSlash2025}{carefully designed to be constant-time
+at the level of source code}.
+On small processors researchers found the whole private key by measuring
+time: in a few hours with this line, and in minutes with a similar
+one.\autocite{KyberSlash2025}
+The attack is called KyberSlash, since ML-KEM was called Kyber before it
+became a standard.
+The programs have been corrected.\autocite{KyberSlash2025}
+
+  \begin{remark}[Constant time]
+    Constant time is a property of the \emph{compiled} program on a certain
+    processor, not of the source code.
+    Use a library that somebody maintains, and update it.
+  \end{remark}
+
+The fault was in the programs, not in ML-KEM.
+Old methods have had such faults as well.
+But new methods mean new programs, and they have been tested for a shorter
+time.
+
+
+\mode<article>{%
+\subsection{The current that it uses}
+\label{sec:power}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  It ties ML-KEM to the course's lab and lecture on side channels.
+}%
+Whoever holds the device can also measure how much current it uses.
+One protection is \emph{masking}: each secret value is split into random
+parts that are handled one by one.
+It has a price.
+On one small processor, Kyber with the simplest masking took 3.5 times as
+long to decrypt.\autocite{Bos2021Masking}
+And it isn't always enough.
+Researchers at KTH recovered the shared key from a single measurement of a
+masked program, in 91\,\% of the cases.\autocite{WangDubrova2024}
+
+The compiler can also undo other protections.
+In 2024 a compiler was found to turn a line without a branch, in the same
+model program, into a branch on a secret.\autocite{Purnal2024Clang}
+
+
+\section{What first?}
+\label{sec:order}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOOrder}.
+
+  \textbf{Critical aspects}: how long a part must hold decides when it has to
+  be replaced; and whether somebody must record depends on when the reader
+  reads.
+  The second one we posit.
+  We have seen no study of it.
+  Four of 19 interviewed security experts and students saw no immediate need
+  to act \parencite{Kunde2024QuantumMisconceptions}.
+
+  \textbf{Try first}: \cref{ex:plan}, the joining exercise.
+  In the room it gets about seven minutes with its discussion.
+  Let everybody take the backup and the folder, where only the reader differs,
+  and one of the others.
+  Go through the web and the chat together.
+  Ask for the reason and not for the order.
+}%
+We know what to replace, and with what.
+Nobody can replace everything in a day, and not all systems are like the
+postbox.
+Here are five, as they were built before anybody changed to post-quantum
+cryptography.
+
+\begin{frame}
+  \begin{exercise}[Five plans]\label{ex:plan}
+    Somebody has a large quantum computer in ten or fifteen years.
+    \begin{description}
+      \item[Backup] Files in a cloud.
+        Only Alice has their AES key.
+      \item[Folder] Files on a disk that everybody can read.
+        Each file's AES key is encrypted to each reader's public key.
+        The list of files is signed.
+      \item[Web] New Diffie-Hellman keys each time.
+        The server signs.
+      \item[Chat] New Diffie-Hellman keys all the time.
+        A long-lived key shows who it is.
+      \item[Chain] Everybody can read all payments.
+        Whoever has the private key can sign the money away.
+    \end{description}
+    For each: what does Mallory gain from what she can get \emph{today}?
+    What must change first, and who has to do it?
+    \only<presentation>{%
+      Take the backup \emph{and} the folder, and one more.}
+  \end{exercise}
+\end{frame}
+
+For the folder, think of files in IPFS, a network where computers share
+files with each other.
+IPFS doesn't encrypt what is stored, and whoever knows a file's address can
+fetch it.\autocite{IPFSPrivacy}
+For the chain, think of Bitcoin.
+
+To argue for an answer we have to say exactly who Mallory is.
+\begin{itemize}
+  \item \emph{Before} some day \(T\) she has ordinary computers.
+    She stores what she can see: everything that is sent, and everything that
+    lies where she can read it.
+  \item \emph{From} the day \(T\) she also has a large quantum computer.
+  \item She wins if she then learns something that should still be secret, or
+    if she makes somebody accept something false.
+\end{itemize}
+
+  \begin{block}{Two questions for each part}
+    Ask this about everything that is encrypted or signed:
+    \begin{enumerate}
+      \item Does what she stored before \(T\) hold enough to compute the
+        secret?
+
+        Then replace the part \emph{before the secret is sent or stored}.
+      \item Does she need somebody who accepts something after \(T\)?
+
+        Then it is enough that nobody accepts the old method \emph{at \(T\)}.
+    \end{enumerate}
+  \end{block}
+
+Now one rule gives the order: how long must the part hold, and how long does it
+take to change it?
+What hides something has to hold from the day when somebody can copy it.
+So it comes first when somebody can copy it today.
+A signature has to be out of use at \(T\).
+So it comes first when it takes long to change.
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}lR{0.33\linewidth}R{0.44\linewidth}@{}}
+      \toprule
+      & Mallory's gain today & First, and who \\
+      \midrule
+      Backup & nothing & nothing: AES stands \\
+      \addlinespace[2pt]
+      Folder & the files are there already, she needn't record &
+        the encryption of file keys, \emph{now}: every reader needs a new
+        key \\
+      \addlinespace[2pt]
+      Web & a recording to read later &
+        key agreement, \emph{now}: browsers and servers \\
+      \addlinespace[2pt]
+      Chat & a recording to read later &
+        key agreement, \emph{now}: the app and its server \\
+      \addlinespace[2pt]
+      Chain & no secrets, but public keys &
+        signatures: begin early, since it takes long; every owner \\
+      \bottomrule
+    \end{tabular}
+    \caption{Five systems, and what has to change first in each of them.}
+    \label{tab:plan}
+  \end{table}
+  \only<presentation>{\small
+    To store is to send to a later reader, who can't ask for a new key.
+    On a disk that everybody can read, only the keys keep others out: if they
+    fall, all is open.}
+\end{frame}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:plan}.
+  \textbf{What varies}: who reads, and when.
+  \textbf{What stays invariant}: Mallory, and the quantum computer that she
+  will have.
+  The backup against the folder is the sharpest pair: the same files, encrypted
+  with the same AES.
+  Only the reader differs.
+
+  Ask what each system has to trust a server for.
+  In the folder and the chain it is nothing but to be there, and that is why
+  no server can make the change for the users.
+}%
+To compare these five in this way is our own reasoning, and not taken from a
+source; the facts that it uses have their sources below.
+We begin with the two that you have met before.
+
+\emph{Web and chat.}
+This is \emph{harvest now, decrypt later}, which you have met in the lecture
+\emph{Asymmetric cryptography}.
+The recording holds \(g^x\), \(g^y\) and the ciphertext.
+From them she computes \(x\), then the key and then the text, and nobody has to
+answer her.
+Whether anybody does this on a large scale isn't publicly
+known.\autocite{EuropolHNDL2026}
+But for messages that must be secret in 2045, it is too late to begin in 2040.
+That the chat changes its keys all the time doesn't help, if each of them is
+agreed on with Diffie-Hellman and Mallory has recorded it all.
+Signal has replaced in this order.
+Since 2023 a hybrid protects the start of a
+conversation,\autocite{SignalPQXDH} and since October 2025 new conversations
+between apps that support it also renew their keys with
+one.\autocite{SignalSPQR2025}
+What shows who you are talking to still rests on elliptic
+curves.\autocite[Section 4.1]{SignalPQXDH}
+
+\emph{What about the signatures?}
+To forge a login in 2040 doesn't change who logged in
+today,\autocite[Section 3.1.2]{NISTIR8547} so a recording gives Mallory
+nothing.
+But the change must be finished before she has the computer.
+It takes longer to replace them,\autocite{NISTIR8547} since every
+certificate, and every phone and program that checks them, has to change.
+
+\emph{The backup} is a message from Alice to herself, later.
+\textcquote[5]{KatzLindell2015}{\textins*{T}he same party communicating with
+itself over time}, as a textbook puts it.
+Mallory has had the ciphertext from the first day.
+But the sender and the receiver are the same person, so no key had to be agreed
+on, and there is no public key to attack.
+What Alice has to do is to keep her key as long as the
+files.\autocite{Schneier2010AtRest}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  \textbf{Variation pattern}: contrast, in \cref{ex:backups}.
+  \textbf{What varies}: whether the file key lies in the drawer, or in the
+  cloud, encrypted to a public key.
+  \textbf{What stays invariant}: AES, the files, the cloud, and that Alice is
+  both sender and receiver.
+  It shows that it isn't storage that saves the backup, but that no public key
+  is used.
+}%
+\begin{exercise}[Two programs for backups]\label{ex:backups}
+  Both programs encrypt Alice's files with AES and store them in a cloud.
+  \begin{description}
+    \item[The first] uses one random AES key, which Alice has on a memory
+      stick in a drawer.
+    \item[The second] makes a new AES key each night, encrypts it to Alice's
+      own public key, and stores the result beside the files.
+      Her private key is on the memory stick.
+  \end{description}
+  Mallory copies everything in the cloud in 2026.
+  What can she read in 2045, with a quantum computer?
+  Why would anybody choose the second program?
+  Change it so that it keeps that advantage and stands.
+\end{exercise}
+
+From the first program Mallory has only AES ciphertext, and can read nothing.
+From the second she has everything that she needs: the public key gives her the
+private key, that gives her the AES keys, and they give her the files.
+It has happened without anybody recording a connection.
+In a cloud, the recording is the normal case.
+
+But the second program has an advantage.
+The computer that makes the backup needs no secret, so a thief who takes it
+can't read the older backups.
+With the first program the key has to be in the computer each night.
+To keep the advantage, encrypt the AES key with a hybrid as in
+\cref{def:hybrid}, where ML-KEM protects against the quantum computer.
+That helps the backups that are made from now on, and not the copy that Mallory
+has.
+
+\emph{The folder} has the same encrypted files, but other readers.
+Now public keys are needed, and three things make it worse than the web.
+First, nobody has to sit on the line and record: the wrapped keys lie there
+for everyone to copy, for as long as the files do.
+Second, the readers can't use a new key for each file, for they aren't there
+when the writer writes.
+A reader's private key opens everything that was ever encrypted to
+it.\autocite[Section 9.7.4]{RFC9180}
+Third, a change helps only new files.
+If the writer encrypts an old file again, the old version may still be on
+somebody's disk.
+So what has to be secret in 2045 shouldn't be published today with
+Diffie-Hellman alone.
+
+What does the change cost?
+We encrypted a file key to a reader in two ways, with a library that has the
+hybrid:
+\begin{verbatim}
+X25519: 80 bytes for each reader
+ML-KEM-768 with X25519: 1168 bytes for each reader
+\end{verbatim}
+This is a recorded result, from version 51.0.1 of the Python library
+\texttt{cryptography} in December 2026.
+For most files that is a small price.
+
+The signature on the list of files comes second.
+Mallory can't forge it before she has the computer.
+But in such a system the name of a folder can itself be made from the public
+key.
+In IPNS, which gives names to things in IPFS,
+\textcquote{IPNSRecord}{a name is simply the hash of a public key}.
+With another signature method, the folder gets another name, and everybody who
+has the old one must be told.
+Names live long, so that change has to begin early.
+
+\emph{The chain} has nothing to decrypt.
+In Bitcoin, whoever can compute the private key from the public key owns the
+money.\autocite{BabbushEtAl2026}
+So here the signatures come first, by the same rule: they take long to change.
+Mallory gains nothing from being early: a recording gives her no money, as long
+as the change is finished before the computer exists.
+But that isn't the same as waiting.
+Every coin has to be moved to a new kind of key, and there is a limit to
+how many payments the chain can take.
+According to one calculation, to move them all takes at least 76 days, even if
+the chain does nothing else.\autocite[Abstract]{PontEtAl2024}
+
+How much time Mallory gets for each coin differs.
+Some lie where the public key itself is visible.
+In December 2026 that was about a third of all bitcoin, mostly since
+their owners had used the same key before.\autocite[Abstract]{KumarSahay2026}
+The others show only the hash of the key, and hashes stand.
+Then the public key shows when the owner pays, and Mallory has only the time
+until the payment is in the chain, about ten minutes on
+average.\autocite[Section III]{BabbushEtAl2026}
+The search that puts blocks into the chain is a search in the sense of
+\cref{thm:search}, and is under no direct
+threat.\autocite[Section III.D]{BabbushEtAl2026}
+
+  \begin{remark}[Stored files]
+    To store something is to send it to a later reader.
+    \begin{itemize}
+      \item When the file is read, the writer isn't there to agree on a new
+        key, not even if both are Alice.
+      \item On a disk that everybody can read, the keys are the only thing
+        that keeps others out.
+        If they fall, everything that was ever stored there is open.
+    \end{itemize}
+  \end{remark}
+
+And who does it?
+A web connection is changed by those who make browsers and run servers, and
+most
+users never notice.
+In the folder every reader has to make a new key pair.
+In the chain nobody can move the money for the owner, and an owner who has lost
+the key can't do it either.
+Without anybody in the middle, there is nobody to trust, and nobody to do the
+work.
+
+  \begin{block}{What the authorities say (December 2026)}
+    \begin{itemize}
+      \item Sweden's cyber security centre recommends: done by the end of 2035,
+        and by the end of 2030 for what is sensitive for more than ten
+        years.\autocite[7]{NCSCSE2026Recommendations}
+      \item The EU's plan has the same two years, for high and medium
+        risk.\autocite{EURoadmap2025}
+      \item NIST: RSA and elliptic curves are deprecated after 2030 and
+        disallowed after 2035.\autocite{NISTIR8547}
+        A faster plan is coming.\autocite{NISTStatement2026}
+    \end{itemize}
+  \end{block}
+
+These are recommendations, except that NIST's rules bind authorities in the
+US.
+\emph{Deprecated} means that one may still use the method but accepts a risk.
+On 3 December 2026 the Swedish centre said that its dates stand, but that the
+change should go as fast as it safely can.\autocite{NCSCSE2026Faster}
+
+All this can be decided without knowing when the quantum computer comes.
+Count backwards: how long must the content be secret, and how long does it
+take to change the system?
+If the two together are longer than the time you dare to count on, you are
+already late.
+For what hides something, this is the rule above, and it is known as
+\emph{Mosca's inequality}.\autocite{Baradziej2026}
+
+\paragraph{How far is the change? (December 2026)}
+For key agreement it goes fast.
+Nearly 73\,\% of the HTTPS connections from people to one large provider use a
+hybrid.\autocite{Cloudflare2026Review}
+Of 684\,494 much visited domains that use TLS 1.3, 49\,\% chose one in
+March.\autocite[Section 5.1]{Wickramasinghe2026}
+By the authors' estimate, 94\,\% of those that did have settings that are
+managed by the company that runs their servers, and not by the
+owner.\autocite[Sections 4.4 and 5.2]{Wickramasinghe2026}
+For certificates and signatures it has hardly begun.
+Three studies of web servers in 2026 found no post-quantum
+ones.\autocite{Wickramasinghe2026,Loizou2026,Dubey2026}
+They are held back by their size, for a web server sends several signatures
+each
+time.
+The makers of the browser Chrome said in February 2026 that they have
+\textcquote{Chrome2026Certificates}{no immediate plan} to accept ordinary
+certificates with post-quantum signatures, and work on a smaller kind.
+
+
+\mode<article>{%
+\subsection{Back to the postbox}
+\label{sec:back}
+}
+
+\leavevmode\ltnote{%
+  In the notes only.
+  The same question as \cref{ex:plan}, inside one system.
+}%
+Within one system the parts have different last days.
+
+  \begin{exercise}[Make a plan]\label{ex:order}
+    You are responsible for the digital postbox.
+    Nobody is known to have a large quantum computer today.
+    Assume that somebody has one in ten or fifteen years.
+    In what order do you replace these?
+    \begin{itemize}
+      \item The key agreement between phone and server
+      \item The signature when Alice logs in
+      \item The agency's signature on a letter
+      \item The key that Alice's phone uses to check updates of the app
+      \item AES
+    \end{itemize}
+    What decides the order?
+  \end{exercise}
+
+Ask the same as before: how long must each part hold, how long does it take to
+change it, and what can Mallory do with a recording?
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.23\linewidth}R{0.33\linewidth}%
+        R{0.33\linewidth}@{}}
+      \toprule
+      Part & Must hold & So replace it \\
+      \midrule
+      Key agreement & as long as the letters are secret &
+        \emph{now}: a recording can be read later \\
+      \addlinespace[2pt]
+      Key for updates & as long as the phones trust it &
+        early: it is hard to change in phones already sold \\
+      \addlinespace[2pt]
+      Signature on a letter & as long as anybody checks it &
+        before a forged one would be believed \\
+      \addlinespace[2pt]
+      Login & until it has been checked, a second &
+        before the quantum computer exists \\
+      \addlinespace[2pt]
+      AES & as long as the letters are secret & not at all: it stands \\
+      \bottomrule
+    \end{tabular}
+    \caption{The parts of the postbox, by how long they must hold.}
+    \label{tab:order}
+  \end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:order}.
+  \textbf{What varies}: how long the part must hold.
+  \textbf{What stays invariant}: the postbox and the threat.
+}%
+The first row is the only one where Mallory gains from what she records today.
+The last row but one is the opposite: when a login has been checked, a forged
+one
+comes too late.
+
+The key for updates is a signature that can't wait, for it is hard to change.
+A key that is still trusted when the quantum computer comes lets Mallory
+sign an update of her own.\autocite{Karagiannis2026HNFL}
+The British authority suggests SLH-DSA for this, among other
+uses.\autocite{NCSCUKNextSteps}
+Its signature is large and slow to make, but an update is large anyway, and
+is signed only once.
+
+A letter may be checked again after many years, for example in court.
+If the old method has fallen by then, a signature proves nothing by itself:
+Mallory could have made it.
+Then the hash that the server stored when the letter came is of use, since
+SHA-256 stands: if you trust the server's records, they show that the letter
+is old.
+
+\paragraph{An election, for comparison.}
+In some proposals for elections over the internet, all encrypted votes are
+published, so that anybody can check the count.
+Which part would have to be replaced first?
+What hides the votes, for the same reason as in the folder.
+A vote should be secret as long as the voter lives, and nobody even has to
+record it.
+The proof that the count is right has to convince people now, but not in
+2060.
+
+
+\mode<article>{%
+\subsection{What to do now}
+\label{sec:now}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{QuantumLOOrder}.
+
+  Told: it collects what the exercises have found.
+  Ask for each point which system in \cref{ex:plan} it comes from.
+}%
+You will not build a quantum computer, but you may well be responsible for a
+system.
+Here is what an engineer can do today.
+
+\begin{frame}
+  \begin{block}{What to do now}
+    \begin{enumerate}
+      \item List every place where your system agrees on a key, encrypts to a
+        public key, or checks a signature.
+      \item For each: how long must it hold, how long does it take to change,
+        and can somebody copy it today?
+      \item What hides something for long, and can be copied: a hybrid
+        \emph{now}, from a library that somebody maintains.
+      \item Signatures: done before the computer exists.
+        Begin now with keys that are hard to change, as for updates, names and
+        coins.
+      \item Keep AES and SHA-2: AES-256 for what must hold long, and SHA-384
+        where collisions matter.
+        Don't write your own ML-KEM.
+    \end{enumerate}
+    \only<presentation>{\small Sources: in the notes.}
+  \end{block}
+\end{frame}
+
+The list in the first point is also the first thing that Sweden's cyber
+security centre recommends.\autocite[8 and 14]{NCSCSE2026Recommendations}
+You can't replace what you don't know that you have.
+The second point is the rule in \cref{sec:order}.
+
+For the third, the same centre says that keeping things secret usually comes
+before knowing who somebody is, and it recommends hybrids that are standardized
+and tested, where they can be used.\autocite[7 and
+11]{NCSCSE2026Recommendations}
+Germany's authority also advises to use the new methods together with the old
+ones.\autocite{BSIPostQuantum}
+
+The fourth has both halves in the sources as well.
+Signatures can't be recorded today and broken later, but it takes longer to
+replace them.\autocite[Section 3]{NISTIR8547}
+The British authority points at keys that are meant to be trusted for a long
+time.\autocite{NCSCUKNextSteps}
+
+As for the last point, \cref{sec:search} has the advice about AES and SHA-2,
+and \cref{sec:compiled} what happened to programs that were written with care.
+The Swedish centre says it too: you aren't supposed to write the new algorithms
+yourself, but to use a library.\autocite[10]{NCSCSE2026Recommendations}
+
+
+\mode<article>{%
+\section{A credential for one day}
+\label{sec:oneday}
+}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{QuantumLOFalls,QuantumLOOrder}.
+
+  \textbf{Critical aspect}: one part can lose one property and keep another.
+  Here the properties also have different last days, so that this example
+  joins \cref{QuantumLOFalls} with \cref{QuantumLOOrder}.
+
+  \textbf{Try first}: \cref{ex:oneday}.
+  The likely answer is that Alice's own key must be short-lived.
+  Give a hint only if nobody asks who could forge.
+}%
+Our last case is one where the answer isn't in any standard.
+
+With an \emph{anonymous credential} Alice can show that she is over 18, or a
+student, without showing who she is.
+An issuer signs the credential.
+Alice never shows the signature, but proves with a zero-knowledge proof that
+she has one.
+The practical methods rest on discrete logarithms.
+Post-quantum ones exist only as
+prototypes,\autocite{Cloudflare2025AC} as far as we know in December 2026.
+
+  \begin{exercise}[One day only]\label{ex:oneday}
+    Somebody proposes this.
+    Alice logs in to the issuer with a post-quantum signature.
+    She gets an anonymous credential that rests on discrete logarithms and is
+    valid for one day.
+    Then the key is thrown away, before a quantum computer has had time to
+    break it.
+    \begin{enumerate}
+      \item Whose key has to be short-lived?
+      \item What can Mallory do in 2045, with recordings of everything?
+      \item When does the idea stop working?
+    \end{enumerate}
+  \end{exercise}
+
+Much of the answer is our own reasoning, wherever no source is given: as of
+December 2026 we have found no analysis of just this combination.
+
+\emph{Whose key?}
+The issuer's.
+Whoever computes it from the public key can make credentials for
+anybody.\autocite[Section 6.10]{IRTFBBS16}
+It isn't enough that the issuer deletes it.
+Those who check credentials must stop accepting the public key.
+So each day there is a new public key, which the issuer has to sign with a
+post-quantum signature.
+Other fixed values in the method need the same care, since Mallory could
+break them once and for all.
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{@{}R{0.27\linewidth}R{0.30\linewidth}%
+        R{0.30\linewidth}@{}}
+      \toprule
+      & Forge a credential & Find out who showed one \\
+      \midrule
+      What stops Mallory & discrete logarithms &
+        the proof hides, whatever she computes \\
+      \addlinespace[2pt]
+      Must hold & until the key is no longer accepted & for ever \\
+      \addlinespace[2pt]
+      With a quantum computer in 2045 & possible, but nobody accepts it &
+        still impossible from the proof \\
+      \bottomrule
+    \end{tabular}
+    \caption{Two properties of the same credential, with different last
+      days.}
+    \label{tab:oneday}
+  \end{table}
+
+\leavevmode\ltnote{%
+  \textbf{Variation pattern}: contrast, in \cref{tab:oneday}.
+  \textbf{What varies}: the property, forging or linking.
+  \textbf{What stays invariant}: the credential, the recording and the
+  quantum computer.
+
+  The text says that part of the reasoning is ours, so that the students test
+  it instead of trusting it.
+}%
+\emph{What can Mallory do in 2045?}
+\Cref{tab:oneday} has the answer for the method called BBS.
+Its proofs hide who Alice is whatever Mallory can
+compute.\autocite[Section 6.10]{IRTFBBS16}
+You have met the same choice in commitments: Pedersen's hides
+for ever, but binds only against somebody who can't compute discrete
+logarithms.
+The credential has chosen the right side.
+Forging matters only until the last day, and hiding matters always.
+
+But anonymity is only as strong as the weakest value that Alice shows.
+If she also shows a pseudonym \(g^x\), Mallory can compute \(x\) in 2045 and
+connect the showings.\autocite[Section 10.1]{IRTFBBSNym07}
+
+\emph{When does it stop working?}
+When a key can be broken within a day.
+Two estimates from 2026 for one elliptic curve, not the one in BBS, are
+about nine minutes on a fast machine that has prepared in advance, and
+between 14 hours and 12 days on slow ones.\autocite{BabbushEtAl2026}
+So the idea wins some time, and no more.
+
+There is one more trap.
+Alice will often show the credential soon after she got it.
+If the issuer and the shop compare their clocks, they may guess who she is,
+although the mathematics is perfect.\autocite{PashalidisMitchell2006}
+The shorter the credential lives, the worse this gets.
+
+The way out is that the time when she gets it must say nothing about the time
+when she uses it.
+So Alice's phone fetches a credential at a fixed time each day, whether she is
+going to use it or not.
+Then the issuer learns only that she has the app, and the shop only that the
+customer is one of all those who fetched one that day.
+It has a price: a login each day for everybody.
+And it holds only if the phone keeps the rule.
+If the phone was off at that time, and fetches the credential when Alice opens
+the app at the shop, the clocks tell again who she is.
+
+\begin{frame}
+  \begin{summary}
+    Take these with you:
+    \begin{itemize}
+      \item A quantum computer doesn't try all answers at once.
+        Wrong ones cancel: fast with a period, slowly in a search.
+      \item RSA, Diffie-Hellman and elliptic curves have a period, and fall.
+        No period is known in AES and SHA-256, and they stand.
+      \item Post-quantum cryptography runs on the computers that we have.
+        It rests on assumptions, as before.
+        So combine it with the old, in the right way.
+      \item Ask how long each part must hold, and how long it takes to change.
+        What hides comes first when somebody can copy it today, and a signature
+        when its key is hard to change.
+      \item To store is to send to a later reader, who can't ask for a new key.
+        If all can read, only the keys keep others out.
+    \end{itemize}
+  \end{summary}
+\end{frame}
+
+
+\mode<presentation>{%
+\section{More proofs and attacks}
+
+\begin{frame}
+  \begin{example}[Four readings]
+    Mallory reads a place \(b = ck\), so \(b/M = c/r\) for a random \(c\).
+    With \(M = 24\), she does it all four times:
+    \[
+      b = 8, \; 0, \; 12, \; 8 \qquad
+      \frac{b}{M} = \frac{1}{3}, \; 0, \; \frac{1}{2}, \; \frac{1}{3}
+    \]
+    So 3 and 2 divide the period \(r\).
+    She tests 6: \(2^6 = 1\) modulo 21.
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{What falls to a period}
+    A large quantum computer that corrects its errors computes the private
+    key from the \emph{public} key, for
+    \begin{itemize}
+      \item RSA (factoring),
+      \item Diffie-Hellman, ElGamal and Schnorr (discrete logarithms),
+      \item the same methods with elliptic
+        curves.\autocite[Section 1]{RoettelerEtAl2017}
+    \end{itemize}
+    Mallory needs no messages, only the public key.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Why a search takes time}
+    Compare with a run where \emph{no} key is right.
+    \begin{enumerate}
+      \item A test changes only the amplitudes at the right key.
+        No other step makes the two runs more different.
+      \item The squares sum to 1 over all \(N\) keys.
+        So the amplitude at a key is on average at most \(1/\sqrt{N}\).
+      \item To see a clear difference takes in the order of \(\sqrt{N}\)
+        tests.\autocite{BBBV1997}
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Is it large enough?]
+    Decryption is always right if
+    \(2nB^2 + B < \frac{1}{2} \lfloor q/2 \rfloor\).
+    \begin{enumerate}
+      \item With \(q = 97\) and \(B = 1\), how large can \(n\) be?
+      \item Why would Alice want a larger \(n\)?
+        Why not simply make the errors 0?
+      \item ML-KEM-768, the US standard for agreeing on a key (2024), has
+        \(n = 768\), \(B = 2\) and \(q = 3329\).\autocite{FIPS203}
+        Does it satisfy the condition?
+        What do you conclude?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{remark}[The same goal, another shape, and larger]
+    In ML-KEM Bob must have Alice's public key before he can answer.
+    Such a method is a \emph{key encapsulation mechanism}, KEM.
+
+    To agree on a key, Alice and Bob send 32 bytes each with X25519, and
+    1\,184 and 1\,088 with ML-KEM-768.
+    A signature has 64 bytes with ECDSA, and 2\,420 with
+    ML-DSA-44.\autocite{RFC7748,RFC7518,FIPS203,FIPS204}
+  \end{remark}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Two questions for each part}
+    Before some day \(T\), Mallory stores all that she can see.
+    From \(T\) she has a large quantum computer.
+    \begin{enumerate}
+      \item Does what she stored before \(T\) hold enough to compute the
+        secret?
+
+        Then replace the part \emph{before the secret is sent or stored}.
+      \item Does she need somebody who accepts something after \(T\)?
+
+        Then it is enough that nobody accepts the old method \emph{at \(T\)}.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Mallory's table]
+    Mallory saw \(18 = 2^x\) modulo 23, and wants \(x\).
+    She writes down \(2^a \cdot 18^b\) modulo 23, with \(a = 0, 1, \dots,
+    10\) in each row, since 2 has 11 different powers:
+    \runpython[showcommand, chdir]{examples/rows.py}
+    Find \(x\) in two ways: from the first row alone, and from two rows.
+    Which of them could work when the rows are too long to write down?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{A period in two directions}
+    Let \(g\) have \(q\) different powers, and \(h = g^x\).
+    \[
+      g^a h^b = g^{a + xb}
+    \]
+    Two pairs \((a, b)\) have the same value exactly when \(a + xb\) is the
+    same modulo \(q\): one row down, and \(x\) steps to the left.
+
+    A quantum computer reads two places \((c, d)\) with \(d = cx\) modulo
+    \(q\), and so \(x = d/c\).
+    The next slides show why.\autocite[Section 6.2]{deWolf2026}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{theorem}[A discrete logarithm in one reading]
+    Let \(g\) have \(q\) different powers, with \(q\) prime, and \(h = g^x\).
+    Mallory's memory holds all pairs \((a, b)\) from 0 to \(q - 1\) with the
+    value \(g^a h^b\).
+    She reads the value, takes the Fourier transform of \(a\) and of \(b\),
+    and reads two places \((c, d)\).
+    Then \(d = cx\) modulo \(q\), and \(c\) is random from 0 to \(q - 1\).
+  \end{theorem}
+\end{frame}
+
+\begin{frame}
+  \begin{proof}
+    If the value is \(g^w\), the pairs left are \((w - xb, \, b)\), one for
+    each \(b\), with amplitude \(1/\sqrt{q}\).
+    The arrow from such a pair to \((c, d)\) is turned by
+    \[
+      \frac{c(w - xb) + db}{q} = \frac{cw}{q} + \frac{b(d - cx)}{q}
+    \]
+    of a turn.
+    The first part is the same for all \(b\).
+    \begin{itemize}
+      \item If \(q\) doesn't divide \(d - cx\), the \(q\) arrows cancel, as
+        before.
+      \item If it does, they all point the same way.
+        The chance is \((q \cdot \frac{1}{\sqrt{q}} \cdot \frac{1}{q})^2 =
+        \frac{1}{q}\).
+    \end{itemize}
+    For each \(c\) there is one such \(d\), so the chances sum to 1.
+  \end{proof}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two bits]
+    All small numbers are \(-1\), 0 or 1, and
+    \(\lfloor q/2 \rfloor = 48\):
+    \runpython[showcommand, chdir]{examples/onebit.py}
+    95 is two away from 0, so the bit is 0.
+    And 48 is 48, so the bit is 1.
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Bob saves some time]
+    Bob sends \(u = A^T r + e'\) and
+    \(v = b \cdot r + e'' + m\lfloor q/2 \rfloor\).
+    His programmer notices that Alice decrypts correctly also when \(e'\) and
+    \(e''\) are 0, and leaves them out.
+
+    What can Eve do?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[With and without errors]
+    Eve solves \(u = A^T r\) for \(r\), and computes \(v - b \cdot r\).
+    \runpython[showcommand, chdir]{examples/noerrors.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[One \(r\) for many bits]
+    Bob has many bits to send.
+    He uses the same \(r\) for all of them, with new errors for each:
+    \[
+      v_i = b \cdot r + e''_i + m_i \lfloor q/2 \rfloor .
+    \]
+    What can Eve do?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[One \(r\), and two other ways]
+    \(v_1 - v_2\) is close to 0 if the bits are the same, and to \(q/2\) if
+    they aren't.
+    \runpython[showcommand, chdir]{examples/reuse.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Mallory writes to Alice]
+    Alice uses the scheme with \(q = 97\) and \(n = 4\), and the same key all
+    the time.
+    Mallory can see how Alice reacts, and from that which bit she got.
+    \begin{enumerate}
+      \item Mallory catches a ciphertext \((u, v)\) from Bob.
+        How can she change it so that Alice gets the other bit?
+      \item She makes a ciphertext of her own: \(u = (20, 0, 0, 0)\) and
+        \(v = 15\).
+        What does she learn from the bit that Alice gets?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Eight questions]
+    For each entry Mallory sends \(v = 15\) and \(v = -15\).
+    \runpython[showcommand, chdir]{examples/active.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{definition}[The check of Fujisaki and Okamoto]
+    Bob chooses a long random \(m\), sends \(c = \Enc(p, m; H_1(m))\), and
+    uses the key \(k = H_2(m)\).
+
+    Alice decrypts \(c\) and gets \(m'\).
+    She uses \(H_2(m')\) only if \(\Enc(p, m'; H_1(m'))\) is \(c\).
+  \end{definition}
+  If the encryption is secure against somebody who listens, this is secure
+  against Mallory, when \(H_1\) and \(H_2\) behave like random
+  functions.\autocite[Section 12.6]{BonehShoup2023}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[An Alice who checks]
+    The same attack.
+    Then the numbers that Bob sent are changed, one at a time.
+    \runpython[showcommand, chdir]{examples/checked.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[Which part stops what?]
+    Our hybrid key exchange has three things that this Alice lacks:
+    \begin{itemize}
+      \item she checks \(c_1\),
+      \item \(c_1\) is hashed into \(k_1\),
+      \item \(c_1\) and \(c_2\) are in \(\KDF\).
+    \end{itemize}
+    She takes any \(c_1\), with \(k_1 = c_1^x\) modulo \(p\), and the key is
+    \(k_1 \oplus k_2\) or \(\KDF(k_1, k_2)\).
+
+    Mallory can find \(k_1\), but ML-KEM stands.
+    Instead of Bob's \((c_1, c_2)\) she sends \((c_1 + p, \, c_2)\), or
+    \(c_2\) with a \(c_1\) of her own.
+    What does she gain from each?
+    Which of the three things stop her?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Two attacks on three ways]
+    Does Mallory find the key of Bob's pair?
+    Alice checks nothing.
+    \runpython[showcommand, chdir]{examples/hybrid.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The other one falls]
+    Now the key is \(\KDF(k_1, k_2, c_1, c_2)\), and \(c_1\) is hashed into
+    \(k_1\).
+    Only the check is missing.
+    ML-KEM falls in 2032, and nobody has a quantum computer.
+
+    Mallory sends \(c_1 = p - 1\), which is \(-1\) modulo \(p\), and a \(c_2\)
+    that she has made herself.
+    What does she learn about \(x\)?
+    Why does nothing but the check stop her?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Questions with few answers]
+    How many binary digits of \(x\) does she find, and does she have Bob's key
+    when ML-KEM falls?
+    \runpython[showcommand, chdir]{examples/subgroup.py}
+    The first \(p - 1\) is \(2^{16}\), the second is \(2 \cdot 32771\), twice a
+    prime.
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[The repaired one]
+    The first two attacks again.
+    Now Alice checks \(c_1\), and \(k_1 = H(c_1, g^{xy})\).
+    \runpython[showcommand, chdir]{examples/repaired.py}
+    XOR is still wrong.
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[The same key again]
+    Alice makes two random values for each of eight bits, one for 0 and one for
+    1, and publishes their hashes.
+    To sign a message she shows one value for each bit.
+
+    She signs 10110010 and 01101100 with the same key.
+    Which other messages can Mallory sign now?
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[One signature, then two]
+    The two messages differ in six bits, and \(2^6 = 64\).
+    Alice signed two of them herself.
+    \runpython[showcommand, chdir]{examples/onetime.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{table}[htbp]
+    \centering
+    \small
+    \fallentable
+    \caption{What has fallen, and to what computer (December 2026).}
+  \end{table}
+  {\small Sources:\autocite{CastryckDecru2023,Beullens2022,%
+    HawkWithdrawal2026,CIRG2026Lattices}}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{What the authorities say (December 2026)}
+    \begin{itemize}
+      \item Sweden: done by the end of 2035, and by the end of 2030 for what is
+        sensitive for more than ten
+        years.\autocite[7]{NCSCSE2026Recommendations}
+      \item The EU: the same two years, for medium and high
+        risk.\autocite{EURoadmap2025}
+    \end{itemize}
+  \end{block}
+\end{frame}
+}

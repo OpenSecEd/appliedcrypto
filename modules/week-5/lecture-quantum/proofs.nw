@@ -1,0 +1,1429 @@
+% What a machine has checked of the lecture's proofs.  Woven into an
+% appendix of both editions of the notes.  "make check-proofs" runs the
+% programs.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+For small numbers a program can also go through all the cases.
+That checks those cases, and not the argument.
+But a mistake in what we claim can show up there.
+
+Each program stops with an error if a case is wrong.
+The output is from Python 3.14, and they need nothing but its standard library.
+Save a program in a file, and run it with [[python3]].
+
+
+\section{Factoring with a period (\cref{thm:factor,thm:half,thm:fraction})}
+\label{sec:check-factor}
+
+For each \(N\) that is the product of two different odd primes, and each
+\(a\), we compute the period by multiplying:
+
+<<[[factor.py]]>>=
+from fractions import Fraction
+from math import gcd
+
+
+def is_prime(p):
+    return all(p % d for d in range(2, p))
+
+
+primes = [p for p in range(3, 200) if is_prime(p)]
+products = [p * q for p in primes for q in primes if p < q]
+products = [n for n in products if n < 600]
+
+
+def period(a, n):
+    r, value = 1, a % n
+    while value != 1:
+        r, value = r + 1, value * a % n
+    return r
+
+
+tried = 0
+for n in products:
+    bases = [a for a in range(1, n) if gcd(a, n) == 1]
+    good = 0
+    for a in bases:
+        r = period(a, n)
+        if r % 2 == 0 and (c := pow(a, r // 2, n)) != n - 1:
+            assert 1 < gcd(c - 1, n) < n
+            good += 1
+    assert 2 * good >= len(bases)
+    tried += len(bases)
+print(len(products), "numbers N,", tried, "pairs of N and a")
+@
+
+For the theorem that only one fraction fits, we take each \(N\) up to 12, some
+sizes \(M\) above \(N^2\), and every place \(b\):
+
+<<[[factor.py]]>>=
+
+places = 0
+for n in range(2, 13):
+    pairs = [(c, r) for r in range(1, n + 1) for c in range(r)]
+    fractions = {Fraction(c, r) for c, r in pairs}
+    for m in range(n * n + 1, n * n + 21):
+        for b in range(m):
+            place = Fraction(b, m)
+            far = [abs(f - place) for f in fractions]
+            near = [f for f in far if f <= Fraction(1, 2 * m)]
+            assert len(near) <= 1
+            places += 1
+print(places, "places b, and never two fractions")
+@
+
+\begin{example}[All bases]\label{ex:factor-check}
+  The program goes through all the numbers:
+  \runpython[showcommand, chdir, timeout=300]{examples/factor.py}
+\end{example}
+
+\paragraph{What was checked.}
+For every product \(N < 600\) of two different odd primes and every \(a\)
+without a common factor: when the two conditions in \cref{thm:factor} hold, the
+result is a factor, and they hold for at least half of all \(a\).
+For the sizes above, no place has two fractions.
+
+\paragraph{What was not checked.}
+Larger numbers.
+How often a reading is close enough, which we took from a book.
+
+
+\section{Where the arrows add (\cref{thm:arrows,thm:dlog})}
+\label{sec:check-arrows}
+
+We add the arrows in every memory with up to 40 positions, and for every place
+where the list can start.
+Then we do the same with two directions, for each key \(x\) and each value
+that Mallory can read:
+
+<<[[arrows.py]]>>=
+from cmath import exp, pi
+from itertools import product
+from math import isclose
+
+
+def turned(t):
+    return exp(2j * pi * t)
+
+
+memories = 0
+for M in range(1, 41):
+    for r in (r for r in range(1, M + 1) if M % r == 0):
+        k = M // r
+        for start in range(r):
+            left = range(start, M, r)
+            for b in range(M):
+                total = sum(turned(a * b / M) for a in left)
+                chance = abs(total) ** 2 / (k * M)
+                right = 1 / r if b % k == 0 else 0
+                assert isclose(chance, right, abs_tol=1e-9)
+            memories += 1
+print(memories, "memories with one direction")
+
+memories = 0
+for q in 2, 3, 5, 7, 11:
+    for x in range(q):
+        for w in range(q):
+            left = [((w - x * b) % q, b) for b in range(q)]
+            for c, d in product(range(q), repeat=2):
+                turns = [(c * a + d * b) / q for a, b in left]
+                chance = abs(sum(map(turned, turns))) ** 2 / q**3
+                right = 1 / q if d == c * x % q else 0
+                assert isclose(chance, right, abs_tol=1e-9)
+            memories += 1
+print(memories, "memories with two directions")
+@
+
+\begin{example}[All memories]\label{ex:arrows-check}
+  The program compares each chance with the theorem:
+  \runpython[showcommand, chdir, timeout=300]{examples/arrows.py}
+\end{example}
+
+\paragraph{What was checked.}
+All chances in \cref{thm:arrows} for up to 40 positions, and all in
+\cref{thm:dlog} for the primes \(q\) up to 11, with nine decimals.
+
+\paragraph{What was not checked.}
+That a quantum computer can do the Fourier transform with few steps, and that
+the readings follow the chances.
+The first is proved in the book, and the second is how the machine is defined.
+
+
+\section{When decryption is right (\cref{thm:noise})}
+\label{sec:check-noise}
+
+With one unknown and \(B = 1\), the condition says that
+\(3 < \frac{1}{2}\lfloor q/2 \rfloor\).
+We try every table, every secret, all errors and both bits:
+
+<<[[noise.py]]>>=
+from itertools import product
+
+SMALL = -1, 0, 1
+
+
+def wrong(q):
+    """Count how often Alice gets the wrong bit, with n = B = 1."""
+    half, count = q // 2, 0
+    for a in range(q):
+        for s, e, r, e1, e2 in product(SMALL, repeat=5):
+            b = (a * s + e) % q
+            for m in 0, 1:
+                u, v = a * r + e1, b * r + e2 + m * half
+                x = (v - s * u) % q
+                to_zero = min(x, q - x)
+                to_half = min(abs(x - half), q - abs(x - half))
+                count += (0 if to_zero < to_half else 1) != m
+    return count
+
+
+for q in range(10, 20):
+    condition, count = 3 < (q // 2) / 2, wrong(q)
+    print(f"q = {q}: condition {condition}, wrong {count} times")
+    assert condition == (count == 0)
+@
+
+\begin{example}[Every ciphertext]\label{ex:noise-check}
+  Here \(q\) varies:
+  \runpython[showcommand, chdir, timeout=300]{examples/noise.py}
+\end{example}
+
+\paragraph{What was checked.}
+With one unknown, errors of size at most 1, and \(q\) from 10 to 19, Alice is
+always right when the condition holds.
+Just below it she is sometimes wrong, so in this case the condition can't be
+made weaker.
+
+\paragraph{What was not checked.}
+More unknowns, and larger errors.
+
+\paragraph{What no program here has checked}
+is \cref{thm:search,thm:cpa,thm:fo,thm:hybrid}.
+They speak about every algorithm, and those can't be listed.
+
+
+% The lecture's proofs in Lean 4.  Sections for the appendix "Proofs checked
+% by machine", after the programs that try all small cases.  Needs the
+% project in modules/proofs (common.nw there) and leansigns.tex.
+
+\section{The proofs in Lean}
+\label{sec:lean-quantum}
+
+The programs so far try small numbers.
+Here are proofs from the lecture once more, for all sizes, written for the
+proof assistant Lean, which checks every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share.
+What you should read here is the statements, and why they say the same as the
+theorems in the lecture.
+
+There are four files.
+[[Quantum.lean]] is about factoring with a period, [[Waves.lean]] about the
+arrows, [[Search.lean]] about searching, and [[Lwe.lean]] about equations that
+are nearly right.
+
+
+\subsection{Two boxes}
+
+A small one first.
+In \cref{sec:boxes} the second quantum box undoes what the first one did.
+A box takes two amplitudes, for 0 and for 1, and gives two new ones:
+
+<<two boxes>>=
+/-- The quantum box. -/
+noncomputable def box (a : ℝ × ℝ) : ℝ × ℝ :=
+  ((a.1 + a.2) / √2, (a.1 - a.2) / √2)
+
+theorem two_boxes (a : ℝ × ℝ) : box (box a) = a := by
+  have h : √2 * √2 = (2 : ℝ) := Real.mul_self_sqrt (by norm_num)
+  ext
+  · show ((a.1 + a.2) / √2 + (a.1 - a.2) / √2) / √2 = a.1
+    rw [← add_div, div_div, h]; ring
+  · show ((a.1 + a.2) / √2 - (a.1 - a.2) / √2) / √2 = a.2
+    rw [← sub_div, div_div, h]; ring
+@
+
+Reading after one box gives 0 and 1 equally often:
+
+<<two boxes>>=
+theorem one_box :
+    (box (1, 0)).1 ^ 2 = 1 / 2 ∧ (box (1, 0)).2 ^ 2 = 1 / 2 := by
+  constructor <;> simp [box]
+<<[[Quantum.lean]]>>=
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.RingTheory.IntegralDomain
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Tactic.LinearCombination
+import Tilkry.Prob
+
+namespace Tilkry.Quantum
+
+open Finset
+
+<<two boxes>>
+
+<<who finds periods can factor>>
+
+<<only one fraction fits>>
+
+<<half of them work>>
+
+end Tilkry.Quantum
+@
+
+
+\subsection{Who finds periods can factor (\cref{thm:factor})}
+
+[[ZMod N]] is the set of the numbers modulo \(N\), and [[(ZMod N)ˣ]] is the
+group of those that have no factor in common with \(N\).
+In that group, [[orderOf a]] is the smallest positive number [[r]] with
+\(a^r = 1\), so it is the period of \(a\).
+
+These are the conditions of the theorem: the period is even, and
+\(a^{r/2}\) isn't \(-1\).
+
+<<who finds periods can factor>>=
+/-- The conditions in "Who finds periods can factor". -/
+def Works {N : ℕ} (a : (ZMod N)ˣ) : Prop :=
+  Even (orderOf a) ∧ a ^ (orderOf a / 2) ≠ -1
+@
+
+In the statement [[c]] is an ordinary number, from 0 to \(N - 1\), so that we
+can say what its greatest common divisor with \(N\) is.
+A number \(d\) that divides \(N\) is a factor, and the theorem says that it
+is another one than 1 and \(N\).
+
+<<who finds periods can factor>>=
+/-- Theorem "Who finds periods can factor". -/
+theorem factor {N : ℕ} [NeZero N] (a : (ZMod N)ˣ) (works : Works a) :
+    let c : ℤ := ((a ^ (orderOf a / 2) : (ZMod N)ˣ) : ZMod N).val
+    let d := Int.gcd (c - 1) N
+    d ∣ N ∧ d ≠ 1 ∧ d ≠ N := by
+  obtain ⟨even, not_minus⟩ := works
+  intro c d
+  <<the number [[c]] modulo [[N]]>>
+  <<[[N]] divides the product>>
+  refine ⟨Int.gcd_dvd_natAbs_right _ _, ?_, ?_⟩
+  ·
+    <<if the divisor were one>>
+  ·
+    <<if the divisor were [[N]]>>
+@
+
+First, [[c]] is \(a^{r/2}\) again when we calculate modulo \(N\).
+
+<<the number [[c]] modulo [[N]]>>=
+have hc : (c : ZMod N) = ((a ^ (orderOf a / 2) : (ZMod N)ˣ) : ZMod N) := by
+  simp [c]
+@
+
+Its square is \(a^r = 1\), so \(N\) divides \(c^2 - 1 = (c - 1)(c + 1)\).
+
+<<[[N]] divides the product>>=
+have square : a ^ (orderOf a / 2) * a ^ (orderOf a / 2) = 1 := by
+  obtain ⟨k, hk⟩ := even
+  rw [← pow_add, show orderOf a / 2 + orderOf a / 2 = orderOf a by omega,
+    pow_orderOf_eq_one]
+have product : (N : ℤ) ∣ (c - 1) * (c + 1) := by
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  have h := congrArg Units.val square
+  rw [Units.val_mul, Units.val_one, ← hc] at h
+  push_cast
+  linear_combination h
+@
+
+If \(c - 1\) had no factor in common with \(N\), then \(N\) would divide
+\(c + 1\), and \(c\) would be \(-1\):
+
+<<if the divisor were one>>=
+intro one
+apply not_minus
+have h := (Int.isCoprime_iff_gcd_eq_one.2 one).symm.dvd_of_dvd_mul_left
+  product
+rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at h
+push_cast at h
+apply Units.ext
+rw [← hc, Units.val_neg, Units.val_one]
+exact eq_neg_of_add_eq_zero_left h
+@
+
+If the divisor were \(N\) itself, then \(a^{r/2}\) would be 1, but \(r\) is
+the smallest number with \(a^r = 1\):
+
+<<if the divisor were [[N]]>>=
+intro all
+have h : (N : ℤ) ∣ c - 1 := by
+  have := Int.gcd_dvd_left (a := c - 1) (b := (N : ℤ))
+  rwa [show Int.gcd (c - 1) N = N from all] at this
+rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at h
+push_cast at h
+have one : a ^ (orderOf a / 2) = 1 := by
+  apply Units.ext
+  rw [← hc, Units.val_one]
+  exact sub_eq_zero.1 h
+have positive := orderOf_pos a
+have := orderOf_le_of_pow_eq_one (by obtain ⟨k, hk⟩ := even; omega) one
+omega
+@
+
+
+\subsection{Only one fraction fits (\cref{thm:fraction})}
+
+We say it for two fractions that both are close enough: then they are equal.
+[[(b : ℚ)]] tells Lean that the division gives a fraction, and not a whole
+number with a remainder.
+
+<<only one fraction fits>>=
+/-- Theorem "Only one fraction fits". -/
+theorem one_fraction (N M : ℕ) (hM : N ^ 2 < M) (b c c' : ℤ) (r r' : ℕ)
+    (hr : 0 < r) (hr' : 0 < r') (hN : r ≤ N) (hN' : r' ≤ N)
+    (near : |(b : ℚ) / M - c / r| ≤ 1 / (2 * M))
+    (near' : |(b : ℚ) / M - c' / r'| ≤ 1 / (2 * M)) :
+    (c : ℚ) / r = c' / r' := by
+  by_contra different
+  have h1 : (0 : ℚ) < r := by exact_mod_cast hr
+  have h2 : (0 : ℚ) < r' := by exact_mod_cast hr'
+  <<two different fractions are far apart>>
+  <<and these two are near each other>>
+@
+
+The proof is the lecture's.
+The difference is \((cr' - c'r)/(rr')\).
+What stands above the line is a whole number, and not 0, so its size is at
+least 1.
+
+<<two different fractions are far apart>>=
+have not_zero : c * r' - c' * r ≠ 0 := by
+  intro h0
+  apply different
+  rw [div_eq_div_iff h1.ne' h2.ne']
+  exact_mod_cast sub_eq_zero.1 h0
+have one_or_more : (1 : ℚ) ≤ |((c * r' - c' * r : ℤ) : ℚ)| := by
+  exact_mod_cast Int.one_le_abs not_zero
+have far : 1 / ((r : ℚ) * r') ≤ |(c : ℚ) / r - c' / r'| := by
+  have : (c : ℚ) / r - c' / r' = ((c * r' - c' * r : ℤ) : ℚ) / (r * r') := by
+    push_cast; field_simp
+  rw [this, abs_div, abs_of_pos (mul_pos h1 h2)]
+  gcongr
+@
+
+But both are at most \(1/(2M)\) from \(b/M\), so they are at most \(1/M\)
+apart, and \(rr' \le N^2 < M\).
+
+<<and these two are near each other>>=
+have close : |(c : ℚ) / r - c' / r'| ≤ 1 / M := by
+  have := abs_sub_le ((c : ℚ) / r) ((b : ℚ) / M) (c' / r')
+  rw [abs_sub_comm ((c : ℚ) / r) ((b : ℚ) / M)] at this
+  have half : 1 / (2 * (M : ℚ)) + 1 / (2 * M) = 1 / M := by
+    field_simp; norm_num
+  linarith
+have small : (r : ℚ) * r' < M := by
+  exact_mod_cast lt_of_le_of_lt
+    (by rw [pow_two]; exact Nat.mul_le_mul hN hN') hM
+have := one_div_lt_one_div_of_lt (mul_pos h1 h2) small
+linarith
+@
+
+
+\subsection{Half of them work (\cref{thm:half})}
+\label{sec:lean-half}
+
+This proof is longer than the others.
+Read the statement, which comes last, and the prose between the pieces, and
+skip the code if you like.
+
+Let \(v(n)\) be how many times 2 divides \(n\), as in the lecture.
+Mathlib has it as the exponent of 2 when \(n\) is written as a product of
+primes.
+The first lemma says that a number that divides \(r\), but not \(r/2\), has as
+many factors 2 as \(r\).
+
+<<half of them work>>=
+/-- How many times 2 divides `n`. -/
+abbrev v2 (n : ℕ) : ℕ := n.factorization 2
+
+theorem v2_odd {n : ℕ} (h : ¬ Even n) : v2 n = 0 :=
+  Nat.factorization_eq_zero_of_not_dvd fun h2 => h (even_iff_two_dvd.2 h2)
+
+theorem v2_full {d r : ℕ} (hr : 0 < r) (hd : d ∣ r) (even : Even r)
+    (hn : ¬ d ∣ r / 2) : v2 d = v2 r := by
+  obtain ⟨k, rfl⟩ := hd
+  have hd0 : d ≠ 0 := by rintro rfl; simp at hr
+  have hk0 : k ≠ 0 := by rintro rfl; simp at hr
+  have hk : ¬ Even k := by
+    rintro ⟨j, rfl⟩
+    apply hn
+    exact ⟨j, by have : d * (j + j) = 2 * (d * j) := by ring
+                 omega⟩
+  simp [v2, Nat.factorization_mul hd0 hk0, v2_odd hk]
+@
+
+\paragraph{If the conditions fail, then \(v(r_p) = v(r_q)\).}
+By the Chinese remainder theorem, a number modulo \(N\) is a pair: a number
+modulo \(p\) and a number modulo \(q\).
+So we look at a pair [[a]] in two groups, and at a pair [[m]], which will be
+\((-1, -1)\).
+If the period \(r\) is odd, both periods are odd.
+If \(a^{r/2} = m\), then neither period divides \(r/2\), since neither part of
+[[m]] is 1.
+
+<<half of them work>>=
+theorem same_twos {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
+    (a m : G × H) (hm₁ : m.1 ≠ 1) (hm₂ : m.2 ≠ 1)
+    (fails : ¬ (Even (orderOf a) ∧ a ^ (orderOf a / 2) ≠ m)) :
+    v2 (orderOf a.1) = v2 (orderOf a.2) := by
+  have positive := orderOf_pos a
+  have d₁ : orderOf a.1 ∣ orderOf a := orderOf_fst_dvd_orderOf
+  have d₂ : orderOf a.2 ∣ orderOf a := orderOf_snd_dvd_orderOf
+  by_cases even : Even (orderOf a)
+  · have hc : a ^ (orderOf a / 2) = m := by
+      by_contra h; exact fails ⟨even, h⟩
+    rw [v2_full positive d₁ even, v2_full positive d₂ even]
+    · rw [orderOf_dvd_iff_pow_eq_one]
+      exact fun h => hm₂ ((congrArg Prod.snd hc).symm.trans h)
+    · rw [orderOf_dvd_iff_pow_eq_one]
+      exact fun h => hm₁ ((congrArg Prod.fst hc).symm.trans h)
+  · have odd : ∀ {d}, d ∣ orderOf a → v2 d = 0 := fun hd =>
+      v2_odd fun h => even (h.trans_dvd hd)
+    rw [odd d₁, odd d₂]
+@
+
+\paragraph{That happens at most half of the time.}
+Modulo a prime, all the numbers from 1 to \(p - 1\) are powers of one \(g\).
+Such a group is called \emph{cyclic}, and it has \(n = p - 1\) elements, an
+even number.
+The period of \(g^e\) has all the factors 2 of \(n\) exactly when \(e\) is
+odd.
+If \(e\) is even, then \((g^e)^{n/2} = (g^n)^{e/2} = 1\), so the period
+divides \(n/2\).
+If the period divides \(n/2\), then \(n\) divides \(e \cdot n/2\), so \(e\)
+is even.
+
+<<half of them work>>=
+theorem v2_order {G : Type*} [Group G] [Fintype G] {g : G}
+    (hg : ∀ x, x ∈ Subgroup.zpowers g) (even : Even (Fintype.card G))
+    (e : ℕ) : v2 (orderOf (g ^ e)) = v2 (Fintype.card G) ↔ Odd e := by
+  have ho : orderOf g = Fintype.card G := by
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card]
+  obtain ⟨m, hm⟩ := id even
+  have hm0 : 0 < m := by have := Fintype.card_pos (α := G); omega
+  have half : orderOf (g ^ e) ∣ m ↔ Even e := by
+    rw [orderOf_dvd_iff_pow_eq_one, ← pow_mul,
+      ← orderOf_dvd_iff_pow_eq_one, ho, hm, ← two_mul,
+      Nat.mul_dvd_mul_iff_right hm0, even_iff_two_dvd]
+  constructor
+  · intro h
+    by_contra hodd
+    have divides := half.2 (Nat.not_odd_iff_even.1 hodd)
+    have h3 : v2 (orderOf (g ^ e)) ≤ v2 m :=
+      (Nat.factorization_le_iff_dvd (orderOf_pos _).ne' hm0.ne').2 divides 2
+    have h4 : v2 (Fintype.card G) = v2 m + 1 := by
+      rw [hm, ← two_mul, v2, Nat.factorization_mul two_ne_zero hm0.ne']
+      simp [Nat.Prime.factorization Nat.prime_two, add_comm]
+    omega
+  · intro hodd
+    apply v2_full Fintype.card_pos orderOf_dvd_card even
+    rw [hm, show (m + m) / 2 = m by omega, half]
+    exact Nat.not_even_iff_odd.2 hodd
+@
+
+Now the list \(1, g, g^2, \dots\)
+To multiply by \(g\) is to go one step on in the list, and then odd becomes
+even and even becomes odd.
+So if [[a]] has [[v]] factors 2 in its period, then \(ga\) hasn't.
+That is the situation of [[Pr_le_half]] in the shared chapter.
+
+<<half of them work>>=
+theorem v2_half {G : Type*} [Group G] [Fintype G] [IsCyclic G]
+    (even : Even (Fintype.card G)) (v : ℕ) :
+    Pr G (fun a => v2 (orderOf a) = v) ≤ 1 / 2 := by
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := G)
+  apply Pr_le_half _ (fun a => g * a) (mul_right_injective g)
+  intro a ha hb
+  obtain ⟨e, rfl⟩ := (mem_powers_iff_mem_zpowers.2 (hg a))
+  simp only at ha hb
+  rw [← pow_succ'] at hb
+  have h1 := v2_order hg even e
+  have h2 := v2_order hg even (e + 1)
+  rw [ha] at h1
+  rw [hb] at h2
+  have := h1.symm.trans h2
+  rw [Nat.odd_add_one] at this
+  tauto
+@
+
+\paragraph{Together.}
+[[split]] is the Chinese remainder theorem: it turns a number modulo
+\(p_1 p_2\) into a pair.
+It keeps products, so it keeps periods.
+
+<<half of them work>>=
+/-- Theorem "Half of them work". -/
+theorem half_work (p₁ p₂ : ℕ) [prime₁ : Fact p₁.Prime]
+    [prime₂ : Fact p₂.Prime] (different : p₁ ≠ p₂) (odd₁ : p₁ ≠ 2)
+    (odd₂ : p₂ ≠ 2) [NeZero (p₁ * p₂)] :
+    1 / 2 ≤ Pr (ZMod (p₁ * p₂))ˣ Works := by
+  classical
+  have coprime : p₁.Coprime p₂ :=
+    (Nat.coprime_primes prime₁.out prime₂.out).2 different
+  let split : (ZMod (p₁ * p₂))ˣ ≃* (ZMod p₁)ˣ × (ZMod p₂)ˣ :=
+    (Units.mapEquiv (ZMod.chineseRemainder coprime).toMulEquiv).trans
+      MulEquiv.prodUnits
+  <<minus one is a pair of minus ones>>
+  <<the conditions fail at most half of the time>>
+  rw [Pr_not] at bad
+  linarith
+<<minus one is a pair of minus ones>>=
+have minus : split (-1) = (-1, -1) := by
+  refine Prod.ext (Units.ext ?_) (Units.ext ?_)
+  · show (ZMod.chineseRemainder coprime ((-1 : (ZMod (p₁ * p₂))ˣ) :
+      ZMod (p₁ * p₂))).1 = _
+    simp
+  · show (ZMod.chineseRemainder coprime ((-1 : (ZMod (p₁ * p₂))ˣ) :
+      ZMod (p₁ * p₂))).2 = _
+    simp
+have not_one : ∀ {p : ℕ} [Fact p.Prime], p ≠ 2 → (-1 : (ZMod p)ˣ) ≠ 1 := by
+  intro p prime odd h
+  have : Fact (2 < p) := ⟨lt_of_le_of_ne prime.out.two_le odd.symm⟩
+  exact ZMod.neg_one_ne_one (n := p) (by simpa using congrArg Units.val h)
+@
+
+For a number that fails, the two parts have equally many factors 2 in their
+periods.
+And whatever the second part is, that happens for at most half of the first
+parts.
+
+<<the conditions fail at most half of the time>>=
+have bad : Pr (ZMod (p₁ * p₂))ˣ (fun a => ¬ Works a) ≤ 1 / 2 := by
+  have even : Even (Fintype.card (ZMod p₁)ˣ) := by
+    rw [ZMod.card_units]
+    exact prime₁.out.even_sub_one odd₁
+  calc Pr (ZMod (p₁ * p₂))ˣ (fun a => ¬ Works a)
+      ≤ Pr (ZMod (p₁ * p₂))ˣ (fun a =>
+          v2 (orderOf (split a).1) = v2 (orderOf (split a).2)) := by
+        apply Pr_mono
+        intro a fails
+        apply same_twos (split a) (-1, -1) (not_one odd₁) (not_one odd₂)
+        rwa [MulEquiv.orderOf_eq, ← map_pow, ← minus,
+          split.injective.ne_iff]
+    _ = Pr ((ZMod p₁)ˣ × (ZMod p₂)ˣ) (fun w =>
+          v2 (orderOf w.1) = v2 (orderOf w.2)) :=
+        Pr_equiv split.toEquiv fun _ => Iff.rfl
+    _ ≤ 1 / 2 := by
+        rw [Pr_swap]
+        exact Pr_le_of_fiber _ _ (by norm_num) fun b =>
+          v2_half even (v2 (orderOf b))
+@
+
+\paragraph{What was checked.}
+\Cref{thm:factor,thm:fraction,thm:half}, for all numbers.
+
+\paragraph{What was not checked.}
+\Cref{thm:factor} is about finding a factor, and Lean has checked that the
+result is one, but not how long it takes to compute.
+
+
+\subsection{Arrows (\cref{thm:arrows})}
+
+<<[[Waves.lean]]>>=
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Tactic.LinearCombination
+
+namespace Tilkry.Quantum
+
+open Finset
+
+<<an arrow>>
+
+<<where the arrows add>>
+
+<<a discrete logarithm in one reading>>
+
+end Tilkry.Quantum
+@
+
+An arrow is a complex number.
+[[arrow M j]] is the one of length 1 that is turned by \(j/M\) of a turn,
+\(e^{2\pi i j/M}\).
+Since \(M\) whole parts make a turn, only \(j\) modulo \(M\) matters.
+Mathlib calls it [[stdAddChar]].
+
+<<an arrow>>=
+/-- The arrow of length 1, turned by `j/M` of a turn. -/
+noncomputable def arrow (M : ℕ) [NeZero M] (j : ZMod M) : ℂ :=
+  ZMod.stdAddChar j
+
+theorem arrow_eq (M : ℕ) [NeZero M] (j : ℤ) :
+    arrow M j = Complex.exp (2 * Real.pi * Complex.I * j / M) :=
+  ZMod.stdAddChar_coe j
+@
+
+The proofs need four things about arrows.
+To multiply two arrows is to add their turns, an arrow to a power is turned
+that many times, the length is 1, and the arrow points straight ahead only if
+the turn is 0.
+
+<<an arrow>>=
+section
+variable {M : ℕ} [NeZero M]
+
+theorem arrow_add (i j : ZMod M) : arrow M (i + j) = arrow M i * arrow M j :=
+  AddChar.map_add_eq_mul _ i j
+
+theorem arrow_pow (j : ZMod M) (n : ℕ) : arrow M j ^ n = arrow M (n * j) := by
+  rw [← nsmul_eq_mul]; exact (AddChar.map_nsmul_eq_pow _ n j).symm
+
+theorem arrow_length (j : ZMod M) : ‖arrow M j‖ = 1 := by
+  rw [arrow, ZMod.stdAddChar_apply]; exact Circle.norm_coe _
+
+theorem arrow_one (j : ZMod M) : arrow M j = 1 ↔ j = 0 := by
+  rw [arrow, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := M))]
+  exact ZMod.injective_stdAddChar.eq_iff
+
+end
+@
+
+Now the theorem.
+The memory holds the \(k\) positions \(s + rj\), for [[j]] from 0 to
+\(k - 1\), each with the amplitude \(1/\sqrt k\).
+By \cref{def:fourier} the position \(a\) sends its amplitude times
+\(1/\sqrt M\) and an arrow that is turned by \(ab/M\).
+The chance to read the place [[b]] is the square of the length of the sum.
+
+<<where the arrows add>>=
+/-- Theorem "Where the arrows add". -/
+theorem arrows (M s r k b : ℕ) [NeZero M] (hM : M = r * k) :
+    ‖∑ j ∈ range k, ((1 / √k * (1 / √M) : ℝ) : ℂ)
+        * arrow M (((s + r * j) * b : ℕ) : ZMod M)‖ ^ 2
+      = if k ∣ b then 1 / (r : ℝ) else 0 := by
+  <<each arrow is the one before it, turned>>
+  <<when does the turn vanish>>
+  split_ifs with hb
+  ·
+    <<all arrows point the same way>>
+  ·
+    <<the arrows cancel>>
+@
+
+\enquote{From each position to the next, the arrow is multiplied by \(z\).}
+So arrow number [[j]] is the first one times \(z^j\).
+
+<<each arrow is the one before it, turned>>=
+set z := arrow M ((r * b : ℕ) : ZMod M) with hz
+have turned : ∀ j, arrow M (((s + r * j) * b : ℕ) : ZMod M)
+    = arrow M ((s * b : ℕ) : ZMod M) * z ^ j := by
+  intro j
+  rw [hz, arrow_pow, ← arrow_add]
+  congr 1
+  push_cast
+  ring
+simp only [turned]
+rw [← mul_sum, ← mul_sum, norm_mul, norm_mul, arrow_length, one_mul]
+@
+
+After these lines the goal is about the sum \(1 + z + \dots + z^{k-1}\).
+When is \(z = 1\)?
+When \(rk\) divides \(rb\), and so when \(k\) divides \(b\).
+
+<<when does the turn vanish>>=
+have hM0 : r * k ≠ 0 := hM ▸ NeZero.ne M
+have hr : 0 < r := Nat.pos_of_ne_zero (left_ne_zero_of_mul hM0)
+have hk : 0 < k := Nat.pos_of_ne_zero (right_ne_zero_of_mul hM0)
+have straight : z = 1 ↔ k ∣ b := by
+  rw [hz, arrow_one, ZMod.natCast_eq_zero_iff, hM,
+    Nat.mul_dvd_mul_iff_left hr]
+@
+
+If \(z = 1\), the sum is \(k\), and the rest is
+\((k/\sqrt{kM})^2 = k/M = 1/r\).
+
+<<all arrows point the same way>>=
+have hr' : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
+have hk' : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+rw [straight.2 hb]
+simp only [one_pow, sum_const, card_range, nsmul_eq_mul, mul_one]
+rw [Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs, mul_pow,
+  sq_abs, mul_pow, div_pow, div_pow, Real.sq_sqrt (Nat.cast_nonneg k),
+  Real.sq_sqrt (Nat.cast_nonneg M), hM]
+push_cast
+field_simp
+@
+
+Otherwise \(z^k = 1\) and \(z \ne 1\).
+The library knows that \((1 + z + \dots + z^{k-1})(z - 1) = z^k - 1\), so the
+sum is 0.
+
+<<the arrows cancel>>=
+have full : z ^ k = 1 := by
+  rw [hz, arrow_pow, arrow_one, ← Nat.cast_mul, ZMod.natCast_eq_zero_iff, hM]
+  exact ⟨b, by ring⟩
+have h := geom_sum_mul z k
+rw [full, sub_self] at h
+have not_one : z - 1 ≠ 0 := sub_ne_zero.2 fun h => hb (straight.1 h)
+rw [(mul_eq_zero.1 h).resolve_right not_one]
+simp
+@
+
+
+\subsection{A discrete logarithm in one reading (\cref{thm:dlog})}
+
+The value that Mallory read is \(g^w\).
+The pairs that are left are \((w - xb, b)\), as the lecture says, and there
+are \(q\) of them with the amplitude \(1/\sqrt q\).
+The two Fourier transforms give each arrow the length \(1/\sqrt q\) twice,
+which is \(1/q\).
+
+<<a discrete logarithm in one reading>>=
+/-- Theorem "A discrete logarithm in one reading": the chance to read
+`(c, d)`. -/
+theorem dlog_reading (q : ℕ) [NeZero q] (w x c d : ZMod q) :
+    ‖∑ b : ZMod q, ((1 / √q * (1 / q) : ℝ) : ℂ)
+        * arrow q (c * (w - x * b) + d * b)‖ ^ 2
+      = if d = c * x then 1 / (q : ℝ) else 0 := by
+  have hq : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have apart : ∀ b, arrow q (c * (w - x * b) + d * b)
+      = arrow q (c * w) * arrow q (b * (d - c * x)) := by
+    intro b
+    rw [← arrow_add]
+    congr 1
+    ring
+  simp only [apart]
+  rw [← mul_sum, ← mul_sum, norm_mul, norm_mul, arrow_length, one_mul]
+  simp only [arrow]
+  rw [AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar q)]
+  by_cases h : d = c * x
+  · rw [ite_eq_left h, ite_eq_left (sub_eq_zero.2 h), ZMod.card,
+      Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs, mul_pow,
+      sq_abs, mul_pow, div_pow, div_pow, Real.sq_sqrt hq.le]
+    field_simp
+  · rw [ite_eq_right h, ite_eq_right (sub_ne_zero.2 h)]
+    simp
+@
+
+[[apart]] splits the turn into the two parts in the lecture's proof.
+The first part is the same for all \(b\), and has length 1.
+The sum of the others is \(q\) if \(d = cx\), and otherwise 0; the library has
+that as [[sum_mulShift]].
+
+The chance is \(1/q\) for each pair with \(d = cx\).
+There is one such pair for each \(c\), so \(c\) is random from 0 to
+\(q - 1\), and together the chances are 1:
+
+<<a discrete logarithm in one reading>>=
+theorem dlog_sum (q : ℕ) [NeZero q] (x : ZMod q) :
+    ∑ c : ZMod q, ∑ d : ZMod q, (if d = c * x then 1 / (q : ℝ) else 0)
+      = 1 := by
+  have hq : (q : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne q
+  simp [hq]
+@
+
+\paragraph{What was checked.}
+\Cref{thm:arrows,thm:dlog}, the chances of all places.
+Nothing in the second proof uses that \(q\) is a prime.
+
+\paragraph{What was not checked.}
+That the memory is in the state that the theorems begin with, and that a
+quantum computer can do the Fourier transform with few steps.
+
+
+\subsection{How fast a search can be (\cref{thm:search})}
+
+Here a mistake would be easy to make in the \emph{statement}: what is
+\enquote{an algorithm for a quantum computer}, any algorithm?
+We write down what the proof uses, and nothing more.
+
+The memory is a vector [[v]], and [[‖v‖]] is its length.
+Between the tests the algorithm does what it likes, [[U t]], as long as it
+keeps distances.
+When the key [[k]] is right, a test is a step [[O k]].
+It also keeps distances, and it changes only the part of the memory that asks
+about [[k]].
+[[ask k v]] is the length of that part, and [[ans k v]] the length of the
+part that gives the answer [[k]] at the end.
+
+<<what a searching algorithm is>>=
+/-- What the proof uses about the memory, the steps and the tests. -/
+structure Setting (V K : Type*) [NormedAddCommGroup V] [Fintype K] where
+  start : V
+  start_norm : ‖start‖ = 1
+  U : ℕ → V → V
+  U_norm : ∀ t v, ‖U t v‖ = ‖v‖
+  U_dist : ∀ t v w, ‖U t v - U t w‖ = ‖v - w‖
+  O : K → V → V
+  O_dist : ∀ k v w, ‖O k v - O k w‖ = ‖v - w‖
+  ask : K → V → ℝ
+  O_near : ∀ k v, ‖O k v - v‖ ≤ 2 * ask k v
+  ask_sum : ∀ v, ∑ k, ask k v ^ 2 ≤ ‖v‖ ^ 2
+  ans : K → V → ℝ
+  ans_nonneg : ∀ k v, 0 ≤ ans k v
+  ans_sum : ∀ v, ∑ k, ans k v ^ 2 ≤ ‖v‖ ^ 2
+  ans_dist : ∀ k v w, ans k v - ans k w ≤ ‖v - w‖
+@
+
+A part of the memory can't be longer than the whole, and that is what the
+lines with [[sum]] say, for all keys together.
+[[O_near]] says that a test moves the memory by at most twice the length of
+the part that it changes.
+These are facts about quantum computers, and Lean takes them from us.
+
+Then the two runs, one where no key is right, and a test changes nothing, and
+one where [[k]] is right:
+
+<<two runs>>=
+variable {V K : Type*} [NormedAddCommGroup V] [Fintype K]
+variable (S : Setting V K)
+
+namespace Setting
+
+/-- The memory after `t` tests when no key is right. -/
+def none : ℕ → V
+  | 0 => S.start
+  | t + 1 => S.U t (none t)
+
+/-- And when `k` is right. -/
+def right (k : K) : ℕ → V
+  | 0 => S.start
+  | t + 1 => S.U t (S.O k (right k t))
+
+theorem none_norm (t : ℕ) : ‖S.none t‖ = 1 := by
+  induction t with
+  | zero => exact S.start_norm
+  | succ t ih => rw [none, S.U_norm, ih]
+@
+
+\paragraph{How far apart can they get?}
+Test number [[t]] adds at most \(2 a_{t,k}\) to the distance, and everything
+else keeps it.
+The proof is by induction on the number of tests.
+
+<<how far apart>>=
+theorem apart (k : K) (T : ℕ) :
+    ‖S.right k T - S.none T‖ ≤ 2 * ∑ t ∈ range T, S.ask k (S.none t) := by
+  induction T with
+  | zero => simp [right, none]
+  | succ t ih =>
+    rw [right, none, S.U_dist, sum_range_succ]
+    calc ‖S.O k (S.right k t) - S.none t‖
+        = ‖(S.O k (S.right k t) - S.O k (S.none t))
+            + (S.O k (S.none t) - S.none t)‖ := by rw [sub_add_sub_cancel]
+      _ ≤ ‖S.O k (S.right k t) - S.O k (S.none t)‖
+            + ‖S.O k (S.none t) - S.none t‖ := norm_add_le _ _
+      _ ≤ _ := by rw [S.O_dist]; linarith [S.O_near k (S.none t)]
+@
+
+The Cauchy--Schwarz inequality is used twice in the lecture, in this form:
+
+<<how far apart>>=
+/-- Numbers whose squares sum to at most 1 sum to at most `√N`. -/
+theorem sum_le_sqrt (f : K → ℝ) (h : ∑ k, f k ^ 2 ≤ 1) :
+    ∑ k, f k ≤ √(Fintype.card K) := by
+  apply Real.le_sqrt_of_sq_le
+  have := sq_sum_le_card_mul_sum_sq (s := (univ : Finset K)) (f := f)
+  rw [card_univ] at this
+  have hN : (0 : ℝ) ≤ Fintype.card K := Nat.cast_nonneg _
+  nlinarith
+@
+
+So all the distances together are at most \(2T\sqrt N\):
+
+<<how far apart>>=
+theorem at_most (T : ℕ) :
+    ∑ k, ‖S.right k T - S.none T‖ ≤ 2 * T * √(Fintype.card K) := by
+  calc _ ≤ ∑ k, 2 * ∑ t ∈ range T, S.ask k (S.none t) :=
+        sum_le_sum fun k _ => S.apart k T
+    _ = 2 * ∑ t ∈ range T, ∑ k, S.ask k (S.none t) := by
+        rw [← mul_sum, sum_comm]
+    _ ≤ 2 * ∑ _t ∈ range T, √(Fintype.card K) := by
+        gcongr with t _
+        apply sum_le_sqrt
+        simpa [S.none_norm] using S.ask_sum (S.none t)
+    _ = _ := by simp [mul_assoc]
+@
+
+\paragraph{How far apart must they be?}
+The algorithm must answer [[k]] with a chance of at least \(1/2\) when [[k]]
+is right.
+The chance is the square of [[ans]].
+
+<<how far apart>>=
+theorem at_least (T : ℕ) (finds : ∀ k, 1 / 2 ≤ S.ans k (S.right k T) ^ 2) :
+    Fintype.card K * √(1 / 2) - √(Fintype.card K)
+      ≤ ∑ k, ‖S.right k T - S.none T‖ := by
+  have answers : ∑ k, S.ans k (S.none T) ≤ √(Fintype.card K) := by
+    apply sum_le_sqrt
+    simpa [S.none_norm] using S.ans_sum (S.none T)
+  have each : ∑ k : K, (√(1 / 2) - S.ans k (S.none T))
+      ≤ ∑ k, ‖S.right k T - S.none T‖ := by
+    apply sum_le_sum
+    intro k _
+    have := (Real.sqrt_le_left (S.ans_nonneg _ _)).2 (finds k)
+    linarith [S.ans_dist k (S.right k T) (S.none T)]
+  rw [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul] at each
+  linarith
+@
+
+\paragraph{Together.}
+\(2T\sqrt{N} \ge N/\sqrt{2} - \sqrt{N}\), and we divide by \(2\sqrt N\).
+That is the bound in the lecture's theorem.
+
+<<how far apart>>=
+/-- Theorem "How fast a search can be". -/
+theorem search [Nonempty K] (T : ℕ)
+    (finds : ∀ k, 1 / 2 ≤ S.ans k (S.right k T) ^ 2) :
+    √(Fintype.card K) / (2 * √2) - 1 / 2 ≤ T := by
+  have both := (S.at_least T finds).trans (S.at_most T)
+  have positive : (0 : ℝ) < Fintype.card K := by
+    exact_mod_cast Fintype.card_pos
+  have root := Real.sqrt_pos.2 positive
+  have twice := Real.mul_self_sqrt positive.le
+  rw [Real.sqrt_div zero_le_one, Real.sqrt_one] at both
+  set R := √(Fintype.card K : ℝ)
+  have h : R * (R * (1 / √2) - 1) ≤ R * (2 * T) := by
+    rw [← twice] at both
+    linarith
+  have := le_of_mul_le_mul_left h root
+  have : R / (2 * √2) = R * (1 / √2) / 2 := by field_simp
+  linarith
+<<[[Search.lean]]>>=
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.Real.Sqrt
+
+namespace Tilkry.Search
+
+open Finset
+
+<<what a searching algorithm is>>
+
+<<two runs>>
+
+<<how far apart>>
+
+end Setting
+
+end Tilkry.Search
+@
+
+\paragraph{What was checked.}
+\Cref{thm:search}, for everything that has the properties
+in [[Setting]].
+
+\paragraph{What was not checked.}
+That a quantum computer's memory, steps and tests have these properties.
+We have only read that.
+And an algorithm that reads its memory on the way isn't covered; the lecture
+says why it is enough to read at the end.
+
+
+\subsection{Equations that are nearly right (\cref{ex:unknowns})}
+
+<<[[Lwe.lean]]>>=
+import Mathlib.Data.ZMod.ValMinAbs
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Fintype.Option
+import Tilkry.Prob
+
+namespace Tilkry.Lwe
+
+open Finset Matrix
+
+<<each new unknown makes more>>
+
+<<when decryption is right>>
+
+<<somebody who listens>>
+
+end Tilkry.Lwe
+@
+
+The lecture counts the secrets that fit, and says that each new unknown, with
+its equation, makes five times as many when the answers may be wrong by 2.
+That isn't an accident of the numbers in the program.
+Suppose that there are as many equations as unknowns, and that they have
+exactly one solution when they are exact; [[IsUnit A]] says that.
+If each equation accepts [[w]] different values, there are \(w^n\) secrets
+that fit.
+
+<<each new unknown makes more>>=
+theorem count_solutions {q n : ℕ} [NeZero q]
+    (A : Matrix (Fin n) (Fin n) (ZMod q)) (hA : IsUnit A)
+    (W : Fin n → Finset (ZMod q)) (w : ℕ) (hW : ∀ i, (W i).card = w) :
+    (univ.filter fun s : Fin n → ZMod q => ∀ i, (A *ᵥ s) i ∈ W i).card
+      = w ^ n := by
+  classical
+  have one : Function.Bijective A.mulVec := by
+    rw [Fintype.bijective_iff_injective_and_card]
+    exact ⟨Matrix.mulVec_injective_of_isUnit hA, rfl⟩
+  have same : (univ.filter fun s : Fin n → ZMod q =>
+      ∀ i, (A *ᵥ s) i ∈ W i).card = (Fintype.piFinset W).card :=
+    Finset.card_equiv (Equiv.ofBijective _ one)
+      (by intro s; simp [Fintype.mem_piFinset])
+  rw [same, Fintype.card_piFinset, prod_congr rfl fun i _ => hW i]
+  simp
+@
+
+Each list of accepted values comes from one secret, and there are \(w^n\) such
+lists.
+
+
+\subsection{When decryption is right (\cref{thm:noise})}
+
+[[A *ᵥ s]] is \(As\), [[Aᵀ]] is \(A^T\), and [[x ⬝ᵥ y]] is \(x \cdot y\).
+The small numbers are whole numbers, with a size, and everything else is
+modulo \(q\).
+[[mod q x]] is the list [[x]] seen modulo \(q\).
+
+What Alice computes is Bob's number and the noise:
+
+<<when decryption is right>>=
+section noise
+variable {n : ℕ}
+
+/-- Whole numbers, seen modulo `q`. -/
+def mod (q : ℕ) (x : Fin n → ℤ) : Fin n → ZMod q := fun i => (x i : ZMod q)
+
+theorem mod_dot (q : ℕ) (x y : Fin n → ℤ) :
+    mod q x ⬝ᵥ mod q y = ((x ⬝ᵥ y : ℤ) : ZMod q) := by
+  simp [mod, dotProduct]
+
+/-- The noise that is left when Alice has decrypted. -/
+def noise (s e r e' : Fin n → ℤ) (e'' : ℤ) : ℤ := e ⬝ᵥ r + e'' - s ⬝ᵥ e'
+
+theorem left_over {q : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod q))
+    (s e r e' : Fin n → ℤ) (e'' : ℤ) (sent : ZMod q) :
+    let b := A *ᵥ mod q s + mod q e
+    let u := Aᵀ *ᵥ mod q r + mod q e'
+    let v := b ⬝ᵥ mod q r + (e'' : ZMod q) + sent
+    v - mod q s ⬝ᵥ u = sent + (noise s e r e' e'' : ℤ) := by
+  intro b u v
+  have large : (A *ᵥ mod q s) ⬝ᵥ mod q r = mod q s ⬝ᵥ (Aᵀ *ᵥ mod q r) := by
+    rw [Matrix.mulVec_transpose, dotProduct_comm (mod q s),
+      ← Matrix.dotProduct_mulVec, dotProduct_comm]
+  simp only [v, u, b, noise, add_dotProduct, dotProduct_add, large, mod_dot]
+  push_cast
+  ring
+@
+
+[[large]] is \((As) \cdot r = s \cdot (A^T r)\), and these two numbers cancel.
+The noise is small, since each of the two sums has \(n\) products of size at
+most \(B^2\):
+
+<<when decryption is right>>=
+theorem dot_small (B : ℤ) (hB : 0 ≤ B) (x y : Fin n → ℤ)
+    (hx : ∀ i, |x i| ≤ B) (hy : ∀ i, |y i| ≤ B) : |x ⬝ᵥ y| ≤ n * B ^ 2 := by
+  calc |x ⬝ᵥ y| ≤ ∑ i, |x i * y i| := abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i : Fin n, B ^ 2 := by
+        apply sum_le_sum
+        intro i _
+        rw [abs_mul, pow_two]
+        exact mul_le_mul (hx i) (hy i) (abs_nonneg _) hB
+    _ = n * B ^ 2 := by simp
+
+theorem noise_small (B : ℤ) (hB : 0 ≤ B) (s e r e' : Fin n → ℤ) (e'' : ℤ)
+    (hs : ∀ i, |s i| ≤ B) (he : ∀ i, |e i| ≤ B) (hr : ∀ i, |r i| ≤ B)
+    (he' : ∀ i, |e' i| ≤ B) (he'' : |e''| ≤ B) :
+    |noise s e r e' e''| ≤ 2 * n * B ^ 2 + B := by
+  have h1 := abs_le.1 (dot_small B hB e r he hr)
+  have h2 := abs_le.1 (dot_small B hB s e' hs he')
+  have h3 := abs_le.1 he''
+  rw [noise, abs_le]
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+@
+
+Alice asks which of two numbers is closer, \enquote{counted around modulo
+\(q\)}.
+[[size z]] is how far [[z]] is from 0 in that way: the smaller of the two ways
+around the circle.
+A whole number \(\delta\) is at most \(|\delta|\) from 0.
+And if we go \(h = \lfloor q/2 \rfloor\) steps from there, in one direction or
+the other, we come at least \(h - |\delta|\) away from 0, since \(h\) steps is
+as far away as one can be.
+
+<<when decryption is right>>=
+variable {q : ℕ}
+
+/-- How far `z` is from 0, counted around modulo `q`. -/
+def size (z : ZMod q) : ℕ := z.valMinAbs.natAbs
+
+variable [NeZero q]
+
+theorem size_le (δ : ℤ) : size (δ : ZMod q) ≤ δ.natAbs :=
+  ZMod.natAbs_min_of_le_div_two q _ _ (ZMod.coe_valMinAbs _)
+    (ZMod.natAbs_valMinAbs_le _)
+
+theorem far (δ h : ℤ) (half : h.natAbs = q / 2) :
+    q / 2 ≤ size ((δ + h : ℤ) : ZMod q) + δ.natAbs := by
+  have := ZMod.natAbs_min_of_le_div_two q h
+    (((δ + h : ℤ) : ZMod q).valMinAbs - δ)
+    (by rw [Int.cast_sub, ZMod.coe_valMinAbs]; push_cast; ring) half.le
+  unfold size
+  omega
+@
+
+[[code m]] is what Bob adds for the bit [[m]].
+The theorem says that Alice's number is closer to the code of the bit that was
+sent than to the code of the other one, [[!m]].
+
+<<when decryption is right>>=
+/-- What Bob adds for a bit: 0 or `⌊q/2⌋`. -/
+def code (q : ℕ) (m : Bool) : ℤ := if m then (q / 2 : ℕ) else 0
+
+/-- Theorem "When decryption is right". -/
+theorem decryption_right (B : ℤ) (hB : 0 ≤ B)
+    (enough : 2 * (2 * n * B ^ 2 + B) < (q / 2 : ℕ))
+    (A : Matrix (Fin n) (Fin n) (ZMod q)) (s e r e' : Fin n → ℤ) (e'' : ℤ)
+    (hs : ∀ i, |s i| ≤ B) (he : ∀ i, |e i| ≤ B) (hr : ∀ i, |r i| ≤ B)
+    (he' : ∀ i, |e' i| ≤ B) (he'' : |e''| ≤ B) (m : Bool) :
+    let b := A *ᵥ mod q s + mod q e
+    let u := Aᵀ *ᵥ mod q r + mod q e'
+    let v := b ⬝ᵥ mod q r + (e'' : ZMod q) + (code q m : ZMod q)
+    let z := v - mod q s ⬝ᵥ u
+    size (z - (code q m : ZMod q)) < size (z - (code q (!m) : ZMod q)) := by
+  intro b u v z
+  have hz : z = code q m + (noise s e r e' e'' : ℤ) :=
+    left_over A s e r e' e'' _
+  obtain ⟨low, high⟩ :=
+    abs_le.1 (noise_small B hB s e r e' e'' hs he hr he' he'')
+  set δ := noise s e r e' e''
+  have near := size_le (q := q) δ
+  have away := far (q := q) δ (code q m - code q (!m))
+    (by cases m <;> simp [code] <;> omega)
+  have h1 : z - (code q m : ZMod q) = (δ : ZMod q) := by rw [hz]; ring
+  have h2 : z - (code q (!m) : ZMod q)
+      = ((δ + (code q m - code q (!m)) : ℤ) : ZMod q) := by
+    rw [hz]; push_cast; ring
+  rw [h1, h2]
+  omega
+
+end noise
+@
+
+The distance to the right code is at most \(|\delta|\), and to the wrong one
+at least \(h - |\delta|\).
+The assumption [[enough]] says that \(2|\delta| < h\).
+
+\paragraph{What was checked.}
+\Cref{thm:noise}, for every table, all numbers \(n\), \(q\) and \(B\), and both
+bits.
+
+
+\subsection{Security against somebody who listens (\cref{thm:cpa})}
+
+This is a proof with two steps, and most of the code only renames things.
+What to read is the definitions, the two adversaries [[B₁]] and [[B₂]], and
+the theorem at the end.
+
+The secret and the errors are drawn from sets [[S]] and [[E]], and [[small]]
+and [[err]] turn them into numbers modulo \(q\).
+Lean doesn't have to know which numbers they are.
+[[n]] is the set of the unknowns, and [[I]] the set of the equations.
+
+<<somebody who listens>>=
+section cpa
+variable {n : Type*} [Fintype n] [DecidableEq n] {q : ℕ} [NeZero q]
+variable {S E R : Type*} [Fintype S] [Fintype E] [Fintype R]
+variable (small : S → n → ZMod q) (err : E → ZMod q)
+
+/-- The advantage in deciding LWE, with a table that has a row for each
+element of `I`. -/
+noncomputable def lweAdv {I R : Type*} [Fintype I] [DecidableEq I] [Fintype R]
+    (B : R → Matrix I n (ZMod q) → (I → ZMod q) → Bool) : ℚ :=
+  |Pr (R × Matrix I n (ZMod q) × S × (I → E)) (fun w =>
+      B w.1 w.2.1 (w.2.1 *ᵥ small w.2.2.1 + fun i => err (w.2.2.2 i)) = true)
+    - Pr (R × Matrix I n (ZMod q) × (I → ZMod q)) (fun w =>
+      B w.1 w.2.1 w.2.2 = true)|
+@
+
+The two lines are the two cases in \cref{def:lwe}: \(As + e\), and random
+numbers.
+Bob encrypts as in the lecture, where [[h]] is \(\lfloor q/2 \rfloor\):
+
+<<somebody who listens>>=
+variable (h : ZMod q)
+
+/-- Bob's encryption of the bit `m`: the pair `(u, v)`. -/
+def enc (A : Matrix n n (ZMod q)) (b : n → ZMod q) (m : Bool) (r : S)
+    (e' : n → E) (e'' : E) : (n → ZMod q) × ZMod q :=
+  (Aᵀ *ᵥ small r + fun i => err (e' i),
+    b ⬝ᵥ small r + err e'' + if m then h else 0)
+
+/-- Somebody who sees the public key and one ciphertext, and guesses. -/
+abbrev Listener (n R : Type*) (q : ℕ) :=
+  R → Matrix n n (ZMod q) → (n → ZMod q) → (n → ZMod q) × ZMod q → Bool
+
+/-- The probability that the listener guesses the bit. -/
+noncomputable def wins (L : Listener n R q) : ℚ :=
+  Pr ((R × Bool × S × (n → E) × E) × Matrix n n (ZMod q) × S × (n → E))
+    fun ((ρ, m, r, e', e''), A, s, e) =>
+      let b := A *ᵥ small s + fun i => err (e i)
+      L ρ A b (enc small err h A b m r e' e'') = m
+@
+
+The adversary \(\mathcal D_1\) gets a table and numbers, encrypts a random bit
+with them as the public key, and says \enquote{made} if the listener guesses
+it.
+\(\mathcal D_2\) gets one row more, which plays the part of \(b\); the other
+rows are the columns of \(A\).
+[[Option n]] is the set [[n]] and one element more, called [[none]].
+
+<<somebody who listens>>=
+/-- The first adversary against LWE. -/
+def B₁ (L : Listener n R q) : R × Bool × S × (n → E) × E →
+    Matrix n n (ZMod q) → (n → ZMod q) → Bool :=
+  fun (ρ, m, r, e', e'') A b =>
+    decide (L ρ A b (enc small err h A b m r e' e'') = m)
+
+/-- The second adversary against LWE. -/
+def B₂ (L : Listener n R q) : R × Bool → Matrix (Option n) n (ZMod q) →
+    (Option n → ZMod q) → Bool :=
+  fun (ρ, m) T t =>
+    decide (L ρ (fun i j => T (some j) i) (T none)
+      (fun i => t (some i), t none + if m then h else 0) = m)
+@
+
+In the last game all numbers in the ciphertext are random.
+Adding the code of a bit to a random number gives a random number, so we can
+rename it, and then the ciphertext has nothing to do with the bit.
+
+<<somebody who listens>>=
+theorem blind [Nonempty R] (L : Listener n R q) :
+    Pr ((R × Bool) × Matrix (Option n) n (ZMod q) × (Option n → ZMod q))
+      (fun w => B₂ h L w.1 w.2.1 w.2.2 = true) = 1 / 2 := by
+  let mask : Bool → Option n → ZMod q := fun m o =>
+    o.elim (if m then h else 0) fun _ => 0
+  let rename : (R × Bool) × Matrix (Option n) n (ZMod q)
+      × (Option n → ZMod q) ≃
+      (R × Matrix (Option n) n (ZMod q) × (Option n → ZMod q)) × Bool :=
+    { toFun := fun w => ((w.1.1, w.2.1, w.2.2 + mask w.1.2), w.1.2)
+      invFun := fun w => ((w.1.1, w.2), w.1.2.1, w.1.2.2 - mask w.2)
+      left_inv := fun w => by simp
+      right_inv := fun w => by simp }
+  let guess : R × Matrix (Option n) n (ZMod q) × (Option n → ZMod q) → Bool :=
+    fun w => L w.1 (fun i j => w.2.1 (some j) i) (w.2.1 none)
+      (fun i => w.2.2 (some i), w.2.2 none)
+  rw [Pr_equiv (E' := fun w => guess w.1 = w.2) rename
+    fun w => by simp [B₂, rename, guess, mask], Pr_bool]
+  have wrong := Pr_not fun w => guess w = true
+  simp only [Bool.not_eq_true] at wrong
+  rw [wrong]
+  ring
+@
+
+In the game between the two steps, \(b\) is random and the ciphertext is
+still Bob's.
+Both adversaries play that game: for \(\mathcal D_1\) it is the case with
+random numbers, and for \(\mathcal D_2\) the case with \(As + e\).
+[[rows]] says how the draws of the one correspond to those of the other: a
+table with \(n + 1\) rows is a table with \(n\) columns, and \(b\).
+
+<<somebody who listens>>=
+def rows : (R × Bool × S × (n → E) × E) × Matrix n n (ZMod q)
+      × (n → ZMod q) ≃
+    (R × Bool) × Matrix (Option n) n (ZMod q) × S × (Option n → E) where
+  toFun w := ((w.1.1, w.1.2.1),
+    (fun o i => o.elim (w.2.2 i) fun j => w.2.1 i j), w.1.2.2.1,
+    fun o => o.elim w.1.2.2.2.2 w.1.2.2.2.1)
+  invFun w := ((w.1.1, w.1.2, w.2.2.1, fun i => w.2.2.2 (some i),
+    w.2.2.2 none), fun i j => w.2.1 (some j) i, w.2.1 none)
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨⟨ρ, m⟩, T, r, e⟩
+    refine Prod.ext rfl (Prod.ext ?_ (Prod.ext rfl ?_))
+    · funext o i; cases o <;> rfl
+    · funext o; cases o <;> rfl
+
+/-- Theorem "Security against somebody who listens". -/
+theorem listener_bound [Nonempty R] (L : Listener n R q) :
+    |wins small err h L - 1 / 2|
+      ≤ lweAdv small err (B₁ small err h L) + lweAdv small err (B₂ h L) := by
+  set middle := Pr ((R × Bool × S × (n → E) × E) × Matrix n n (ZMod q)
+    × (n → ZMod q)) (fun w => B₁ small err h L w.1 w.2.1 w.2.2 = true)
+    with hm
+  have first : lweAdv small err (B₁ small err h L)
+      = |wins small err h L - middle| := by
+    unfold lweAdv wins
+    rw [← hm]
+    congr 2
+    exact Pr_congr fun w => by simp only [B₁, decide_eq_true_eq]
+  have second : lweAdv small err (B₂ h L) = |middle - 1 / 2| := by
+    unfold lweAdv
+    rw [blind]
+    congr 2
+    symm
+    rw [hm]
+    apply Pr_equiv rows
+    rintro ⟨⟨ρ, m, r, e', e''⟩, A, b⟩
+    exact Iff.rfl
+  rw [first, second]
+  exact abs_sub_le _ _ _
+
+end cpa
+@
+
+\paragraph{What was checked.}
+\Cref{thm:cpa}, for every listener, also one that makes random choices.
+\(\mathcal D_1\) and \(\mathcal D_2\) are written out, and you can see that
+they get \(n\) and \(n + 1\) equations.
+
+\paragraph{What was not checked.}
+How long time they take, and that LWE is hard, which nobody has proved.
+
+
+\subsection{The rest of the lecture, and how to run it}
+\label{sec:lean-quantum-run}
+
+\Cref{thm:fo,thm:hybrid} haven't been checked in Lean.
+The lecture takes them from the literature.
+
+[[make check-proofs]] in the lecture's directory runs this program too.
+It calls the one that all lectures share, with the names of the files and
+with the answer that we expect.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Quantum", "Waves", "Search", "Lwe"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about quantum computers.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Quantum.two_boxes: propext, Classical.choice, Quot.sound
+Quantum.one_box: propext, Classical.choice, Quot.sound
+Quantum.factor: propext, Classical.choice, Quot.sound
+Quantum.one_fraction: propext, Classical.choice, Quot.sound
+Quantum.half_work: propext, Classical.choice, Quot.sound
+Quantum.arrow_eq: propext, Classical.choice, Quot.sound
+Quantum.arrows: propext, Classical.choice, Quot.sound
+Quantum.dlog_reading: propext, Classical.choice, Quot.sound
+Quantum.dlog_sum: propext, Classical.choice, Quot.sound
+Search.Setting.search: propext, Classical.choice, Quot.sound
+Lwe.count_solutions: propext, Classical.choice, Quot.sound
+Lwe.decryption_right: propext, Classical.choice, Quot.sound
+Lwe.listener_bound: propext, Classical.choice, Quot.sound
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.

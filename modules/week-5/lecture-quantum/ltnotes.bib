@@ -21,6 +21,8 @@
 %   discrete logarithms and factoring integers"
 % QUOTE (Sec. 1, next sentences): "We show that these problems can be solved in
 %   polynomial time on a quantum computer with a small probability of error."
+% QUOTE (Sec. 6, on generators): "For every prime p, the multiplicative group (mod p) is
+%   cyclic"
 % QUOTE (Sec. 6): "All we need is that we know the order of the generator, and that we
 %   can multiply and take inverses of elements in polynomial time."
 % VERIFIED: full-text; arXiv version of the SIAM paper read.
@@ -502,8 +504,12 @@
 % QUOTE (Sec. 4.1.3, second sentence): "all NIST-approved symmetric primitives that provide at least
 %   128 bits of classical security are believed to meet the requirements of at
 %   least Category 1 security"
+% QUOTE (Table 8, collisions and then preimages): "128 bits 2 256 bits 5"
+% QUOTE (Table 8, SHA-384): "SHA-384 192 bits 4 384 bits 5"
+% QUOTE (note 3 to Table 8): "a high probability of finding a first or second preimage"
 % VERIFIED: full-text; Table 6 gives AES-128 category 1, AES-192 category 3,
-%   AES-256 category 5.
+%   AES-256 category 5; Table 8 gives SHA-256 category 2 for collisions and 5 for
+%   preimages.
 % COUNTER: see NISTPQCFAQ
 % DATE: 2026-12-23
 % === provenance: NISTIR8547 ===
@@ -603,6 +609,8 @@
 % QUOTE (Ch. 4, on hash functions): "The development of fault-tolerant quantum
 %   computers has a much less severe impact on the security of hash functions than
 %   on the security of asymmetric mechanisms."
+% QUOTE (Ch. 4, the condition): "provided that collision resistance of the hash function is
+%   required in the given application"
 % QUOTE (Ch. 4, end of the same paragraph): "advisable to use the hash functions
 %   recommended below with an output length of at least 384 bits."
 % VERIFIED: full-text; the list of recommended block ciphers has AES-128, AES-192 and
@@ -1331,6 +1339,7 @@
 %   of 2026.
 % QUOTE (Abstract): "factoring RSA-2048 requires 381k physical qubits and 9.2 days"
 % QUOTE (Sec. 1): "Scaling from today’s machines with"
+% QUOTE (Sec. 1, on a chip): "IBM’s 1,121-qubit Condor processor"
 % VERIFIED: full-text; assumes an error rate of 5e-4 in the processor (threshold 6e-3) and
 %   1e-4 in the memory, lower than the 1e-3 of the other estimates. arXiv version read, the figures are the same in the abstract of
 %   the journal version. The authors work for a company in the field. The title agrees
@@ -1393,6 +1402,9 @@
 %   relevant scales with as few as 10,000 reconfigurable atomic qubits."
 % QUOTE (Sec. 1): "In contrast, today’s most advanced quantum processors are limited to
 %   at most a few hundred physical qubits."
+% QUOTE (Sec. 1, on atoms held in place): "Coherent arrays trapping up to 6,100 atomic qubits
+%   have already been demonstrated"
+% QUOTE (Sec. 1, next words): "without yet realizing quantum computation"
 % QUOTE (Sec. 1, on RSA-2048): "qubits can potentially achieve runtimes of 97 days."
 % VERIFIED: full-text; a preprint. The run times are read in the image of Fig. 3, whose
 %   caption gives them one significant figure: RSA-2048 4.3e4 days with 11 033 qubits,
@@ -1434,6 +1446,34 @@
 %   good.
 % COUNTER: see NasirAhmad2026
 % DATE: 2026-12-23
+% === provenance: BabbushEtAl2026 ===
+% CLAIM: In Bitcoin the private key can be computed from a visible public key; some coins
+%   show it from the start, others only when they are spent; about ten minutes for a block;
+%   the search for blocks is under no direct threat.
+% FOUND-VIA: scholar search '(bitcoin OR cryptocurrency OR cryptocurrencies OR blockchain OR
+%   blockchains) AND ("exposed public key" OR "exposed public keys" OR "public key exposure"
+%   OR "address reuse" OR "at-rest" OR "on-spend" OR "transit attack" OR "long-range") AND
+%   quantum' --in title-abstract -l 0 -p openalex -p scopus -p arxiv (session
+%   tilkry-deck-quantum-chain, 2026-12-29)
+% PICKED: refereed, and the only one of the works found that treats all four parts.
+% QUOTE (Sec. III.C): "All quantum attacks on Bitcoin transactions are ultimately based on
+%   the ability of a CRQC to derive the private
+%   key from a public key."
+% QUOTE (Sec. III.A): "the protocol only records its hash value"
+% QUOTE (Sec. III.B): "block is mined about every ten minutes."
+% QUOTE (Sec. III.D): "Thus, CRQCs pose no direct threat to Bitcoin mining. However, they do
+%   pose an indirect one"
+% VERIFIED: full-text of the arXiv version, Section III read; the lecture says "no direct
+%   threat", as the paper does.
+% COUNTER: scholar search '(bitcoin OR cryptocurrency OR cryptocurrencies OR blockchain OR
+%   blockchains) AND quantum AND (criticism OR overstated OR overestimated OR myth OR
+%   limitation OR limitations OR impractical OR "not a threat")' --in title-abstract -l 0
+%   -p openalex -p scopus -p arxiv (session tilkry-deck-quantum-chain, 2026-12-29)
+%   -- the two queries gave 751 records together; the 65 with Bitcoin in the text and quantum
+%   in the title were screened by title and abstract.  Two qualify the claim and are cited:
+%   PontEtAl2024 (moving all coins takes months) and KumarSahay2026 (a third already
+%   exposed).
+% DATE: 2026-12-29
 % === provenance: BabbushEtAl2026 ===
 % CLAIM: A fast machine that has done its preparation before the public key is
 %   known (a primed machine) is estimated to break one key on secp256k1 in about
@@ -2034,6 +2074,12 @@
 %   equations in some secret variables"
 % QUOTE (Sec. 8, Table 3): "ML-KEM-768 1184 2400 1088 32"
 % QUOTE (Sec. 8): "NIST recommends using ML-KEM-768 as the default parameter set"
+% QUOTE (Sec. 3.2, Table 1): "ML-KEM-768 2−164.8"
+% QUOTE (Sec. 3.2, K-PKE): "The scheme K-PKE is not IND-CCA2-secure and shall not be used as
+%   a stand-alone scheme"
+% QUOTE (Sec. 3.2, the transform): "this PKE scheme is converted into a key-encapsulation"
+% QUOTE (Sec. 6.3): "decapsulation checks whether the
+%   resulting ciphertext"
 % VERIFIED: full-text; the standard states assumption and sizes. NIST's list of
 %   potential corrections (two entries, the last of November 2025) changes neither.
 % COUNTER: scholar search '("FIPS 203" OR "FIPS 204" OR "FIPS 205") AND (erratum OR
@@ -2109,10 +2155,13 @@
 }
 
 % === provenance: RFC7748 ===
-% CLAIM: A public value in X25519 is 32 bytes.
+% CLAIM: A public value in X25519 is 32 bytes, and a program has to accept several values for
+%   the same number.
 % FOUND-VIA: known item, https://www.rfc-editor.org/rfc/rfc7748.txt
 % PICKED: the specification of X25519.
 % QUOTE (Sec. 5): "the inputs and outputs are 32-byte strings (for X25519)"
+% QUOTE (Sec. 5, on several values): "MUST accept non-canonical values and process them as if
+%   they had been reduced modulo the field prime"
 % QUOTE (Sec. 1): "at the ~128-bit and ~224-bit security level, respectively"
 % VERIFIED: full-text; states the size.
 % COUNTER: see FIPS203
@@ -2901,8 +2950,21 @@
 % PICKED: the refereed work that introduced the notion.
 % QUOTE (abstract): "yield a new KEM that is (CCA) secure as long as at least one of the
 %   ingredient KEMs is"
-% VERIFIED: full-text; abstract and introduction read, proofs not checked.
-% COUNTER: see CastryckDecru2023
+% QUOTE (Sec. 1.1): "where H is a hash function modeled as a random oracle and the pair"
+% QUOTE (Sec. 1.1, on H(k1, ..., kn, c1, ..., cn)): "these constructions are secure, as we prove"
+% QUOTE (Theorem 1): "yields a CCA-secure KEM if at least one of the ingredient KEMs is CCA
+%   secure"
+% QUOTE (Lemma 2, on XOR): "using the XOR core function is not CCA secure"
+% VERIFIED: full-text; Sections 1, 3.1 and 4 read on 29 December 2026.  Lemma 6 gives the
+%   random oracle case.  The proofs were followed only for the XOR combiner.
+% COUNTER: scholar search '("KEM combiner" OR "KEM combiners" OR "hybrid KEM" OR
+%   "hybrid KEMs" OR "key combiner" OR "composite KEM") AND (insecure OR attack OR attacks OR
+%   counterexample OR flaw OR binding OR "ciphertext second preimage" OR limitations)'
+%   -p openalex -p scopus -p s2 -p arxiv -p iacr -p wos -l 0 (session
+%   tilkry-deck-quantum-combiner) -- of 1896 titles, those that name combiners were
+%   read, with some abstracts: none against the theorem.  One work (10.62056/ah890lmol) notes
+%   that it assumes keys made for the hybrid only; faster ways leave something out
+%   (BarbosaEtAl2024).  NISTSP800227, Section 4.6.3, agrees.
 % DATE: 2026-12-23
 @inproceedings{Giacon2018,
   author    = {Giacon, Federico and Heuer, Felix and Poettering, Bertram},
@@ -2929,7 +2991,8 @@
 %   32 bytes for X25519)."
 % QUOTE (Sec. 4, on the secret): "the shared secret is the concatenation of the ML-
 %   KEM shared secret and the X25519 shared secret"
-% QUOTE (Sec. 6): "one cannot assume a similar hybridization is secure in other protocols"
+% QUOTE (Sec. 6): "relies crucially on the TLS 1.3 message transcript, and one cannot assume a
+%   similar hybridization is secure in other protocols"
 % VERIFIED: full-text.
 % COUNTER: scholar search '("post-quantum" OR "quantum-safe") AND (TLS OR HTTPS OR SSH OR
 %   websites OR internet) AND ("not deployed" OR barriers OR readiness OR "lack of support"
@@ -2995,13 +3058,19 @@
 }
 
 % === provenance: Wickramasinghe2026 ===
-% CLAIM: Of 684 494 domains, 49 % chose a hybrid group by default in March 2026, up from 31 %
-%   in July 2025; almost all through large providers.
+% CLAIM: Of the 684 494 domains, out of a list of a million much visited ones, that always
+%   answered with TLS 1.3, 49 % chose a hybrid group by default in March 2026, up from 31 %
+%   in July 2025.  By the authors' estimate, 94 % of the deployments had settings managed by
+%   the provider of the infrastructure.
 % FOUND-VIA: the counter-query of RFC10024 (session tilkry-pq-deployment)
 % PICKED: the largest and only repeated independent measurement found; refereed (ACM).
 % QUOTE (Sec. 5.1): "31.26% of domains negotiate a hybrid PQ key exchange group by default"
 % QUOTE (Sec. 5.1, later rounds): "further to 49.22%"
+% QUOTE (Sec. 5, on the 684 494): "consistently negotiated TLS 1.3 handshakes across all
+%   regions and time points"
 % QUOTE (Sec. 5.2): "93.92% of observed PQ-TLS"
+% QUOTE (Sec. 4.4, on who manages a domain): "labeled as potentially"
+% QUOTE (Sec. 4.4, on the same): "This framework provides probabilistic attribution"
 % QUOTE (Sec. 5.1, on signatures): "we do not observe any successful negotiation of PQ signature algorithms"
 % QUOTE (Sec. 4.1): "we focus on the Top 1M domains"
 % QUOTE (abstract, on policy): "National timelines and sectoral priorities show limited
@@ -3110,6 +3179,7 @@
 %   Double Ratchet, in a combination we refer to as the Triple Ratchet."
 % QUOTE (Heterogeneous Rollout): "Signal will eventually (once all clients support the new
 %   protocol) roll out a code change that enforces SPQR for all sessions"
+% QUOTE (TLDR): "We’re rolling it out slowly and carefully now"
 % VERIFIED: full-text of the web page, 2 October 2025. No statement that the rollout is
 %   complete was found.
 % COUNTER: see RFC10024
@@ -3199,6 +3269,12 @@
 %   som är känslig mer än tio år framåt i tiden"
 % QUOTE (p. 7, on the order): "Upprätthållandet av konfidentialitet bör vanligtvis prioriteras
 %   framför autentisering"
+% QUOTE (p. 8, on a list): "upprätta en förteckning över de kryptografiska funktioner"
+% QUOTE (p. 10, on implementing): "Det är alltså inte tänkt att man själv implementerar
+%   algoritmerna i mjukvara, utan att man använder bibliotek"
+% QUOTE (p. 11, on hybrids): "användning av standardiserade och testade hybridlösningar, när
+%   det är genomförbart och lämpligt"
+% QUOTE (p. 14, first step): "Inventera den kryptografi som finns inom organisationen."
 % VERIFIED: full-text, 16 pages, published 27 May 2026.
 % COUNTER: scholar search '("post-quantum" OR "quantum-safe" OR quantum) AND (cryptography OR
 %   cryptographic) AND (Sweden OR Swedish OR Nordic)' (session tilkry-pq-timelines) -- no work
@@ -3579,12 +3655,16 @@
 
 % === provenance: NISTSP800227 ===
 % CLAIM: NIST says that modules for KEMs should be protected against side channels, against
-%   timing by constant-time code, and that countermeasures are often costly.
+%   timing by constant-time code, and that countermeasures are often costly.  A key derived
+%   only from the two secrets of a hybrid isn't secure against chosen ciphertexts, whatever
+%   the KDF; with the ciphertexts as input too, it is.
 % FOUND-VIA: known item, cited in RFC10024 (Sec. 6); read at doi.org/10.6028/NIST.SP.800-227
 % PICKED: the standards body's guidance on implementing KEMs.
 % QUOTE (Sec. 3, p. 14): "This includes protecting against timing attacks with constant-time
 %   implementations and protecting memory from leakage."
 % QUOTE (Sec. 3, p. 14, on cost): "countermeasures are often costly"
+% QUOTE (Sec. 4.6.3): "does not preserve IND-CCA security, regardless of the properties of the
+%   KDF"
 % VERIFIED: full-text of the section; "should" is a recommendation there, not a requirement.
 % COUNTER: see KyberSlash2025
 % DATE: 2026-12-23
@@ -4506,35 +4586,40 @@
   doi       = {10.1007/978-3-540-28628-8_3}
 }
 
-% === provenance: IRTFBBSNym03 ===
+% === provenance: IRTFBBSNym07 ===
 % CLAIM: Pseudonyms added to BBS are unlinkable only while discrete logarithms
 %   are hard; the draft limits the damage by a bound on the number of
 %   pseudonyms.
 % FOUND-VIA: known item: companion draft of IRTFBBS16, read at
-%   www.ietf.org/archive/id/draft-irtf-cfrg-bbs-per-verifier-linkability-03.txt
+%   www.ietf.org/archive/id/draft-irtf-cfrg-bbs-per-verifier-linkability-07.txt
 % PICKED: the specification of the extension itself.
-% QUOTE (Sec. 9.1): "BBS pseudonyms are computationally unlinkable under the
+% QUOTE (Sec. 10.1): "BBS pseudonyms are computationally unlinkable under the
 %   assumption of the hardness of the discrete log problem"
-% QUOTE (Sec. 9.1, on the bound): "as long as the _Prover_ does not generate
+% QUOTE (Sec. 10.1, on the bound): "as long as the _Prover_ does not generate
 %   (different) pseudonyms for more than N unique context identifiers"
-% VERIFIED: full-text of Sec. 9.1; the draft itself notes that a proof is still
-%   to be furnished. Quotes compared by script with the text saved from the
-%   source on 2026-12-23, since scholar cannot cache it.
+% QUOTE (Sec. 10.1, on several secrets): "if N > M the pseudonyms will be unlinkable"
+% VERIFIED: full-text of Sec. 10.1, which gives no proof and refers to none.
+%   (Version 03, Sec. 9.1, had the same text and a note that a proof was to be
+%   furnished.)  Version 07 was the latest on 2026-12-29, according to the IETF
+%   Datatracker.  Quotes compared by script with the text saved from the source
+%   that day, since scholar cannot cache it.
 % COUNTER: scholar search '(CREDENTIAL) AND (quantum OR "post-quantum") AND
 %   (deanonymize OR "harvest now" OR "store now" OR retroactive OR
 %   retrospective)' -p openalex -p scopus -p wos -p s2 -p arxiv -p iacr
 %   (session tilkry-ac-everlasting; CREDENTIAL stands for 13 names) --
 %   the source states its own limit.
-% DATE: 2026-12-23
-@techreport{IRTFBBSNym03,
+% FOUND-VIA (here): version 03, which stood here before, replaced on
+%   29 December 2026.
+% DATE: 2026-12-29
+@techreport{IRTFBBSNym07,
   author      = {Kalos, Vasilis and Bernstein, Greg},
   title       = {{BBS} per Verifier Linkability},
   type        = {Internet-Draft},
-  number      = {draft-irtf-cfrg-bbs-per-verifier-linkability-03},
+  number      = {draft-irtf-cfrg-bbs-per-verifier-linkability-07},
   institution = {Internet Research Task Force},
   year        = {2026},
-  month       = jun,
-  url         = {https://datatracker.ietf.org/doc/draft-irtf-cfrg-bbs-per-verifier-linkability/03/}
+  month       = dec,
+  url         = {https://datatracker.ietf.org/doc/draft-irtf-cfrg-bbs-per-verifier-linkability/07/}
 }
 
 % === provenance: PointchevalSanders2016 ===
@@ -4766,4 +4851,892 @@
   year      = {2010},
   pages     = {413--430},
   doi       = {10.1007/978-3-642-17373-8_24}
+}
+
+
+% === provenance: deWolf2026 ===
+% CLAIM: The textbook for the model of computation, the early algorithms,
+%   Simon, the QFT, Shor, the HSP, Grover, the polynomial method, BQP and
+%   its containments, simulation and Gottesman-Knill, QKD and error
+%   correction, as cited section by section in the chapter.
+% FOUND-VIA: known item, the standard lecture notes on quantum computing;
+%   fetched by the earlier writer with scholar pdf fetch --text
+%   https://arxiv.org/pdf/1907.09415 (cache b25a6b9baefe2471), version 6
+%   of 27 August 2026; read 2026-12-24.
+% FOUND-VIA (here): the background chapter on quantum computing, 2026-12-29
+% PICKED: a textbook in active use, written for computer scientists, open
+%   access and recent (version 6, 2026); it states each result with its
+%   hypotheses and says where it only sketches a proof.
+% QUOTE (Sec. 1.2): "observing |phi> "collapses" the quantum superposition
+%   |phi> to the classical state |j> that we saw, and all "information"
+%   that might have been contained in the amplitudes alpha_i is gone."
+% QUOTE (Sec. 1.2, passage 2): "the "global phase" e^{i theta} has no physical
+%   significance."
+% QUOTE (Sec. 1.3): "quantum states are much more powerful than
+%   distributions, because amplitudes may have negative (or even complex)
+%   parts which can lead to interference effects. Amplitudes only become
+%   probabilities when we square them."
+% QUOTE (Sec. 1.4): "The positive and negative amplitudes for |1> have
+%   canceled each other out! This effect is called interference"
+% QUOTE (Exercise 1.12): "there does not exist a 2-qubit unitary U that
+%   maps |phi>|0> -> |phi>|phi> for every qubit |phi>."
+% QUOTE (Sec. 2.1): "is complete for classical reversible computation: any
+%   classical computation can be implemented by a circuit of Toffoli
+%   gates."
+% QUOTE (Sec. 1.4, on gates): "A unitary that acts on a small number of qubits (say, at
+%   most 3) is often called a gate"
+% QUOTE (Sec. 2.2): "The set consisting of CNOT, Hadamard, and the
+%   phase-gate T = R_{pi/4} is universal in the sense of approximation,
+%   meaning that any other unitary can be arbitrarily well approximated
+%   using circuits of only these gates."
+% QUOTE (Sec. 2.3): "observing the final superposition will give just one
+%   uniformly random |z>|f(z)> and all other information will be lost."
+% QUOTE (Exercise 2.11): "the unintended entanglement between the address
+%   and workspace registers can thwart the intended interference effects."
+% QUOTE (Sec. 13.2): "It's generally believed that NP-complete problems
+%   are probably not in BQP. The main evidence for this is the lower bound
+%   for Grover search"
+% QUOTE (Sec. 20.3): "We saw in Section 13.3 that we can simulate a
+%   polynomial-size quantum circuit classically in polynomial space and
+%   exponential time."
+% QUOTE (Sec. 20.3, passage 2): "we do not expect all quantum circuits to be
+%   efficiently simulable"
+% QUOTE (Sec. 2.3, on reading at once): "by itself this is not very useful and does not give more
+%   than classical randomization"
+% QUOTE (Ch. 15, on Holevo's theorem): "is no better than m classical bits for the purpose of
+%   storing or transmitting information"
+% QUOTE (Sec. 5.1): "find a factor of a composite number N in roughly (log N)"
+% QUOTE (Sec. 5.1, before the bound): "Probably the most important quantum algorithm so far is
+%   Shor’s factoring algorithm"
+% QUOTE (Sec. 5.2, on the number of steps): "using known algorithms for fast integer
+%   multiplication mod N"
+% QUOTE (Sec. 5.1, classical algorithms): "there is no known classical (deterministic or
+%   randomized) algorithm that can factor N in polynomial time."
+% QUOTE (Sec. 1.2.3): "Quantum mechanics only allows linear operations to be applied to
+%   quantum states in a closed system."
+% QUOTE (Exercise 2.8): "It is possible to avoid doing any intermediate measurements in a
+%   quantum circuit"
+% QUOTE (Sec. 5.4, heading and method): "Continued fractions"
+% VERIFIED: full-text; version 6 read section by section; each locator in
+%   the chapter was checked against the text.
+% COUNTER: scholar search '("Shor's algorithm" OR "Grover's algorithm") AND
+%   (misconception OR limitations OR "does not" OR fails OR impossibility) AND (factoring
+%   OR search OR noise)' --in title-abstract -l 0 -p openalex -p scopus -p arxiv (session
+%   tilkry-deck-quantum-shor-counter, 2026-12-29) -- 380 records, the titles of the first
+%   139 read.  The qualification that matters is noise (Cai2024), and the lecture states it.
+% DATE: 2026-12-24
+@misc{deWolf2026,
+  author     = {de Wolf, Ronald},
+  title      = {Quantum Computing: Lecture Notes},
+  date       = {2026-08-27},
+  origdate   = {2019},
+  note       = {Version 6},
+  eprint     = {1907.09415},
+  eprinttype = {arxiv},
+  eprintclass = {quant-ph},
+}
+
+
+% === provenance: RennerWolf2023 ===
+% CLAIM: Quantum key distribution has information-theoretic security proofs
+%   but needs special equipment and authentication; the NSA does not
+%   recommend it, and the UK's NCSC and France's ANSSI have expressed
+%   similar views; Renner and Wolf argue that some of the objections are
+%   unjustified and others will be resolved.
+% FOUND-VIA: scholar search, session tilkry-bg-q-qkd (query C1 of the
+%   earlier writer, superseded by session tilkry-bg-q-qkd-v2); read as
+%   arXiv 2307.15116v1
+% FOUND-VIA (here): the background chapter on quantum computing, 2026-12-29
+% PICKED: the one source in hand that states both sides: the agencies'
+%   objections, reproduced in italics, and the replies of two researchers
+%   in the field.
+% QUOTE (Sec. 1): "It identifies several challenges and concludes that
+%   using QKD is not recommended until these challenges are overcome.
+%   Similar views have been expressed by the National Cyber Security
+%   Center of the UK government [Nata] and the Agence Nationale de la
+%   Sécurité des Systèmes d’Information of the French government [Age]."
+% QUOTE (Sec. 1, passage 2): "QKD protocols come with a mathematical proof that they
+%   are information-theoretically secure."
+% QUOTE (Sec. 1, passage 3): "Limitation 2: Quantum key distribution requires special
+%   purpose equipment."
+% QUOTE (Abstract): "argue that some of the points raised are unjustified,
+%   whereas others are problematic now but can be expected to be resolved
+%   in the foreseeable future."
+% VERIFIED: full-text; arXiv version 1 read (abstract, Secs. 1 and 2). The
+%   NSA's page itself was not opened; its points are cited as Renner and
+%   Wolf reproduce them.
+% COUNTER: ("quantum key distribution" OR QKD) AND ("post-quantum" OR
+%   "post quantum" OR "quantum-resistant" OR "quantum-safe"), and the bare
+%   query quantum key distribution post-quantum cryptography, session
+%   tilkry-bg-q-qkd-v2 -- the outcome is reported in that chapter.
+% DATE: 2026-12-25
+@online{RennerWolf2023,
+  author  = {Renner, Renato and Wolf, Ramona},
+  title   = {The Debate over {QKD}: A Rebuttal to the {NSA}'s Objections},
+  year    = {2023},
+  eprint  = {2307.15116},
+  eprinttype = {arxiv},
+}
+
+
+% === provenance: Regev2009 ===
+% CLAIM: Definition of LWE, the decision-to-search lemma, the main theorem
+%   (quantum reduction from worst-case GapSVP and SIVP to LWE), the
+%   suggested parameters, the cryptosystem, and the 2009 statement on the
+%   evidence for quantum hardness.
+% FOUND-VIA: known item, the paper that defined LWE; author's version
+%   (2 May 2009) downloaded by the chapter's first writer on 24 December
+%   2026; page numbers are those of that version.
+% FOUND-VIA (here): the background chapter on lattices, 2026-12-29
+% PICKED: the primary source.
+% QUOTE (p. 2): "If there exists an efficient algorithm that solves
+%   LWEp,Ψ̄α then there exists an efficient quantum algorithm that
+%   approximates the decision version of the shortest vector problem
+%   (GapSVP) and the shortest independent vectors problem (SIVP) to
+%   within Õ(n/α) in the worst case."
+% QUOTE (p. 3): "A possible setting for the parameters is p = O(n2)"
+% QUOTE (p. 3, passage 2): "The only evidence supporting this conjecture is that
+%   there are no known quantum algorithms for lattice problems that
+%   outperform classical algorithms, even though this is probably one of
+%   the most important open questions in the field of quantum computing."
+% QUOTE (Lemma 4.2): "if k = s1 then this transformation also takes
+%   As,χ to itself. Finally, if k 6= s1 then it takes As,χ to the uniform
+%   distribution (note that this requires p to be prime)"
+% VERIFIED: full-text, read 2026-12-25.  The paper writes p for the
+%   modulus; the notes write q.
+%   A search by program doesn't find the quotes from pp. 2 and 3 on the
+%   parameters, since the text layer splits "LWE", "GapSVP" and "O(n2)".
+%   Both compared by eye with pp. 2 (Theorem 1.1) and 3 (first paragraph)
+%   as images, 2026-12-29: the words are the same, and n2 is n squared.
+% COUNTER: scholar search '"learning with errors" AND ("polynomial time" OR
+%   "polynomial-time" OR subexponential OR "Arora-Ge") AND (attack OR solve OR solving OR
+%   algorithm)' --in title-abstract -l 0 -p openalex -p scopus -p arxiv (session
+%   tilkry-deck-quantum-lwe-counter, 2026-12-29) -- 128 records, titles read, none opened.
+%   No title offers another definition.  Some name algorithms that solve the problem (Arora
+%   and Ge 2011, Kirchner and Fouque 2015), so the lecture says only that no practical way
+%   is known at the sizes in use, and cites the algorithm of November 2026 separately.
+% DATE: 2026-12-25
+@article{Regev2009,
+  author  = {Regev, Oded},
+  title   = {On Lattices, Learning with Errors, Random Linear Codes, and
+             Cryptography},
+  journal = {Journal of the ACM},
+  volume  = {56},
+  number  = {6},
+  pages   = {34:1--34:40},
+  year    = {2009},
+  doi     = {10.1145/1568318.1568324}
+}
+
+
+% === provenance: Kunde2024QuantumMisconceptions ===
+% CLAIM: Among 19 interviewed security experts and students in Germany five
+%   overestimated quantum computers and eleven had heard others do so; others
+%   underestimated them; one thought that algorithms like Shor's might work on
+%   symmetric encryption, while four said that symmetric encryption stays
+%   secure; four saw no immediate need for post-quantum cryptography; eight
+%   had used the terms quantum cryptography and post-quantum cryptography as
+%   synonyms.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR cryptology OR
+%   encryption OR ciphers) AND (misconception OR misconceptions OR
+%   misunderstanding OR misunderstandings OR "mental model" OR "mental models"
+%   OR "concept inventory" OR "threshold concept" OR "threshold concepts" OR
+%   "conceptual understanding" OR "student understanding" OR "students'
+%   understanding") AND (student OR students OR learner OR learners OR
+%   education OR teaching)' -l 0 -n tilkry-ca-students --group support, on
+%   openalex and scopus (--in title-abstract), wos (as TS=), arxiv, s2;
+%   2026-12-23. Full text: publisher.
+% FOUND-VIA (here): the course's evidence on critical aspects, 2026-12-29
+% PICKED: The only study found on misconceptions of what quantum computers do
+%   to cryptography.
+% QUOTE (Section 4, overestimating): "The majority of participants either
+%   overestimated quantum computers themselves"
+% QUOTE (Section 4, symmetric encryption): "supported the statement that
+%   symmetric encryption would stay secure even in the existence of quantum
+%   computers"
+% QUOTE (Section 4, Shor and symmetric encryption): "might also be possible
+%   for symmetric encryption algorithms, which is incorrect."
+% QUOTE (Section 4, need): "no immediate need for post-quantum cryptography"
+% QUOTE (Section 4, confusion of terms): "eight participants said they did not
+%   know and had used the terms synonymously."
+% VERIFIED: full-text; applies because the misconceptions are the object of
+%   the study. Exploratory, 19 persons, a local sample.
+% COUNTER: scholar search '(encryption OR cryptography) AND (users OR
+%   "non-experts" OR laypeople OR "lay people") AND (explanation OR
+%   explanations OR metaphor OR metaphors OR visualization OR comprehension OR
+%   "user understanding")' -l 0 -n tilkry-ca-models --group counter, on
+%   openalex and scopus (--in title-abstract), wos (as TS=), arxiv, s2;
+%   2026-12-23. -- nothing found that contradicts it.
+% DATE: 2026-12-23
+@inproceedings{Kunde2024QuantumMisconceptions,
+  author       = {Kunde, Victoria and Nold, Jan Magnus and Hielscher, Jonas},
+  title        = {"Everything We Encrypt Today Could Be Cracked" --- Exploring (Post) Quantum Cryptography Misconceptions},
+  booktitle    = {Proceedings of the 2024 European Symposium on Usable Security},
+  publisher    = {ACM},
+  pages        = {125--136},
+  year         = {2024},
+  doi          = {10.1145/3688459.3688468},
+}
+
+
+% === provenance: Meyer2023Hype ===
+% CLAIM: An instructor reports that students come to a course on quantum
+%   computing with the idea from popular media that it follows every path at
+%   the same time.
+% FOUND-VIA: scholar search '(Grover OR "quantum search" OR "quantum
+%   computing" OR "quantum computer" OR "quantum computers" OR "quantum
+%   algorithms") AND (misconception OR misconceptions OR misunderstanding OR
+%   misunderstandings OR "mental model" OR "mental models" OR "student
+%   understanding" OR "students' understanding" OR "learning difficulties" OR
+%   "student difficulties" OR preconceptions)' -l 0 -n tilkry-ca-gaps2 --group
+%   bare, on openalex and scopus (--in title-abstract), wos (as TS=), arxiv,
+%   s2; 2026-12-23. Full text: arXiv 2301.10882.
+% FOUND-VIA (here): the course's evidence on critical aspects, 2026-12-29
+% PICKED: The only work found that reports, from teaching, the idea behind "it
+%   tries all keys at once". It is what one of six instructors said, not a
+%   measurement on students.
+% QUOTE (Section III.B, the instructor called Edwin): "magically follow[ing]
+%   every path simultaneously. And – and that’s false, of course"
+% QUOTE (Section II): "all six interviewees spontaneously mentioned"
+% VERIFIED: full-text; applies as a hint only: one instructor of six describes
+%   students in elective courses, and the paper does not measure what students
+%   think.
+% COUNTER: scholar search '("Grover's algorithm" OR "Grover algorithm" OR
+%   "Grover search" OR "Grover's search") AND (student OR students OR learners
+%   OR teaching OR education OR misconception OR misconceptions)' -l 0 -n
+%   tilkry-ca-gaps2 --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. -- tools and lessons
+%   on Grover's algorithm; none reports whether learners hold or lack this
+%   idea. Works that cite the paper (26 in OpenAlex, 23 December 2026) were
+%   listed: none measures it.
+% DATE: 2026-12-23
+@article{Meyer2023Hype,
+  author       = {Meyer, Josephine C. and Pollock, Steven J. and Wilcox, Bethany R. and Passante, Gina},
+  title        = {How Media Hype Affects Our Physics Teaching: A Case Study on Quantum Computing},
+  journal      = {The Physics Teacher},
+  volume       = {61},
+  number       = {5},
+  pages        = {339--342},
+  year         = {2023},
+  doi          = {10.1119/5.0117671},
+}
+
+
+% === provenance: Huang2026Dissertation ===
+% CLAIM: A systematic review found only 11 of 234 papers on college-level
+%   cybersecurity teaching with concrete, concept-level learning difficulties;
+%   in a survey of 12 US instructors, 6 named conflation of primitives and
+%   goals, 4 key usage, and 3 beliefs that encryption is infallible or already
+%   broken. In a pilot of a cryptography game (n = 14) none named all three
+%   persons in the network, sender and recipient included, as possible
+%   adversaries. The students in both game studies took a general course on
+%   computing for others than computer scientists, and the percentages of
+%   wrong choices come from play during the game.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR cryptology OR
+%   encryption OR ciphers) AND (misconception OR misconceptions OR
+%   misunderstanding OR misunderstandings OR "mental model" OR "mental models"
+%   OR "concept inventory" OR "threshold concept" OR "threshold concepts" OR
+%   "conceptual understanding" OR "student understanding" OR "students'
+%   understanding") AND (student OR students OR learner OR learners OR
+%   education OR teaching)' -l 0 -n tilkry-ca-students --group support, on
+%   openalex and scopus (--in title-abstract), wos (as TS=), arxiv, s2;
+%   2026-12-23. The FIE 2026 paper on the same review (DOI
+%   10.1109/fie68827.2026.11807046) was found by the query; the dissertation,
+%   which has the full text, by its record at IDEALS.
+% FOUND-VIA (here): the course's evidence on critical aspects, 2026-12-29
+% PICKED: The only systematic review of learning difficulties in cryptography
+%   found; the dissertation is read because the FIE paper was not obtained.
+% QUOTE (Section 4.2): "This process resulted in 11 papers that explicitly
+%   reported specific learning challenges in cybersecurity education within
+%   their findings"
+% QUOTE (Section 4.3): "Conceptual conflation was the most frequently reported
+%   issue, mentioned by 6 out of 12 instructors."
+% QUOTE (Section 4.3, guarantees): "Some students assume encryption is
+%   infallible, whereas others believe algorithms are already broken (e.g., by
+%   government agencies) or rendered insecure by quantum computing."
+% QUOTE (Section 3.3.3, instructors): "These framings conflate confidentiality
+%   with verification"
+% QUOTE (Section 4.3, conflation): "believing digital signatures are used to
+%   hide data rather than verify authenticity"
+% QUOTE (Section 4.3, keys): "Students struggle to remember that each
+%   principal owns a public–private key pair and frequently confuse which key
+%   (sender’s or receiver’s) should be used in specific scenarios."
+% QUOTE (Section 6.2.5, signatures): "some students (6 out of 14) tended to
+%   believe signatures could be used to protect the confidentiality of
+%   messages."
+% QUOTE (Section 6.3.3, signatures): "When expected to choose encryption, 30%
+%   of students chose signatures"
+% QUOTE (Section 6.3.3, kind of key): "students incorrectly selected
+%   asymmetric encryption 37.5% of the time in scenarios that required
+%   symmetric encryption."
+% QUOTE (Section 6.2.5): "While all 14 students in the post-test correctly
+%   identified at least one malicious person in the network, none recognized
+%   all three."
+% QUOTE (Section 6.2.5, cause): "This outcome may be unintentionally supported
+%   by CyberGuardian’s design"
+% QUOTE (Section 6.3, students): "teaches computing topics to non-computer
+%   science students with minimal programming experience."
+% QUOTE (Section 6.3.3, game log): "students maintained a high accuracy rate
+%   of approximately 80% for correctly handling plaintext messages"
+% QUOTE (Section 6.3.6): "Without a delayed post-test or a control condition,
+%   we cannot attribute pre-to-post-test improvements exclusively to
+%   CyberGuardian"
+% VERIFIED: full-text (dissertation); applies because chapter 4 is the review
+%   and the survey, chapter 6 the game studies. The author calls the survey
+%   exploratory: 12 answers from 864 invited addresses.
+% COUNTER: scholar search '(cryptography OR cryptology OR encryption) AND
+%   (student OR students) AND (assessment OR exam OR examination OR "learning
+%   outcomes" OR "learning gains" OR "pre-test" OR "post-test" OR
+%   performance)' -l 0 -n tilkry-ca-students --group counter, on openalex and
+%   scopus (--in title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. --
+%   among the screened records it returned teaching tools and course reports
+%   with gains, none that tested and rejected this difficulty.
+%   YoungKrishnamurthi2021Adversarial and Jensen2025Mindset qualify the
+%   adversary theme and are cited beside it.
+% DATE: 2026-12-23
+@phdthesis{Huang2026Dissertation,
+  author       = {Huang, Shan},
+  title        = {Advancing Cybersecurity Education through Assessment and Gamified Learning},
+  school       = {University of Illinois Urbana-Champaign},
+  year         = {2026},
+  url          = {https://hdl.handle.net/2142/134060},
+}
+
+
+% === provenance: Jancar2022Timing ===
+% CLAIM: Among 44 developers of 27 cryptographic libraries some thought that
+%   constant-time code is easy to write or needs no test.
+% FOUND-VIA: scholar search '(cryptography OR cryptographic OR crypto OR
+%   encryption) AND (developer OR developers OR programmer OR programmers) AND
+%   (API OR APIs OR library OR libraries) AND (misuse OR misuses OR usability
+%   OR mistakes OR struggle OR struggles OR challenges OR understanding)' -l 0
+%   -n tilkry-ca-developers --group bare, on openalex and scopus (--in
+%   title-abstract), wos (as TS=), arxiv, s2; 2026-12-23. Full text: HAL
+%   hal-03694811.
+% FOUND-VIA (here): the course's evidence on critical aspects, 2026-12-29
+% PICKED: The only study found on what people think about side channels; the
+%   population is experts.
+% QUOTE (Section on misconceptions): "Some participants seemed to think
+%   constant-time is easily achieved."
+% QUOTE (Section on misconceptions, testing): "One participant suggested that
+%   they do not need to test code if they write constant-time code correctly."
+% VERIFIED: full-text (the cited section); applies only as a hint: experts,
+%   not learners.
+% COUNTER: scholar search '("side channel" OR "side channels" OR
+%   "side-channel" OR "side-channels" OR "timing attack" OR "timing attacks")
+%   AND (misconception OR misconceptions OR "mental model" OR "mental models"
+%   OR "student understanding" OR "students' understanding" OR "learning
+%   difficulties" OR "user understanding" OR "concept inventory" OR "teaching
+%   experience" OR classroom OR undergraduates)' -l 0 -n tilkry-ca-gaps38
+%   --group bare, on openalex and scopus (--in title-abstract), wos (as TS=),
+%   arxiv, s2; 2026-12-23. -- nothing found on learners in either direction.
+% DATE: 2026-12-23
+@inproceedings{Jancar2022Timing,
+  author       = {Jancar, Jan and Fourné, Marcel and Braga, Daniel De Almeida and Sabt, Mohamed and Schwabe, Peter and Barthe, Gilles and Fouque, Pierre-Alain and Acar, Yasemin},
+  title        = {“They're not that hard to mitigate”: What Cryptographic Library Developers Think About Timing Attacks},
+  booktitle    = {2022 IEEE Symposium on Security and Privacy (SP)},
+  publisher    = {IEEE},
+  pages        = {632--649},
+  year         = {2022},
+  doi          = {10.1109/sp46214.2022.9833713},
+}
+
+
+% === provenance: Marton2015 ===
+% CLAIM: To discern an aspect, the learner must experience it varying while
+%   the rest stays the same, with the cases side by side; a teacher who points
+%   out what is critical takes that discernment away.
+% FOUND-VIA: known item, the primary book on variation theory; entry and
+%   quotations taken over from the deck of the introduction lecture
+%   (modules/week-1/lecture-intro/ltnotes.bib) on 29 December 2026.
+% FOUND-VIA (here): the lecture on asymmetric cryptography, 2026-12-29
+% PICKED: the primary, book-length statement of the theory that design.tex
+%   uses as its method.
+% QUOTE (p. 46): "if you cannot see the greenness of any of three green,
+%   though otherwise different, things, you cannot see what they have in
+%   common, either"
+% QUOTE (p. 46, on contrast): "the simultaneous experience of things that
+%   differ in color but are the same otherwise"
+% QUOTE (p. 13): "the more clearly the teacher tells the students what is to
+%   be done, the less chance the students get to make the necessary
+%   distinctions"
+% VERIFIED: full-text, in the printed book, on 4 September 2026 for an earlier
+%   deck; not read again for this lecture, which cites the same pages for the
+%   same claims.
+% COUNTER: scholar search '"variation theory" learning contrast generalisation
+%   critique' and '"variation theory" learning criticism limitations' -l 0 -p
+%   openalex -p wos -p scopus -p s2 (27 November 2026) -- 408 unique records,
+%   not screened, one s2 cell failed. design.tex uses the book as its method
+%   and doesn't claim that the method is better than another, so no claim
+%   rests on the outcome.
+% DATE: 2026-12-29
+@book{Marton2015,
+  author    = {Marton, Ference},
+  title     = {Necessary Conditions of Learning},
+  publisher = {Routledge},
+  address   = {London},
+  year      = {2015},
+  isbn      = {978-0-415-739139}
+}
+
+
+% === provenance: Cloudflare2026Review ===
+% CLAIM: In 2026 the share of HTTPS connections from people to Cloudflare that use a hybrid
+%   post-quantum key agreement rose from about 60 % to nearly 73 %; certificates are still
+%   classical.
+% FOUND-VIA: WebSearch "Cloudflare Radar post-quantum encrypted traffic share December 2026 year
+%   in review hybrid ML-KEM", 2026-12-29; read at blog.cloudflare.com
+% PICKED: the operator's own figure, more recent than CloudflareVisibility2026.
+% QUOTE (section on post-quantum encryption): "post-quantum encryption went from protecting about
+%   60% of human HTTPS connections to Cloudflare to nearly 73%"
+% QUOTE (same section, on certificates): "Post-quantum connections still rely on classical
+%   certificates to prove a site's identity"
+% VERIFIED: full-text of the web page. One operator's traffic, not the whole web, and the
+%   operator sells the service. The quotations were compared by script with the page saved on
+%   2026-12-29.
+% COUNTER: see RFC10024
+% DATE: 2026-12-29
+@online{Cloudflare2026Review,
+  author  = {{Cloudflare}},
+  title   = {A year in milliseconds: 2026 {Radar} Year in Review},
+  date    = {2026-12-16},
+  url     = {https://blog.cloudflare.com/radar-2026-year-in-review/},
+  urldate = {2026-12-29},
+}
+
+
+% === provenance: Chrome2026Certificates ===
+% CLAIM: In February 2026 the makers of Chrome said that they would not add ordinary
+%   certificates with post-quantum signatures soon, because of their size, and work on
+%   certificates of another kind.
+% FOUND-VIA: WebSearch "post-quantum TLS certificates ML-DSA WebPKI Merkle Tree Certificates
+%   deployment Chrome December 2026", 2026-12-29; read at blog.google
+% PICKED: the browser maker's own plan.
+% QUOTE (on ordinary certificates): "Chrome has no immediate plan to add traditional X.509
+%   certificates containing post-quantum cryptography to the Chrome Root Store"
+% QUOTE (on the reason): "address the performance and bandwidth challenges that the increased size
+%   of quantum-resistant cryptography introduces into TLS connections"
+% VERIFIED: full-text of the web page. A plan of February 2026; nothing later was found that
+%   changes it. The quotations were compared by script with the page saved on 2026-12-29.
+% COUNTER: the same WebSearch -- no later statement by the browser found.
+% DATE: 2026-12-29
+@online{Chrome2026Certificates,
+  author  = {{Chrome Secure Web and Networking Team}},
+  title   = {Cultivating a robust and efficient quantum-safe {HTTPS}},
+  date    = {2026-02-27},
+  url     = {https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/},
+  urldate = {2026-12-29},
+}
+
+
+% === provenance: BonehShoup2023 ===
+% CLAIM: How a basic Lamport signature works: two random values for each bit, their hashes as
+%   the public key, one value shown for each bit of the message; secure for one message.  The
+%   transformation of Fujisaki and Okamoto, and what it promises.  Hashed ElGamal is secure
+%   against somebody who may ask for decryptions, in the random oracle model, under the
+%   interactive CDH assumption, if the receiver checks that the number is in the group.
+% FOUND-VIA: known item, not a search: the textbook by Boneh and Shoup, version 0.6 of January
+%   2023, https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf
+% PICKED: a textbook that is free to read, and used in the course's other lectures.
+% QUOTE (Section 14.1): "to sign a v-bit message we simply repeat the one-time one-bit signature
+%   above v times"
+% QUOTE (Section 14.1, on its security): "this simple signature scheme is a secure one-time
+%   signature"
+% QUOTE (Theorem 12.4): "is modeled as a random oracle. If the ICDH assumption"
+% QUOTE (Remark 12.1): "To prove the CCA security of EEG, we must
+%   insist that given a ciphertext (v, c), the decryption algorithm verifies that v"
+% QUOTE (Remark 12.2): "which hashes only w instead of (v, w), is also CCA secure under the same
+%   assumptions"
+% QUOTE (Exercise 12.5(c)): "Describe the KEM corresponding to EEG in Section 12.4 and prove that
+%   it is 1CCA secure"
+% QUOTE (Section 12.6): "converts any CPA-secure public key encryption scheme into one that is
+%   CCA-secure"
+% QUOTE (Theorem 12.10): "If U is modeled as a random oracle, and if Ea is one way and
+%   unpredictable"
+% QUOTE (Theorem 12.2): "is modeled as a random oracle. If T is one-way given an image oracle"
+% QUOTE (Section 12.6, on lattices): "such as Regev's lattice-based encryption scheme discussed
+%   in Chapter 17"
+% QUOTE (Section 15.3.1, for discrete logarithms): "using a generic discrete log algorithm
+%   takes approximately 2128 group operations."
+% QUOTE (Section 16.5, for Reading): "The core observation in Shor’s algorithm is that a
+%   quantum computer is very good at detecting periodicity."
+% VERIFIED: full-text, Sections 12.4, 12.6 and 14.1 read on 29 December 2026; what a second signature
+%   costs is shown by the lecture's own program.
+% COUNTER: none found, searched: FIPS205, whose one-time and few-time signatures agree with it.
+% DATE: 2026-12-29
+@book{BonehShoup2023,
+  author       = {Boneh, Dan and Shoup, Victor},
+  title        = {A Graduate Course in Applied Cryptography},
+  edition      = {Version 0.6},
+  year         = {2023},
+  url          = {https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf},
+}
+
+% === provenance: DonEtAl2022 ===
+% CLAIM: The hash-based way to combine two key exchanges (Giacon2018) is secure also against
+%   somebody who computes the hash function on a quantum computer.
+% FOUND-VIA: the counter-search of Giacon2018 (session tilkry-deck-quantum-combiner)
+% PICKED: the proof for the very construction that the lecture defines.
+% QUOTE (Abstract): "our result shows that the hash-based construction of Giacon et al. can be
+%   safely used in the context of quantum attacks"
+% VERIFIED: full-text of the authors' version; abstract and introduction read, the proof not
+%   checked.
+% COUNTER: see Giacon2018
+% DATE: 2026-12-29
+@inproceedings{DonEtAl2022,
+  author    = {Don, Jelle and Fehr, Serge and Huang, Yu-Hsuan},
+  title     = {Adaptive Versus Static Multi-oracle Algorithms, and Quantum Security of a
+               Split-Key {PRF}},
+  booktitle = {Theory of Cryptography},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2022},
+  pages     = {33--51},
+  doi       = {10.1007/978-3-031-22318-1_2},
+}
+
+% === provenance: BarbosaEtAl2024 ===
+% CLAIM: X-Wing is a faster combination of X25519 and ML-KEM-768; its proof is for these
+%   methods and may not hold for others.
+% FOUND-VIA: the counter-search of Giacon2018 (session tilkry-deck-quantum-combiner)
+% PICKED: the known exception to the rule that all of what was sent goes into the derivation.
+% QUOTE (Abstract): "these security guarantees and optimizations are only possible due to the
+%   concrete choices that were made, and it may not apply in the general case"
+% VERIFIED: abstract only, from OpenAlex; the publisher and the ePrint archive refused the file.
+% COUNTER: see Giacon2018 -- two works of 2026 extend it to more methods under a condition on them
+%   (10.1109/sp63933.2026.00143, 10.1007/978-3-032-32560-0_2).
+% DATE: 2026-12-29
+@article{BarbosaEtAl2024,
+  author  = {Barbosa, Manuel and Connolly, Deirdre and Duarte, Jo{\~a}o and Kaiser, Aaron
+             and Schwabe, Peter and Varner, Karolin and Westerbaan, Bas},
+  title   = {{X-Wing}},
+  journal = {{IACR} Communications in Cryptology},
+  year    = {2024},
+  doi     = {10.62056/a3qj89n4e},
+}
+
+% === provenance: BonehEtAl2011 ===
+% CLAIM: A proof with a random oracle that is to hold against quantum computers must let the
+%   adversary ask the oracle about many inputs at once.
+% FOUND-VIA: known item, the paper that introduced the model; read as arXiv 1008.0931v2
+% PICKED: the primary source.
+% QUOTE (Abstract): "to prove post-quantum security one needs to prove security in the
+%   quantum-accessible random oracle model where the adversary can query the random oracle with
+%   quantum states"
+% VERIFIED: full-text of the abstract and the introduction.
+% COUNTER: none found, searched: the same paper, which gives a scheme that is secure in the
+%   ordinary model and not in this one.
+% DATE: 2026-12-29
+@inproceedings{BonehEtAl2011,
+  author    = {Boneh, Dan and Dagdelen, {\"O}zg{\"u}r and Fischlin, Marc and Lehmann, Anja and
+               Schaffner, Christian and Zhandry, Mark},
+  title     = {Random Oracles in a Quantum World},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2011},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2011},
+  pages     = {41--69},
+  doi       = {10.1007/978-3-642-25385-0_3},
+}
+
+% === provenance: Peikert2016Decade ===
+% CLAIM: Survey statements on lattice problems: no efficient quantum
+%   algorithm known for the problems of lattice cryptography (2016);
+%   algorithms and their time-approximation trade-off; SIS and its
+%   pigeonhole and hash-function arguments; normal form of LWE; LWE with
+%   small or non-Gaussian errors and the Arora-Ge attack; the classical
+%   reduction's large modulus.
+% FOUND-VIA: known item, the standard survey of the field; author's
+%   version (17 February 2016) downloaded by the chapter's first writer on
+%   24 December 2026; page numbers are those printed in that version.
+% FOUND-VIA (here): the background chapter on lattices, 2026-12-29
+% PICKED: the most complete survey of lattice cryptography by a central
+%   author of the field; one good source suffices for settled mathematics.
+% QUOTE (p. 3): "no efficient quantum algorithms are known for the
+%   problems typically used in lattice cryptography; indeed, generic (and
+%   relatively modest) quantum speedups provide the only known advantage
+%   over non-quantum algorithms"
+% QUOTE (p. 26): "time and space roughly 2^{d^2}, provided that the
+%   attacker is given sufficiently many LWE samples"
+% QUOTE (p. 18): "Without the constraint on kzk, it is easy to find a
+%   solution via Gaussian elimination."
+% QUOTE (p. 19): "is collision resistant, assuming the hardness of the
+%   corresponding SIS problem"
+% QUOTE (p. 23): "the LWE problem also has a normal form, in which the
+%   coordinates of the secret s are chosen independently from the error
+%   distribution"
+% QUOTE (p. 26, sample bound): "provided that the number m of samples
+%   available to the attacker is appropriately bounded"
+% QUOTE (pp. 26-27, Arora-Ge): "for small support, some sample bound is
+%   necessary in light of the Arora-Ge attack"
+% QUOTE (p. 32, Theorem 4.4.3): "appropriate choices of modulus q and error
+%   distribution χ"
+% QUOTE (p. 8, NP-hardness): "many lattice problems are known to be NP-hard
+%   (sometimes under randomized reductions)"
+% QUOTE (p. 18, minicrypt): "“minicrypt” primitives (but not public-key
+%   encryption)"
+% VERIFIED: full-text, read 2026-12-25 on the pages cited; p. 26 read as a
+%   rendered page image, since the text layer loses the exponent.  The
+%   statement on quantum algorithms is dated 2016 and concerns the
+%   problems in general; the notes cite later sources for structured
+%   lattices.
+%   A search by program doesn't find two quotes.  Both compared by eye,
+%   2026-12-29: "time and space" with p. 26 as an image, where the exponent
+%   is d squared; "for small support" with the last line of p. 26 and the
+%   first of p. 27, where the page number stands between them.
+% COUNTER: scholar search '("lattice sieving" OR "lattice sieve" OR "sieving for
+%   shortest vectors" OR "heuristic sieving") AND (quantum OR complexity OR
+%   cost)' and '("learning with errors" OR "LWE" OR "shortest vector
+%   problem" OR "lattice problems") AND ("quantum algorithm" OR "quantum
+%   algorithms" OR "quantum speedup")' (session tilkry-bg-l-attacks, S1 and
+%   C1, 2026-12-25) -- quantum gains for plain lattices found
+%   only in the constant of the exponent; the November 2026 result is for
+%   structured lattices and is cited apart.
+% DATE: 2026-12-25
+@article{Peikert2016Decade,
+  author  = {Peikert, Chris},
+  title   = {A Decade of Lattice Cryptography},
+  journal = {Foundations and Trends in Theoretical Computer Science},
+  volume  = {10},
+  number  = {4},
+  pages   = {283--424},
+  year    = {2016},
+  doi     = {10.1561/0400000074}
+}
+
+% === provenance: LindnerPeikert2011 ===
+% CLAIM: The LWE encryption scheme with small secrets (Lindner-Peikert);
+%   its parameters are chosen by concrete attacks, and the constant
+%   factors of the worst-case reduction are not tight.
+% FOUND-VIA: known item; authors' version of 30 November 2010 downloaded
+%   by the chapter's first writer on 24 December 2026;
+%   metadata from Crossref
+%   (10.1007/978-3-642-19074-2_21).  Page numbers are those of the
+%   authors' version.
+% FOUND-VIA (here): the background chapter on lattices, 2026-12-29
+% PICKED: the primary source of the scheme that Kyber's design builds on.
+% QUOTE (p. 1): "For practical parameters, however, the concrete hardness
+%   of the SIS and LWE problems against algorithmic attacks is still far
+%   from a settled issue."
+% QUOTE (p. 16, footnote 7): "Note that the theoretical worst-case
+%   reduction [Reg05] for LWE asks that s ≥ 2√n. However, the constant
+%   factors are not tight, and here we are concerned with concrete
+%   hardness against known attacks."
+% VERIFIED: full-text, read 2026-12-25.
+%   A search by program doesn't find footnote 7, since the text layer moves
+%   the root sign.  Compared by eye with p. 16 as an image, 2026-12-29: the
+%   words are the same.
+% COUNTER: scholar search '"learning with errors" AND ("polynomial time" OR
+%   "polynomial-time" OR subexponential OR "Arora-Ge") AND (attack OR solve OR solving OR
+%   algorithm)' --in title-abstract -l 0 -p openalex -p scopus -p arxiv (session
+%   tilkry-deck-quantum-lwe-counter, 2026-12-29) -- 128 records, titles read; none is an
+%   attack on this scheme's form.
+% DATE: 2026-12-25
+@inproceedings{LindnerPeikert2011,
+  author    = {Lindner, Richard and Peikert, Chris},
+  title     = {Better Key Sizes (and Attacks) for {LWE}-Based Encryption},
+  booktitle = {Topics in Cryptology -- {CT-RSA} 2011},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {319--339},
+  publisher = {Springer},
+  year      = {2011},
+  doi       = {10.1007/978-3-642-19074-2_21}
+}
+
+% === provenance: KatzLindell2015 ===
+% CLAIM: Encrypting a file for oneself is communication of one party with itself
+%   over time, with the disk as the channel.
+% FOUND-VIA: known item, a standard textbook; read in the teacher's own copy of
+%   the second edition.
+% FOUND-VIA (here): the lecture Ciphers, 2026-12-29
+% PICKED: a widely used textbook that says it in plain words.
+% QUOTE (Section 1.2, p. 5): "the same party communicating with itself over time."
+% QUOTE (Section 1.2, p. 6): "The hard drive here serves as the communication channel on which an attacker might eavesdrop"
+% QUOTE (Section 1.2, p. 6, on the key): "still needs a secure and reliable way to remember/store the key for use at a later point in time."
+% VERIFIED: full-text of Section 1.2, on 2026-12-29.  It doesn't call this a
+%   protocol, and the lecture says that this is our wider use of the word.
+% COUNTER: read HAC, Definition 1.55, and rfc4949, protocol, for the usual
+%   definitions -- both ask for two or more entities, and the lecture quotes
+%   them.
+% DATE: 2026-12-29
+@book{KatzLindell2015,
+  author    = {Katz, Jonathan and Lindell, Yehuda},
+  title     = {Introduction to Modern Cryptography},
+  edition   = {2},
+  publisher = {Chapman and Hall/CRC},
+  year      = {2014},
+  doi       = {10.1201/b17668}
+}
+
+% === provenance: Schneier2010AtRest ===
+% CLAIM: A stored message is communication with oneself through time, but its key
+%   has to exist as long as the data does, while the key for a call doesn't.
+% FOUND-VIA: known item, named in the course's own notes on the word protocol:
+%   https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html
+% FOUND-VIA (here): the lecture Ciphers, 2026-12-29
+% PICKED: has both the likeness and the objection, by the same author.
+% QUOTE (third paragraph, quoting the author's book Applied Cryptography): "a stored message is a way for someone to communicate with himself through time."
+% QUOTE (fifth paragraph): "Any encryption keys must exist as long as the encrypted data exists. And storing those keys becomes as important as storing the unencrypted data was."
+% QUOTE (fifth paragraph, last sentence): "it just makes them much smaller."
+% QUOTE (fourth paragraph): "Encryption keys can be ephemeral"
+% VERIFIED: full-text of the essay, on 2026-12-29.  The book was not opened: its
+%   sentence is quoted here from the essay, by the same author.  Written in
+%   2006, and posted on the blog on 30 June 2010.
+% COUNTER: read KatzLindell2015, Section 1.2 -- it has the likeness, and also
+%   says that the key must be remembered or stored; no contradiction.
+% DATE: 2026-12-29
+@online{Schneier2010AtRest,
+  author  = {Schneier, Bruce},
+  title   = {Data at Rest vs. Data in Motion},
+  date    = {2010-06-30},
+  url     = {https://www.schneier.com/blog/archives/2010/06/data_at_rest_vs.html},
+  urldate = {2026-12-29}
+}
+
+% === provenance: IPFSPrivacy ===
+% CLAIM: IPFS doesn't encrypt content; who has the CID can read; who offers and
+%   asks for which CID is public.
+% FOUND-VIA: https://docs.ipfs.tech/concepts/privacy-and-encryption/ (read in its
+%   source, github.com/ipfs/ipfs-docs)
+% PICKED: the project's own documentation.
+% QUOTE (Encryption): "anyone can download and view that data if they have the CID"
+% QUOTE (Encryption, last paragraph): "IPFS uses transport-encryption but not content encryption."
+% VERIFIED: full-text of the page, 2026-12-29.
+% COUNTER: scholar search "IPFS privacy content identifiers monitoring requests"
+%   -n tilkry-folder-ipfs -- agrees; Wu2024 found secret files stored in the open.
+% NOTE: read for a case that several of the lectures share.
+% DATE: 2026-12-29
+@online{IPFSPrivacy,
+  author  = {{IPFS}},
+  title   = {Privacy and encryption},
+  url     = {https://docs.ipfs.tech/concepts/privacy-and-encryption/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: IPNSRecord ===
+% CLAIM: An IPNS name is made from a public key; the signed record holds a value, a
+%   sequence number and an expiry time; the highest sequence number is the newest.
+% FOUND-VIA: https://specs.ipfs.tech/ipns/ipns-record/ (source on GitHub, dated
+%   2025-02-28)
+% PICKED: the specification.
+% QUOTE (Introduction): "a name is simply the hash of a public key"
+% QUOTE (Overview): "records can be compared using the sequence number, in order to obtain the most recent one"
+% VERIFIED: full-text of the specification, 2026-12-29. For Ed25519 the key itself
+%   is put in the name ("identity").
+% COUNTER: read the verification steps -- they check signature and expiry, and none
+%   compares with an earlier record that the reader has seen.
+% NOTE: read for a case that several of the lectures share.
+% DATE: 2026-12-29
+@online{IPNSRecord,
+  author  = {Santos, Vasco and Allen, Steve and Rataj, Marcin and Dias, Henrique and Eggert, Gus},
+  title   = {{IPNS} Record and Protocol},
+  date    = {2025-02-28},
+  url     = {https://specs.ipfs.tech/ipns/ipns-record/},
+  urldate = {2026-12-29},
+}
+
+% === provenance: RFC9846 ===
+% CLAIM: In TLS 1.3 the keys are derived from the shared secret and a hash of the messages that
+%   the two have sent.
+% FOUND-VIA: known item, named in RFC10024: https://www.rfc-editor.org/rfc/rfc9846.txt
+% PICKED: the standard for TLS 1.3 (July 2026, replaces RFC 8446).
+% QUOTE (Section 7.1): "Messages is the concatenation of the indicated handshake messages"
+% VERIFIED: full-text; Section 7.1 read.
+% COUNTER: none found, searched: Section 6 of RFC10024, which agrees and builds its security on
+%   it.
+% DATE: 2026-12-29
+@techreport{RFC9846,
+  author      = {Rescorla, Eric},
+  title       = {The Transport Layer Security ({TLS}) Protocol Version 1.3},
+  institution = {Internet Engineering Task Force},
+  type        = {RFC},
+  number      = {9846},
+  year        = {2026},
+  month       = jul,
+  doi         = {10.17487/RFC9846},
+}
+
+% === provenance: RFC9180 ===
+% CLAIM: Encryption to a public key isn't forward secret for the receiver: who
+%   gets the private key later opens the old ciphertexts.  The receiver must check the
+%   sender's ephemeral public key.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc9180.txt
+%   (rfc-editor.org lists no RFC that updates or replaces it, 2026-12-29)
+% PICKED: the standard for encrypting to a public key says it about itself.
+% QUOTE (section 9.7.4): "HPKE ciphertexts are not forward secret with respect to recipient compromise in any mode."
+% QUOTE (section 7.1.4): "the recipient MUST validate the ephemeral public key pkE"
+% QUOTE (section 7.1.4, for X25519 and X448): "check whether the Diffie-Hellman shared secret
+%   is the all-zero value and abort if so"
+% VERIFIED: full-text; sections 7.1.4, 9.1, 9.7 and 9.9 read.
+% COUNTER: read section 9.7.4 to its end -- forward secret for the SENDER's key,
+%   so the claim is limited to the receiver.
+% NOTE: read for a case that several of the lectures share.
+% DATE: 2026-12-29
+@techreport{RFC9180,
+  author      = {Barnes, Richard and Bhargavan, Karthikeyan and Lipp, Benjamin and Wood, Christopher A.},
+  title       = {Hybrid Public Key Encryption},
+  type        = {RFC},
+  number      = {9180},
+  institution = {RFC Editor},
+  year        = {2022},
+  doi         = {10.17487/RFC9180},
+}
+
+% === provenance: PontEtAl2024 ===
+% CLAIM: To move all bitcoin to new keys takes at least 76 days of the chain's whole
+%   capacity.
+% FOUND-VIA: scholar search '(bitcoin OR cryptocurrency OR cryptocurrencies OR blockchain OR
+%   blockchains) AND quantum AND (criticism OR overstated OR overestimated OR myth OR
+%   limitation OR limitations OR impractical OR "not a threat")' --in title-abstract -l 0
+%   -p openalex -p scopus -p arxiv (session tilkry-deck-quantum-chain, 2026-12-29)
+% PICKED: it calculates the time that the change itself takes, which qualifies the statement
+%   that signatures can be replaced late.
+% QUOTE (Abstract): "We calculate a non-tight lower bound on the cumulative downtime required
+%   for the
+%   above transition to be 1827.96 hours, or 76.16 days."
+% VERIFIED: full-text, preprint, for the chain as it was in October 2024; the bound assumes
+%   that every coin is moved.
+% COUNTER: scholar search '(bitcoin OR cryptocurrency OR cryptocurrencies OR blockchain OR
+%   blockchains) AND quantum AND (criticism OR overstated OR overestimated OR myth OR
+%   limitation OR limitations OR impractical OR "not a threat")' --in title-abstract -l 0
+%   -p openalex -p scopus -p arxiv (session tilkry-deck-quantum-chain, 2026-12-29)
+%   -- none of the 65 screened records gives a shorter
+%   time.
+% DATE: 2026-12-29
+@misc{PontEtAl2024,
+  author     = {Pont, Jamie J. and Kearney, Joseph J. and Moyler, Jack and
+                Perez-Delgado, Carlos A.},
+  title      = {Downtime Required for Bitcoin Quantum-Safety},
+  year       = {2024},
+  eprint     = {2410.16965},
+  eprinttype = {arxiv},
+  doi        = {10.48550/arXiv.2410.16965},
+}
+
+% === provenance: KumarSahay2026 ===
+% CLAIM: In December 2026 about a third of all bitcoin has a public key that is already
+%   visible in the chain, mostly because of reused keys.
+% FOUND-VIA: scholar search '(bitcoin OR cryptocurrency OR cryptocurrencies OR blockchain OR
+%   blockchains) AND quantum AND (criticism OR overstated OR overestimated OR myth OR
+%   limitation OR limitations OR impractical OR "not a threat")' --in title-abstract -l 0
+%   -p openalex -p scopus -p arxiv (session tilkry-deck-quantum-chain, 2026-12-29)
+% PICKED: the newest count found, dated to 13 December 2026, compared with an independent
+%   count.
+% QUOTE (Abstract): "stock fell by 878,277 BTC to 6.36 million BTC (31.59%)."
+% QUOTE (Abstract, on the cause): "mostly in reused SegWit outputs exposed in place"
+% VERIFIED: full-text; a preprint from a company that sells such data, so the lecture says only
+%   "about a third".
+% COUNTER: scholar search '(bitcoin OR cryptocurrency OR cryptocurrencies OR blockchain OR
+%   blockchains) AND quantum AND (criticism OR overstated OR overestimated OR myth OR
+%   limitation OR limitations OR impractical OR "not a threat")' --in title-abstract -l 0
+%   -p openalex -p scopus -p arxiv (session tilkry-deck-quantum-chain, 2026-12-29)
+%   -- another preprint found there gives over one
+%   third for the same year.
+% DATE: 2026-12-29
+@misc{KumarSahay2026,
+  author     = {Kumar, Saurabh and Sahay, Marisha},
+  title      = {Do Bitcoin Holders Move Quantum-Exposed Coins? Evidence from Key-Level
+                Exposure and Flows, 2009--2026},
+  year       = {2026},
+  eprint     = {2612.26891},
+  eprinttype = {arxiv},
+  doi        = {10.48550/arXiv.2612.26891},
 }

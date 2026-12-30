@@ -54,7 +54,7 @@ additions, no.
 | Showing in Camenisch-Lysyanskaya 2001 | statistically | CamenischLysyanskaya2001 |
 | The same, with an encryption of the pseudonym so that anonymity can be revoked | computationally (Cramer-Shoup encryption) | CamenischLysyanskaya2001, Sec. 7.2 |
 | Group signature with the signer encrypted for a tracing authority | computationally (Decision Linear) | BonehEtAl2004 |
-| Pseudonym for one verifier, added to BBS | computationally (discrete log) | IRTFBBSNym03, Sec. 9.1 |
+| Pseudonym for one verifier, added to BBS | computationally (discrete log) | IRTFBBSNym07, Sec. 10.1 |
 | Tag that limits the number of uses, from a pseudorandom function | computationally | ChairattanaEtAl2025 |
 | Randomised Camenisch-Lysyanskaya signature shown openly | computationally (decisional Diffie-Hellman) | PointchevalSanders2016 |
 | Schnorr signature from a blind signing protocol of 2024 | computationally; "harvest now, link later" | DellaMonicaVisconti2026 |
@@ -67,8 +67,8 @@ additions, no.
   [TessaroZhu2023]) is a second way to cheat beside breaking the proof. The two have the same
   time limit, so the framing survives **[inference]**.
 - The BBS pseudonyms can be given a limited protection: linking stays impossible as long as
-  the user has made at most N pseudonyms, N chosen at the start. The draft says that the
-  proof is still to be written [IRTFBBSNym03, Sec. 9.1].
+  the user has made at most N pseudonyms, N chosen at the start. The
+  draft gives no proof of this [IRTFBBSNym07, Sec. 10.1].
 - *Fiat-Shamir.* The hash function makes soundness computational in every case
   [RuffingMalavolta2017]; it survives quantum attacks if the underlying protocol does
   [Don2019]. Zero knowledge is kept if the hash behaves like a (programmable) random oracle
@@ -308,7 +308,7 @@ that is enough.
 3. Contrast (4 min): Schnorr *identification* shows the public key, so Alice is recognised at
    once. The credential proof never shows the signature. What varies is what the verifier
    sees; the protocol idea is the same. A second contrast if there is time: add a pseudonym
-   g^x beside the proof, and Eve in 2040 can link after all [IRTFBBSNym03].
+   g^x beside the proof, and Eve in 2040 can link after all [IRTFBBSNym07].
 
 **Quantum lecture, 5 to 10 minutes.** After harvest now, decrypt later.
 1. Try first: *We need PQC but want anonymous credentials. Proposal: log in with a PQC key,
@@ -345,5 +345,5 @@ pseudonym).
 All were compared with the source text on 23 December 2026. `scholar prov check --quotes` finds
 those from the 23 texts in its cache. HauckEtAl2020 and the quotes added after a review the same
 day were compared by script, and are not yet in the cache. It cannot cache web pages, drafts and abstracts, so these
-were compared by script with the saved text the same day: IRTFBBS16, IRTFBBSNym03, RFC9576,
+were compared by script with the saved text the same day: IRTFBBS16, IRTFBBSNym07, RFC9576,
 EUTS4, Cloudflare2025AC, Cloudflare2026MOLE, Realtid2026, and the seven abstracts listed above.
