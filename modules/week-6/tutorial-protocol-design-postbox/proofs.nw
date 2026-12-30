@@ -448,3 +448,685 @@ print(f"{'login-table':20}", "as printed" if same else "DIFFERENT")
 different += not same
 sys.exit(1 if different else 0)
 @
+
+
+% The tutorial's proofs in Lean 4.  Sections for the appendix "Proofs checked
+% by machine", after the ProVerif models.  Needs the project in
+% modules/proofs (common.nw there) and leansigns.tex.
+
+\section{The proofs in Lean}
+\label{sec:lean-protocol}
+
+ProVerif looked for attacks when the cryptography is perfect.
+The theorems in the tutorial say something about real cryptography: how likely
+an attack is at most.
+Here they are once more, written for the proof assistant Lean, which checks
+every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share.
+The game for signatures is in the lecture \emph{Asymmetric cryptography}, and
+the one for chosen ciphertexts in the tutorial on the digital postbox.
+What you should read here is the statements, and why they say the same as the
+theorems in the tutorial.
+
+
+\subsection{The login (\cref{def:game,thm:login})}
+
+<<[[Login.lean]]>>=
+import Tilkry.Signatures
+
+namespace Tilkry.Login
+
+<<the login game>>
+
+<<the forger in the login game>>
+
+<<the login is as good as the signatures>>
+
+end Tilkry.Login
+@
+
+The phone signs texts of two kinds: a login, with the name [[V]] of the
+service, a number [[x]] and the value [[b]] of the connection, and texts with
+another first part.
+[[Move]] has the four lines of the game, and [[Sees]] is what Mallory gets
+back.
+In lines 1 and 4 she is one end of the connection, so what she sends, [[z]],
+may influence its value.
+
+<<the login game>>=
+inductive Text (V N B L : Type*) where
+  | login (service : V) (x : N) (b : B)
+  | other (l : L)
+
+/-- What Mallory can do, in the order of the definition of the game. -/
+inductive Move (V N B L S Z : Type*) where
+  | lure (service : V) (x : N) (z : Z)
+  | phone
+  | sign (l : L)
+  | connect (z : Z)
+  | answer (n : N) (b : B) (s : S)
+
+/-- What she sees. -/
+inductive Sees (N B S : Type*) where
+  | signature (s : S)
+  | login (n : N) (b : B) (s : S)
+  | connected (n : N) (b : B)
+  | refused
+@
+
+[[World]] is the company and TLS.
+[[number]] gives the company's number for connection [[i]], and [[value]] the
+connection's value, which can depend on what Mallory has sent.
+Both depend on random choices [[W]] that are drawn before the game begins.
+We assume nothing about the values here, not even that they are random.
+
+<<the login game>>=
+/-- The company's numbers and the values of the connections. -/
+structure World (V N B Z W : Type*) where
+  company : V
+  number : W → ℕ → N
+  value : W → ℕ → Option Z → B
+
+variable {V N B L S Z W O A : Type*}
+variable [DecidableEq N] [DecidableEq B]
+@
+
+The next function says if Mallory wins.
+[[i]] is the number of connections so far, and [[mine]] has the numbers and
+values of the connections that she has made to the company.
+She wins if the company accepts an answer in one of them.
+
+<<the login game>>=
+/-- The company accepts one of Mallory's answers. -/
+def wins (d : World V N B Z W) (w : W) (sign : Text V N B L → S)
+    (check : Text V N B L → S → Bool) :
+    ℕ → List (N × B) → Prog (Move V N B L S Z) (Sees N B S) O → Prop
+  | _, _, .done _ => False
+  | i, mine, .ask (.lure v x z) next =>
+      wins d w sign check (i + 1) mine
+        (next (.signature (sign (.login v x (d.value w i (some z))))))
+  | i, mine, .ask .phone next =>
+      let n := d.number w i
+      let b := d.value w i none
+      wins d w sign check (i + 1) mine
+        (next (.login n b (sign (.login d.company n b))))
+  | i, mine, .ask (.sign l) next =>
+      wins d w sign check i mine (next (.signature (sign (.other l))))
+  | i, mine, .ask (.connect z) next =>
+      let n := d.number w i
+      let b := d.value w i (some z)
+      wins d w sign check (i + 1) ((n, b) :: mine) (next (.connected n b))
+  | i, mine, .ask (.answer n b s) next =>
+      ((n, b) ∈ mine ∧ check (.login d.company n b) s = true) ∨
+        wins d w sign check i mine (next .refused)
+@
+
+In the theorem, \(\delta\) is the probability that two connections have the
+same value.
+So we need the list of all values, for the same game:
+
+<<the login game>>=
+/-- The values of all connections, the last first, after those in `l`. -/
+def values (d : World V N B Z W) (w : W) (sign : Text V N B L → S) :
+    ℕ → List B → Prog (Move V N B L S Z) (Sees N B S) O → List B
+  | _, l, .done _ => l
+  | i, l, .ask (.lure v x z) next =>
+      let b := d.value w i (some z)
+      values d w sign (i + 1) (b :: l)
+        (next (.signature (sign (.login v x b))))
+  | i, l, .ask .phone next =>
+      let n := d.number w i
+      let b := d.value w i none
+      values d w sign (i + 1) (b :: l)
+        (next (.login n b (sign (.login d.company n b))))
+  | i, l, .ask (.sign t) next =>
+      values d w sign i l (next (.signature (sign (.other t))))
+  | i, l, .ask (.connect z) next =>
+      let n := d.number w i
+      let b := d.value w i (some z)
+      values d w sign (i + 1) (b :: l) (next (.connected n b))
+  | i, l, .ask (.answer _ _ _) next => values d w sign i l (next .refused)
+@
+
+\paragraph{The forger.}
+It plays the phone and the company, asks its own game for the signatures, and
+checks the answers as the company does.
+It hands in the first one that is valid.
+If there is none, it hands in [[junk]], since it has to end with something.
+
+<<the forger in the login game>>=
+def forger (d : World V N B Z W) (w : W) (check : Text V N B L → S → Bool)
+    (junk : Text V N B L × S) :
+    ℕ → List (N × B) → Prog (Move V N B L S Z) (Sees N B S) O →
+      Prog (Text V N B L) S (Text V N B L × S)
+  | _, _, .done _ => .done junk
+  | i, mine, .ask (.lure v x z) next =>
+      .ask (.login v x (d.value w i (some z))) fun s =>
+        forger d w check junk (i + 1) mine (next (.signature s))
+  | i, mine, .ask .phone next =>
+      let n := d.number w i
+      let b := d.value w i none
+      .ask (.login d.company n b) fun s =>
+        forger d w check junk (i + 1) mine (next (.login n b s))
+  | i, mine, .ask (.sign l) next =>
+      .ask (.other l) fun s =>
+        forger d w check junk i mine (next (.signature s))
+  | i, mine, .ask (.connect z) next =>
+      let n := d.number w i
+      let b := d.value w i (some z)
+      forger d w check junk (i + 1) ((n, b) :: mine) (next (.connected n b))
+  | i, mine, .ask (.answer n b s) next =>
+      if (n, b) ∈ mine ∧ check (.login d.company n b) s = true
+        then .done (.login d.company n b, s)
+        else forger d w check junk i mine (next .refused)
+@
+
+\paragraph{The last step.}
+This is the step that the tutorial has as a question: why is the text new?
+[[phone]] has the values of the phone's connections so far, and [[l]] those of
+all connections.
+No connection of Mallory's to the company is one of the phone's.
+Then, if all values are different, the value in the text that the forger hands
+in isn't one that the phone has signed.
+
+<<the forger in the login game>>=
+theorem values_before (d : World V N B Z W) (w : W)
+    (sign : Text V N B L → S) (p : Prog (Move V N B L S Z) (Sees N B S) O)
+    (i : ℕ) (l : List B) : l <:+ values d w sign i l p := by
+  induction p generalizing i l with
+  | done o => exact List.suffix_refl l
+  | ask m next ih =>
+    cases m with
+    | sign | answer => exact ih _ _ _
+    | lure | phone | connect =>
+      exact (List.suffix_cons _ l).trans (ih _ _ _)
+
+theorem forger_new (d : World V N B Z W) (w : W) (sign : Text V N B L → S)
+    (check : Text V N B L → S → Bool) (junk : Text V N B L × S)
+    (p : Prog (Move V N B L S Z) (Sees N B S) O) (i : ℕ)
+    (mine : List (N × B)) (phone l : List B)
+    (hers : ∀ m ∈ mine, m.2 ∈ l ∧ m.2 ∉ phone) (his : ∀ b ∈ phone, b ∈ l)
+    (different : (values d w sign i l p).Nodup)
+    (won : wins d w sign check i mine p) :
+    ∃ n b s, (forger d w check junk i mine p).run sign
+        = (.login d.company n b, s) ∧
+      check (.login d.company n b) s = true ∧ b ∉ phone ∧
+      .login d.company n b ∉ (forger d w check junk i mine p).asked sign := by
+  induction p generalizing i mine phone l with
+  | done o => exact won.elim
+  | ask m next ih =>
+    have fresh : ∀ b, b :: l <:+ values d w sign i l (.ask m next) →
+        b ∉ l := fun b first =>
+      (List.nodup_cons.1 (first.sublist.nodup different)).1
+    cases m with
+    | sign t =>
+      obtain ⟨n, b, s, result, valid, new, not_asked⟩ :=
+        ih _ i mine phone l hers his different won
+      exact ⟨n, b, s, result, valid, new, by
+        simpa [forger, Prog.asked] using not_asked⟩
+    | lure v x z =>
+      <<a login of the phone>>
+    | phone =>
+      <<a login of the phone>>
+    | connect z =>
+      <<a login of Mallory's>>
+    | answer n b s =>
+      <<an answer to the company>>
+@
+
+In lines 1 and 2 the phone signs a login with a new value.
+It isn't the value of any connection of Mallory's, and later ones will be
+different too.
+
+<<a login of the phone>>=
+have new_value := fresh _ (values_before d w sign _ _ _)
+obtain ⟨n, b, s, result, valid, new, not_asked⟩ :=
+  ih _ (i + 1) mine (_ :: phone) (_ :: l)
+    (fun m hm => ⟨List.mem_cons_of_mem _ (hers m hm).1, fun h => by
+      rcases List.mem_cons.1 h with same | old
+      · exact new_value (by rw [← same]; exact (hers m hm).1)
+      · exact (hers m hm).2 old⟩)
+    (fun b hb => (List.mem_cons.1 hb).elim
+      (fun same => same ▸ List.mem_cons_self)
+      fun old => List.mem_cons_of_mem _ (his b old))
+    different won
+rw [List.mem_cons, not_or] at new
+refine ⟨n, b, s, result, valid, new.2, fun h => ?_⟩
+rcases List.mem_cons.1 h with this | later
+· injection this with _ _ same
+  exact new.1 same
+· exact not_asked later
+@
+
+In line 4 the value is Mallory's, and the phone hasn't had it before:
+
+<<a login of Mallory's>>=
+have new_value := fresh _ (values_before d w sign _ _ _)
+exact ih _ (i + 1) _ phone (_ :: l)
+  (fun m hm => by
+    rcases List.mem_cons.1 hm with rfl | old
+    · exact ⟨List.mem_cons_self, fun h => new_value (his _ h)⟩
+    · exact ⟨List.mem_cons_of_mem _ (hers m old).1, (hers m old).2⟩)
+  (fun b hb => List.mem_cons_of_mem _ (his b hb)) different won
+@
+
+If the answer is accepted, the forger is done.
+Otherwise the game goes on:
+
+<<an answer to the company>>=
+by_cases accepted : (n, b) ∈ mine ∧ check (.login d.company n b) s = true
+· refine ⟨n, b, s, ?_, accepted.2, (hers _ accepted.1).2, ?_⟩ <;>
+    simp [forger, accepted, Prog.run, Prog.asked]
+· have later := won.resolve_left accepted
+  simpa only [forger, ite_eq_right accepted] using
+    ih _ i mine phone l hers his different later
+@
+
+\paragraph{The theorem.}
+[[Mallory]] gets the public key, and [[A]] is her random choices.
+\(\delta\) is the first term here, and the second is the forger's advantage.
+The forger's random choices are hers and those of the company and TLS.
+
+<<the login is as good as the signatures>>=
+/-- Theorem "The repaired login". -/
+theorem login_secure {VK SK K : Type*} [Fintype K] [Fintype A] [Fintype W]
+    (sg : Sig VK SK (Text V N B L) S K) (d : World V N B Z W)
+    (junk : Text V N B L × S)
+    (mallory : A → VK → Prog (Move V N B L S Z) (Sees N B S) O) :
+    Pr (K × (A × W)) (fun w =>
+        wins d w.2.2 (sg.sign (sg.gen w.1).2) (sg.check (sg.gen w.1).1) 0 []
+          (mallory w.2.1 (sg.gen w.1).1))
+      ≤ Pr (K × (A × W)) (fun w =>
+          ¬ (values d w.2.2 (sg.sign (sg.gen w.1).2) 0 []
+            (mallory w.2.1 (sg.gen w.1).1)).Nodup)
+        + sg.adv fun (r : A × W) vk =>
+          forger d r.2 (sg.check vk) junk 0 [] (mallory r.1 vk) := by
+  refine Pr_le_add fun w won => ?_
+  rw [or_iff_not_imp_left, not_not]
+  intro different
+  obtain ⟨n, b, s, result, valid, _, not_asked⟩ :=
+    forger_new d w.2.2 _ _ junk _ 0 [] [] [] (by simp) (by simp) different won
+  unfold Sig.Forges
+  simp only [result]
+  exact ⟨valid, not_asked⟩
+@
+
+\paragraph{What was checked.}
+\Cref{thm:login}, for every Mallory that chooses each move after she has seen
+the answers to those before, and for all ways to compute the numbers and the
+values.
+The proof never uses that the number \(n\) is new.
+The value \(b\) does that work.
+
+\paragraph{What was not checked.}
+That \(\delta\) is small for TLS, which is an assumption in the tutorial too.
+Here a text has only one signature for each key, and the game ends for the
+forger with the first answer that is accepted.
+
+
+\subsection{The list of the day (\cref{def:listgame,thm:list})}
+
+<<[[Disk.lean]]>>=
+import Tilkry.Postbox
+
+namespace Tilkry.Disk
+
+open PKE Postbox
+
+<<the list of the day>>
+
+<<one card for each letter>>
+
+end Tilkry.Disk
+@
+
+\Cref{def:listgame} is a game with moves, as the one for the login.
+[[letter]], [[day]] and [[look]] are its three lines.
+In [[look]] Mallory gives the phone a list with the content [[x]] and a
+signature [[s]].
+The phone refuses a text that isn't a list, or has other names or another day,
+and she knows that beforehand, so she doesn't have to try.
+We also let her have any text signed that isn't one of Alice's lists.
+
+<<the list of the day>>=
+section list
+
+/-- What is signed with the list's key.  `list` is a list for Alice. -/
+inductive Text (X L : Type*) where
+  | list (day : ℕ) (x : X)
+  | other (l : L)
+
+inductive Move (E X L S : Type*) where
+  | letter (e : E)
+  | day
+  | look (x : X) (s : S)
+  | sign (l : L)
+
+inductive Sees (B X S : Type*) where
+  | block (b : B)
+  | list (x : X) (s : S)
+  | signature (s : S)
+  | refused
+
+/-- The agency.  `R` is all its keys, except the one for lists, and its other
+random choices. -/
+structure Agency (R E B X : Type*) where
+  block : R → List E → E → B
+  content : R → List E → X
+
+variable {VG KG S K R E B X L O A : Type*} [DecidableEq X]
+@
+
+[[block r es e]] is what the agency puts on the disk for the letter [[e]],
+after the letters [[es]], and [[content r es]] is the content of the list after
+the letters [[es]].
+We don't have to know how they are made.
+
+[[d]] is the day, on both clocks.
+[[today]] is the content of the list that the agency made when the day began.
+The game begins on day 0, before the first list, and [[today]] is [[none]].
+
+<<the list of the day>>=
+/-- The phone accepts another list than the agency's of that day. -/
+def wins (ag : Agency R E B X) (r : R) (sign : Text X L → S)
+    (check : Text X L → S → Bool) :
+    ℕ → List E → Option X → Prog (Move E X L S) (Sees B X S) O → Prop
+  | _, _, _, .done _ => False
+  | d, es, today, .ask (.letter e) next =>
+      wins ag r sign check d (e :: es) today (next (.block (ag.block r es e)))
+  | d, es, _, .ask .day next =>
+      let x := ag.content r es
+      wins ag r sign check (d + 1) es (some x)
+        (next (.list x (sign (.list (d + 1) x))))
+  | d, es, today, .ask (.look x s) next =>
+      (today ≠ some x ∧ check (.list d x) s = true) ∨
+        wins ag r sign check d es today (next .refused)
+  | d, es, today, .ask (.sign l) next =>
+      wins ag r sign check d es today (next (.signature (sign (.other l))))
+@
+
+After [[look]] the game goes on as if the phone had refused, or had got the
+real list.
+Mallory can tell which it was, since everybody can check a signature.
+
+The forger plays the agency and the phone, and hands in the first list that
+the phone shouldn't have accepted:
+
+<<the list of the day>>=
+def forger (ag : Agency R E B X) (r : R) (check : Text X L → S → Bool)
+    (junk : Text X L × S) :
+    ℕ → List E → Option X → Prog (Move E X L S) (Sees B X S) O →
+      Prog (Text X L) S (Text X L × S)
+  | _, _, _, .done _ => .done junk
+  | d, es, today, .ask (.letter e) next =>
+      forger ag r check junk d (e :: es) today
+        (next (.block (ag.block r es e)))
+  | d, es, _, .ask .day next =>
+      let x := ag.content r es
+      .ask (.list (d + 1) x) fun s =>
+        forger ag r check junk (d + 1) es (some x) (next (.list x s))
+  | d, es, today, .ask (.look x s) next =>
+      if today ≠ some x ∧ check (.list d x) s = true
+        then .done (.list d x, s)
+        else forger ag r check junk d es today (next .refused)
+  | d, es, today, .ask (.sign l) next =>
+      .ask (.other l) fun s =>
+        forger ag r check junk d es today (next (.signature s))
+@
+
+Why has the agency never signed that list?
+It is for a day [[e]] that is [[d]] or later, and if it is for day [[d]], it
+isn't the one of that day.
+All that the agency signs from now on is for later days, and one list for each:
+
+<<the list of the day>>=
+theorem never_signed (ag : Agency R E B X) (r : R) (sign : Text X L → S)
+    (check : Text X L → S → Bool) (junk : Text X L × S)
+    (p : Prog (Move E X L S) (Sees B X S) O) (d : ℕ) (es : List E)
+    (today : Option X) (won : wins ag r sign check d es today p) :
+    ∃ e x s, (forger ag r check junk d es today p).run sign
+        = (.list e x, s) ∧
+      check (.list e x) s = true ∧ d ≤ e ∧ (e = d → today ≠ some x) ∧
+      .list e x ∉ (forger ag r check junk d es today p).asked sign := by
+  induction p generalizing d es today with
+  | done o => exact won.elim
+  | ask m next ih =>
+    cases m with
+    | letter e => exact ih _ d _ today won
+    | sign l =>
+      obtain ⟨e, x, s, result, valid, late, other, new⟩ :=
+        ih _ d es today won
+      exact ⟨e, x, s, result, valid, late, other, by
+        simpa [forger, Prog.asked] using new⟩
+    | day =>
+      obtain ⟨e, x, s, result, valid, late, other, new⟩ :=
+        ih _ (d + 1) es _ won
+      refine ⟨e, x, s, result, valid, by omega, by omega, fun h => ?_⟩
+      rcases List.mem_cons.1 h with this | later
+      · injection this with day content
+        exact other day (by rw [content])
+      · exact new later
+    | look x s =>
+      by_cases accepted : today ≠ some x ∧ check (.list d x) s = true
+      · refine ⟨d, x, s, ?_, accepted.2, le_rfl, fun _ => accepted.1, ?_⟩ <;>
+          simp [forger, accepted, Prog.run, Prog.asked]
+      · have later := won.resolve_left accepted
+        simpa only [forger, ite_eq_right accepted] using
+          ih _ d es today later
+@
+
+[[A]] is Mallory's random choices.
+The forger makes them itself, and those of the agency, [[R]]:
+
+<<the list of the day>>=
+/-- Theorem "The list of the day". -/
+theorem list_of_the_day [Fintype K] [Fintype A] [Fintype R]
+    (sg : Sig VG KG (Text X L) S K) (ag : Agency R E B X)
+    (junk : Text X L × S)
+    (mallory : A → VG → Prog (Move E X L S) (Sees B X S) O) :
+    Pr (K × (A × R)) (fun w =>
+        wins ag w.2.2 (sg.sign (sg.gen w.1).2) (sg.check (sg.gen w.1).1)
+          0 [] none (mallory w.2.1 (sg.gen w.1).1))
+      ≤ sg.adv fun (c : A × R) vk =>
+          forger ag c.2 (sg.check vk) junk 0 [] none (mallory c.1 vk) := by
+  refine Pr_mono fun w won => ?_
+  obtain ⟨e, x, s, result, valid, _, _, new⟩ :=
+    never_signed ag w.2.2 _ _ junk _ 0 [] none won
+  unfold Sig.Forges
+  simp only [result]
+  exact ⟨valid, new⟩
+
+end list
+@
+
+\paragraph{What was checked.}
+\Cref{thm:list}, for every Mallory that chooses each move after she has seen
+the answers to those before.
+That both clocks show the right day is in the game itself: the agency and the
+phone use the same [[d]].
+
+\paragraph{What was not checked.}
+That a list is written so that it can be read in one way only.
+Here a text \emph{is} a day and a content.
+
+
+\subsection{One card for each letter (\cref{def:theft,thm:onetime})}
+
+The key pair of card \(j\) is the one in the game for chosen ciphertexts.
+All other keys are [[k]], and [[A]] makes them itself.
+What Mallory can do is of two kinds.
+She can give the phone a block to open with key \(j\), and everything else is
+[[other]]: other letters, blocks for other cards, and signatures.
+[[serve]] says how the phone and the agency meet such a wish.
+It has the keys [[k]] and the public key of card \(j\), but not the private
+key, and the theorem holds for every such function.
+So it doesn't matter how the agency chooses the next card, or which cards it
+throws away.
+
+[[signed]] is the text and the signature that the agency encrypts, [[view]] is
+what the phone tells about a block, and [[phone]] is everything in the phone at
+the theft.
+It depends on what the phone has done, [[h]], and Mallory knows that, since she
+has asked for it.
+Key \(j\) isn't there, because the phone has deleted it.
+
+<<one card for each letter>>=
+section onetime
+variable {PK SK M C Rk Re K X Y V H F St St' T A : Type*}
+variable [DecidableEq C] [Fintype Rk] [Fintype Re] [Fintype K] [Fintype A]
+
+inductive Wish (C X : Type*) where
+  | card (c : C)
+  | other (x : X)
+
+structure Rules (PK SK T C Rk Re M K X Y V H F : Type*) where
+  E : PKE PK SK T C Rk Re
+  signed : K → M → T
+  serve : K → PK → X → Y
+  view : K → T → V
+  phone : K → PK → H → F
+
+/-- Mallory: before letter `j`, until the theft, and after it. -/
+structure Thief (PK M C X Y V H F St St' A : Type*) where
+  choose : A → PK → Prog (Wish C X) (Option (V ⊕ Y)) ((M × M) × St)
+  steal : A → St → C → Prog (Wish C X) (Option (V ⊕ Y)) (H × St')
+  answer : A → St' → F → Bool
+
+namespace Rules
+variable (D : Rules PK SK T C Rk Re M K X Y V H F)
+
+/-- How her wishes are met.  `sent` is letter `j`, once it is sent. -/
+def meets (rk : Rk) (k : K) (sent : Option C) :
+    Wish C X → Option (V ⊕ Y)
+  | .card c => if sent = some c then none
+      else some (.inl (D.view k (D.E.dec (D.E.gen rk).2 c)))
+  | .other x => some (.inr (D.serve k (D.E.gen rk).1 x))
+
+/-- One game, when letter `j` is text number `b`. -/
+def play (I : Thief PK M C X Y V H F St St' A) (b : Bool) (rk : Rk) (re : Re)
+    (k : K) (a : A) : Bool :=
+  let pk := (D.E.gen rk).1
+  let o := (I.choose a pk).run (D.meets rk k none)
+  let c := D.E.enc pk (D.signed k (pick o.1 b)) re
+  let theft := (I.steal a o.2 c).run (D.meets rk k (some c))
+  I.answer a theft.2 (D.phone k pk theft.1)
+
+noncomputable def adv (I : Thief PK M C X Y V H F St St' A) : ℚ :=
+  |Pr ((Rk × Re) × (K × A))
+      (fun w => D.play I true w.1.1 w.1.2 w.2.1 w.2.2 = true)
+    - Pr ((Rk × Re) × (K × A))
+      (fun w => D.play I false w.1.1 w.1.2 w.2.1 w.2.2 = true)|
+@
+
+The new player passes on the blocks for card \(j\), and does the rest itself.
+At the theft it computes what is in the phone, and answers what the thief
+answers.
+
+<<one card for each letter>>=
+def split (k : K) (pk : PK) : Wish C X → Option (V ⊕ Y) ⊕ C
+  | .card c => .inr c
+  | .other x => .inl (some (.inr (D.serve k pk x)))
+
+def shows (k : K) (_ : Wish C X) (t : Option T) : Option (V ⊕ Y) :=
+  t.map fun t => .inl (D.view k t)
+
+def player (I : Thief PK M C X Y V H F St St' A) :
+    Mallory PK T C (K × A) St where
+  choose r pk := ((I.choose r.2 pk).relay (D.split r.1 pk) (D.shows r.1)
+    ).result fun o => ((D.signed r.1 o.1.1, D.signed r.1 o.1.2), o.2)
+  answer r pk st c := ((I.steal r.2 st c).relay (D.split r.1 pk)
+    (D.shows r.1)).result fun o => I.answer r.2 o.2 (D.phone r.1 pk o.1)
+
+theorem same_run (I : Thief PK M C X Y V H F St St' A) (b : Bool) (rk : Rk)
+    (re : Re) (k : K) (a : A) :
+    ccaRun D.E (D.player I) b rk re (k, a) = D.play I b rk re k a := by
+  have before : Prog.relayed (D.split k (D.E.gen rk).1) (D.shows k)
+      (fun c => some (D.E.dec (D.E.gen rk).2 c)) = D.meets rk k none := by
+    funext q
+    cases q <;> simp [Prog.relayed, split, shows, meets]
+  have after : ∀ c₀, Prog.relayed (D.split k (D.E.gen rk).1) (D.shows k)
+      (fun c => if c = c₀ then none else some (D.E.dec (D.E.gen rk).2 c))
+        = D.meets rk k (some c₀) := by
+    intro c₀
+    funext q
+    cases q with
+    | other x => rfl
+    | card c =>
+      by_cases h : c = c₀
+      · simp [Prog.relayed, split, shows, meets, h]
+      · simp [Prog.relayed, split, shows, meets, h, Ne.symm h]
+  have two : ∀ m : M × M, pick (D.signed k m.1, D.signed k m.2) b
+      = D.signed k (pick m b) := by
+    intros; cases b <;> rfl
+  simp only [ccaRun, player, Prog.run_result, Prog.run_relay, before, after,
+    two, play]
+
+/-- Theorem "One card for each letter". -/
+theorem onetime (I : Thief PK M C X Y V H F St St' A) :
+    ccaAdv D.E (D.player I) = D.adv I := by
+  simp only [ccaAdv, adv, ← D.same_run]
+
+end Rules
+end onetime
+@
+
+In \cref{def:theft}, \(p_b\) is the probability that she answers 1 when the
+agency sent \(m_b\), and [[adv]] is \(|p_1 - p_0|\).
+
+\paragraph{What was checked.}
+\Cref{thm:onetime}: the two advantages are equal.
+
+\paragraph{What was not checked.}
+That the new player's two texts are equally long.
+It follows as in the tutorial on the digital postbox, since all signatures are
+equally long.
+
+In Lean the game always comes to line~2.
+The agency may also throw card \(j\) away, because its last day has passed.
+Then no letter depends on \(b\), and Mallory's answer doesn't either, so such
+games add nothing to her advantage.
+That a real phone keeps nothing that depends on the deleted key is in the model
+itself: [[phone]] doesn't get that key.
+
+
+\subsection{How to run it}
+\label{sec:lean-protocol-run}
+
+[[make check-proofs]] in the tutorial's directory runs this program too.
+It calls the one that all lectures share, with the names of the files and
+with the answer that we expect.
+It takes [[Signatures.lean]] and [[Postbox.lean]] from the lecture and the
+tutorial that have them.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Login", "Disk"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about cryptography.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Login.forger_new: propext, Quot.sound
+Login.login_secure: propext, Classical.choice, Quot.sound
+Disk.never_signed: propext, Classical.choice, Quot.sound
+Disk.list_of_the_day: propext, Classical.choice, Quot.sound
+Disk.Rules.onetime: propext, Classical.choice, Quot.sound
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.

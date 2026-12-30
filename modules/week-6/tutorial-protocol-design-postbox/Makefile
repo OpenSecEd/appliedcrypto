@@ -27,7 +27,8 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 # this deck uses before including it.  (default_tangling gives each of
 # them empty NOTANGLEFLAGS, which is what a teaching example wants.)
 # autolang infers the minted lexer from the chunk name.
-# NOWEB_SUFFIXES+=	.s .js .lean
+# NOWEB_SUFFIXES+=	.s .js
+NOWEB_SUFFIXES+=	.lean
 
 # Teaching examples must match the slides byte for byte: no #line
 # directives in the tangled sources.  Add one line per compiled language
@@ -63,6 +64,8 @@ PROOFS+=	$(foreach v,login-full letter-full,\
 PROOFS+=	examples/crypto.pvl examples/login.pv examples/letter.pv
 PROOFS+=	examples/login-table.txt
 PROOFS+=	examples/proverif.py
+PROOFS+=	examples/lean.py examples/lean.txt
+PROOFS+=	examples/Login.lean examples/Disk.lean
 SRC+=		attacks.tex proofs.tex
 EXAMPLES+=	${ATTACKS} ${ATTACKPY} ${PROOFS}
 
@@ -76,7 +79,7 @@ ${ATTACKS} $(filter-out %.py,${PROOFS}):
 	notangle -R"[[$(notdir $@)]]" $< > $@
 	@test -s $@ || { echo "$@ is empty"; ${RM} $@; exit 1; }
 
-examples/proverif.py: proofs.nw
+$(filter %.py,${PROOFS}): proofs.nw
 	@mkdir -p ${@D}
 	${NOTANGLE.py}
 	@test -s $@ || { echo "$@ is empty"; ${RM} $@; exit 1; }
@@ -87,8 +90,8 @@ ${ATTACKPY}: attacks.nw
 	@test -s $@ || { echo "$@ is empty"; ${RM} $@; exit 1; }
 
 # Runs every program, which stops if the text about it isn't true, and every
-# model, and compares the answers with the printed ones.  Only this target
-# needs ProVerif; the notes build without it.
+# model and proof, and compares the answers with the printed ones.  Only this
+# target needs ProVerif and Lean; the notes build without them.
 .PHONY: check-proofs
 check-proofs: ${EXAMPLES}
 	@for f in ${EXAMPLES}; do \
@@ -100,6 +103,7 @@ check-proofs: ${EXAMPLES}
 	@command -v proverif >/dev/null || \
 	  { echo "ProVerif is not installed: nothing was checked"; exit 1; }
 	python3 examples/proverif.py
+	python3 examples/lean.py
 # end
 
 # The generic %.py: %.nw pattern does not match across the examples/
