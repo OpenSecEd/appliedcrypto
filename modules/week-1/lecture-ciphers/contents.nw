@@ -869,7 +869,7 @@ letter.
 It is called the \emph{one-time pad}, since the key was once written on
 pads of paper, for one-time use.\autocite{rfc4949}
 Vernam described it in 1926,\autocite{Vernam1926} but a banker, Frank Miller,
-had published the idea already in 1882.\autocite[Section 1]{Bellovin2011}
+had published the idea already in 1882.\autocite{Bellovin2011}
 The direct line between Moscow and Washington is reported to have been
 protected in this way, with keys that were carried by
 couriers.\autocite[21]{HAC}
@@ -999,9 +999,8 @@ It has happened.
 In the 1940s the Soviet Union used some pads twice, when it couldn't make
 enough of them.
 American and British codebreakers could then read some 2900 of the
-messages, over 25 years, in a project called Venona.\autocites[Section
-3.3.1]{BonehShoup2023}[on the pages that were used twice, see][page 25 of the
-file]{BensonVenona}
+messages, over 25 years, in a project called Venona.\autocites[page 25 of
+the file]{BensonVenona}[see also][Section 3.3.1]{BonehShoup2023}
 Vernam had written that the key is never to be used for more than one
 message.\autocite{Vernam1926}
 
@@ -1314,8 +1313,8 @@ If \(p_1\) is the smaller one, she does better by always giving the opposite
 answer.
 So her best chance is \(\tfrac12 + \tfrac12 \adv_1(A)\), and to be right
 noticeably more often than half of the times is the same as to have an
-advantage that isn't negligible.\autocite[Attack Game 2.1 and Theorem
-2.10]{BonehShoup2023}
+advantage that isn't negligible.\autocite[Attack Game 2.1,
+Definition 2.2 and Theorem 2.10]{BonehShoup2023}
 
 The adversary may choose the two messages, so it covers the case where Eve
 knows that the answer is \enquote{we accept} or \enquote{we refuse}, and only
@@ -1336,6 +1335,8 @@ it may have decrypted.
 The number says when: 0 is never, 1 is until it gets the ciphertext that it has
 to understand, and 2 is all the time.%
 \autocite[Section 1.1 and Definition 2]{KatzYung2006}
+Another name for it is \emph{EAV-security}, from \emph{eavesdropper}: Eve only
+listens.\autocite[Section 3.2.1]{KatzLindell2020}
 
 Goldwasser and Micali introduced both the game and the words
 \emph{semantic security}, for public keys.
@@ -1908,7 +1909,7 @@ Bellare and Rogaway have the same,\autocite[Section 1]{BellareRogaway2000} and
 the short name, for \emph{\acl{INT-CTXT}}, is from Bellare and Namprempre.
 They let \(A\) hand in many ciphertexts, and it wins if one of them is
 accepted.\autocites[Section 2]{AuthEncryption}[see also][Attack Game
-9.1]{BonehShoup2023}
+9.1 and Definition 9.1]{BonehShoup2023}
 In our game it hands in one.
 The difference is small: with \(q\) tries the chance is at most \(q\) times
 as large, since \(A\) could have guessed which one of them would be the first
@@ -4261,8 +4262,8 @@ AES-GCM is a variant with one key, from which it makes what both parts need, so
 it needs an analysis of its own.
 McGrew and Viega gave one in 2004.
 In 2012 others found an error in it, and repaired it, with a larger
-bound.\autocites{McGrewViega2004gcm}[abstract]{IwataOM2012}[see also][Section
-9.7]{BonehShoup2023}
+bound.\autocites{McGrewViega2004gcm}[31]{IwataOhashiMinematsu2012}[see
+also][Section 9.7]{BonehShoup2023}
 A document that a research group for the internet standards is working on has
 the numbers for one key, if AES is as good as a random permutation.
 Let \(q\) messages have \(b\) blocks together, with the associated data, and

@@ -1642,8 +1642,11 @@
 %   Cryptologia'; abstract from OpenAlex and the author's
 %   publication page, https://www.cs.columbia.edu/~smb/papers/
 % PICKED: the study of the question of priority.
-% QUOTE (Section 1): "In 1882, a California banker named Frank Miller published"
-% VERIFIED: full-text of Sections 1 and 6, in the author's report.
+% QUOTE (preprint, Section 1): "In fact, they were anticipated by about 35 years. In 1882, a California banker named Frank Miller published"
+% QUOTE (preprint, Section 1): "thus remains unclear who should be credited with effectively inventing the one-time pad."
+% VERIFIED: full-text of the preprint, Columbia report CUCS-009-11, which
+%   says that the final form may vary significantly. So no page of the
+%   article in Cryptologia may be cited from it.
 % COUNTER: WebSearch 'Bellovin "Frank Miller: Inventor of the One-Time Pad"
 %   Cryptologia pdf Columbia technical report' -- HAC, p. 274, and the usual
 %   account credit Vernam and Mauborgne; this paper is the counter-evidence, and
@@ -2146,11 +2149,11 @@
 %   csrc.nist.gov, gcm-spec.pdf, was read instead of this paper.
 % PICKED: the paper has the proof; the specification has the design.
 % QUOTE (Section 2, p. 345): "each value of the IV must be distinct"
-% VERIFIED: full-text of the specification by the same authors, and of
-%   IwataOM2012 on this paper; the paper itself is not opened.
+% VERIFIED: full-text; Theorem 1 is for secrecy, Theorem 2 for authenticity.
+%   The specification for NIST is read too.
 % COUNTER: WebSearch '"misuse resistant" OR "nonce reuse" attack GCM
 %   "Nonce-Disrespecting Adversaries" WOOT 2016 forbidden attack' -- Iwata,
-%   Ohashi and Minematsu (CRYPTO 2012, 10.1007/978-3-642-32009-5_3, not opened)
+%   Ohashi and Minematsu (CRYPTO 2012, 10.1007/978-3-642-32009-5_3)
 %   repaired its proof, so cite this for the design and another source for the
 %   bound.
 %   That repair is now read: see IwataOhashiMinematsu2012.
@@ -2192,8 +2195,9 @@
 % FOUND-VIA: WebSearch 'Vaudenay "Security Flaws Induced by CBC Padding"';
 %   credited in Rogaway2011modes and Moeller2004.
 % PICKED: the origin.
-% QUOTE (Section 1): "This leads to an attack that uses an oracle for which any block sequence tells if"
-% VERIFIED: full-text of Sections 1 to 3.
+% QUOTE (abstract, p. 534): "In this paper we show various ways to perform an efficient side channel"
+% QUOTE (Section 1, p. 535): "This leads to an attack that uses an oracle for which any block sequence tells if"
+% VERIFIED: full-text; the attack is in Section 3.
 % COUNTER: WebSearch 'padding oracle attack history before Vaudenay 2002
 %   Bleichenbacher 1998 symmetric CBC padding earlier discovery' -- nothing
 %   older for symmetric encryption; Black and Urtubia (USENIX Security 2002)
@@ -2378,8 +2382,9 @@
 %   that expands.
 % FOUND-VIA: known key in the week 8 bibliography; rfc5869 was read.
 % PICKED: the paper with the analysis; rfc5869 for the function itself.
-% QUOTE (Section 1): "following the above natural extract-then-expand approach"
-% VERIFIED: full-text of Sections 1 and 4.
+% QUOTE (abstract, p. 631): "then-expand approach; we present the first general and rigorous definition"
+% VERIFIED: full-text; Definitions 5 and 7, the function in Section 4.
+%   rfc5869 is read too.
 % COUNTER: WebSearch 'Krawczyk "Cryptographic Extraction and Key Derivation:
 %   The HKDF Scheme" CRYPTO 2010 pdf extract-then-expand abstract' -- nothing
 %   that contradicts it.
@@ -2399,8 +2404,8 @@
 % CLAIM: Guenther coined the term perfect forward secrecy.
 % FOUND-VIA: known item in bibsp; credited in HAC, Chapter 12, and AuthKeyExchange.
 % PICKED: the origin of the term.
-% QUOTE (p. 35): "which we could call perfect forward secrecy"
-% VERIFIED: full-text of the section on the property.
+% QUOTE (p. 35): "which we could call perfect forward secrecy: If Alice and Bob are not"
+% VERIFIED: full-text.
 % COUNTER: WebSearch 'origin of the term "forward secrecy" OR "perfect forward
 %   secrecy" Günther 1989 earlier "break-backward protection" history' --
 %   nothing older found.
@@ -2468,10 +2473,10 @@
 %   after the challenge (IND-CCA2), for public keys.
 % FOUND-VIA: cryptoeprint:1998/021, Section 1.1.
 % PICKED: the origin.
-% QUOTE (Section 1, on Naor and Yung): "before receiving the message it is to attempt to decrypt itself"
-% QUOTE (Section 1): "there is no reason to assume that an attacker will be bound by the"
-% QUOTE (Section 1): "allow any message other than the one being attacked to be the chosen ciphertext"
-% VERIFIED: full-text of Sections 1 and 2.
+% QUOTE (Section 1, p. 435): "A still stronger form of chosen ciphertext attack would allow any message other than"
+% QUOTE (Section 1, p. 434-435): "there is no reason to assume that an attacker will be bound by the"
+% QUOTE (abstract, p. 433): "is stronger than the “lunchtime attack” considered by Naor and Yung"
+% VERIFIED: full-text; Definitions 2.2 to 2.4, pp. 437-438.
 % COUNTER: WebSearch 'Rackoff Simon 1991 "chosen ciphertext attack" adaptive
 %   definition pdf course copy' -- nothing older found; cryptoeprint:1998/021
 %   and the abstract of nonmalleable give the same credit.
@@ -2492,24 +2497,41 @@
   doi       = {10.1007/3-540-46766-1_35},
 }
 
-% === provenance: IwataOM2012 ===
-% CLAIM: The designers' proofs for GCM had an error; here they are repaired,
-%   with larger bounds.
-% FOUND-VIA: named in the search recorded under McGrewViega2004gcm; the
-%   publisher's copy.
-% PICKED: the paper that found the error.
-% QUOTE (abstract): "It turns out that the original security proofs of GCM contain a flaw"
-% QUOTE (abstract): "the security bounds are larger than what were previously claimed, GCM maintains its provable security"
-% VERIFIED: full-text of the abstract and Section 1.
-% COUNTER: see McGrewViega2004gcm.
+% === provenance: IwataOhashiMinematsu2012 ===
+% CLAIM: The proof of GCM by its designers has a flaw; with larger bounds GCM
+%   is still proven secure, and 96-bit nonces give better ones.
+% FOUND-VIA: named by McGrewViega2004gcm's counter-search;
+%   doi:10.1007/978-3-642-32009-5_3
+% PICKED: the paper that found the flaw and repaired it.
+% QUOTE (abstract, p. 31): "is invalid. Both the original privacy and authenticity proofs by the de-"
+% VERIFIED: full-text.
+% COUNTER: see McGrewViega2004gcm -- nothing that contradicts it.
 % DATE: 2027-01-01
-@inproceedings{IwataOM2012,
+@inproceedings{IwataOhashiMinematsu2012,
   author    = {Iwata, Tetsu and Ohashi, Keisuke and Minematsu, Kazuhiko},
   title     = {Breaking and Repairing {GCM} Security Proofs},
-  booktitle = {Advances in Cryptology -- {CRYPTO} 2012},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {7417},
-  pages     = {31--49},
-  year      = {2012},
-  doi       = {10.1007/978-3-642-32009-5_3}
+  booktitle = {Advances in Cryptology -- CRYPTO 2012},
+  pages     = {31--49}, year = {2012}, series = {Lecture Notes in Computer Science}, publisher = {Springer},
+  doi       = {10.1007/978-3-642-32009-5_3},
+}
+
+% === provenance: KatzLindell2020 ===
+% CLAIM: Another name for security against somebody who gets one ciphertext is
+%   EAV-security.
+% FOUND-VIA: https://www.cs.umd.edu/~jkatz/imc.html, the authors' table of
+%   contents for the third edition, imc/toc-preface-3rd.pdf.
+% PICKED: the textbook that uses the name.
+% QUOTE (table of contents, Section 3.2.1): "The Basic Definition of Security (EAV-Security)"
+% VERIFIED: full-text of the table of contents only; the section itself is not
+%   opened, so nothing but the name is cited.
+% COUNTER: read KatzYung2006, Section 1.1, and BonehShoup2023, Section 2.2, for
+%   the name -- IND-P0-C0 and semantic security, the other names in the text.
+% DATE: 2027-01-01
+@book{KatzLindell2020,
+  author    = {Katz, Jonathan and Lindell, Yehuda},
+  title     = {Introduction to Modern Cryptography},
+  edition   = {3},
+  publisher = {Chapman and Hall/CRC},
+  year      = {2020},
+  doi       = {10.1201/9781351133036}
 }
