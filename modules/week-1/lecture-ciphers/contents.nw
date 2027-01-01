@@ -1028,11 +1028,12 @@ and no were equally likely, or was almost sure, the ciphertext adds
 nothing.\autocite[Theorem 2.4]{BonehShoup2023}
 
 \begin{frame}
-  \begin{theorem}[One-time pad]\label{thm:pad}
+  \begin{restatable}[One-time pad]{theorem}{ThmPad}%
+    \label{thm:pad}
     If the pad is as long as the message, random, and independent of the
     message, then the one-time pad has perfect
     secrecy.\autocite[Theorem 2.2]{BonehShoup2023}
-  \end{theorem}
+  \end{restatable}
   \only<presentation>{%
     \begin{proof}
       Whatever the message \(m\) is, the ciphertext is \(c\) for exactly
@@ -1066,6 +1067,8 @@ nothing.\autocite[Theorem 2.4]{BonehShoup2023}
   If \(\Pr(M = m) = 0\), both sides of the definition are zero.
 \end{proof}
 
+A machine has checked this proof too, in \cref{sec:check-pad}.
+
 Look at what the proof used.
 The pad was random, and all pads were equally likely.
 It was independent of the message, and Eve knew nothing else that depends on
@@ -1078,10 +1081,11 @@ helps her.
 The price is the length of the key, and there is no way around it.
 
 \begin{frame}
-  \begin{theorem}[Shannon]\label{thm:shannon}
+  \begin{restatable}[Shannon]{theorem}{ThmShannon}%
+    \label{thm:shannon}
     Every cipher with perfect secrecy has at least as many keys as there
     are messages.\autocite[Theorem 2.5]{BonehShoup2023}
-  \end{theorem}
+  \end{restatable}
   \only<presentation>{%
     \begin{proof}
       Decrypt a ciphertext \(c\) with every key.
@@ -1105,7 +1109,7 @@ The price is the length of the key, and there is no way around it.
 
 So the key has to be as long as everything that will ever be sent, and it has
 to be delivered safely before that, as the couriers did.
-In \cref{sec:check-secrecy} a program goes through all ciphers of a few small
+In \cref{sec:check-shannon} a program goes through all ciphers of a few small
 sizes, and finds none that breaks the theorem.
 
 
@@ -1324,8 +1328,9 @@ down.
 But on the way down only the pad changes.
 
 \begin{frame}
-  \begin{theorem}[A stream cipher is as good as its
-    generator]\label{thm:stream}
+  \begin{restatable}[A stream cipher is as good as its
+    generator]{theorem}{ThmStream}%
+    \label{thm:stream}
     Let \(A\) play the game for one message against the cipher
     \(G(s) \oplus m\), for messages of \(L\) bits.
     Then there are \(B_0\) and \(B_1\) that play the game against \(G\), each
@@ -1334,7 +1339,7 @@ But on the way down only the pad changes.
     \[
       \adv_1(A) \le \adv_G(B_0) + \adv_G(B_1) .
     \]
-  \end{theorem}
+  \end{restatable}
   \only<presentation>{%
     \begin{proof}
       \(B_b\) gets \(r\), gives \(r \oplus m_b\) to \(A\), and answers what
@@ -1368,7 +1373,7 @@ But on the way down only the pad changes.
   \begin{align*}
     \adv_1(A) = |p_0 - p_1|
     &\le |p_0 - q_0| + |q_0 - q_1| + |q_1 - p_1| \\
-    &= \adv_G(B_0) + 0 + \adv_G(B_1) .
+    &= \adv_G(B_0) + 0 + \adv_G(B_1) . \qedhere
   \end{align*}
 \end{proof}
 
@@ -2416,12 +2421,13 @@ It covers Eve and the ballots, and also the photos in \cref{sec:twice}.
 Eve has done it already, with the ballots.
 
 \begin{frame}
-  \begin{theorem}[Equal messages]\label{thm:equal}
+  \begin{restatable}[Equal messages]{theorem}{ThmEqual}%
+    \label{thm:equal}
     A cipher can encrypt two different messages of the same length, and
     decrypt them again.
     If equal messages always give equal ciphertexts under the same key, then
     the cipher isn't CPA-secure.\autocite[Example 5.1]{BonehShoup2023}
-  \end{theorem}
+  \end{restatable}
   \begin{proof}
     Take two such messages \(m\) and \(m'\).
     Hand over \((m, m)\), and then \((m, m')\).
@@ -2441,6 +2447,7 @@ Eve has done it already, with the ballots.
 The adversary doesn't find the key, and it computes next to nothing.
 The theorem doesn't mention the length of the key either.
 It is about every such cipher, those that nobody has invented yet too.
+(A machine has checked it in \cref{sec:check-equal}.)
 
 This is another kind of theorem than \cref{thm:pad,thm:stream}.
 Those are \emph{promises}: if some conditions hold, no adversary succeeds.
@@ -2530,7 +2537,8 @@ Nobody has proved it.
 It is an assumption, like the one about the generator in \cref{thm:stream},
 and what speaks for it is that many have tried to show the opposite.
 
-\begin{theorem}[Counter mode]\label{thm:ctr}
+\begin{restatable}[Counter mode]{theorem}{ThmCtr}%
+  \label{thm:ctr}
   Let \(A\) play the game in \cref{def:cpa} against counter mode.
   \(A\) may even choose the nonces, but it may not use the same one twice, and
   no message may be so long that the block number starts again.
@@ -2542,7 +2550,7 @@ and what speaks for it is that many have tried to show the opposite.
     \adv_{\text{CPA}}(A)
     \le \adv_{\text{box}}(B_0) + \adv_{\text{box}}(B_1) .
   \]
-\end{theorem}
+\end{restatable}
 
 \begin{proof}
   The square is the same as in \cref{fig:worlds}, with the box in the place
@@ -2579,7 +2587,7 @@ and what speaks for it is that many have tried to show the opposite.
 There it is, the rule that a nonce must not be repeated: the proof uses it in
 one place, where it says that all blocks are different.
 Nothing in the proof asks for nonces that are random or secret.
-In \cref{sec:check-counter} a program tries all adversaries that ask twice
+In \cref{sec:check-ctr} a program tries all adversaries that ask twice
 against a very small box, first with two nonces and then with the same one
 twice.
 
@@ -2930,14 +2938,15 @@ can't tell either.
 If the reader can't ask, it doesn't help to be careful.
 
 \begin{frame}
-  \begin{theorem}[An old message]\label{thm:old}
+  \begin{restatable}[An old message]{theorem}{ThmOld}%
+    \label{thm:old}
     A reader has the key, but nothing else that depends on what Alice has
     written, and no promise about when she writes.
     Mallory keeps everything that is stored, and Alice doesn't answer.
 
     Then Mallory can make the reader accept an old message with the same
     probability as when it was the newest one.
-  \end{theorem}
+  \end{restatable}
   \only<presentation>{%
     \begin{proof}
       Compare two histories.
@@ -3120,7 +3129,8 @@ If we leave out the names, and count the nonce as a part of the ciphertext, we
 are almost back at \cref{def:ci}.
 But there the adversary doesn't choose the nonces, so this game asks for more.
 
-\begin{theorem}[A new random number]\label{thm:ask}
+\begin{restatable}[A new random number]{theorem}{ThmAsk}%
+  \label{thm:ask}
   Alice and Bob follow \cref{def:ask}, and encrypt whatever else they like in
   the same way, at most \(Q\) messages in all.
   Before Bob drew \(r\), Alice had made at most \(q\) of them.
@@ -3135,7 +3145,7 @@ But there the adversary doesn't choose the nonces, so this game asks for more.
   \]
   where \(B\) is an adversary in the game of \cref{def:cin}, with about the
   work of Mallory, Alice and Bob together.
-\end{theorem}
+\end{restatable}
 
 \begin{proof}
   Two of the messages may get the same nonce.
@@ -3166,6 +3176,7 @@ But there the adversary doesn't choose the nonces, so this game asks for more.
 \end{proof}
 
 The name is used in one place, where Bob's own ciphertexts don't count.
+A machine has checked the whole proof, in \cref{sec:check-ask}.
 
 This is a promise, and it holds for the rules in \cref{def:ask}, not for those
 in \cref{ex:mirror}.
@@ -3344,13 +3355,14 @@ them.\autocite[Section 5.5.7]{Anderson2020}
   Which of the properties that we have defined can it have?
 \end{exercise}
 
-\begin{theorem}[No room]\label{thm:room}
+\begin{restatable}[No room]{theorem}{ThmRoom}%
+  \label{thm:room}
   A cipher turns messages of \(n\) bits into ciphertexts of \(n\) bits, and
   decryption always gives the message back.
   Then equal messages give equal ciphertexts under the same key, even if the
   encryption draws random numbers.
   And every string of \(n\) bits is a ciphertext that can be decrypted.
-\end{theorem}
+\end{restatable}
 
 \begin{proof}
   Fix the key.
@@ -3798,7 +3810,8 @@ Then he has what he needs, and she would wait for ever.
 
 Here is what the rules promise.
 
-\begin{theorem}[What the rules promise]\label{thm:session}
+\begin{restatable}[What the rules promise]{theorem}{ThmSession}%
+  \label{thm:session}
   Mallory decides what is delivered, and to whom.
   She may stop a phone, and put back any backup before it starts again.
   In all, the programs start at most \(n\) times, write at most \(q\) messages
@@ -3822,7 +3835,7 @@ Here is what the rules promise.
   Here \(B\) plays the game in \cref{def:box} against HKDF, and \(B'\) the game
   in \cref{def:cin} against AES-GCM.
   Both have about the work of all the others together.
-\end{theorem}
+\end{restatable}
 
 \begin{proof}
   There are four things that can go wrong.
