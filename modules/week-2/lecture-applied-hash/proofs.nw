@@ -1,0 +1,1313 @@
+% What a machine has checked of the lecture's proofs.  Woven into an
+% appendix of both editions of the notes.  "make check-proofs" runs the
+% program.
+
+\chapter{Proofs checked by machine}
+\label{app:proofs}
+
+The proofs in the lecture are meant to be read and judged by people.
+A program can check a proof too, if every step is written out for it.
+It can't say whether the theorem is the one that we want, so that is still for
+you to judge.
+
+
+\section{The proofs in Lean}
+\label{sec:lean-applied-hash}
+
+Here are proofs from the lecture once more, written for the proof assistant
+Lean, which checks every step.
+
+The chapter \emph{Reading proofs that a machine checks} explains how to read
+them, and has what several lectures share.
+What you should read here is the statements, and why they say the same as the
+theorems in the lecture.
+
+
+\subsection{Commitments}
+
+<<[[Commit.lean]]>>=
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Tilkry.Exp
+import Tilkry.Elgamal
+import Tilkry.Hash
+import Tilkry.Prog
+
+namespace Tilkry.Commit
+
+open Finset
+
+<<a digest binds>>
+
+<<a digest hides>>
+
+<<hiding>>
+
+<<Pedersen's commitment>>
+
+<<ElGamal's commitment>>
+
+<<not both>>
+
+end Tilkry.Commit
+@
+
+
+\subsubsection{A digest binds (\cref{thm:hash-binding})}
+
+A text is a list, and [[r ++ m]] is \(r \,\|\, m\).
+An opening has [[n]] signs, which is 128 bits in the lecture.
+[[Hash.IsCollision H x y]] is from the lecture \emph{Hash functions}: the two
+inputs are different, and have the same digest.
+
+<<a digest binds>>=
+/-- The opening `r` opens `c` to `m`. -/
+def Opens {α D : Type*} (H : List α → D) (n : ℕ) (c : D) (m r : List α) :
+    Prop :=
+  r.length = n ∧ H (r ++ m) = c
+
+/-- Theorem "A digest binds".  Alice's random choices are drawn from `R`. -/
+theorem digest_binds {α D R : Type*} [Fintype R] (H : List α → D) (n : ℕ)
+    (alice : R → D × (List α × List α) × (List α × List α)) :
+    Pr R (fun ρ => let (c, (m, r), (m', r')) := alice ρ
+        m ≠ m' ∧ Opens H n c m r ∧ Opens H n c m' r')
+      ≤ Pr R (fun ρ => let (_, (m, r), (m', r')) := alice ρ
+        Hash.IsCollision H (r ++ m) (r' ++ m')) := by
+  apply Pr_mono
+  intro ρ
+  obtain ⟨c, ⟨m, r⟩, ⟨m', r'⟩⟩ := alice ρ
+  rintro ⟨different, ⟨long, same⟩, ⟨long', same'⟩⟩
+  refine ⟨fun h => different ?_, same.trans same'.symm⟩
+  exact (List.append_inj h (long.trans long'.symm)).2
+@
+
+[[alice]] is the adversary.
+She hands over \(c\) and two pairs of a message and an opening.
+The first probability is that she wins the game in \cref{def:binding}, and the
+second that the two inputs, which are written down here, are a collision.
+[[append_inj]] is the step in the proof about the first 128 bits.
+
+
+\subsubsection{A digest hides (\cref{thm:hash-hiding})}
+
+The random function [[h]] is drawn at the start, and its input is a pair: the
+opening, from the set [[X]], and the message.
+Bob is a program that asks [[h]], and he works in two parts.
+In the first he chooses two messages; [[St]] is what he remembers.
+In the second he gets the commitment.
+
+<<a digest hides>>=
+/-- Bob, who receives a commitment.  He draws his random choices from `A`. -/
+structure Bob (X M D A St : Type*) where
+  choose : A → Prog (X × M) D ((Bool → M) × St)
+  answer : A → St → D → Prog (X × M) D Bool
+
+section
+variable {X M D A St : Type*} (B : Bob X M D A St)
+
+/-- The message that Alice commits to if the bit is `b`. -/
+def message (b : Bool) (a : A) (h : X × M → D) : M :=
+  ((B.choose a).run h).1 b
+
+/-- What Bob answers when he gets `c`. -/
+def reply (a : A) (h : X × M → D) (c : D) : Bool :=
+  (B.answer a ((B.choose a).run h).2 c).run h
+
+/-- The hiding game: Alice commits with `h (r, message)`. -/
+def game (b : Bool) (a : A) (r : X) (h : X × M → D) : Bool :=
+  reply B a h (h (r, message B b a h))
+@
+
+The proof compares this game with one where Bob gets [[c]], a random string
+that has nothing to do with [[h]], [[r]] or [[b]].
+A question that begins with the right [[r]] is a hit.
+
+<<a digest hides>>=
+/-- Bob's questions, before and after he gets `c`. -/
+def early (a : A) (h : X × M → D) : List (X × M) := (B.choose a).asked h
+def late (a : A) (h : X × M → D) (c : D) : List (X × M) :=
+  (B.answer a ((B.choose a).run h).2 c).asked h
+
+def Hit (l : List (X × M)) (r : X) : Prop := ∃ m, (r, m) ∈ l
+@
+
+The value of [[h]] at the place that Alice uses, and [[c]], are both random.
+So we can exchange them, and nobody can see that we did.
+[[update h x y]] is [[h]] with the value [[y]] at the place [[x]].
+If one of the early questions is a hit, we leave everything as it is.
+
+<<a digest hides>>=
+variable [DecidableEq X] [DecidableEq M]
+
+open Classical in
+/-- Exchange `c` and the value that Alice uses. -/
+noncomputable def exchange (b : Bool) (a : A) (r : X) (w : (X × M → D) × D) :
+    (X × M → D) × D :=
+  let place := (r, message B b a w.1)
+  if Hit (early B a w.1) r then w
+  else (Function.update w.1 place w.2, w.1 place)
+@
+
+Without an early hit, the first part of Bob's program goes as before, since
+none of his questions is about the place that has changed.
+So he chooses the same messages, and to exchange twice gives back what we had.
+
+<<a digest hides>>=
+theorem run_update {O : Type*} (p : Prog (X × M) D O) (h : X × M → D)
+    (r : X) (m : M) (c : D) (no_hit : ¬ Hit (p.asked h) r) :
+    p.run (Function.update h (r, m) c) = p.run h ∧
+      p.asked (Function.update h (r, m) c) = p.asked h := by
+  have := Prog.run_congr h (Function.update h (r, m) c) p fun q hq => by
+    rw [Function.update_of_ne]
+    rintro rfl
+    exact no_hit ⟨m, hq⟩
+  exact ⟨this.1.symm, this.2.symm⟩
+
+theorem exchange_twice (b : Bool) (a : A) (r : X) (w : (X × M → D) × D) :
+    exchange B b a r (exchange B b a r w) = w := by
+  obtain ⟨h, c⟩ := w
+  by_cases hit : Hit (early B a h) r
+  · simp [exchange, hit]
+  · have same := run_update (B.choose a) h r (message B b a h) c hit
+    have no_hit : ¬ Hit (early B a
+        (Function.update h (r, message B b a h) c)) r := by
+      rwa [early, same.2]
+    have again : message B b a (Function.update h (r, message B b a h) c)
+        = message B b a h := by
+      rw [message, same.1, message]
+    simp [exchange, hit, no_hit, again]
+@
+
+If there is no hit at all, then after the exchange Bob gets [[c]] as the
+commitment, and he answers as in the game where [[c]] is just a random string.
+That game doesn't mention [[b]].
+
+<<a digest hides>>=
+theorem no_hit_no_difference (b : Bool) (a : A) (r : X) (h : X × M → D)
+    (c : D) (no_hit : ¬ Hit (early B a h ++ late B a h c) r) :
+    game B b a r (exchange B b a r (h, c)).1 = reply B a h c := by
+  have first : ¬ Hit (early B a h) r := fun ⟨m, hm⟩ =>
+    no_hit ⟨m, List.mem_append_left _ hm⟩
+  have second : ¬ Hit (late B a h c) r := fun ⟨m, hm⟩ =>
+    no_hit ⟨m, List.mem_append_right _ hm⟩
+  have same := run_update (B.choose a) h r (message B b a h) c first
+  have again : message B b a (Function.update h (r, message B b a h) c)
+      = message B b a h := by
+    rw [message, same.1, message]
+  simp only [exchange, ite_eq_right first, game, reply]
+  rw [again, same.1, Function.update_self]
+  exact (run_update _ h r _ c second).1
+@
+
+What is left is to count.
+Bob's questions don't depend on [[r]] now, so we can draw [[r]] last, and each
+question begins with the right one with probability \(1/|X|\).
+
+<<a digest hides>>=
+variable [Fintype X] [Fintype M] [Fintype D] [Fintype A] [Nonempty D]
+
+/-- The probability that Bob answers 1, if the bit is `b`. -/
+noncomputable def says1 (b : Bool) : ℚ :=
+  Pr ((A × (X × M → D)) × X) fun w => game B b w.1.1 w.2 w.1.2 = true
+
+theorem says1_exchange (b : Bool) :
+    says1 B b = Pr ((A × ((X × M → D) × D)) × X) fun w =>
+      game B b w.1.1 w.2 (exchange B b w.1.1 w.2 w.1.2).1 = true := by
+  unfold says1
+  rw [← Pr_fst (A := D) fun w : (A × (X × M → D)) × X =>
+    game B b w.1.1 w.2 w.1.2 = true]
+  symm
+  refine Pr_inj (fun w => (((w.1.1, (exchange B b w.1.1 w.2 w.1.2).1), w.2),
+    (exchange B b w.1.1 w.2 w.1.2).2)) ?_ ?_ fun _ => Iff.rfl
+  · rintro ⟨⟨a, w⟩, r⟩ ⟨⟨a', w'⟩, r'⟩ h
+    simp only [Prod.mk.injEq] at h
+    obtain ⟨⟨⟨rfl, h1⟩, rfl⟩, h2⟩ := h
+    have := congrArg (exchange B b a r) (Prod.ext h1 h2)
+    rw [exchange_twice, exchange_twice] at this
+    rw [this]
+  · simp only [Fintype.card_prod]
+    ring
+
+theorem hit_le (l : List (X × M)) (Q : ℕ) (hl : l.length ≤ Q) :
+    Pr X (Hit l) ≤ Q / Fintype.card X := by
+  classical
+  rw [Pr_eq]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  have among : univ.filter (Hit l) ⊆ (l.map Prod.fst).toFinset := by
+    intro r hr
+    simpa [Hit] using hr
+  have := (card_le_card among).trans (List.toFinset_card_le _)
+  rw [List.length_map] at this
+  exact_mod_cast this.trans hl
+
+/-- Theorem "A digest hides, in the random oracle model". -/
+theorem digest_hides (Q₁ Q₂ : ℕ) (h₁ : ∀ a, (B.choose a).AtMost Q₁)
+    (h₂ : ∀ a st c, (B.answer a st c).AtMost Q₂) :
+    |says1 B true - says1 B false| ≤ ((Q₁ + Q₂ : ℕ) : ℚ) / Fintype.card X := by
+  rw [says1_exchange, says1_exchange]
+  refine (Pr_diff_le (F := fun w =>
+    Hit (early B w.1.1 w.1.2.1 ++ late B w.1.1 w.1.2.1 w.1.2.2) w.2)
+    fun w no_hit => ?_).trans ?_
+  · rw [no_hit_no_difference B true _ _ _ _ no_hit,
+      no_hit_no_difference B false _ _ _ _ no_hit]
+  · refine Pr_le_of_fiber _ _ (by positivity) fun w => ?_
+    show Pr X (Hit (early B w.1 w.2.1 ++ late B w.1 w.2.1 w.2.2)) ≤ _
+    apply hit_le
+    rw [List.length_append]
+    exact add_le_add (Prog.asked_length _ _ _ (h₁ _))
+      (Prog.asked_length _ _ _ (h₂ _ _ _))
+
+end
+@
+
+With 128 bits, [[Fintype.card X]] is \(2^{128}\), and \(Q\) is
+\(Q_1 + Q_2\).
+
+
+\subsubsection{The hiding game (\cref{def:hiding})}
+
+For the commitments in groups, nobody asks any questions.
+[[P]] is what everybody knows, the element \(h\) in the lecture.
+It is computed from something random, which nobody keeps.
+
+<<hiding>>=
+/-- An adversary in the hiding game: two messages, and an answer. -/
+structure Receiver (P M C R : Type*) where
+  message : R → P → Bool → M
+  answer : R → P → C → Bool
+
+section
+variable {P M C R U V : Type*} [Fintype R] [Fintype U] [Fintype V]
+
+/-- The probability that the receiver answers 1, if the bit is `b`. -/
+noncomputable def answers1 (setup : U → P) (commit : P → M → V → C)
+    (B : Receiver P M C R) (b : Bool) : ℚ :=
+  Pr ((U × V) × R) fun w =>
+    let h := setup w.1.1
+    B.answer w.2 h (commit h (B.message w.2 h b) w.1.2) = true
+
+/-- The advantage. -/
+noncomputable def hidingAdv (setup : U → P) (commit : P → M → V → C)
+    (B : Receiver P M C R) : ℚ :=
+  |answers1 setup commit B true - answers1 setup commit B false|
+
+end
+@
+
+
+\subsubsection{Pedersen's commitment (\cref{thm:pedersen})}
+
+[[ZMod q]] is the set of the numbers modulo \(q\).
+[[g ^ₑ m]] is \(g^m\), with such a number as the exponent, and [[Gen g q]]
+says that the group has \(q\) elements, which are the powers of \(g\).
+Both are from the lecture \emph{Asymmetric cryptography}, and so are the
+rules for powers.
+
+<<Pedersen's commitment>>=
+section groups
+variable {G : Type*} [CommGroup G] [Fintype G] {q : ℕ} [Fact q.Prime]
+variable {R : Type*} [Fintype R]
+
+def pedersen (g h : G) (m r : ZMod q) : G := g ^ₑ m * h ^ₑ r
+@
+
+\paragraph{What Alice checks.}
+In the lecture somebody else chooses \(g\) and \(h\), and Alice checks that
+they are elements of \(G\) other than 1.
+For numbers modulo a prime \(p\) she computes \(g^q\) and \(h^q\), and both
+must be 1.
+Then \(h\) is a power of \(g\), and the exponent isn't 0:
+
+<<Pedersen's commitment>>=
+/-- Alice's checks: `h` is a power of `g`, with an exponent other than 0. -/
+theorem alice_checks {p : ℕ} [Fact p.Prime] {g h : ZMod p}
+    (g_inside : g ^ q = 1) (g_not_one : g ≠ 1)
+    (h_inside : h ^ q = 1) (h_not_one : h ≠ 1) :
+    ∃ x, 0 < x ∧ x < q ∧ h = g ^ x := by
+  have order : IsPrimitiveRoot g q :=
+    IsPrimitiveRoot.iff_orderOf.2 (orderOf_eq_prime g_inside g_not_one)
+  obtain ⟨x, small, rfl⟩ := order.eq_pow_of_pow_eq_one h_inside
+  refine ⟨x, Nat.pos_of_ne_zero ?_, small, rfl⟩
+  rintro rfl
+  exact h_not_one (pow_zero g)
+@
+
+Modulo a prime, the equation \(y^q = 1\) has at most \(q\) solutions, and the
+powers of \(g\) are \(q\) different ones.
+So there are no others, and \(h\) is one of them.
+That is what [[eq_pow_of_pow_eq_one]] in Mathlib says.
+
+In the rest, [[G]] is the group itself, with \(q\) elements.
+That something is in it is then in the type, and only the check that it isn't 1
+is left as an assumption.
+This is why each such element generates the group:
+
+<<Pedersen's commitment>>=
+theorem generates (size : Fintype.card G = q) {h : G} (not_one : h ≠ 1) :
+    Gen h q :=
+  ⟨size, orderOf_eq_prime (by rw [← size]; exact pow_card_eq_one) not_one⟩
+@
+
+\paragraph{Hiding.}
+Since \(h\) generates the group, \(h^r\) is each element once when \(r\) runs
+through the numbers, and \(g^m h^r\) too.
+
+[[setup]] gives \(g\) and \(h\).
+It may choose them together, in any way, as long as \(h\) isn't 1.
+For hiding, \(g\) may even be 1.
+
+<<Pedersen's commitment>>=
+/-- Theorem "Pedersen", hiding. -/
+theorem pedersen_hides {U : Type*} [Fintype U] (setup : U → G × G)
+    (size : Fintype.card G = q) (not_one : ∀ u, (setup u).2 ≠ 1)
+    (B : Receiver (G × G) (ZMod q) G R) :
+    hidingAdv setup (fun (g, h) => pedersen g h) B = 0 := by
+  have random : ∀ b, answers1 setup (fun (g, h) => pedersen g h) B b
+      = Pr ((U × G) × R) fun w =>
+        B.answer w.2 (setup w.1.1) w.1.2 = true := by
+    intro b
+    refine Pr_inj (fun w => ((w.1.1, pedersen (setup w.1.1).1
+      (setup w.1.1).2 (B.message w.2 (setup w.1.1) b) w.1.2), w.2))
+      ?_ ?_ fun _ => Iff.rfl
+    · rintro ⟨⟨u, r⟩, ρ⟩ ⟨⟨u', r'⟩, ρ'⟩ h
+      simp only [Prod.mk.injEq] at h ⊢
+      obtain ⟨⟨rfl, h⟩, rfl⟩ := h
+      exact ⟨⟨rfl, (generates size (not_one u)).inj (mul_left_cancel h)⟩, rfl⟩
+    · simp only [Fintype.card_prod, ZMod.card, size]
+  rw [hidingAdv, random, random, sub_self, abs_zero]
+@
+
+[[random]] says that Bob might as well have got a random element, which has
+nothing to do with the bit.
+[[B]] is any function, also one that no computer could compute in our
+lifetime.
+
+\paragraph{Binding.}
+Here it is \(g\) that must not be 1.
+Mallory gets \(g\) and \(h\), and hands over two messages with openings.
+In Lean there are no numbers modulo \(q\) that are too large, so the check of
+the size is in the type.
+The computation from her answer is \((m' - m)/(r - r')\), as in the lecture.
+
+<<Pedersen's commitment>>=
+theorem two_openings {g h : G} (hg : Gen g q) {m r m' r' : ZMod q}
+    (different : m ≠ m') (same : pedersen g h m r = pedersen g h m' r') :
+    g ^ₑ ((m' - m) / (r - r')) = h := by
+  obtain ⟨x, rfl⟩ := hg.exists_log h
+  have exponents : m + x * r = m' + x * r' := by
+    apply hg.inj
+    simpa only [pedersen, ex_add (hg.pow_q g), ex_mul (hg.pow_q g)] using same
+  have not_zero : r - r' ≠ 0 := by
+    intro h0
+    rw [sub_eq_zero.1 h0] at exponents
+    exact different (add_right_cancel exponents)
+  congr 1
+  rw [div_eq_iff not_zero]
+  linear_combination -exponents
+
+/-- Theorem "Pedersen", binding. -/
+theorem pedersen_binds {U : Type*} [Fintype U] (setup : U → G × G)
+    (size : Fintype.card G = q) (not_one : ∀ u, (setup u).1 ≠ 1)
+    (mallory : R → G × G → (ZMod q × ZMod q) × (ZMod q × ZMod q)) :
+    Pr (U × R) (fun w => let (g, h) := setup w.1
+        let ((m, r), (m', r')) := mallory w.2 (g, h)
+        m ≠ m' ∧ pedersen g h m r = pedersen g h m' r')
+      ≤ Pr (U × R) (fun w => let (g, h) := setup w.1
+        let ((m, r), (m', r')) := mallory w.2 (g, h)
+        g ^ₑ ((m' - m) / (r - r')) = h) := by
+  apply Pr_mono
+  rintro ⟨u, ρ⟩ ⟨different, same⟩
+  exact two_openings (generates size (not_one u)) different same
+@
+
+The first probability is that Mallory wins, and the second that the program
+finds the logarithm of \(h\).
+
+
+\subsubsection{ElGamal's commitment (\cref{thm:elgamal-commit})}
+
+Nobody can open it in two ways:
+
+<<ElGamal's commitment>>=
+def elgamal (g h : G) (m r : ZMod q) : G × G := (g ^ₑ r, g ^ₑ m * h ^ₑ r)
+
+/-- Theorem "ElGamal as a commitment", binding. -/
+theorem elgamal_binds {g h : G} (hg : Gen g q) {m r m' r' : ZMod q}
+    (same : elgamal g h m r = elgamal g h m' r') : m = m' := by
+  obtain ⟨h1, h2⟩ := Prod.mk.inj same
+  have equal : r = r' := hg.inj h1
+  rw [equal] at h2
+  exact hg.inj (mul_right_cancel h2)
+@
+
+For the other half, the lecture says that the hiding game \emph{is} the game
+for encryption, with the messages \(g^{m_0}\) and \(g^{m_1}\).
+[[encrypts]] turns Bob into an adversary in that game, and [[rfl]] says that
+the two games are the same, word for word.
+Then [[elgamal_ddh]] from the lecture \emph{Asymmetric cryptography} does the
+rest.
+
+<<ElGamal's commitment>>=
+/-- Bob, as an adversary against ElGamal encryption. -/
+def encrypts (g : G) (B : Receiver G (ZMod q) (G × G) R) :
+    PKE.Eve G G (G × G) R where
+  message ρ h b := g ^ₑ B.message ρ h b
+  answer := B.answer
+
+/-- Theorem "ElGamal as a commitment", hiding. -/
+theorem elgamal_hides [Nonempty R] {g : G} (hg : Gen g q)
+    (B : Receiver G (ZMod q) (G × G) R) :
+    hidingAdv (fun x : ZMod q => g ^ₑ x) (elgamal g) B
+      = 2 * Elgamal.ddhAdv g q (Elgamal.reduction (encrypts g B)) := by
+  rw [← Elgamal.elgamal_ddh hg]
+  rfl
+
+end groups
+@
+
+The advantage in the decisional Diffie-Hellman problem is half of Bob's.
+Here \(x\) is any number modulo \(q\), as in that problem, so \(h\) is 1 with
+probability \(1/q\).
+The lecture leaves that value out.
+
+
+\subsubsection{Not both (\cref{thm:both})}
+
+A commitment scheme is now two functions, and we know nothing about them but
+\cref{def:commitment}: [[Verify]] accepts what [[commit]] made.
+
+<<not both>>=
+/-- Theorem "Not both". -/
+theorem not_both {M V C O : Type*} [Fintype V] [Nonempty V]
+    (commit : M → V → C × O) (Verify : C → M → O → Prop)
+    (accepts : ∀ m r, Verify (commit m r).1 m (commit m r).2) (m₀ m₁ : M) :
+    ∃ (bob : C → Bool) (alice : V → C × O × O),
+      1 ≤ |Pr V (fun r => bob (commit m₁ r).1 = true)
+          - Pr V (fun r => bob (commit m₀ r).1 = true)|
+        + Pr V (fun r => let (c, o, o') := alice r
+          Verify c m₀ o ∧ Verify c m₁ o') := by
+  classical
+  have : Nonempty O := ⟨(commit m₀ (Classical.arbitrary V)).2⟩
+  let S : C → Prop := fun c => ∃ o, Verify c m₁ o
+  let search : C → O := fun c => Classical.epsilon fun o => Verify c m₁ o
+  refine ⟨fun c => decide (S c),
+    fun r => ((commit m₀ r).1, (commit m₀ r).2, search (commit m₀ r).1), ?_⟩
+  have always : Pr V (fun r => decide (S (commit m₁ r).1) = true) = 1 :=
+    Pr_all fun r => decide_eq_true ⟨_, accepts m₁ r⟩
+  have opened : Pr V (fun r => decide (S (commit m₀ r).1) = true)
+      ≤ Pr V (fun r => Verify (commit m₀ r).1 m₀ (commit m₀ r).2 ∧
+        Verify (commit m₀ r).1 m₁ (search (commit m₀ r).1)) :=
+    Pr_mono fun r h =>
+      ⟨accepts m₀ r, Classical.epsilon_spec (of_decide_eq_true h)⟩
+  have sum : ∀ p β : ℚ, p ≤ β → 1 ≤ |1 - p| + β := fun p β h => by
+    linarith [le_abs_self (1 - p)]
+  rw [always]
+  exact sum _ _ opened
+@
+
+[[bob]] and [[alice]] are the two adversaries in the proof.
+Bob answers 1 if \(c\) is in \(S\), and Alice commits to \(m_0\) and searches
+for an opening to \(m_1\).
+[[epsilon]] is that search: it gives something with the property, if there is
+anything.
+It isn't a program, and that is why the theorem is about adversaries without
+limits.
+If \(m_0 = m_1\) the statement holds too, but then it says nothing.
+
+\paragraph{What was checked.}
+\Cref{thm:hash-binding,thm:hash-hiding}, for messages from a finite set in the
+second, and \cref{thm:pedersen,thm:elgamal-commit,thm:both}.
+What Alice's check of \(g\) and \(h\) gives in \cref{thm:pedersen} is proved
+for numbers modulo a prime.
+\Cref{thm:hash-hiding} holds for a Bob who chooses each question to the random
+oracle after he has seen the answers before.
+
+\paragraph{What was not checked.}
+That a real hash function behaves as a random oracle, and that logarithms and
+the decisional Diffie-Hellman problem are hard.
+Those are assumptions.
+
+\subsection{Logs}
+
+<<[[Logs.lean]]>>=
+import Tilkry.Hash
+
+namespace Tilkry.Logs
+
+open Finset Hash
+
+<<a chain of digests>>
+
+<<a tree of digests>>
+
+<<a running tag>>
+
+end Tilkry.Logs
+@
+
+
+\subsubsection{One digest, one log (\cref{thm:chain})}
+
+A text is a list, and [[x ++ e]] is \(x \,\|\, e\).
+A log is a list of texts, with the newest entry \emph{first}.
+Then [[e :: before]] is the log [[before]] with one more entry, and the
+definition of the last digest is the lecture's: \(d_0 = H(\text{empty text})\)
+and \(d_i = H(d_{i-1} \,\|\, e_i)\).
+
+<<a chain of digests>>=
+section chain
+variable {α : Type*} (H : List α → List α)
+
+/-- The last digest of a log. -/
+def last : List (List α) → List α
+  | [] => H []
+  | e :: before => H (last before ++ e)
+
+/-- All that is hashed on the way. -/
+def inputs : List (List α) → List (List α)
+  | [] => [[]]
+  | e :: before => (last H before ++ e) :: inputs before
+@
+
+It isn't enough to say that a collision \emph{exists}, since every hash
+function has collisions.
+The theorem says that there is one among the inputs of the two chains, and
+whoever has the two logs can compute them all.
+
+<<a chain of digests>>=
+/-- Theorem "One digest, one log". -/
+theorem one_log {n : ℕ} (size : ∀ x, (H x).length = n) (some_sign : 0 < n) :
+    ∀ l l' : List (List α), l ≠ l' → last H l = last H l' →
+      ∃ x ∈ inputs H l, ∃ x' ∈ inputs H l', IsCollision H x x' := by
+  have digest : ∀ l, (last H l).length = n := by
+    intro l; cases l <;> exact size _
+  have not_empty : ∀ l e, last H l ++ e ≠ [] := by
+    intro l e h
+    have := congrArg List.length h
+    rw [List.length_append, digest, List.length_nil] at this
+    omega
+  intro l
+  induction l with
+  | nil =>
+    <<the first log has run out>>
+  | cons e l ih =>
+    intro l' different same
+    cases l' with
+    | nil =>
+      exact ⟨_, List.mem_cons_self, _, List.mem_cons_self,
+        not_empty l e, same⟩
+    | cons e' l' =>
+      <<compare the last two inputs>>
+@
+
+This is the proof in the lecture, from the end.
+If the two last inputs are different, they are a collision.
+If they are the same, so are the digests in them, which are equally long, and
+the entries.
+Then the logs before are different, and [[ih]] finds a collision there.
+
+<<compare the last two inputs>>=
+by_cases input : last H l ++ e = last H l' ++ e'
+· obtain ⟨before, entry⟩ := List.append_inj input (by rw [digest, digest])
+  obtain ⟨x, hx, x', hx', found⟩ :=
+    ih l' (fun h => different (by rw [h, entry])) before
+  exact ⟨x, List.mem_cons_of_mem _ hx, x', List.mem_cons_of_mem _ hx', found⟩
+· exact ⟨_, List.mem_cons_self, _, List.mem_cons_self, input, same⟩
+@
+
+When one log has no entries left, its digest is that of the empty text.
+The other has hashed a digest followed by an entry, and that isn't empty:
+
+<<the first log has run out>>=
+intro l' different same
+cases l' with
+| nil => exact absurd rfl different
+| cons e' l' =>
+  exact ⟨_, List.mem_cons_self, _, List.mem_cons_self,
+    (not_empty l' e').symm, same⟩
+@
+
+The digests must have at least one sign, or [[not_empty]] fails.
+Lean asked for that; nobody would have a hash function without output.
+
+The solution to \cref{ex:merged} is also a small theorem.
+Without the start value, three entries and one entry have the same digest, and
+no collision was needed:
+
+<<a chain of digests>>=
+/-- The chain in the exercise: nothing stands before the first entry. -/
+def noStart : List (List α) → List α
+  | [] => []
+  | e :: before => H (noStart before ++ e)
+
+theorem merged (e₁ e₂ e₃ : List α) :
+    noStart H [e₃, e₂, e₁] = noStart H [noStart H [e₂, e₁] ++ e₃] := rfl
+
+end chain
+@
+
+
+\subsubsection{One root, one item at each place (\cref{thm:tree})}
+
+Here a text is a list of numbers, one for each byte.
+
+<<a tree of digests>>=
+section tree
+variable (H : List ℕ → List ℕ)
+
+/-- A number in eight bytes, the largest first. -/
+def eight (number : ℕ) : List ℕ :=
+  [7, 6, 5, 4, 3, 2, 1, 0].map fun j => number / 256 ^ j % 256
+@
+
+A proof has its digests in a list, from the top \emph{down}, and each comes
+with a side.
+The side is [[true]] if our half is the left one, so that the digest is hashed
+in on the right.
+[[way n i]] is the list of the sides on the way to place [[i]] among [[n]]
+items (\cref{def:tree}).
+[[2 ^ Nat.log2 (n - 1)]] is the largest power of two that is at most
+[[n - 1]], and so the largest that is smaller than [[n]].
+The last two lines say why the function comes to an end: both halves are
+smaller than [[n]].
+
+<<a tree of digests>>=
+def way (n i : ℕ) : List Bool :=
+  if n ≤ 1 then []
+  else
+    let k := 2 ^ Nat.log2 (n - 1)
+    if i < k then true :: way k i else false :: way (n - k) (i - k)
+termination_by n
+decreasing_by
+  all_goals have := Nat.log2_self_le (n := n - 1) (by omega)
+  all_goals have := Nat.two_pow_pos (Nat.log2 (n - 1)); omega
+@
+
+[[up x ds]] is the digest that one gets to from the item [[x]].
+[[onTheWay x ds]] is the list of all that is hashed until then.
+
+<<a tree of digests>>=
+/-- The top digest, computed from the item `x`. -/
+def up (x : List ℕ) : List (Bool × List ℕ) → List ℕ
+  | [] => H x
+  | (true, d) :: ds => H (up x ds ++ d)
+  | (false, d) :: ds => H (d ++ up x ds)
+
+def onTheWay (x : List ℕ) : List (Bool × List ℕ) → List (List ℕ)
+  | [] => [x]
+  | (true, d) :: ds => (up H x ds ++ d) :: onTheWay x ds
+  | (false, d) :: ds => (d ++ up H x ds) :: onTheWay x ds
+
+/-- The item `x` is accepted at the place `i`, with a proof that says that
+there are `n` items. -/
+def Accepts (root : List ℕ) (i : ℕ) (x : List ℕ) (n : ℕ)
+    (ds : List (Bool × List ℕ)) : Prop :=
+  i < n ∧ n < 2 ^ 64 ∧ ds.map Prod.fst = way n i ∧
+    H (eight n ++ up H x ds) = root
+@
+
+The check doesn't look at how long the digests in a proof are, and neither
+does [[Accepts]].
+The two proofs in the theorem may say different numbers of items.
+
+First the step below the root.
+Two different numbers below \(2^{64}\) are different in eight bytes:
+
+<<a tree of digests>>=
+theorem eight_inj {n n' : ℕ} (small : n < 2 ^ 64) (small' : n' < 2 ^ 64)
+    (same : eight n = eight n') : n = n' := by
+  simp only [eight, List.map_cons, List.map_nil, List.cons.injEq] at same
+  norm_num at same small small'
+  omega
+@
+
+Then the steps in the tree, from the top down.
+The two proofs have the same sides, and the same digest at the top.
+[[ih]] is the same statement for one step less.
+
+<<a tree of digests>>=
+theorem two_ways {size : ℕ} (long : ∀ x, (H x).length = size)
+    {x x' : List ℕ} (different : x ≠ x') :
+    ∀ ds ds' : List (Bool × List ℕ), ds.map Prod.fst = ds'.map Prod.fst →
+      up H x ds = up H x' ds' →
+      ∃ y ∈ onTheWay H x ds, ∃ y' ∈ onTheWay H x' ds',
+        IsCollision H y y' := by
+  have digest : ∀ x ds, (up H x ds).length = size := by
+    rintro x (_ | ⟨⟨_ | _, d⟩, ds⟩) <;> exact long _
+  intro ds
+  induction ds with
+  | nil =>
+    intro ds' sides same
+    obtain rfl := List.map_eq_nil_iff.1 sides.symm
+    exact ⟨_, List.mem_cons_self, _, List.mem_cons_self, different, same⟩
+  | cons first ds ih =>
+    obtain ⟨side, d⟩ := first
+    rintro (_ | ⟨⟨side', d'⟩, ds'⟩) sides same
+    · simp at sides
+    simp only [List.map_cons, List.cons.injEq] at sides
+    obtain ⟨rfl, sides⟩ := sides
+    have below := ih ds' sides
+    cases side <;> simp only [up, onTheWay] at same ⊢
+    <<one step down>>
+@
+
+There are two cases, with our half to the right or to the left, and they have
+the same proof.
+If the two inputs are different, they are a collision.
+If they are the same, so are both halves.
+For that we need to know where the input is divided, and we do, since the
+half that we have computed ourselves has the length of a digest.
+
+<<one step down>>=
+all_goals
+  by_contra none
+  have equal := not_not.1 fun other => none
+    ⟨_, List.mem_cons_self, _, List.mem_cons_self, other, same⟩
+  obtain ⟨y, hy, y', hy', found⟩ := below (by
+    first
+    | exact (List.append_inj equal (by rw [digest, digest])).1
+    | exact (List.append_inj' equal (by rw [digest, digest])).2)
+  exact none ⟨y, List.mem_cons_of_mem _ hy, y', List.mem_cons_of_mem _ hy',
+    found⟩
+@
+
+The theorem puts the two together.
+Nothing tells an item from two digests here, as a first byte would.
+It isn't needed, since the root has the number of items, and then both ways
+have the same steps.
+
+<<a tree of digests>>=
+/-- Theorem "One root, one item at each place". -/
+theorem one_item {size : ℕ} (long : ∀ x, (H x).length = size)
+    (root : List ℕ) (i : ℕ) (x x' : List ℕ) (n n' : ℕ)
+    (ds ds' : List (Bool × List ℕ)) (different : x ≠ x')
+    (first : Accepts H root i x n ds) (second : Accepts H root i x' n' ds') :
+    ∃ y ∈ (eight n ++ up H x ds) :: onTheWay H x ds,
+      ∃ y' ∈ (eight n' ++ up H x' ds') :: onTheWay H x' ds',
+        IsCollision H y y' := by
+  obtain ⟨_, small, sides, first⟩ := first
+  obtain ⟨_, small', sides', second⟩ := second
+  by_cases input : eight n ++ up H x ds = eight n' ++ up H x' ds'
+  · obtain ⟨number, top⟩ := List.append_inj input rfl
+    obtain rfl := eight_inj small small' number
+    obtain ⟨y, hy, y', hy', found⟩ :=
+      two_ways H long different ds ds' (sides.trans sides'.symm) top
+    exact ⟨y, List.mem_cons_of_mem _ hy, y', List.mem_cons_of_mem _ hy',
+      found⟩
+  · exact ⟨_, List.mem_cons_self, _, List.mem_cons_self, input,
+      first.trans second.symm⟩
+
+end tree
+@
+
+The root can be any text, also one that no tree has.
+
+
+\subsubsection{The log until the break-in (\cref{thm:running})}
+
+We check the second half of the lecture's proof, where HMAC has been replaced
+by random functions \(f_1, \ldots, f_n\), one for each entry before the
+break-in.
+[[f i e]] is \(f_i(1 \,\|\, e)\).
+[[T]] has the tags, and [[+]] stands for \(\oplus\): all that we use is that
+one can add and subtract in [[T]], and with \(\oplus\) both are the same.
+
+<<a running tag>>=
+section running
+variable {n : ℕ} {R E T : Type*} [Fintype R] [Fintype E] [DecidableEq E]
+variable [Fintype T] [AddCommGroup T]
+
+/-- The tag after the `n` entries `e`, from the first tag `start`. -/
+def runningTag (start : T) (f : Fin n → E → T) (e : Fin n → E) : T :=
+  start + ∑ i, f i (e i)
+@
+
+[[log[i]?]] is the entry at place [[i]], or nothing if the log is shorter, and
+then nothing is added.
+After place \(n\) the keys come from \(k_n\), which Mallory has.
+So she can compute what is added there, and [[later]] is that value.
+
+<<a running tag>>=
+/-- The tag that the owner expects for a log. -/
+def expected (start : T) (f : Fin n → E → T) (later : List E → T)
+    (log : List E) : T :=
+  start + ∑ i : Fin n, (log[i.1]?).elim 0 (f i) + later (log.drop n)
+
+/-- Mallory.  Her random choices, and the key `k_n`, are drawn from `R`. -/
+structure Thief (n : ℕ) (R E T : Type*) where
+  entries : R → Fin n → E
+  later : R → List E → T
+  answer : R → T → List E × T
+@
+
+The number of entries before the break-in, [[n]], is fixed before all this.
+Mallory chooses those entries, gets the tag \(T_n\), and answers with a log and
+a tag for it.
+She wins if her log doesn't begin with those entries, and the tag is the one
+that the owner expects.
+[[l <+: log]] says that [[log]] begins with [[l]].
+
+<<a running tag>>=
+/-- Theorem "The log until the break-in", with random functions. -/
+theorem break_in (M : Thief n R E T) :
+    Pr (R × (T × (Fin n × E → T))) (fun w =>
+        let f := fun i e => w.2.2 (i, e)
+        let o := M.answer w.1 (runningTag w.2.1 f (M.entries w.1))
+        ¬ List.ofFn (M.entries w.1) <+: o.1 ∧
+          expected w.2.1 f (M.later w.1) o.1 = o.2)
+      ≤ 1 / Fintype.card T := by
+  refine Pr_le_of_fiber _ _ (by positivity) fun r => ?_
+  <<draw the last tag instead of the first>>
+  refine Pr_le_of_fiber _ _ (by positivity) fun t => ?_
+  <<a place that differs>>
+  <<the value at that place>>
+@
+
+The first tag is random and Mallory has never seen it, so the last tag tells
+her nothing.
+In Lean we draw the last tag instead, and compute the first one from it.
+This is a rearrangement of the outcomes, [[Pr_equiv]] in the shared chapter:
+
+<<draw the last tag instead of the first>>=
+let sum := fun f : Fin n × E → T => ∑ i, f (i, M.entries r i)
+let last : T × (Fin n × E → T) ≃ T × (Fin n × E → T) :=
+  { toFun := fun w => (w.1 + sum w.2, w.2)
+    invFun := fun w => (w.1 - sum w.2, w.2)
+    left_inv := fun w => by simp
+    right_inv := fun w => by simp }
+refine (Pr_equiv (E' := fun w =>
+  ¬ List.ofFn (M.entries r) <+: (M.answer r w.1).1 ∧
+    expected (w.1 - sum w.2) (fun i e => w.2 (i, e)) (M.later r)
+      (M.answer r w.1).1 = (M.answer r w.1).2) last fun w => by
+  simp [last, sum, runningTag]).trans_le ?_
+@
+
+Now the tag [[t]] is fixed, and so is Mallory's answer.
+Her log has a place [[i]] where it has another entry, or none:
+
+<<a place that differs>>=
+set log := (M.answer r t).1
+by_cases begins : List.ofFn (M.entries r) <+: log
+· rw [Pr_none fun f h => h.1 begins]
+  positivity
+obtain ⟨i, differs⟩ : ∃ i : Fin n, log[i.1]? ≠ some (M.entries r i) := by
+  by_contra none
+  push Not at none
+  exact begins (List.prefix_iff_getElem?.2 fun i h => by
+    rw [List.length_ofFn] at h
+    simpa using none ⟨i, h⟩)
+@
+
+The value \(f_i(1 \,\|\, e_i)\) is subtracted once, and it is nowhere else in
+the sum.
+So the owner accepts only if it is equal to one certain value, [[needed]],
+that is computed from the others.
+[[Pr_hit]] from the shared chapter says how likely that is.
+
+<<the value at that place>>=
+let needed := fun f : Fin n × E → T =>
+  t + ∑ j : Fin n, (log[j.1]?).elim 0 (fun e => f (j, e))
+    + M.later r (log.drop n) - (M.answer r t).2
+    - ∑ j ∈ univ.erase i, f (j, M.entries r j)
+have apart : ∀ f y,
+    needed (Function.update f (i, M.entries r i) y) = needed f := by
+  <<[[needed]] doesn't depend on it>>
+have hit := Pr_hit (T := T) (fun _ => True)
+  (fun _ => (i, M.entries r i)) needed fun f y _ => ⟨rfl, apart f y⟩
+refine (Pr_mono fun f h => ⟨trivial, ?_⟩).trans hit
+have total : sum f = f (i, M.entries r i)
+    + ∑ j ∈ univ.erase i, f (j, M.entries r j) :=
+  (add_sum_erase _ _ (mem_univ i)).symm
+have accepted := h.2
+simp only [expected, total] at accepted
+simp only [needed, ← accepted]
+abel
+@
+
+In the first sum, the value is used only if the log has [[M.entries r i]] at
+place [[i]], and it hasn't.
+The second sum leaves out the place.
+
+<<[[needed]] doesn't depend on it>>=
+intro f y
+have first : ∀ j : Fin n,
+    (log[j.1]?).elim 0
+      (fun e => Function.update f (i, M.entries r i) y (j, e))
+      = (log[j.1]?).elim 0 (fun e => f (j, e)) := by
+  intro j
+  cases at_j : log[j.1]? with
+  | none => rfl
+  | some e =>
+    refine Function.update_of_ne (fun same => differs ?_) _ _
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj same
+    exact at_j
+have second : ∀ j ∈ univ.erase i,
+    Function.update f (i, M.entries r i) y (j, M.entries r j)
+      = f (j, M.entries r j) := fun j hj =>
+  Function.update_of_ne
+    (fun same => (mem_erase.1 hj).1 (Prod.mk.inj same).1) _ _
+simp only [needed]
+rw [sum_congr rfl fun j _ => first j, sum_congr rfl second]
+<<a running tag>>=
+
+end running
+@
+
+With 256 bits, [[Fintype.card T]] is \(2^{256}\).
+
+\paragraph{What was checked.}
+\Cref{thm:chain,thm:tree} whole, with the collision among what is hashed in
+the two chains, or in the two proofs.
+Of \cref{thm:running} the part with random functions: the owner accepts with
+probability at most \(1/2^{256}\).
+
+\paragraph{What was not checked.}
+\begin{itemize}
+  \item The first half of the proof of \cref{thm:running}: that HMAC can be
+    replaced by a random function, \(n\) times, and what each time costs.
+    In Lean the functions \(f_i\) are random from the beginning, and \(k_n\)
+    is drawn independently of the values that go into the tag.
+    That is right since \(k_n = f_n(0)\), and \(1 \,\|\, e\) is never 0.
+  \item That the right items are accepted in a tree.
+    The lecture's program shows it for some trees.
+  \item \Cref{thm:keyed-hash}.
+    It has been read by people.
+\end{itemize}
+
+
+\subsection{Catching up (\cref{thm:catchup})}
+
+<<[[Race.lean]]>>=
+import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Algebra.Order.Archimedean.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
+
+namespace Tilkry.Race
+
+open Filter Topology
+
+<<the race>>
+
+end Tilkry.Race
+@
+
+[[race p q n z]] is the probability that Mallory catches up within the next
+[[n]] blocks when she is [[z]] blocks behind.
+If she isn't behind, she has caught up.
+If there are no blocks left, she hasn't.
+Otherwise the next block is hers with probability [[q]], and then she is one
+less behind, and with probability [[p]] she is one more behind.
+
+<<the race>>=
+/-- The probability to catch up within `n` blocks from `z` behind. -/
+noncomputable def race (p q : ℝ) : ℕ → ℕ → ℝ
+  | _, 0 => 1
+  | 0, _ + 1 => 0
+  | n + 1, z + 1 => q * race p q n z + p * race p q n (z + 2)
+@
+
+She never gives up, so what we want is where this number goes when [[n]]
+grows.
+That is the statement.
+[[Tendsto f atTop (𝓝 a)]] is Lean's way to say that \(f(n)\) goes to \(a\).
+
+<<the statement>>=
+/-- Theorem "Catching up". -/
+theorem catching_up {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (sum : p + q = 1)
+    (z : ℕ) : Tendsto (fun n => race p q n z) atTop
+      (𝓝 (if q < p then (q / p) ^ z else 1)) := by
+@
+
+The lecture's proof finds the two solutions of an equation, and then asks
+which one it is.
+This proof does so too, but for all [[z]] at once.
+Let [[Step p q f]] say that \(f\) follows the equation where the next block
+decides.
+
+<<the race>>=
+/-- `f` follows the equation for the next block. -/
+def Step (p q : ℝ) (f : ℕ → ℝ) : Prop :=
+  ∀ z, f (z + 1) = q * f z + p * f (z + 2)
+
+section
+variable {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (sum : p + q = 1)
+include hp hq
+@
+
+Two solutions are the constant 1 and the powers of \(q/p\):
+
+<<the race>>=
+omit hp hq in
+include sum in
+theorem step_one : Step p q fun _ => 1 := by
+  intro z; linarith
+
+omit hp hq in
+include sum in
+theorem step_pow (positive : 0 < p) : Step p q fun z => (q / p) ^ z := by
+  intro z
+  have h : q = p * (q / p) := by field_simp
+  set r := q / p
+  linear_combination (-(r ^ z) * r) * sum - (r ^ z * (1 - r)) * h
+@
+
+Mallory's chance is at most every solution that isn't negative and begins with
+1, since that holds with no blocks left, and then for one block more each
+time:
+
+<<the race>>=
+theorem race_le {f : ℕ → ℝ} (step : Step p q f) (h0 : f 0 = 1)
+    (nonneg : ∀ z, 0 ≤ f z) (n z : ℕ) : race p q n z ≤ f z := by
+  induction n generalizing z with
+  | zero => cases z with
+    | zero => simp [race, h0]
+    | succ z => simpa [race] using nonneg (z + 1)
+  | succ n ih => cases z with
+    | zero => simp [race, h0]
+    | succ z =>
+      rw [race, step z]
+      gcongr
+      · exact ih z
+      · exact ih (z + 2)
+
+theorem race_nonneg (n z : ℕ) : 0 ≤ race p q n z := by
+  induction n generalizing z with
+  | zero => cases z <;> simp [race]
+  | succ n ih => cases z with
+    | zero => simp [race]
+    | succ z =>
+      rw [race]
+      exact add_nonneg (mul_nonneg hq (ih z)) (mul_nonneg hp (ih (z + 2)))
+
+theorem race_grows (z : ℕ) : Monotone fun n => race p q n z := by
+  apply monotone_nat_of_le_succ
+  intro n
+  induction n generalizing z with
+  | zero => cases z with
+    | zero => simp [race]
+    | succ z => simpa [race] using race_nonneg hp hq 1 (z + 1)
+  | succ n ih => cases z with
+    | zero => simp [race]
+    | succ z =>
+      show race p q (n + 1) (z + 1) ≤ race p q (n + 2) (z + 1)
+      rw [race, race]
+      gcongr
+      · exact ih z
+      · exact ih (z + 2)
+@
+
+Now let [[f]] be the difference between a solution and her chance.
+It follows the same equation, and it begins with 0.
+We want to know that it is 0 everywhere.
+The equation says that \(p\) times one step is \(q\) times the step before.
+So [[f]] never gets smaller, and if the first step is 0, then all are.
+
+<<the race>>=
+omit hp in
+include sum in
+theorem never_smaller (positive : 0 < p) {f : ℕ → ℝ} (step : Step p q f)
+    (h0 : f 0 = 0) (h1 : 0 ≤ f 1) (z : ℕ) : 0 ≤ f (z + 1) - f z := by
+  induction z with
+  | zero => simpa [h0] using h1
+  | succ z ih =>
+    have next : p * (f (z + 2) - f (z + 1)) = q * (f (z + 1) - f z) := by
+      linear_combination -(step z) - f (z + 1) * sum
+    exact nonneg_of_mul_nonneg_right (next ▸ mul_nonneg hq ih) positive
+
+omit hp hq in
+theorem all_zero (positive : 0 < p) {f : ℕ → ℝ} (step : Step p q f)
+    (h0 : f 0 = 0) (h1 : f 1 = 0) : ∀ z, f z = 0
+  | 0 => h0
+  | 1 => h1
+  | z + 2 => by
+    have := step z
+    rw [all_zero positive step h0 h1 z, all_zero positive step h0 h1 (z + 1),
+      mul_zero, zero_add] at this
+    exact (mul_eq_zero.1 this.symm).resolve_left positive.ne'
+@
+
+\paragraph{If \(q < p\),} the difference is at most \((q/p)^z\), which gets as
+small as we like.
+Something that never gets smaller can't do that, unless it is 0.
+
+<<the race>>=
+omit hp in
+include sum in
+theorem zero_if_small (less : q < p) {f : ℕ → ℝ} (step : Step p q f)
+    (h0 : f 0 = 0) (h1 : 0 ≤ f 1) (small : ∀ z, f z ≤ (q / p) ^ z) :
+    ∀ z, f z = 0 := by
+  have positive : 0 < p := hq.trans_lt less
+  apply all_zero positive step h0
+  by_contra not_zero
+  have above : ∀ z, f 1 ≤ f (z + 1) := by
+    intro z
+    induction z with
+    | zero => exact le_rfl
+    | succ z ih =>
+      linarith [never_smaller hq sum positive step h0 h1 (z + 1)]
+  have below_one : q / p < 1 := (div_lt_one positive).2 less
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one
+    (lt_of_le_of_ne h1 (Ne.symm not_zero)) below_one
+  have := pow_le_pow_of_le_one (div_nonneg hq positive.le) below_one.le
+    (Nat.le_add_right n 1)
+  linarith [above n, small (n + 1)]
+@
+
+\paragraph{If \(q \ge p\),} each step is at least as large as the one before.
+After \(z\) steps [[f]] is at least \(z\) times the first one, but it is never
+above 1.
+
+<<the race>>=
+omit hp in
+include sum in
+theorem zero_if_bounded (positive : 0 < p) (more : p ≤ q) {f : ℕ → ℝ}
+    (step : Step p q f) (h0 : f 0 = 0) (h1 : 0 ≤ f 1)
+    (bounded : ∀ z, f z ≤ 1) : ∀ z, f z = 0 := by
+  apply all_zero positive step h0
+  by_contra not_zero
+  have steps : ∀ z, f 1 ≤ f (z + 1) - f z := by
+    intro z
+    induction z with
+    | zero => simp [h0]
+    | succ z ih =>
+      have next : p * (f (z + 2) - f (z + 1)) = q * (f (z + 1) - f z) := by
+        linear_combination -(step z) - f (z + 1) * sum
+      have larger := mul_le_mul_of_nonneg_right more
+        (never_smaller hq sum positive step h0 h1 z)
+      rw [← next] at larger
+      exact ih.trans (le_of_mul_le_mul_left larger positive)
+  have line : ∀ z : ℕ, z * f 1 ≤ f z := by
+    intro z
+    induction z with
+    | zero => simp [h0]
+    | succ z ih => push_cast; linarith [steps z]
+  have first := lt_of_le_of_ne h1 (Ne.symm not_zero)
+  obtain ⟨z, hz⟩ := exists_nat_gt (1 / f 1)
+  rw [div_lt_iff₀ first] at hz
+  linarith [line z, bounded z]
+
+end
+
+<<the statement>>
+  <<her chance goes somewhere>>
+  <<it follows the equation>>
+  have answer : L z = if q < p then (q / p) ^ z else 1 := by
+    <<which solution it is>>
+  rw [← answer]
+  exact goes z
+@
+
+\paragraph{Together.}
+Her chance grows with the number of blocks and is at most 1, so it goes to
+some number, [[L z]].
+
+<<her chance goes somewhere>>=
+have most := race_le hp hq (step_one sum) rfl fun _ => zero_le_one
+let L : ℕ → ℝ := fun z => ⨆ n, race p q n z
+have goes : ∀ z, Tendsto (fun n => race p q n z) atTop (𝓝 (L z)) :=
+  fun z => tendsto_atTop_ciSup (race_grows hp hq z)
+    ⟨1, by rintro _ ⟨n, rfl⟩; exact most n z⟩
+@
+
+It begins with 1, and it follows the equation, since [[race]] does.
+
+<<it follows the equation>>=
+have L0 : L 0 = 1 := tendsto_nhds_unique (goes 0) (by simp [race])
+have step : Step p q L := by
+  intro z
+  apply tendsto_nhds_unique ((tendsto_add_atTop_iff_nat 1).2 (goes (z + 1)))
+  simp only [race]
+  exact ((goes z).const_mul q).add ((goes (z + 2)).const_mul p)
+have nonneg : ∀ z, 0 ≤ L z := fun z =>
+  ge_of_tendsto' (goes z) fun n => race_nonneg hp hq n z
+have minus : ∀ {f}, Step p q f → Step p q fun z => f z - L z := by
+  intro f hf z
+  linear_combination hf z - step z
+@
+
+If \(p = 0\), every block is hers, and that case we take by itself.
+
+<<which solution it is>>=
+split_ifs with less
+· have positive : 0 < p := hq.trans_lt less
+  have below := race_le hp hq (step_pow sum positive) (pow_zero _)
+    fun z => pow_nonneg (div_nonneg hq hp) z
+  have := zero_if_small hq sum less (minus (step_pow sum positive))
+    (by simp [L0])
+    (sub_nonneg.2 (le_of_tendsto' (goes 1) fun n => below n 1))
+    (fun z => by linarith [nonneg z]) z
+  exact (sub_eq_zero.1 this).symm
+· have at_most : ∀ z, L z ≤ 1 := fun z =>
+    le_of_tendsto' (goes z) fun n => most n z
+  rcases hp.eq_or_lt with zero | positive
+  · subst zero
+    have all : ∀ z, L z = 1 := by
+      intro z
+      induction z with
+      | zero => exact L0
+      | succ z ih => rw [step z, ih]; linarith
+    exact all z
+  · have := zero_if_bounded hq sum positive (not_lt.1 less)
+      (minus (step_one sum)) (by simp [L0]) (sub_nonneg.2 (at_most 1))
+      (fun z => by linarith [nonneg z]) z
+    exact (sub_eq_zero.1 this).symm
+@
+
+\paragraph{What was checked.}
+\Cref{thm:catchup}, with the probability to catch up \emph{ever} as the limit
+of the probabilities to do it within \(n\) blocks.
+
+\paragraph{What was not checked.}
+That [[race]] describes Mallory's race, one block at a time.
+You have to read that, in the three lines of its definition.
+
+
+\subsection{How to run it}
+\label{sec:lean-applied-hash-run}
+
+[[make check-proofs]] in the lecture's directory runs this program too.
+It calls the one that all lectures share, with the names of the files and
+with the answer that we expect.
+It takes [[Hash.lean]], [[Exp.lean]] and [[Elgamal.lean]] from the two lectures
+that have them.
+[[make]] comes first, since that program is itself made from the notes of the
+shared chapter.
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Commit", "Logs", "Race"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about cryptography.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Commit.digest_binds: propext, Classical.choice, Quot.sound
+Commit.digest_hides: propext, Classical.choice, Quot.sound
+Commit.alice_checks: propext, Classical.choice, Quot.sound
+Commit.pedersen_hides: propext, Classical.choice, Quot.sound
+Commit.pedersen_binds: propext, Classical.choice, Quot.sound
+Commit.elgamal_binds: propext, Classical.choice, Quot.sound
+Commit.elgamal_hides: propext, Classical.choice, Quot.sound
+Commit.not_both: propext, Classical.choice, Quot.sound
+Logs.one_log: propext, Classical.choice, Quot.sound
+Logs.merged: none
+Logs.one_item: propext, Classical.choice, Quot.sound
+Logs.break_in: propext, Classical.choice, Quot.sound
+Race.catching_up: propext, Classical.choice, Quot.sound
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.
