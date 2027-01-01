@@ -1,17 +1,75 @@
 % What a machine has checked of the lecture's proofs, one section per
-% theorem: the theorem, what the program contributes, the program, and what
-% people have to read.  Woven into the appendix of both editions of the
-% notes; the program is tangled to examples/coin.py and run by "make
-% check-proofs".
+% theorem: the theorem, what Python and Lean each contribute, the program,
+% the Lean proof, and what people have to read.  Woven into the appendix of
+% both editions of the notes; the programs are tangled to examples/ and run
+% by "make check-proofs".  Needs the project in modules/proofs (common.nw
+% there) and leansigns.tex.
 
 \chapter{Proofs checked by machine}
 \label{app:proofs}
 
 The proofs in the lecture are meant to be read and judged by people.
-One of them is about something so small that a program can also go through
-all the cases.
+A machine can help, and here it does so in two ways.
+
+\begin{description}
+  \item[Python tries.]
+    The cipher with one coin is so small that a program can go through all
+    the cases.
+    That is a quick way to notice a statement that is wrong.
+  \item[Lean proves.]
+    Lean is a proof assistant: we write out the proof, and it checks every
+    step.
+    But it checks the statement \emph{as it is written in Lean}, and can't
+    say whether that is the theorem that we want.
+    That is for you to judge.
+\end{description}
+
 \Cref{prop:weaker,prop:login} have no section here: their proofs are short
 arguments in words, and have only been read.
+In Lean they would say little more than our definitions of a view and of
+what a server knows.
+
+
+\section{How to run the checks}
+\label{sec:check-shared}
+
+[[make check-proofs]] in the lecture's directory runs the programs here and
+those in \cref{app:attacks}, and fails if one of them stops with an error.
+We ran them with Python 3.14.4, and they need nothing but its standard
+library.
+
+One of them runs Lean.
+It calls a program that several lectures share, with the name of the file and
+with the answer that we expect.
+[[make]] comes first, since that program is itself made from the notes of the
+chapter \emph{Reading proofs that a machine checks}, which explains Lean to
+those who want to know more:
+
+<<[[lean.py]]>>=
+import subprocess
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+shared = here.parents[2] / "proofs"
+subprocess.run(["make", "-s", "-C", shared], check=True)
+sys.path.insert(0, str(shared))
+
+from check import check  # noqa: E402
+
+check(["Coin"], here / "lean.txt")
+@
+
+For each theorem, this is the list of the axioms that its proof rests on.
+They are Lean's own, and none is about ciphers.
+An unfinished proof would show here as [[sorryAx]].
+
+<<[[lean.txt]]>>=
+Coin.coin_half: propext, Classical.choice, Quot.sound
+Coin.coin_flip: none
+@
+
+We ran it with Lean 4.37.1 and Mathlib v4.37.1.
 
 
 \section{The cipher with one coin}
@@ -26,8 +84,12 @@ arguments in words, and have only been read.
     and both choices of what to encrypt.
     The chance is exactly $1/2$ every time.
     It also turns every answer round.
-  \item[What is left to you]
-    Mallory may make random choices, and the program doesn't try that.
+    But Mallory may make random choices, and the program doesn't try that.
+  \item[What Lean contributes]
+    It proves the same for a Mallory who makes as many random choices as she
+    likes, both when she chooses the messages and when she guesses.
+    Time isn't mentioned in its statement: Mallory is any function, however
+    long it takes to compute.
 \end{description}
 
 
@@ -92,17 +154,130 @@ assert turned
   \runpython[showcommand, chdir]{examples/coin.py}
 \end{example}
 
-We ran it with Python 3.14.4, and it needs nothing but the standard library.
-[[make check-proofs]] in the lecture's directory runs it, and fails if one of
-the two statements is false.
+
+\subsection*{The proof in Lean}
+
+In Lean we write the cipher with bits, as we did after the theorem in
+\cref{sec:letter}.
+A bit is [[false]] or [[true]], and [[false]] is heads, \enquote{approve} and
+A.
+Then the character is the exclusive or of the coin and the answer:
+
+<<[[Coin.lean]]>>=
+import Tilkry.Prob
+
+namespace Tilkry.Coin
+
+/-- The character that Alice sends. -/
+def send (coin answer : Bool) : Bool := Bool.xor coin answer
+
+/-- What the bank reads. -/
+def read (coin sent : Bool) : Bool := Bool.xor coin sent
+@
+
+Are these the same cipher as \cref{tab:coin}?
+Lean checks the four cells of the table, and that the bank reads what Alice
+answered:
+
+<<[[Coin.lean]]>>=
+example : send false false = false := rfl  -- heads, approve: A
+example : send false true = true := rfl    -- heads, refuse: B
+example : send true false = true := rfl    -- tails, approve: B
+example : send true true = false := rfl    -- tails, refuse: A
+
+theorem read_send (coin answer : Bool) :
+    read coin (send coin answer) = answer := by
+  cases coin <;> cases answer <;> rfl
+@
+
+In step 1 of the lecture's proof, each character comes from one side of the
+coin, whatever the answer is.
+So two sides that give the same character are the same side:
+
+<<[[Coin.lean]]>>=
+theorem only_coin {coin coin' answer : Bool}
+    (h : send coin answer = send coin' answer) : coin = coin' := by
+  revert h; cases coin <;> cases coin' <;> cases answer <;> decide
+@
+
+Now the theorem.
+[[R]] is the set of everything that can come out of Mallory's random choices,
+and [[r]] is what came out this time.
+[[message r choice]] is the message that she chose as number [[choice]], and
+[[guess r sent]] is what she says when she gets the character [[sent]].
+Both are functions that the theorem says nothing about, so it holds for all.
+
+[[Pr]] is a probability: the set that we draw from comes first, here her
+random choices, the coin and our choice, and then what should happen.
+The sign [[×]] makes pairs, and all pairs are equally likely.
+So that the coin is fair, and has nothing to do with the rest, is in how the
+statement is written.
+
+<<[[Coin.lean]]>>=
+theorem coin_half {R : Type*} [Fintype R] [Nonempty R]
+    (message guess : R → Bool → Bool) :
+    Pr ((R × Bool) × Bool)
+      (fun ((r, coin), choice) =>
+        guess r (send coin (message r choice)) = choice)
+      = 1 / 2 := by
+@
+
+The proof has two steps.
+In the first we draw the character instead of the coin.
+That changes no probability, since each character comes from one side of the
+coin.
+After that her guess has nothing to do with our choice:
+
+<<[[Coin.lean]]>>=
+  have same : Pr ((R × Bool) × Bool)
+      (fun ((r, coin), choice) =>
+        guess r (send coin (message r choice)) = choice)
+      = Pr ((R × Bool) × Bool)
+        (fun ((r, sent), choice) => guess r sent = choice) := by
+    apply Pr_inj
+      (fun ((r, coin), choice) =>
+        ((r, send coin (message r choice)), choice))
+    · rintro ⟨⟨r, k⟩, b⟩ ⟨⟨r', k'⟩, b'⟩ h
+      simp only [Prod.mk.injEq] at h ⊢
+      obtain ⟨⟨rfl, h⟩, rfl⟩ := h
+      exact ⟨⟨rfl, only_coin h⟩, rfl⟩
+    · rfl
+    · intro w; rfl
+@
+
+In the second step we split on our choice, as in step 3 of the lecture.
+If $q$ is the chance that she says \enquote{the second}, then she is right
+with the chance $1 - q$ for one choice and $q$ for the other, and half the sum
+is $1/2$.
+
+<<[[Coin.lean]]>>=
+  rw [same, Pr_bool]
+  have := Pr_not (Ω := R × Bool) (fun w => guess w.1 w.2 = true)
+  simp only [Bool.not_eq_true] at this
+  rw [this]; ring
+@
+
+Last the integrity.
+The sign [[!]] turns a bit round.
+If the character is turned round on the way, then so is what the bank reads:
+
+<<[[Coin.lean]]>>=
+theorem coin_flip (coin answer : Bool) :
+    read coin (!send coin answer) = !answer := by
+  cases coin <;> cases answer <;> rfl
+
+end Tilkry.Coin
+@
 
 
 \subsection*{What is only read}
 
-If Mallory makes random choices, she picks one of the strategies at random.
-The average of chances that are all $1/2$ is $1/2$.
-That step is ours, not the program's.
+A person has to judge that [[coin_half]] is our test of secrecy.
+Its rules are that Mallory knows the cipher, chooses two messages, gets one
+character and says which message it was.
+She knows nothing about the coin: the functions [[message]] and [[guess]]
+don't get it.
+Nor do they get our choice.
 
-Nor does the program know that the coin is fair and that Mallory knows
-nothing about it: that is assumed when we count the four cases as equally
-likely.
+In Lean her random choices have finitely many outcomes, all equally likely.
+Somebody who tosses coins, however many, has such choices.
