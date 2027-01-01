@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 6
+  position: 7
 ---
 **How INL1 works:** it has 3 components:
 

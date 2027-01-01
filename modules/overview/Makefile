@@ -5,6 +5,7 @@ PULL_MODULE ?= Course overview
 PAGES += start.md
 PAGES += registration.md
 PAGES += content.md
+PAGES += reading-boneh-shoup.md
 PAGES += setup.md
 PAGES += LAB1.md
 PAGES += INL1.md

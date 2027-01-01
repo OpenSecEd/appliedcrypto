@@ -86,14 +86,14 @@ the crypto part of applied crypto, glancing towards the follow up course
 Cryptography](https://www.kth.se/student/kurser/kurs/DD2448?l=en){.inline_disabled
 target="_blank"}, is
 
-Boneh and Shoup, [Applied
-Cryptography](https://toc.cryptobook.us/){.external target="_blank"}
-(free online)
+Boneh and Shoup, [A Graduate Course in Applied
+Cryptography](https://toc.cryptobook.us/){.external target="_blank"},
+version 0.6 (free online)
+
+The page [Reading instructions: Boneh and
+Shoup]($WIKI_REFERENCE$/pages/reading-instructions-boneh-and-shoup) says
+what to read in it for each lecture, beside the HAC readings.
 
 There will also be some research articles, linked from slides or
 assignments and the Canvas modules.
-
-Upcoming: See reading recommendations for individual lectures for more
-detailed pointers to book chapters and sections or specific research
-articles.
 

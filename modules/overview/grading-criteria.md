@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 10
+  position: 11
 ---
 This page is the one place where the grading rules of the course are
 stated. If another page seems to say something different, this page

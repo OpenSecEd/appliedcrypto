@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 9
+  position: 10
 ---
 To pass the course and get credits in LADOK, you must complete the
 assignments. Once you\'ve gotten a passing grade on all assignments the
