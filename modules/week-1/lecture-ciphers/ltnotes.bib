@@ -1378,7 +1378,7 @@
   url         = {https://datatracker.ietf.org/doc/draft-irtf-cfrg-aead-limits/13/}
 }
 
-% === provenance: BDJR1997 ===
+% === provenance: BellareDJR1997 ===
 % CLAIM: The game for chosen plaintexts with a secret key and many pairs of
 %   messages, left-or-right; it is equivalent to the one with a single pair,
 %   with a loss of at most the number of pairs.
@@ -1401,7 +1401,7 @@
 %   doesn't refute: here a ciphertext is forbidden once the game has given it
 %   to the adversary, as in AuthEncryption.
 % DATE: 2027-01-01
-@inproceedings{BDJR1997,
+@inproceedings{BellareDJR1997,
   author    = {Bellare, Mihir and Desai, Anand and Jokipii, E. and Rogaway, Phillip},
   title     = {A concrete security treatment of symmetric encryption},
   booktitle = {Proceedings 38th Annual Symposium on Foundations of Computer Science},
@@ -1488,4 +1488,1028 @@
   year      = {2008},
   publisher = {Springer},
   doi       = {10.1007/s00145-008-9026-x}
+}
+
+% === provenance: Suetonius ===
+% CLAIM: Suetonius reports that Julius Caesar replaced each letter by the one
+%   three steps later.
+% FOUND-VIA: WebSearch 'Caesar cipher earliest source Suetonius "Life of Julius
+%   Caesar" 56 "fourth letter"'; https://lexundria.com/suet_jul/56.6
+% PICKED: the ancient source itself, in an open translation.
+% QUOTE (56.6): "he must substitute the fourth letter of the alphabet, namely D, for A, and so with the others."
+% VERIFIED: full-text of the paragraph, in translation.
+% COUNTER: WebSearch 'Caesar cipher earliest source Suetonius "Life of Julius
+%   Caesar" 56 "fourth letter"' -- no older account of Caesar; Suetonius doesn't
+%   say that Caesar invented it.
+% DATE: 2027-01-01
+@book{Suetonius,
+  author     = {{Suetonius}},
+  title      = {The Life of {Julius Caesar}},
+  note       = {Section 56.6},
+  url        = {https://lexundria.com/suet_jul/56.6},
+}
+
+% === provenance: Bonavoglia2020 ===
+% CLAIM: The cipher that is called Vigenere's, with a repeated key word, is
+%   Bellaso's from 1553.
+% FOUND-VIA: WebSearch 'Bellaso 1553 "La cifra del Sig. Giovan Battista Bellaso"
+%   Vigenère cipher misattributed history repeating keyword Buonafalce';
+%   https://ep.liu.se/ecp/171/007/ecp2020_171_007.pdf
+% PICKED: open, reads the sources from the 16th century and shows the tables.
+% QUOTE (section 5): "So Vigenère converts Bellaso's cipher into a Trithemius like square, using a key word"
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'Bellaso 1553 "La cifra del Sig. Giovan Battista Bellaso"
+%   Vigenère cipher misattributed history repeating keyword Buonafalce' --
+%   Kerckhoffs1883, p. 27, derives the square from Porta instead; HAC, p. 273,
+%   agrees with Bellaso in 1553 and says that the simple Vigenere cipher is
+%   incorrectly attributed to Vigenere.
+% DATE: 2027-01-01
+@inproceedings{Bonavoglia2020,
+  author    = {Bonavoglia, Paolo},
+  title     = {{Trithemius}, {Bellaso}, {Vigenère}: Origins of the
+    Polyalphabetic Ciphers},
+  booktitle = {Proceedings of the 3rd International Conference on Historical
+    Cryptology ({HistoCrypt} 2020)},
+  series    = {Linköping Electronic Conference Proceedings},
+  number    = {171},
+  year      = {2020},
+  url       = {https://ep.liu.se/ecp/171/007/ecp2020_171_007.pdf},
+}
+
+% === provenance: Kasiski1863 ===
+% CLAIM: Kasiski published the first general method against the Vigenere cipher.
+% FOUND-VIA: DiffieHellman1979, p. 402, and Kerckhoffs1883, part 2, p. 161;
+%   scan at https://books.google.com/books?id=fB5dAAAAcAAJ (not read: Fraktur).
+% PICKED: the book itself, for the credit.
+% QUOTE (DiffieHellman1979, p. 402): "until the appearance in 1863 of a book by a Prussian officer, Friedrich Kasiski."
+% VERIFIED: full-text of the two papers that give the credit, DiffieHellman1979
+%   and Kerckhoffs1883; the book itself is not opened.
+% COUNTER: WebSearch 'Babbage broke Vigenère cipher before Kasiski 1854 Thwaites
+%   1863 evidence historian Franksen Kahn' -- web pages say that Babbage had
+%   solved such ciphers by 1854 without publishing; the study (Franksen 1993,
+%   10.1016/0378-4754(93)90063-Z) could not be opened.  So the claim is about
+%   what was published first, not about who did it first.
+% DATE: 2027-01-01
+@book{Kasiski1863,
+  author    = {Kasiski, Friedrich W.},
+  title     = {Die Geheimschriften und die Dechiffrir-Kunst},
+  publisher = {Mittler},
+  address   = {Berlin},
+  year      = {1863},
+}
+
+% === provenance: Kerckhoffs1883 ===
+% CLAIM: Kerckhoffs demanded that a system does no harm when the enemy gets it;
+%   and wrote that Kasiski's book of 1863 was the only published method against
+%   ciphers with a repeated key.
+% FOUND-VIA: known item; transcription https://petitcolas.net/kerckhoffs/
+%   crypto_militaire_1.pdf and crypto_militaire_2.pdf.  The same work has the
+%   key KerckhoffsPrinciple in the old bibliography.bib, with the name misspelt.
+% PICKED: the original article.
+% QUOTE (part 1, p. 12): "Il faut qu’il n’exige pas le secret, et qu’il puisse sans inconvénient tomber entre les mains de l’ennemi"
+% QUOTE (part 2, p. 161): "il n’a été publié, à ma connaissance, aucun essai pour le déchiffrement des écritures secrètes à double clef."
+% VERIFIED: full-text of the passages, in French.
+% COUNTER: WebSearch 'Babbage broke Vigenère cipher before Kasiski 1854 Thwaites
+%   1863 evidence historian Franksen Kahn' -- see Kasiski1863.
+% DATE: 2027-01-01
+@article{Kerckhoffs1883,
+  author  = {Kerckhoffs, Auguste},
+  title   = {La cryptographie militaire},
+  journal = {Journal des sciences militaires},
+  volume  = {9},
+  pages   = {5--38, 161--191},
+  year    = {1883},
+}
+
+% === provenance: Friedman1922 ===
+% CLAIM: Friedman introduced the index of coincidence.
+% FOUND-VIA: WebSearch 'Friedman 1922 "The Index of Coincidence and Its
+%   Applications in Cryptography" Riverbank Publication 22 pdf'; the revision
+%   that the NSA has published, https://www.nsa.gov/Portals/70/documents/
+%   news-features/declassified-documents/friedman-documents/publications/
+%   FOLDER_233/41761039080018.pdf
+% PICKED: the author's own text.
+% QUOTE (HAC, p. 275): "on cryptanalysis using the index of coincidence."
+% VERIFIED: full-text of the title and the first page of the revision, which
+%   says that the original was printed in 1922 by the Riverbank Laboratories;
+%   the scan is poor, so the quotation is HAC's.
+% COUNTER: WebSearch 'Friedman 1922 "The Index of Coincidence and Its
+%   Applications in Cryptography" Riverbank Publication 22 pdf' -- HAC, p. 275,
+%   gives the year 1920 for the same publication, no. 22; the author's own
+%   footnote says 1922, which is used here.
+% DATE: 2027-01-01
+@techreport{Friedman1922,
+  author      = {Friedman, William F.},
+  title       = {The Index of Coincidence and Its Applications in
+    Cryptography},
+  type        = {Riverbank Publication},
+  number      = {22},
+  institution = {Riverbank Laboratories},
+  address     = {Geneva, Illinois},
+  year        = {1922},
+}
+
+% === provenance: Vernam1926 ===
+% CLAIM: Vernam described the cipher with a random key that is as long as the
+%   text and never used twice, and called it unbreakable, without a proof.
+% FOUND-VIA: reference 6 in ShannonSecrecy; scan posted with IEEE's permission,
+%   https://www.cs.columbia.edu/~smb/doc/vernam.pdf, read with OCR.
+% PICKED: the published description that Shannon cites.
+% QUOTE (section "Running Key Ciphers"): "letters selected absolutely at random, a cipher system is produced which is absolutely unbreakable."
+% QUOTE (section "Running Key Ciphers"): "of this key is never used for more than one message,"
+% VERIFIED: full-text (OCR; the last two pages did not come out).
+% COUNTER: WebSearch 'Bellovin "Frank Miller: Inventor of the One-Time Pad"
+%   Cryptologia pdf Columbia technical report' -- see Bellovin2011, who shows an
+%   earlier inventor; HAC, p. 274, gives the one-time use to Mauborgne, whom
+%   Vernam thanks for advice.
+% DATE: 2027-01-01
+@article{Vernam1926,
+  author  = {Vernam, Gilbert S.},
+  title   = {Cipher Printing Telegraph Systems: For Secret Wire and Radio
+    Telegraphic Communications},
+  journal = {Journal of the A.I.E.E.},
+  volume  = {45},
+  number  = {2},
+  pages   = {109--115},
+  year    = {1926},
+  doi     = {10.1109/JAIEE.1926.6534724},
+}
+
+% === provenance: Bellovin2011 ===
+% CLAIM: Frank Miller described a one-time pad in 1882, about 35 years before
+%   Vernam and Mauborgne; who should have the credit is left open.
+% FOUND-VIA: WebSearch 'Bellovin "Frank Miller: Inventor of the One-Time Pad"
+%   Cryptologia'; abstract from OpenAlex and the author's
+%   publication page, https://www.cs.columbia.edu/~smb/papers/
+% PICKED: the study of the question of priority.
+% QUOTE (Section 1): "In 1882, a California banker named Frank Miller published"
+% VERIFIED: full-text of Sections 1 and 6, in the author's report.
+% COUNTER: WebSearch 'Bellovin "Frank Miller: Inventor of the One-Time Pad"
+%   Cryptologia pdf Columbia technical report' -- HAC, p. 274, and the usual
+%   account credit Vernam and Mauborgne; this paper is the counter-evidence, and
+%   nothing against it was found.
+% DATE: 2027-01-01
+@article{Bellovin2011,
+  author  = {Bellovin, Steven M.},
+  title   = {{Frank Miller}: Inventor of the One-Time Pad},
+  journal = {Cryptologia},
+  volume  = {35},
+  number  = {3},
+  pages   = {203--222},
+  year    = {2011},
+  doi     = {10.1080/01611194.2011.583711},
+}
+
+% === provenance: BensonVenona ===
+% CLAIM: Pages of Soviet one-time pads were used twice, and that made the
+%   messages readable.
+% FOUND-VIA: WebSearch 'Venona "one-time pad" key pages duplicated 1942 reuse
+%   Benson "The Venona Story"'; https://media.defense.gov, 2019 reprint.
+% PICKED: the NSA's own account.
+% QUOTE (PDF p. 25): "apparently reused some of the pages from one-time pads. This provided Arlington Hall with an opening."
+% VERIFIED: full-text of the passage on one-time pads.
+% COUNTER: WebSearch 'Venona "one-time pad" key pages duplicated 1942 reuse
+%   Benson "The Venona Story"' -- none found; the text says that little was read
+%   where few pages had been duplicated.
+% DATE: 2027-01-01
+@book{BensonVenona,
+  author    = {Benson, Robert Louis},
+  title     = {The {Venona} Story},
+  publisher = {National Security Agency, Center for Cryptologic History},
+  note      = {Reprinted 2019},
+}
+
+% === provenance: ShannonSecrecy ===
+% CLAIM: Shannon defined perfect secrecy, proved that it holds exactly when the
+%   ciphertext is independent of the message, that it needs at least as many
+%   keys as messages, and that the Vernam system with a random key has it; he
+%   also introduced confusion and diffusion.
+% FOUND-VIA: known item, cited in the earlier slides of the lecture; retyped full
+%   text https://pages.cs.wisc.edu/~rist/642-spring-2014/shannon-secrecy.pdf
+%   (it prints the journal's page numbers).
+% PICKED: the paper that introduces all of them.
+% QUOTE (Section 10, p. 680, Theorem 6): "A necessary and sufficient condition for perfect secrecy is that"
+% QUOTE (Section 10, p. 681): "the number of different keys is at least as great as the number of"
+% QUOTE (Section 10, p. 682): "This type of perfect secrecy is realized by the Vernam system."
+% VERIFIED: full-text of Sections 1, 10 and 23.
+% COUNTER: WebSearch 'Bellovin "Frank Miller: Inventor of the One-Time Pad"
+%   Cryptologia' -- the pad itself is older than Shannon (Vernam1926,
+%   Bellovin2011); what is Shannon's is the definition and the proof.
+% DATE: 2027-01-01
+@article{ShannonSecrecy,
+  author  = {Shannon, Claude E.},
+  title   = {Communication Theory of Secrecy Systems},
+  journal = {Bell System Technical Journal},
+  volume  = {28},
+  number  = {4},
+  pages   = {656--715},
+  year    = {1949},
+  doi     = {10.1002/j.1538-7305.1949.tb00928.x},
+}
+
+% === provenance: Yao1982 ===
+% CLAIM: Yao defined a good generator as one that no efficient test can tell
+%   from random.
+% FOUND-VIA: BlumMicali1984, Section 1.3.2.
+% PICKED: the origin of the definition that the lecture uses.
+% QUOTE (abstract): "set up a framework for cryptography and pseudorandom number generation."
+% VERIFIED: abstract only (from OpenAlex); the definition is verified in
+%   BlumMicali1984, Section 1.3.2, which says that it is derived from Yao.
+% COUNTER: WebSearch 'history of pseudorandom generators who introduced
+%   definition Shamir 1981 "cryptographically strong" Blum Micali Yao next-bit
+%   test' -- Reyzin (lecture notes 3, BU CAS CS 538,
+%   https://www.cs.bu.edu/~reyzin/teaching/cryptonotes/notes-3.pdf, footnote 1)
+%   says that the equivalence with the next-bit test did not appear in this
+%   paper, though BlumMicali1984 credits it; so cite Yao for the definition by
+%   tests, and BlumMicali1984 for the theorem, "credited to Yao".
+% DATE: 2027-01-01
+@inproceedings{Yao1982,
+  author    = {Yao, Andrew C.},
+  title     = {Theory and Application of Trapdoor Functions},
+  booktitle = {23rd Annual Symposium on Foundations of Computer Science},
+  pages     = {80--91},
+  year      = {1982},
+  doi       = {10.1109/SFCS.1982.45},
+}
+
+% === provenance: BlumMicali1984 ===
+% CLAIM: Blum and Micali introduced generators whose next bit nobody can
+%   predict, and the use of them as a pad.
+% FOUND-VIA: GoldwasserBellare2008, Section 3.0.4; scan of the journal version,
+%   read with OCR.
+% PICKED: the primary source; the conference version is from 1982.
+% QUOTE (Section 1.5): "are particularly good substitutes for one-time pads"
+% VERIFIED: full-text of Section 1 (OCR).
+% COUNTER: WebSearch 'history of pseudorandom generators who introduced
+%   definition Shamir 1981 "cryptographically strong" Blum Micali Yao next-bit
+%   test' -- GoldwasserBellare2008, Section 3.0.4, names a generator by Shamir
+%   before it, whose numbers, not bits, can't be predicted; so "the first
+%   generator of bits" is what holds.
+% DATE: 2027-01-01
+@article{BlumMicali1984,
+  author  = {Blum, Manuel and Micali, Silvio},
+  title   = {How to Generate Cryptographically Strong Sequences of
+    Pseudorandom Bits},
+  journal = {SIAM Journal on Computing},
+  volume  = {13},
+  number  = {4},
+  pages   = {850--864},
+  year    = {1984},
+  doi     = {10.1137/0213053},
+}
+
+% === provenance: GoldwasserMicali1984 ===
+% CLAIM: Goldwasser and Micali introduced semantic security and the game where
+%   the adversary tells the encryptions of two messages apart, for public keys,
+%   and encryption that draws random numbers.
+% FOUND-VIA: known item; the version of 1982 at STOC was read (Crossref
+%   10.1145/800070.802212), the journal version could not be fetched.
+% PICKED: the journal version is the one that others cite.
+% QUOTE (BellareDJR1997, Section 1): "was the first to introduce formal notions of security for encryption"
+% VERIFIED: full-text of the version of 1982 only; that version has the property
+%   that no partial information leaks.
+% COUNTER: WebSearch 'history of security definitions for encryption semantic
+%   security Goldwasser Micali first definition earlier Shannon Yao chosen
+%   plaintext attack term origin' -- BellareDJR1997 and cryptoeprint:1998/021
+%   credit the same paper; none found that names another origin.
+% DATE: 2027-01-01
+@article{GoldwasserMicali1984,
+  author  = {Goldwasser, Shafi and Micali, Silvio},
+  title   = {Probabilistic Encryption},
+  journal = {Journal of Computer and System Sciences},
+  volume  = {28},
+  number  = {2},
+  pages   = {270--299},
+  year    = {1984},
+  doi     = {10.1016/0022-0000(84)90070-9},
+}
+
+% === provenance: KatzYung2006 ===
+% CLAIM: For ciphers with a secret key, Katz and Yung name the notions by what
+%   the adversary may ask, IND-P0-C0 to IND-P2-C2, and prove which of them imply
+%   which; security for one message is IND-P0-C0.
+% FOUND-VIA: Katz's page, https://www.cs.umd.edu/~jkatz/papers/
+%   private_key_journal.ps
+% PICKED: the only paper found that treats all of them for secret keys.
+% QUOTE (Section 1.1): "requires (informally) the scheme to be secure when used to encrypt a single message"
+% QUOTE (Section 4.3): "encryption scheme secure in the sense of ind-p0-c0 is not necessarily secure in the sense of ind-p1-c0"
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'history of security definitions for encryption semantic
+%   security Goldwasser Micali first definition earlier Shannon Yao chosen
+%   plaintext attack term origin' -- cryptoeprint:1998/021 has other relations,
+%   since it is about public keys: there chosen plaintexts come for free.
+% DATE: 2027-01-01
+@article{KatzYung2006,
+  author  = {Katz, Jonathan and Yung, Moti},
+  title   = {Characterization of Security Notions for Probabilistic Private-Key
+    Encryption},
+  journal = {Journal of Cryptology},
+  volume  = {19},
+  number  = {1},
+  pages   = {67--95},
+  year    = {2006},
+  doi     = {10.1007/s00145-005-0310-8},
+}
+
+% === provenance: KatzYung2000 ===
+% CLAIM: Katz and Yung defined what the lecture calls ciphertext integrity, as
+%   existential unforgeability of encryption, and proved that it lifts security
+%   against chosen plaintexts to adaptively chosen ciphertexts.
+% FOUND-VIA: WebSearch 'Jonathan Katz Moti Yung "Unforgeable Encryption and
+%   Chosen Ciphertext Secure Modes of Operation" pdf'; copy on Rogaway's page,
+%   https://www.cs.ucdavis.edu/~rogaway/ocb/ky00-unforgeable.pdf
+% PICKED: one of three papers with the same notion at the same time; its
+%   Definition 5 is the lecture's.
+% QUOTE (Section 1.4): "However, the formal definition presented here is new."
+% QUOTE (Section 3.1): "succeeds by producing any new valid ciphertext, even without knowing the corresponding plaintext."
+% VERIFIED: full-text.
+% COUNTER: WebSearch '"authenticated encryption" term first used who
+%   introduced Katz Yung "unforgeable encryption" Bellare Rogaway
+%   "encode-then-encipher" history' -- BellareRogaway2000 has the notion too,
+%   with versions from December 1998, and BellareNamprempre2000 from the same
+%   year; so name all three, or say "defined in 2000", not "the first".
+% DATE: 2027-01-01
+@inproceedings{KatzYung2000,
+  author    = {Katz, Jonathan and Yung, Moti},
+  title     = {Unforgeable Encryption and Chosen Ciphertext Secure Modes of
+    Operation},
+  booktitle = {Fast Software Encryption, {FSE} 2000},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1978},
+  pages     = {284--299},
+  year      = {2001},
+  doi       = {10.1007/3-540-44706-7_20},
+}
+
+% === provenance: DiffieHellman1979 ===
+% CLAIM: Diffie and Hellman introduced counter mode, and described the attack
+%   with chosen ciphertexts as the strongest of the attacks.
+% FOUND-VIA: reference in LipmaaRogawayWagner2000; the author's page,
+%   https://ee.stanford.edu/~hellman/publications/32.pdf
+% PICKED: the paper that the standard's literature credits with counter mode.
+% QUOTE (p. 417): "The initial value assumed by the counter could be 0, part of the key, or a random value sent as an indicator"
+% VERIFIED: full-text of pp. 399, 402 and 415-418.
+% COUNTER: WebSearch 'counter mode encryption origin Diffie Hellman 1979
+%   earlier use counter mode history block cipher' -- LipmaaRogawayWagner2000
+%   and McGrewViega2004gcm give the same origin; no other was found.
+% DATE: 2027-01-01
+@article{DiffieHellman1979,
+  author  = {Diffie, Whitfield and Hellman, Martin E.},
+  title   = {Privacy and Authentication: An Introduction to Cryptography},
+  journal = {Proceedings of the IEEE},
+  volume  = {67},
+  number  = {3},
+  pages   = {397--427},
+  year    = {1979},
+  doi     = {10.1109/PROC.1979.11256},
+}
+
+% === provenance: DiffieHellman ===
+% CLAIM: Diffie and Hellman defined the attacks with ciphertext only, known
+%   plaintext and chosen plaintext, with the opponent knowing the system. They
+%   also describe Lamport's signature with two secrets for each bit.
+% FOUND-VIA: known item; the author's page,
+%   https://ee.stanford.edu/~hellman/publications/24.pdf
+% PICKED: an early definition of the three, in a paper that the course uses.
+% QUOTE (Section II): "submit an unlimited number of plaintext messages of his own choosing and examine the resulting cryptograms"
+% QUOTE (p. 650, on a signature with two secrets for each bit): "suggested to the authors by Leslie Lamport of Massa-"
+% QUOTE (p. 650, on the same): "one-way function f mapping k-dimensional binary space"
+% VERIFIED: full-text of Sections I and II, and of p. 650.
+% COUNTER: WebSearch 'history of security definitions for encryption semantic
+%   security Goldwasser Micali first definition earlier Shannon Yao chosen
+%   plaintext attack term origin' -- the search found no origin of the words, so
+%   "the first" must not be written; the paper itself says that the last one is
+%   often called an IFF attack, so the idea is older.
+% DATE: 2027-01-01
+@article{DiffieHellman,
+  author  = {Diffie, Whitfield and Hellman, Martin E.},
+  title   = {New Directions in Cryptography},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {22},
+  number  = {6},
+  pages   = {644--654},
+  year    = {1976},
+  doi     = {10.1109/TIT.1976.1055638},
+}
+
+% === provenance: LipmaaRogawayWagner2000 ===
+% CLAIM: Counter mode comes from Diffie and Hellman, 1979.
+% FOUND-VIA: Rogaway's page, https://web.cs.ucdavis.edu/~rogaway/papers/ctr.pdf
+% PICKED: the proposal that brought counter mode into the NIST standard.
+% QUOTE (abstract): "was introduced by Diffie and Hellman already in 1979"
+% VERIFIED: full-text.
+% COUNTER: see DiffieHellman1979.
+% DATE: 2027-01-01
+@misc{LipmaaRogawayWagner2000,
+  author = {Lipmaa, Helger and Rogaway, Phillip and Wagner, David},
+  title  = {Comments to {NIST} Concerning {AES} Modes of Operations:
+    {CTR}-Mode Encryption},
+  year   = {2000},
+  url    = {https://web.cs.ucdavis.edu/~rogaway/papers/ctr.pdf},
+}
+
+% === provenance: Tuckerman1978 ===
+% CLAIM: CBC comes from IBM: Tuckerman's patent, filed in 1976, XORs each block
+%   with the ciphertext before it, and gives equal blocks as the reason.
+% FOUND-VIA: a cross-reference in US patent 4,074,066;
+%   https://patentimages.storage.googleapis.com/pdfs/US4078152.pdf; confirmed by
+%   WebSearch 'cipher block chaining invention history Tuckerman IBM patent US
+%   4078152'.
+% PICKED: the primary source with CBC as we know it.
+% QUOTE (column 5): "a given block of data would always yield the same cryptogram or enciphered data block."
+% VERIFIED: full-text (OCR by the patent office).
+% COUNTER: WebSearch 'cipher block chaining invention history Tuckerman IBM
+%   patent US 4078152 CBC inventor Feistel block chaining Lucifer' -- web pages
+%   credit US 4,074,066 (Ehrsam, Meyer, Smith, Tuchman), filed the same day.  It
+%   was read, and is another mode: it chains the message and the ciphertext into
+%   the key input.  NBSIR 80-2019 says that IBM "developed and patented
+%   (#4078152) the basic concept of the CBC mode". DiffieHellman1979 credits
+%   Feistel with block chaining in general.
+% DATE: 2027-01-01
+@patent{Tuckerman1978,
+  author = {Tuckerman, III, Louis Bryant},
+  title  = {Block-Cipher Cryptographic System with Chaining},
+  number = {US 4,078,152},
+  note   = {Filed 26 April 1976},
+  year   = {1978},
+  url    = {https://patents.google.com/patent/US4078152},
+}
+
+% === provenance: FIPS81 ===
+% CLAIM: A standard for modes from 1980, has ECB, CBC, CFB and OFB, and
+%   says that equal blocks show in ECB.
+% FOUND-VIA: HAC, p. 272; https://csrc.nist.gov (FIPS 81, archived).
+% PICKED: the standard itself.
+% QUOTE (Appendix B): "The same input block always produces the same output block under a fixed key in ECB mode."
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'cipher block chaining invention history Tuckerman IBM
+%   patent US 4078152 CBC inventor Feistel block chaining Lucifer' -- HAC, p.
+%   272: "The four basic modes of operation [...] were originally defined
+%   specifically for DES in 1980 by FIPS 81"; Tuckerman1978 had the remark about
+%   equal blocks before it.
+% DATE: 2027-01-01
+@techreport{FIPS81,
+  author      = {{National Bureau of Standards}},
+  title       = {{DES} Modes of Operation},
+  type        = {Federal Information Processing Standards Publication},
+  number      = {81},
+  institution = {U.S. Department of Commerce},
+  year        = {1980},
+}
+
+% === provenance: Rogaway2011modes ===
+% CLAIM: Who made which mode, and what each one is good for.
+% FOUND-VIA: Rogaway's page, https://web.cs.ucdavis.edu/~rogaway/papers/modes.pdf
+% PICKED: a survey, for the credits and for the judgement of ECB.
+% QUOTE (Section 1.2): "ECB should not be regarded as a “general-purpose” confidentiality mode."
+% VERIFIED: full-text of Chapters 1-3 and 6.
+% COUNTER: WebSearch 'cipher block chaining invention history Tuckerman IBM
+%   patent US 4078152 CBC inventor Feistel block chaining Lucifer' -- used for
+%   credits, each checked against the primary source where that could be opened.
+% DATE: 2027-01-01
+@techreport{Rogaway2011modes,
+  author      = {Rogaway, Phillip},
+  title       = {Evaluation of Some Blockcipher Modes of Operation},
+  institution = {University of California, Davis},
+  note        = {Carried out for the Cryptography Research and Evaluation
+    Committees (CRYPTREC), Japan},
+  year        = {2011},
+  url         = {https://web.cs.ucdavis.edu/~rogaway/papers/modes.pdf},
+}
+
+% === provenance: GGM1986 ===
+% CLAIM: Goldreich, Goldwasser and Micali introduced pseudorandom functions.
+% FOUND-VIA: credited in BellareKR2000, Section 1.
+% PICKED: the origin; first at FOCS 1984 (10.1109/SFCS.1984.715949).
+% QUOTE (abstract): "cannot be distinguished from random functions by any probabilistic polynomial-time algorithm that asks and receives the value of a function at arguments of its choice."
+% VERIFIED: abstract only (from OpenAlex); the credit is also verified in
+%   BellareKR2000, Section 1.
+% COUNTER: WebSearch 'origin of definition pseudorandom function family
+%   Goldreich Goldwasser Micali 1984 pseudorandom permutation Luby Rackoff 1988'
+%   -- a survey from 2017 and course notes give the same credit; nothing older
+%   found.
+% DATE: 2027-01-01
+@article{GGM1986,
+  author  = {Goldreich, Oded and Goldwasser, Shafi and Micali, Silvio},
+  title   = {How to Construct Random Functions},
+  journal = {Journal of the ACM},
+  volume  = {33},
+  number  = {4},
+  pages   = {792--807},
+  year    = {1986},
+  doi     = {10.1145/6490.6503},
+}
+
+% === provenance: BellareKR2000 ===
+% CLAIM: Bellare, Kilian and Rogaway measure how good a block cipher is by an
+%   adversary with an oracle and a fixed number of questions, and prove the
+%   bound for using a permutation as a function.
+% FOUND-VIA: Bellare's page, https://cseweb.ucsd.edu/~mihir/papers/cbc.pdf
+% PICKED: the journal version, with Definitions 2.1 and 2.2 and Proposition 2.5;
+%   first at CRYPTO '94 (10.1007/3-540-48658-5_32).
+% QUOTE (Section 2.3): "We measure distance from the family of all permutations, not the family of all functions."
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'Impagliazzo Rudich "Limits on the provable consequences of
+%   one-way permutations" PRP PRF switching lemma origin' -- no settled origin;
+%   Hall et al. (1998) credit Aiello and Venkatesan (1996) with O(q^2/2^n), so
+%   don't write "first".  BellareRogaway2006 found a flaw in the usual proof and
+%   gives a correct one.
+% DATE: 2027-01-01
+@article{BellareKR2000,
+  author  = {Bellare, Mihir and Kilian, Joe and Rogaway, Phillip},
+  title   = {The Security of the Cipher Block Chaining Message Authentication
+    Code},
+  journal = {Journal of Computer and System Sciences},
+  volume  = {61},
+  number  = {3},
+  pages   = {362--399},
+  year    = {2000},
+  doi     = {10.1006/jcss.1999.1694},
+}
+
+% === provenance: BellareRogaway2006 ===
+% CLAIM: The usual proof of the PRP/PRF switching lemma had a flaw; here is a
+%   correct one.
+% FOUND-VIA: Rogaway's page, https://web.cs.ucdavis.edu/~rogaway/papers/games.pdf
+% PICKED: states the lemma by name (Lemma 1) with a clean proof.
+% QUOTE (Section 1): "the standard proof of the PRP/PRF switching lemma, as given in [BKR94, HWKS98], contains an error"
+% VERIFIED: full-text of Sections 1, 2 and Appendix A (version of ePrint 2004/331).
+% COUNTER: see BellareKR2000.
+% DATE: 2027-01-01
+@inproceedings{BellareRogaway2006,
+  author    = {Bellare, Mihir and Rogaway, Phillip},
+  title     = {The Security of Triple Encryption and a Framework for Code-Based
+    Game-Playing Proofs},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2006},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {4004},
+  pages     = {409--426},
+  year      = {2006},
+  doi       = {10.1007/11761679_25},
+}
+
+% === provenance: NeedhamSchroeder1978 ===
+% CLAIM: The adversary who is the network; a number that is used only once
+%   (the nonce); and protocols where a fresh number shows that an answer is new.
+% FOUND-VIA: known item, in the lecture's own file;
+%   https://bitsavers.org/pdf/xerox/parc/techReports/CSL-78-4_Using_Encryption_for_Authentication_in_Large_Networks_of_Computers.pdf
+% PICKED: the oldest text that I read with this adversary and this tool
+%   against replays.
+% QUOTE (Section 1): "We assume that an intruder can interpose a computer in all communication paths"
+% QUOTE (protocol 1, p. 4 of the report): ""Nonce" means "used only once""
+% VERIFIED: full-text of the report version; the journal version is not
+%   opened.
+% COUNTER: WebSearch 'origin challenge-response authentication cryptography
+%   history identification friend or foe Feistel Notz Smith 1975 Needham
+%   Schroeder 1978 nonce first use "challenge and response" password over
+%   network replay' -- one result calls these the first published protocols of
+%   the kind, and says too that the origin is far from clear. The paper itself
+%   credits Feistel and Branstad for encryption as a means to authenticate.
+% DATE: 2027-01-01
+@article{NeedhamSchroeder1978,
+  author  = {Needham, Roger M. and Schroeder, Michael D.},
+  title   = {Using Encryption for Authentication in Large Networks of
+             Computers},
+  journal = {Communications of the ACM},
+  volume  = {21}, number = {12}, pages = {993--999}, year = {1978},
+  doi     = {10.1145/359657.359659},
+}
+
+% === provenance: Rogaway2004nonce ===
+% CLAIM: Rogaway defined encryption where the user gives a nonce, and showed that
+%   CBC fails with a nonce as the IV, also when the nonce is first encrypted
+%   with the same key.
+% FOUND-VIA: Rogaway's page, https://web.cs.ucdavis.edu/~rogaway/papers/nonce.pdf
+% PICKED: the paper about exactly this.
+% QUOTE (Section 1): "a value, like a counter, used at most once within a session."
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'origin of CBC IV chosen-plaintext attack SSL TLS 1.0 Dai
+%   2002 Möller Bard 2004 "blockwise-adaptive" BEAST Duong Rizzo' -- the word is
+%   older (NeedhamSchroeder1978 uses it for a protocol); Rogaway1995 and
+%   BellareDJR1997 have the attack on a counter as the IV.
+% DATE: 2027-01-01
+@inproceedings{Rogaway2004nonce,
+  author    = {Rogaway, Phillip},
+  title     = {Nonce-Based Symmetric Encryption},
+  booktitle = {Fast Software Encryption, {FSE} 2004},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3017},
+  pages     = {348--358},
+  year      = {2004},
+  doi       = {10.1007/978-3-540-25937-4_22},
+}
+
+% === provenance: Rogaway1995 ===
+% CLAIM: Rogaway pointed out in 1995 that CBC isn't secure when the IV can be
+%   predicted.
+% FOUND-VIA: link on Rogaway's page; draft-rogaway-ipsec-comments-00.txt.
+% PICKED: the earliest statement that was found.
+% QUOTE (p. 9): "it is essential that the IV be unpredictable by the adversary."
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'origin of CBC IV chosen-plaintext attack SSL TLS 1.0 Dai
+%   2002 Möller Bard 2004' -- all later.  HAC, p. 272, points to Voydock and Kent
+%   for demands on IVs, not opened; so "pointed out in 1995", not "first".
+% DATE: 2027-01-01
+@misc{Rogaway1995,
+  author = {Rogaway, Phillip},
+  title  = {Problems with Proposed {IP} Cryptography},
+  note   = {Internet draft, draft-rogaway-ipsec-comments-00},
+  year   = {1995},
+  url    = {https://web.cs.ucdavis.edu/~rogaway/papers/draft-rogaway-ipsec-comments-00.txt},
+}
+
+% === provenance: Moeller2004 ===
+% CLAIM: The attack on the IVs of TLS 1.0 was described by Moeller in 2002, nine
+%   years before BEAST.
+% FOUND-VIA: rfc4346, reference CBCATT;
+%   https://www.openssl.org/~bodo/tls-cbc.txt
+% PICKED: the document that TLS 1.1 was changed after.
+% QUOTE (point 2): "the encryption is not secure against adversaries who can adaptively choose plaintexts"
+% VERIFIED: full-text; the message about the attack is dated 8 February 2002.
+% COUNTER: WebSearch 'origin of CBC IV chosen-plaintext attack SSL TLS 1.0 Dai
+%   2002 Möller Bard 2004 "blockwise-adaptive" BEAST Duong Rizzo' -- Bard (2006,
+%   10 pp., SECRYPT) says that Dai had the same attack on SSH in 2002, and that
+%   Moeller didn't show how to use it in practice; BEAST did (Duong and Rizzo,
+%   2011, not opened).
+% DATE: 2027-01-01
+@misc{Moeller2004,
+  author = {Möller, Bodo},
+  title  = {Security of {CBC} Ciphersuites in {SSL/TLS}: Problems and
+    Countermeasures},
+  year   = {2004},
+  url    = {https://www.openssl.org/~bodo/tls-cbc.txt},
+}
+
+% === provenance: McGrewViega2004gcm ===
+% CLAIM: McGrew and Viega designed GCM, and demand that each IV is distinct.
+% FOUND-VIA: known key in the week 8 bibliography; their specification for NIST,
+%   csrc.nist.gov, gcm-spec.pdf, was read instead of this paper.
+% PICKED: the paper has the proof; the specification has the design.
+% QUOTE (Section 2, p. 345): "each value of the IV must be distinct"
+% VERIFIED: full-text of the specification by the same authors, and of
+%   IwataOM2012 on this paper; the paper itself is not opened.
+% COUNTER: WebSearch '"misuse resistant" OR "nonce reuse" attack GCM
+%   "Nonce-Disrespecting Adversaries" WOOT 2016 forbidden attack' -- Iwata,
+%   Ohashi and Minematsu (CRYPTO 2012, 10.1007/978-3-642-32009-5_3, not opened)
+%   repaired its proof, so cite this for the design and another source for the
+%   bound.
+%   That repair is now read: see IwataOhashiMinematsu2012.
+% DATE: 2027-01-01
+@inproceedings{McGrewViega2004gcm,
+  author    = {McGrew, David A. and Viega, John},
+  title     = {The Security and Performance of the {Galois/Counter Mode (GCM)}
+    of Operation},
+  booktitle = {Progress in Cryptology -- {INDOCRYPT} 2004},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3348},
+  pages     = {343--355},
+  year      = {2004},
+  doi       = {10.1007/978-3-540-30556-9_27},
+}
+
+% === provenance: Joux2006 ===
+% CLAIM: With a repeated nonce in GCM one can find the key that the tags are
+%   made with.
+% FOUND-VIA: Rogaway2011modes, and csrc.nist.gov, joux_comments.pdf.
+% PICKED: the origin of what is called the forbidden attack.
+% QUOTE (Section 3): "the adversary learns that H is a root of a polynomial he knows."
+% VERIFIED: full-text.
+% COUNTER: WebSearch '"misuse resistant" OR "nonce reuse" attack GCM
+%   "Nonce-Disrespecting Adversaries" WOOT 2016 forbidden attack' -- Joux says
+%   that the core of it is the second weakness in Ferguson's comments of 2005;
+%   the specification of 2004 already forbids repeated IVs.
+% DATE: 2027-01-01
+@misc{Joux2006,
+  author = {Joux, Antoine},
+  title  = {Authentication Failures in {NIST} Version of {GCM}},
+  note   = {Comments to NIST},
+  year   = {2006},
+  url    = {https://csrc.nist.gov/csrc/media/projects/block-cipher-techniques/documents/bcm/joux_comments.pdf},
+}
+
+% === provenance: Vaudenay2002 ===
+% CLAIM: Vaudenay found the padding oracle attack on CBC.
+% FOUND-VIA: WebSearch 'Vaudenay "Security Flaws Induced by CBC Padding"';
+%   credited in Rogaway2011modes and Moeller2004.
+% PICKED: the origin.
+% QUOTE (Section 1): "This leads to an attack that uses an oracle for which any block sequence tells if"
+% VERIFIED: full-text of Sections 1 to 3.
+% COUNTER: WebSearch 'padding oracle attack history before Vaudenay 2002
+%   Bleichenbacher 1998 symmetric CBC padding earlier discovery' -- nothing
+%   older for symmetric encryption; Black and Urtubia (USENIX Security 2002)
+%   credit Vaudenay, and name Bleichenbacher (1998, RSA) for the idea of such an
+%   oracle.
+%   The paper itself says that Bleichenbacher (PKCS #1 v1.5) and Manger
+%   used a similar model of attack, for RSA.
+% DATE: 2027-01-01
+@inproceedings{Vaudenay2002,
+  author    = {Vaudenay, Serge},
+  title     = {Security Flaws Induced by {CBC} Padding -- Applications to
+    {SSL}, {IPSEC}, {WTLS}...},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2002},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2332},
+  pages     = {534--545},
+  year      = {2002},
+  doi       = {10.1007/3-540-46035-7_35},
+}
+
+% === provenance: nonmalleable ===
+% CLAIM: Dolev, Dwork and Naor introduced non-malleability.
+% FOUND-VIA: known item in bibsp; credited in cryptoeprint:1998/021 and KatzYung2000.
+% PICKED: bibsp has the reprint in SIAM Review 45(4), 2003; this is the
+%   original journal version.  First at STOC 1991, doi 10.1145/103418.103474.
+% QUOTE (abstract): "given the ciphertext it is impossible to generate a different ciphertext so that the respective plaintexts are related."
+% VERIFIED: abstract only (from OpenAlex); the credit is also verified in two
+%   opened papers.
+% COUNTER: WebSearch 'history of security definitions for encryption semantic
+%   security Goldwasser Micali first definition earlier Shannon Yao chosen
+%   plaintext attack term origin' -- nothing older found.
+% DATE: 2027-01-01
+@article{nonmalleable,
+  author  = {Dolev, Danny and Dwork, Cynthia and Naor, Moni},
+  title   = {Nonmalleable Cryptography},
+  journal = {SIAM Journal on Computing},
+  volume  = {30},
+  number  = {2},
+  pages   = {391--437},
+  year    = {2000},
+  doi     = {10.1137/S0097539795291562},
+}
+
+% === provenance: BellareRogaway2000 ===
+% CLAIM: Bellare and Rogaway defined authenticity of a cipher by new valid
+%   ciphertexts, and authenticated encryption as that and privacy together.
+% FOUND-VIA: Bellare's page, https://cseweb.ucsd.edu/~mihir/papers/ee.pdf
+% PICKED: one of the three papers of 2000.
+% QUOTE (Section 1): "Early (submitted) versions of this paper date to December 1998."
+% VERIFIED: full-text.
+% COUNTER: see KatzYung2000.
+% DATE: 2027-01-01
+@inproceedings{BellareRogaway2000,
+  author    = {Bellare, Mihir and Rogaway, Phillip},
+  title     = {Encode-Then-Encipher Encryption: How to Exploit Nonces or
+    Redundancy in Plaintexts for Efficient Cryptography},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2000},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1976},
+  pages     = {317--330},
+  year      = {2000},
+  doi       = {10.1007/3-540-44448-3_24},
+}
+
+% === provenance: Rogaway2002aead ===
+% CLAIM: Rogaway defined authenticated encryption with associated data, where
+%   the adversary chooses nonces, names and messages.
+% FOUND-VIA: known key in the week 8 bibliography; Rogaway's page,
+%   https://web.cs.ucdavis.edu/~rogaway/papers/ad.pdf (20 September 2002).
+% PICKED: the paper that defines it.
+% QUOTE (Section 1): "replay-detection is not a part of the defined goal"
+% QUOTE (Section 2): "we are allowing the adversary to choose the nonce, rather than the sender"
+% VERIFIED: full-text.
+% COUNTER: WebSearch '"authenticated encryption" term first used who
+%   introduced Katz Yung "unforgeable encryption" Bellare Rogaway
+%   "encode-then-encipher" history' -- the paper credits Kaliski with pointing
+%   out the problem; none found that defines it earlier.
+% DATE: 2027-01-01
+@inproceedings{Rogaway2002aead,
+  author    = {Rogaway, Phillip},
+  title     = {Authenticated-Encryption with Associated-Data},
+  booktitle = {Proceedings of the 9th {ACM} Conference on Computer and
+    Communications Security},
+  pages     = {98--107},
+  year      = {2002},
+  doi       = {10.1145/586110.586125},
+}
+
+% === provenance: Mitchell1989 ===
+% CLAIM: Mitchell described the reflection attack on protocols where one asks
+%   and the other answers.
+% FOUND-VIA: HAC, p. 540, and AuthKeyExchange, Section 6; the author's version
+%   at https://repository.royalholloway.ac.uk (CHAL_2_0_2000.pdf, 16 May 1989).
+% PICKED: both the handbook and Diffie, van Oorschot and Wiener point to it.
+% QUOTE (author's version, p. 4): "We now show that both protocols P and Q are subject to possible reflection attacks."
+% QUOTE (author's version, p. 5): "the reflection attack works because of symmetry in the protocol."
+% VERIFIED: full-text of the author's version.
+% COUNTER: WebSearch '"reflection attack" authentication protocol first described
+%   origin history Mitchell 1989' -- no older source, and nobody who says that
+%   this is the first; so "described by", not "invented by".
+% DATE: 2027-01-01
+@article{Mitchell1989,
+  author  = {Mitchell, Chris},
+  title   = {Limitations of Challenge-Response Entity Authentication},
+  journal = {Electronics Letters},
+  volume  = {25},
+  number  = {17},
+  pages   = {1195--1196},
+  year    = {1989},
+  doi     = {10.1049/el:19890801},
+}
+
+% === provenance: HaleviRogaway2003 ===
+% CLAIM: Halevi and Rogaway state what a cipher for disk sectors can be at best
+%   when the ciphertext must be as long as the sector.
+% FOUND-VIA: WebSearch 'Halevi Rogaway "A Tweakable Enciphering Mode" CMC 2003
+%   disk-sector encryption length-preserving pdf';
+%   https://www.cs.ucdavis.edu/~rogaway/papers/cmc.pdf
+% PICKED: treats the same problem as the theorem in the lecture.
+% QUOTE (Section 1): "have the same length as its plaintext, typically 512 bytes."
+% VERIFIED: full-text of Section 1.
+% COUNTER: WebSearch 'Halevi Rogaway "A Tweakable Enciphering Mode" CMC 2003
+%   disk-sector encryption length-preserving pdf' -- the paper credits Naor and
+%   Reingold, and Liskov, Rivest and Wagner (CRYPTO 2002) for the parts.  It
+%   doesn't state the lecture's theorem.
+% DATE: 2027-01-01
+@inproceedings{HaleviRogaway2003,
+  author    = {Halevi, Shai and Rogaway, Phillip},
+  title     = {A Tweakable Enciphering Mode},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2003},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2729},
+  pages     = {482--499},
+  year      = {2003},
+  doi       = {10.1007/978-3-540-45146-4_28},
+}
+
+% === provenance: Rogaway2004xex ===
+% CLAIM: XTS is built on Rogaway's XEX.
+% FOUND-VIA: Rogaway's page, https://web.cs.ucdavis.edu/~rogaway/papers/offsets.pdf
+% PICKED: the construction under XTS.
+% QUOTE (Rogaway2011modes, Chapter 6): "XTS is the two-key version of my XEX construction"
+% VERIFIED: full-text of Section 1.
+% COUNTER: WebSearch 'Halevi Rogaway "A Tweakable Enciphering Mode" CMC 2003
+%   disk-sector encryption length-preserving pdf' -- none found; the standard is
+%   IEEE 1619-2007, see SP80038E.
+% DATE: 2027-01-01
+@inproceedings{Rogaway2004xex,
+  author    = {Rogaway, Phillip},
+  title     = {Efficient Instantiations of Tweakable Blockciphers and
+    Refinements to Modes {OCB} and {PMAC}},
+  booktitle = {Advances in Cryptology -- {ASIACRYPT} 2004},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3329},
+  pages     = {16--31},
+  year      = {2004},
+  doi       = {10.1007/978-3-540-30539-2_2},
+}
+
+% === provenance: MazieresShasha2002 ===
+% CLAIM: Mazieres and Shasha introduced fork consistency.
+% FOUND-VIA: SUNDR2004; WebSearch 'Mazières Shasha "Building secure file systems
+%   out of Byzantine storage" PODC 2002 fork consistency pdf'
+% PICKED: the formal paper behind SUNDR2004.
+% QUOTE (abstract): "we define a notion of data integrity called fork consistency"
+% VERIFIED: abstract only (from OpenAlex); SUNDR2004 is read by the ciphers deck.
+% COUNTER: WebSearch 'Mazières Shasha "Building secure file systems out of
+%   Byzantine storage" PODC 2002 fork consistency pdf' -- nothing older found.
+% DATE: 2027-01-01
+@inproceedings{MazieresShasha2002,
+  author    = {Mazières, David and Shasha, Dennis},
+  title     = {Building Secure File Systems out of {Byzantine} Storage},
+  booktitle = {Proceedings of the 21st Annual Symposium on Principles of
+    Distributed Computing},
+  pages     = {108--117},
+  year      = {2002},
+  doi       = {10.1145/571825.571840},
+}
+
+% === provenance: HKDF ===
+% CLAIM: Krawczyk designed HKDF, with a first step that extracts and a second
+%   that expands.
+% FOUND-VIA: known key in the week 8 bibliography; rfc5869 was read.
+% PICKED: the paper with the analysis; rfc5869 for the function itself.
+% QUOTE (Section 1): "following the above natural extract-then-expand approach"
+% VERIFIED: full-text of Sections 1 and 4.
+% COUNTER: WebSearch 'Krawczyk "Cryptographic Extraction and Key Derivation:
+%   The HKDF Scheme" CRYPTO 2010 pdf extract-then-expand abstract' -- nothing
+%   that contradicts it.
+% DATE: 2027-01-01
+@inproceedings{HKDF,
+  author    = {Krawczyk, Hugo},
+  title     = {Cryptographic Extraction and Key Derivation: The {HKDF} Scheme},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2010},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {6223},
+  pages     = {631--648},
+  year      = {2010},
+  doi       = {10.1007/978-3-642-14623-7_34},
+}
+
+% === provenance: PerfectForwardSecrecy ===
+% CLAIM: Guenther coined the term perfect forward secrecy.
+% FOUND-VIA: known item in bibsp; credited in HAC, Chapter 12, and AuthKeyExchange.
+% PICKED: the origin of the term.
+% QUOTE (p. 35): "which we could call perfect forward secrecy"
+% VERIFIED: full-text of the section on the property.
+% COUNTER: WebSearch 'origin of the term "forward secrecy" OR "perfect forward
+%   secrecy" Günther 1989 earlier "break-backward protection" history' --
+%   nothing older found.
+%   The paper credits an older protocol, by Bauspiess and Knobloch, with
+%   having the property; the term is its own.
+% DATE: 2027-01-01
+@inproceedings{PerfectForwardSecrecy,
+  author    = {Günther, Christoph G.},
+  title     = {An Identity-Based Key-Exchange Protocol},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} '89},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {434},
+  pages     = {29--37},
+  year      = {1990},
+  doi       = {10.1007/3-540-46885-4_5},
+}
+
+% === provenance: AuthKeyExchange ===
+% CLAIM: Forward secrecy: a long-term key that leaks doesn't reveal the keys
+%   of earlier runs.
+% FOUND-VIA: known item in bibsp; the author's page,
+%   https://people.scs.carleton.ca/~paulv/papers/sts-final.pdf
+% PICKED: an early definition that can be read, with the protocol that has it.
+% QUOTE (Section 4): "long-term secret keying material does not compromise the secrecy of the exchanged keys from earlier runs."
+% VERIFIED: full-text.
+% COUNTER: WebSearch 'origin of the term "forward secrecy" OR "perfect forward
+%   secrecy" Günther 1989 earlier "break-backward protection" history' -- the
+%   term is from PerfectForwardSecrecy, 1989.
+% DATE: 2027-01-01
+@article{AuthKeyExchange,
+  author  = {Diffie, Whitfield and Van Oorschot, Paul C. and Wiener, Michael J.},
+  title   = {Authentication and Authenticated Key Exchanges},
+  journal = {Designs, Codes and Cryptography},
+  volume  = {2},
+  number  = {2},
+  pages   = {107--125},
+  year    = {1992},
+  doi     = {10.1007/BF00124891},
+}
+
+% === provenance: NaorYung1990 ===
+% CLAIM: Naor and Yung defined security against chosen ciphertexts that are
+%   asked for before the challenge (IND-CCA1), for public keys.
+% FOUND-VIA: cryptoeprint:1998/021, Section 1.1.
+% PICKED: the origin.
+% QUOTE (abstract): "No such secure cryptosystems were known before."
+% VERIFIED: abstract only (from OpenAlex); that it is the origin of CCA1 is
+%   verified in cryptoeprint:1998/021, Section 1.1.
+% COUNTER: WebSearch 'Rackoff Simon 1991 "chosen ciphertext attack" adaptive
+%   definition pdf course copy' -- nothing older found.
+% DATE: 2027-01-01
+@inproceedings{NaorYung1990,
+  author    = {Naor, Moni and Yung, Moti},
+  title     = {Public-Key Cryptosystems Provably Secure against Chosen
+    Ciphertext Attacks},
+  booktitle = {Proceedings of the 22nd Annual {ACM} Symposium on Theory of
+    Computing},
+  pages     = {427--437},
+  year      = {1990},
+  doi       = {10.1145/100216.100273},
+}
+
+% === provenance: RackoffSimon1991 ===
+% CLAIM: Rackoff and Simon defined security against chosen ciphertexts also
+%   after the challenge (IND-CCA2), for public keys.
+% FOUND-VIA: cryptoeprint:1998/021, Section 1.1.
+% PICKED: the origin.
+% QUOTE (Section 1, on Naor and Yung): "before receiving the message it is to attempt to decrypt itself"
+% QUOTE (Section 1): "there is no reason to assume that an attacker will be bound by the"
+% QUOTE (Section 1): "allow any message other than the one being attacked to be the chosen ciphertext"
+% VERIFIED: full-text of Sections 1 and 2.
+% COUNTER: WebSearch 'Rackoff Simon 1991 "chosen ciphertext attack" adaptive
+%   definition pdf course copy' -- nothing older found; cryptoeprint:1998/021
+%   and the abstract of nonmalleable give the same credit.
+%   The paper names Dolev, Dwork and Naor for independent work. Its model
+%   differs from today's: the plaintext is one bit, sender and attacker have
+%   keys too, and the challenge is refused only as a message from that
+%   sender. So cite cryptoeprint:1998/021 for the game.
+% DATE: 2027-01-01
+@inproceedings{RackoffSimon1991,
+  author    = {Rackoff, Charles and Simon, Daniel R.},
+  title     = {Non-Interactive Zero-Knowledge Proof of Knowledge and Chosen
+    Ciphertext Attack},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '91},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {576},
+  pages     = {433--444},
+  year      = {1992},
+  doi       = {10.1007/3-540-46766-1_35},
+}
+
+% === provenance: IwataOM2012 ===
+% CLAIM: The designers' proofs for GCM had an error; here they are repaired,
+%   with larger bounds.
+% FOUND-VIA: named in the search recorded under McGrewViega2004gcm; the
+%   publisher's copy.
+% PICKED: the paper that found the error.
+% QUOTE (abstract): "It turns out that the original security proofs of GCM contain a flaw"
+% QUOTE (abstract): "the security bounds are larger than what were previously claimed, GCM maintains its provable security"
+% VERIFIED: full-text of the abstract and Section 1.
+% COUNTER: see McGrewViega2004gcm.
+% DATE: 2027-01-01
+@inproceedings{IwataOM2012,
+  author    = {Iwata, Tetsu and Ohashi, Keisuke and Minematsu, Kazuhiko},
+  title     = {Breaking and Repairing {GCM} Security Proofs},
+  booktitle = {Advances in Cryptology -- {CRYPTO} 2012},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {7417},
+  pages     = {31--49},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-32009-5_3}
 }

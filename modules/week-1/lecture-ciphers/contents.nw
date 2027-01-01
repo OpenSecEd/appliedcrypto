@@ -358,8 +358,10 @@ letters of ciphertext, and they meet the same steps when the distance is a
 multiple of the number of steps.
 Behind \texttt{ZFVL} stands \texttt{EMAI} all three times.
 So Eve looks for a number that divides the distances.
-This is called \emph{Kasiski's method}.\autocite[Section 7.3.5
-(iv)]{HAC}
+This is \emph{Kasiski's method}, after an officer who published it in a book
+in 1863.\autocites{Kasiski1863}[see also][Section 7.3.5 (iv)]{HAC}
+Twenty years later Kerckhoffs knew of no other publication about how to break
+ciphers with a repeated key.\autocite[161]{Kerckhoffs1883}
 
 A piece can also come back by coincidence, and then its distance says
 nothing.
@@ -371,7 +373,9 @@ those of a language, with a few common letters and many rare ones.
 
 One can also skip the repetitions, and try one length after the other.
 The \emph{index of coincidence} of a group is the chance that two letters
-drawn from it are equal.\autocite[Section 7.3.5 (v)]{HAC}
+drawn from it are equal.
+Friedman introduced it in 1922.\autocites{Friedman1922}[see also][Section
+7.3.5 (v)]{HAC}
 This program takes the mean over the groups, for every length up to 12:
 }
 
@@ -468,8 +472,12 @@ The substitution leaves all of that in place.
 \end{definition}
 }
 
-The first is named after Julius Caesar, who according to folklore used
-three steps.\autocite[Example 7.48]{HAC}
+The first is named after Julius Caesar.
+Suetonius tells that he wrote his confidential letters with three
+steps.\autocite{Suetonius}
+The second is named after Vigenère, but it isn't his: Bellaso published a
+cipher with a repeated key word in 1553.\autocites[Section
+5]{Bonavoglia2020}[see also][273--274]{HAC}
 
 
 \section{Trying all keys}
@@ -860,6 +868,8 @@ The last cipher in \cref{sec:classical} had a new random step for each
 letter.
 It is called the \emph{one-time pad}, since the key was once written on
 pads of paper, for one-time use.\autocite{rfc4949}
+Vernam described it in 1926,\autocite{Vernam1926} but a banker, Frank Miller,
+had published the idea already in 1882.\autocite[Section 1]{Bellovin2011}
 The direct line between Moscow and Washington is reported to have been
 protected in this way, with keys that were carried by
 couriers.\autocite[21]{HAC}
@@ -989,8 +999,11 @@ It has happened.
 In the 1940s the Soviet Union used some pads twice, when it couldn't make
 enough of them.
 American and British codebreakers could then read some 2900 of the
-messages, over 25 years, in a project called Venona.\autocite[Section
-3.3.1]{BonehShoup2023}
+messages, over 25 years, in a project called Venona.\autocites[Section
+3.3.1]{BonehShoup2023}[on the pages that were used twice, see][page 25 of the
+file]{BensonVenona}
+Vernam had written that the key is never to be used for more than one
+message.\autocite{Vernam1926}
 
 \subsection{What the pad promises}
 \label{sec:perfect}
@@ -1015,7 +1028,8 @@ We now say what \enquote{nothing} means, and prove it.
       \Pr(M = m \mid C = c) = \Pr(M = m)
     \]
     for all messages \(m\) and all ciphertexts \(c\) that can occur,
-    however likely the messages were before.
+    however likely the messages were before.\autocite[Section
+    10]{ShannonSecrecy}
   \end{definition}
 \end{frame}
 
@@ -1025,14 +1039,18 @@ The length has to be fixed, since the ciphertext shows
 it.\autocite[Example 2.5]{BonehShoup2023}
 And it must not matter what Eve knew before: whether she thought that yes
 and no were equally likely, or was almost sure, the ciphertext adds
-nothing.\autocite[Theorem 2.4]{BonehShoup2023}
+nothing.
+This is Shannon's definition, from 1949.
+He also showed that one can say it in another way: whatever the message is, the
+ciphertext \(c\) is equally likely.\autocites[Theorem
+6]{ShannonSecrecy}[see also][Theorem 2.4]{BonehShoup2023}
 
 \begin{frame}
   \begin{restatable}[One-time pad]{theorem}{ThmPad}%
     \label{thm:pad}
     If the pad is as long as the message, random, and independent of the
     message, then the one-time pad has perfect
-    secrecy.\autocite[Theorem 2.2]{BonehShoup2023}
+    secrecy.\autocite[682]{ShannonSecrecy}
   \end{restatable}
   \only<presentation>{%
     \begin{proof}
@@ -1077,6 +1095,10 @@ On Tuesday she did know something else, Monday's ciphertext, and so the
 proof says nothing about Tuesday.
 There is no step about how fast Eve computes, and that is why no computer
 helps her.
+Vernam had called the cipher
+\textcquote{Vernam1926}{absolutely unbreakable}, without a proof.
+Shannon said what that means, and that the cipher has
+it.\autocites[682]{ShannonSecrecy}[see also][Theorem 2.2]{BonehShoup2023}
 
 The price is the length of the key, and there is no way around it.
 
@@ -1084,7 +1106,7 @@ The price is the length of the key, and there is no way around it.
   \begin{restatable}[Shannon]{theorem}{ThmShannon}%
     \label{thm:shannon}
     Every cipher with perfect secrecy has at least as many keys as there
-    are messages.\autocite[Theorem 2.5]{BonehShoup2023}
+    are messages.\autocite[681]{ShannonSecrecy}
   \end{restatable}
   \only<presentation>{%
     \begin{proof}
@@ -1106,6 +1128,12 @@ The price is the length of the key, and there is no way around it.
   So \(\Pr(M = m \mid C = c) = 0\), but \(\Pr(M = m) > 0\).
   The cipher doesn't have perfect secrecy.
 \end{proof}
+
+Shannon goes the other way in his proof.
+He keeps the message, and counts the keys that it takes to reach every
+ciphertext.
+We keep the ciphertext, since that is what Eve has.\autocite[see
+also][Theorem 2.5]{BonehShoup2023}
 
 So the key has to be as long as everything that will ever be sent, and it has
 to be delivered safely before that, as the couriers did.
@@ -1220,10 +1248,19 @@ We ask how much better than chance the answers are.
           \end{gathered} \right) \right| .
     \]
     \(G\) is \emph{secure} if the advantage is negligible for every \(A\)
-    that somebody could afford to run.\autocite[Attack Game 3.1 and
-    Definition 3.1]{BonehShoup2023}
+    that somebody could afford to run.\autocites{Yao1982}[Section
+    1.3.2]{BlumMicali1984}
   \end{definition}
 \end{frame}
+
+This is Yao's idea from 1982: a generator is good if no test can tell it from
+chance.
+Blum and Micali asked instead that nobody can predict the next
+bit.\autocite[Sections 1.2 and 1.3]{BlumMicali1984}
+The form with two worlds is from our textbook,\autocite[Attack Game 3.1 and
+Definition 3.1]{BonehShoup2023} and we write all games in that way.
+What the games say is older, and for each of them we name those who said it
+first, as far as we know.
 
 \emph{Negligible} means so small that it doesn't matter in practice.
 Exactly, it is below \(1/n^c\) for every \(c\), once the key length \(n\) is
@@ -1231,6 +1268,8 @@ large enough.\autocite[Definition 2.5]{BonehShoup2023}
 For a cipher with a key of one fixed length, such as AES, we have to say
 instead how large the advantage can be for a certain amount of computing.
 The adversary knows the program \(G\), but not the seed.
+Kerckhoffs demanded in 1883 that the enemy can get hold of the system without
+any harm.\autocite[p.~12, the second demand]{Kerckhoffs1883}
 
 An adversary that always answers 1 has advantage zero, and so has one that
 tosses a coin.
@@ -1247,7 +1286,8 @@ That was about the generator.
 What we want is a promise about the message.
 
 \begin{frame}
-  \begin{definition}[Semantic security, for one message]\label{def:one}
+  \begin{definition}[Semantic security for one message,
+    IND-P0-C0]\label{def:one}
     An adversary \(A\) chooses two messages \(m_0\) and \(m_1\) of the same
     length.
     A random key is drawn, and in world \(b\), where \(b\) is 0 or 1, \(A\)
@@ -1257,7 +1297,7 @@ What we want is a promise about the message.
     between the probabilities that it answers 1 in the two worlds.
     The cipher is \emph{semantically secure}, for one message, if the
     advantage is negligible for every \(A\) that somebody could afford to
-    run.\autocite[Attack Game 2.1 and Definition 2.2]{BonehShoup2023}
+    run.\autocites{GoldwasserMicali1984}[Definition 2]{KatzYung2006}
   \end{definition}
 \end{frame}
 
@@ -1274,7 +1314,8 @@ If \(p_1\) is the smaller one, she does better by always giving the opposite
 answer.
 So her best chance is \(\tfrac12 + \tfrac12 \adv_1(A)\), and to be right
 noticeably more often than half of the times is the same as to have an
-advantage that isn't negligible.\autocite[Theorem 2.10]{BonehShoup2023}
+advantage that isn't negligible.\autocite[Attack Game 2.1 and Theorem
+2.10]{BonehShoup2023}
 
 The adversary may choose the two messages, so it covers the case where Eve
 knows that the answer is \enquote{we accept} or \enquote{we refuse}, and only
@@ -1286,12 +1327,20 @@ as it likes without asking anybody.
 There the game in \cref{def:one} is \acs{IND-CPA}: \emph{\acl{IND-CPA}}.%
 \autocite[Sections 1.1 and 2.1]{cryptoeprint:1998/021}
 Our key is secret, and \(A\) gets one ciphertext and no more.
-That is a weaker promise, and \acs{IND-CPA} for a cipher with a secret key
-comes in \cref{def:cpa}.
-Goldwasser and Micali, who introduced both the game and the words
-\emph{semantic security}, used the words for another definition, and showed
-that the two are equivalent.%
-\autocite[Sections 1.1 and 1.6]{cryptoeprint:1998/021}
+That is a weaker promise,\autocite[Section 1.6]{cryptoeprint:1998/021} and
+\acs{IND-CPA} for a cipher with a secret key comes in \cref{def:cpa}.
+Katz and Yung, who sorted the definitions for secret keys, call ours
+\emph{IND-P0-C0}.
+P is for plaintexts that \(A\) may have encrypted, and C for ciphertexts that
+it may have decrypted.
+The number says when: 0 is never, 1 is until it gets the ciphertext that it has
+to understand, and 2 is all the time.%
+\autocite[Section 1.1 and Definition 2]{KatzYung2006}
+
+Goldwasser and Micali introduced both the game and the words
+\emph{semantic security}, for public keys.
+They used the words for another definition, and showed that the two are
+equivalent.\autocite[Section 1.6]{cryptoeprint:1998/021}
 
 \begin{frame}
   \begin{exercise}[Borrowing Eve]\label{ex:tester}
@@ -1346,8 +1395,7 @@ But on the way down only the pad changes.
     Let \(A\) play the game for one message against the cipher
     \(G(s) \oplus m\), for messages of \(L\) bits.
     Then there are \(B_0\) and \(B_1\) that play the game against \(G\), each
-    with the work of \(A\) and one XOR more, such
-    that\autocite[Theorem 3.1]{BonehShoup2023}
+    with the work of \(A\) and one XOR more, such that
     \[
       \adv_1(A) \le \adv_G(B_0) + \adv_G(B_1) .
     \]
@@ -1395,6 +1443,11 @@ It says that whoever breaks the cipher has broken the generator too, with
 almost the same work.
 So if we trust the generator, we may trust the cipher, and there is only one
 thing to examine instead of two.
+Blum and Micali wrote already about their own generator that its bits
+\textcquote[Section 1.5]{BlumMicali1984}{are particularly good substitutes for
+one-time pads}.
+The theorem in our textbook has one tester and the factor 2; the form with two
+testers is ours.\autocite[Theorem 3.1]{BonehShoup2023}
 For small generators, \cref{sec:check-stream} tries the theorem on every
 adversary that doesn't draw random numbers.
 
@@ -1568,6 +1621,8 @@ Here are two, both described in a standard from 2001.\autocite[Sections 6.2 and
 \end{frame}
 
 \emph{Counter mode} makes a stream cipher out of AES.
+Diffie and Hellman introduced it in 1979.\autocites[417]{DiffieHellman1979}[as
+is said in][abstract]{LipmaaRogawayWagner2000}
 It never encrypts the message with AES at all.
 It encrypts a counter, block after block, and uses the results as a pad:
 \[
@@ -1594,7 +1649,9 @@ needs its number.\autocite[Section 6.5]{SP80038A}
 \end{frame}
 
 \emph{Cipher block chaining} sends the message itself through AES, but
-first mixes each block with the ciphertext of the one before:
+first mixes each block with the ciphertext of the one before.
+It is from a patent by Tuckerman at IBM, applied for in
+1976:\autocite{Tuckerman1978}
 \begin{align*}
   C_0 &= \Enc_k(P_0 \oplus \text{IV}) &
   C_i &= \Enc_k(P_i \oplus C_{i-1}) \\
@@ -1772,9 +1829,13 @@ Somebody has to read it, and find it strange.
   \begin{definition}[Malleable]
     A cipher is \emph{malleable} if somebody without the key can change a
     ciphertext so that the message changes in a way that they can
-    predict.\autocite[Section 3.3.2]{BonehShoup2023}
+    predict.\autocite{nonmalleable}
   \end{definition}
 \end{frame}
+
+The word is from Dolev, Dwork and Naor.
+They defined the opposite: a cipher is non-malleable if nobody can turn one
+ciphertext into another whose message is related to the first.
 
 \leavevmode\ltnote{%
   \textbf{Variation pattern}: generalization, in \cref{ex:salaries}.
@@ -1789,7 +1850,8 @@ What Mallory needs is not the key but some knowledge of the message.
 That is often easy to come by.
 E-mails begin with the same words, for instance, and somebody who knows
 that an encrypted e-mail begins with \texttt{From:Alice} can turn it into
-one from \texttt{From:Molly}.\autocite[Section 3.3.2]{BonehShoup2023}
+one from \texttt{From:Molly}.\autocite[The example is from][Section
+3.3.2]{BonehShoup2023}
 
 \mode<article>{%
 \begin{exercise}[A file with salaries]\label{ex:salaries}
@@ -1814,9 +1876,9 @@ file.
 \label{sec:aead}
 
 The last line of \cref{ex:flip-run} is different.
-GCM encrypts in counter mode, but also adds a \emph{tag}: a short value
-that is computed from the ciphertext with the
-key.\autocite[Section 9.7]{BonehShoup2023}
+GCM, by McGrew and Viega,\autocite{McGrewViega2004gcm} encrypts in counter
+mode, but also adds a \emph{tag}: a short value that is computed from the
+ciphertext with the key.\autocite[see also][Section 9.7]{BonehShoup2023}
 When the bank decrypts, it computes the tag again.
 If it isn't the same, the bank gets no message at all, only an error.
 Mallory can still flip the bit, but she can't compute the tag that would
@@ -1832,18 +1894,21 @@ fit.
     \(A\) wins if the decryption doesn't refuse it, and
     \(\adv_{\text{CI}}(A)\) is the probability that it wins.
     The cipher has \emph{ciphertext integrity} if that is negligible for
-    every \(A\) that somebody could afford to run.\autocite[Attack Game 9.1
-    and Definition 9.1]{BonehShoup2023}
+    every \(A\) that somebody could afford to run.\autocites[Definition
+    5]{KatzYung2000}[Section 2]{AuthEncryption}
   \end{definition}
 \end{frame}
 
 Mallory in \cref{ex:flip-run} is such an adversary: she wins every time
 against CTR and CBC, which never refuse anything.
 
-The short name is for \emph{\acl{INT-CTXT}}.
-Bellare and Namprempre, who use it, let \(A\) hand in many ciphertexts, and it
-wins if one of them is accepted.%
-\autocite[Sections 1.3 and 2]{AuthEncryption}
+Three pairs of authors defined this in 2000.
+The game above is Katz and Yung's.
+Bellare and Rogaway have the same,\autocite[Section 1]{BellareRogaway2000} and
+the short name, for \emph{\acl{INT-CTXT}}, is from Bellare and Namprempre.
+They let \(A\) hand in many ciphertexts, and it wins if one of them is
+accepted.\autocites[Section 2]{AuthEncryption}[see also][Attack Game
+9.1]{BonehShoup2023}
 In our game it hands in one.
 The difference is small: with \(q\) tries the chance is at most \(q\) times
 as large, since \(A\) could have guessed which one of them would be the first
@@ -1853,17 +1918,18 @@ to be accepted.
   \begin{definition}[Authenticated encryption]
     \emph{Authenticated encryption} hides the message, and also refuses a
     ciphertext that wasn't made with the key: \acs{IND-CPA} and
-    \acs{INT-CTXT}.\autocite[Definition 9.2]{BonehShoup2023}
+    \acs{INT-CTXT}.\autocite[Section 1]{BellareRogaway2000}
   \end{definition}
 \end{frame}
 
 The second half is ciphertext integrity.
 The first half, \acs{IND-CPA}, says what \enquote{hides} means when one key is
-used for many messages, and gets a definition of its own in \cref{sec:cpa}.
+used for many messages, and gets a definition of its own in
+\cref{sec:cpa}.\autocite[see also][Definition 9.2]{BonehShoup2023}
 
 Authenticated encryption doesn't notice when an old ciphertext is sent once
-more, or when one is stopped on the way.\autocite[Section
-9.3]{BonehShoup2023}
+more, or when one is stopped on the way.\autocites[on the first of them,
+see][Section 1]{Rogaway2002aead}[see also][Section 9.3]{BonehShoup2023}
 We return to that in \cref{sec:who}.
 
 Encryption alone gives confidentiality.
@@ -1923,7 +1989,8 @@ Padding can also be a weakness.
 If Mallory sends changed ciphertexts to a server, and can tell from how it
 answers whether the padding was right, she can decrypt messages little by
 little.
-This is called a \emph{padding oracle}.\autocite[Sections 9.4.2 and
+This is called a \emph{padding oracle}, and Vaudenay showed in 2002 how to use
+it.\autocites[Section 3]{Vaudenay2002}[see also][Sections 9.4.2 and
 9.4.3]{BonehShoup2023}
 It is one more reason to refuse a changed ciphertext before looking at
 what is in it.
@@ -2076,11 +2143,18 @@ table that is enormous.
 There Marthe was replaced by the same letters each time, and here a white
 block is.
 
-The standard from 2001 says so, and that if this
+This was known early.
+Tuckerman's patent gives it as the reason for mixing in the block
+before,\autocite{Tuckerman1978} and it stands in a standard for modes from
+1980.\autocite[Appendix B]{FIPS81}
+The standard from 2001 says so too, and that if this
 \textcquote[Section 6.1]{SP80038A}{property is undesirable in a particular
 application, the ECB mode should not be used}.
 A draft for a new version, from December 2026, no longer has ECB among the
 modes for confidentiality.\autocite{SP80038Ar1}
+Rogaway, who examined the modes for a Japanese committee, wrote in 2011 that
+ECB \textcquote[Section 1.2]{Rogaway2011modes}{should not be regarded as a
+\enquote{general-purpose} confidentiality mode}.
 The Python package that we use still has it, so it can still be chosen by
 mistake.
 
@@ -2224,6 +2298,11 @@ Alice's phone has to know the nonce to decrypt, so it is sent along.
 \end{frame}
 
 Think of it as a \emph{n}umber used \emph{once}.
+Needham and Schroeder used the word in 1978 for numbers in a
+protocol.\autocite{NeedhamSchroeder1978}
+Rogaway made it a part of the definition of encryption: there the nonce is
+chosen by the one who uses the cipher, or even by the
+adversary.\autocite[Section 1]{Rogaway2004nonce}
 For counter mode, the standard asks for a little more than different
 nonces: all counters, over all messages under one key, must be
 different.\autocite[Section 6.5]{SP80038A}
@@ -2237,8 +2316,8 @@ It could store the counter.
 Whether that is enough is the question in \cref{ex:backup}.
 
 GCM is built on counter mode, so the same rule holds there.
-In GCM a repeated nonce can also let Mallory make tags of her own, and the
-standard calls the rule
+In GCM a repeated nonce can also let Mallory make tags of her own, as Joux
+showed,\autocite[Section 3]{Joux2006} and the standard calls the rule
 \textcquote[Section 8]{SP80038D}{almost as important as the secrecy of the
 key}.
 
@@ -2381,7 +2460,7 @@ The usual words for the first half, what the adversary may do, are these.
 \mode<article>{%
 \begin{definition}[Attack models]
   An attack model says what the adversary may
-  do:\autocite[Section 1.13.1]{HAC}
+  do:\autocites[Section II]{DiffieHellman}[see also][Section 1.13.1]{HAC}
   \begin{description}
     \item[Ciphertext only] see ciphertexts.
     \item[Known plaintext] also see the messages for some of them.
@@ -2411,18 +2490,20 @@ As before, the adversary has to tell two worlds apart.
     Its advantage \(\adv_{\text{CPA}}(A)\) is the difference between the
     probabilities that it answers 1 in the two worlds.
     The cipher is \emph{CPA-secure} if the advantage is negligible for every
-    \(A\) that somebody could afford to run.\autocites[Definition
-    1]{BDJR1997}[see also][Attack Game 5.2]{BonehShoup2023}
+    \(A\) that somebody could afford to run.\autocite[Definition
+    1]{BellareDJR1997}
   \end{definition}
 \end{frame}
 
 The standard name is \acs{IND-CPA}, for \emph{\acl{IND-CPA}}.
 This form of the game is from a paper by Bellare, Desai, Jokipii and Rogaway,
-where it is called \emph{left-or-right}.
-They also describe a form with a single pair of different messages.
+where it is called \emph{left-or-right}.\autocite[see also][Attack Game
+5.2]{BonehShoup2023}
+They also describe a form with a single pair of different messages, which Katz
+and Yung call IND-P2-C0.
 A cipher that is secure in one of the forms is secure in the other, but the
 advantage with \(q\) pairs can be \(q\) times as large.%
-\autocite[Theorems 3 and 4]{BDJR1997}
+\autocite[Theorems 3 and 4]{BellareDJR1997}
 
 Compare with \cref{def:one}: there \(A\) got one ciphertext, and here it gets
 as many as it can pay for.
@@ -2430,7 +2511,8 @@ If it wants to see a message of its own choice encrypted, it hands over the
 same message twice.
 That is a lot to give away.
 It covers Eve and the ballots, and also the photos in \cref{sec:twice}.
-The difference between the two definitions is real.
+The difference between the two definitions is real.\autocite[Theorem
+6]{KatzYung2006}
 A stream cipher that always uses the same pad meets \cref{def:one}, by
 \cref{thm:stream}, and you will soon see that it can't meet \cref{def:cpa}.
 
@@ -2460,7 +2542,7 @@ Eve has done it already, with the ballots.
     A cipher can encrypt two different messages of the same length, and
     decrypt them again.
     If equal messages always give equal ciphertexts under the same key, then
-    the cipher isn't CPA-secure.\autocite[Example 5.1]{BonehShoup2023}
+    the cipher isn't CPA-secure.\autocite[Section 4.3]{KatzYung2006}
   \end{restatable}
   \begin{proof}
     Take two such messages \(m\) and \(m'\).
@@ -2468,11 +2550,10 @@ Eve has done it already, with the ballots.
     Answer 0 if the two ciphertexts are equal, otherwise 1.
     \begin{description}
       \item[In world 0] both are encryptions of \(m\), so they are equal.
-        The answer is always 0.
+        The answer is 0.
       \item[In world 1] the second is an encryption of \(m'\).
-        It can't be equal to the first, since Bob must get \(m\) from one and
-        \(m'\) from the other.
-        The answer is always 1.
+        If it were equal to the first, Bob couldn't decrypt both.
+        The answer is 1.
     \end{description}
     The advantage is 1.
   \end{proof}
@@ -2490,6 +2571,9 @@ kind can do better.
 When a promise fails, the cipher has to be repaired.
 The only way past a limit is a cipher of another kind, here one where
 something new goes in each time.
+Goldwasser and Micali built their cipher in that way, and called it
+\emph{probabilistic encryption}.\autocites{GoldwasserMicali1984}[see
+also][Example 5.1]{BonehShoup2023}
 
 \leavevmode\ltnote{%
   \textbf{Variation pattern}: generalization, in \cref{ex:bids}.
@@ -2562,8 +2646,14 @@ To prove it we have to say what we think.
   \end{description}
   In the end \(B\) answers 0 or 1, and \(\adv_{\text{box}}(B)\) is the
   difference between the probabilities that it answers 1 in the two
-  worlds.\autocite[Attack Game 4.2]{BonehShoup2023}
+  worlds.\autocites[Definition 2.1]{BellareKR2000}[see also][Attack Game
+  4.2]{BonehShoup2023}
 \end{definition}
+
+A function that can't be told from the box in world 1 is called a
+\emph{pseudorandom function}.
+Goldreich, Goldwasser and Micali introduced it,\autocite{GGM1986} and Bellare,
+Kilian and Rogaway gave it this form, where one counts the questions.
 
 We assume that the advantage is negligible for AES, for everybody who can't
 try all keys, and who doesn't ask for too many blocks.
@@ -2579,7 +2669,7 @@ and what speaks for it is that many have tried to show the opposite.
   Then there are \(B_0\) and \(B_1\) that play the game in \cref{def:box},
   each with the work of \(A\) and some XORs more, and with one question for
   each block that \(A\) wants encrypted, such
-  that\autocite[Theorem 5.6]{BonehShoup2023}
+  that\autocite[Theorem 13]{BellareDJR1997}
   \[
     \adv_{\text{CPA}}(A)
     \le \adv_{\text{box}}(B_0) + \adv_{\text{box}}(B_1) .
@@ -2618,6 +2708,15 @@ and what speaks for it is that many have tried to show the opposite.
   \(B_1\).
 \end{proof}
 
+The theorem is from the paper by Bellare, Desai, Jokipii and Rogaway, but it
+isn't word for word the same.
+They have one adversary against the box and the factor 2, where we have two
+adversaries.
+And there the sender keeps the counter, while we let \(A\) choose the nonces.
+That is how Rogaway defines encryption with a nonce, and it makes the promise
+larger.\autocites[Section 1]{Rogaway2004nonce}[see also][Theorem
+5.6]{BonehShoup2023}
+
 There it is, the rule that a nonce must not be repeated: the proof uses it in
 one place, where it says that all blocks are different.
 Nothing in the proof asks for nonces that are random or secret.
@@ -2630,8 +2729,13 @@ AES never gives two different blocks the same answer, since they must be
 decrypted to different blocks, but a box that draws its answers at random
 sometimes does.
 Whoever asks for \(Q\) blocks can use that, but the advantage that it gives is
-at most \(Q^2 / 2^{129}\).\autocite[Theorem 4.4]{BonehShoup2023}
+at most \(Q^2 / 2^{129}\).\autocites[Proposition 2.5]{BellareKR2000}[see
+also][Theorem 4.4]{BonehShoup2023}
 For \(2^{40}\) blocks, about 16 terabytes, that is \(2^{-49}\).
+A proof can be wrong for years: the usual one for this bound, from 1994, had
+an error that was found only about ten years later.
+The bound was right, and now has a correct proof.\autocite[Section 1 and Lemma
+1]{BellareRogaway2006}
 }
 
 \subsection{When ciphertexts are decrypted}
@@ -2725,10 +2829,14 @@ CCA stands for \emph{chosen-ciphertext attack}.
 In the first kind \(A\) can't let its questions depend on the ciphertext that
 it wants to understand, and the attack is \emph{non-adaptive}.
 In the second kind it can, and the attack is \emph{adaptive}.
-The names with numbers were introduced for public keys.
-The paper says that the first kind was formalized by Naor and Yung in 1990, and
-that the second is due to Rackoff and Simon in
-1991.\autocite[Section 1.1]{cryptoeprint:1998/021}
+The names with numbers were introduced for public
+keys.\autocite[Section 1.1]{cryptoeprint:1998/021}
+The first kind is from Naor and Yung in 1990.\autocite{NaorYung1990}
+It is also called a \emph{lunchtime attack}.
+The second is from Rackoff and Simon in 1991, who saw no reason to assume that
+an adversary would stop asking when it gets the ciphertext that it wants to
+understand.\autocite[433--435]{RackoffSimon1991}
+In Katz and Yung's names they are IND-P2-C1 and IND-P2-C2.
 There \(A\) hands over a single pair.
 We let it hand over many, as in \cref{def:cpa}.
 
@@ -2742,8 +2850,8 @@ A malleable cipher can't be \acs{IND-CCA2}.
 Mallory changes the ciphertext in a way that she can predict, has it
 decrypted, and undoes the change.
 A cipher with authenticated encryption is always \acs{IND-CCA2}.%
-\autocites[Theorem 3.1]{AuthEncryption}[see also][Theorem
-9.1]{BonehShoup2023}
+\autocites[Theorem 1]{KatzYung2000}[Theorem 3.1]{AuthEncryption}[see
+also][Theorem 9.1]{BonehShoup2023}
 Whatever new ciphertext she hands in, it is refused, except with negligible
 probability.
 That is \acs{INT-CTXT}.
@@ -2758,28 +2866,31 @@ without asking, and that game is \acs{IND-CPA}.
     \toprule
     Notion & The adversary may & Meets it, but not the next one \\
     \midrule
-    \Cref{def:one} & get one ciphertext &
+    IND-P0-C0 (\cref{def:one}) & get one ciphertext &
       a stream cipher with the same pad each time \\
+    \addlinespace
     \acs{IND-CPA} & also have messages encrypted &
       counter mode, nonces counted \\
+    \addlinespace
     \acs{IND-CCA1} & also have ciphertexts decrypted, before &
       counter mode, nonces random \\
+    \addlinespace
     \acs{IND-CCA2} & also have them decrypted after &
       an \acs{IND-CCA2} cipher with one ciphertext more, which Alice never
       sends and Bob accepts \\
+    \addlinespace
     \acs{IND-CPA} and \acs{INT-CTXT} & as for \acs{IND-CPA}, and also hand in a
       ciphertext of its own, to have it accepted & (GCM meets it) \\
     \bottomrule
   \end{tabular}
   \caption{From the weakest notion to the strongest.
     Each notion implies those in the rows before it.
-    For the last one that is a theorem
-    \parencite[Theorem 3.1]{AuthEncryption}; for the others the adversary only
+    For the last one that is a theorem; for the others the adversary only
     has to leave out some of its questions.
     No notion implies the one after it, as the ciphers in the last column
     show.
-    The cipher in the fourth row is Bellare and Namprempre's
-    \parencite[Section 3]{AuthEncryption}.}
+    The theorem and the cipher in the fourth row are in Section 3 of Bellare
+    and Namprempre's paper.}
   \label{tab:notions}
 \end{table}
 
@@ -2843,8 +2954,11 @@ The computer encrypts it:
   = \Enc_k(G \oplus V) .
 \]
 That is what stands at the beginning of the first sector, if her guess is
-right.\autocite[Exercise 5.13]{BonehShoup2023}
+right.
 So she can test one guess after the other.
+Rogaway pointed this out in 1995, for IVs that are
+counted.\autocites[9]{Rogaway1995}[Section 6]{BellareDJR1997}[see
+also][Exercise 5.13]{BonehShoup2023}
 
 A program in \cref{sec:attack-disk} does this for all salaries from 30 000 to
 60 000 kr, in steps of 100.
@@ -2930,7 +3044,8 @@ change.
 The draft from December 2026 demands \emph{another} key for encrypting the
 nonce.\autocite[Appendix C]{SP80038Ar1}
 With the same key, this isn't secure against an adversary who can choose
-messages and nonces.\autocite[Exercise 5.14]{BonehShoup2023}
+messages and nonces, as Rogaway showed in 2004.\autocites[Section
+4]{Rogaway2004nonce}[see also][Exercise 5.14]{BonehShoup2023}
 AES with that key also encrypts the blocks of the messages, so Eve can
 have seen what a certain block becomes, and then use that block as a nonce:
 she knows the IV before she chooses the message.
@@ -2969,7 +3084,9 @@ Those who write standards have made this mistake too.
 In TLS 1.0, the protocol from 1999 that protected web pages, the IV for a
 message was the last block of the ciphertext before it.
 Anybody who listened knew it in advance.
-An attack on web browsers, called BEAST, used this to break CBC in TLS 1.0
+Möller described the attack in 2002, but thought that it wasn't really feasible
+against most protocols.\autocite[point 2]{Moeller2004}
+An attack on web browsers, called BEAST, later used it to break CBC in TLS 1.0
 completely.\autocite[Exercise 5.13]{BonehShoup2023}
 The next version, from 2006, sends a new IV with each
 message,\autocite[Section 1.1]{rfc4346} and neither of the two versions may
@@ -3026,7 +3143,8 @@ The last argument of the encryption is \emph{associated data}, here the name
 of the writer.
 It isn't encrypted, and it isn't stored in the letter, but the tag is computed
 from it too, so whoever decrypts has to give the same
-value.\autocite[Section 9.5]{BonehShoup2023}
+value.\autocites[Section 1]{Rogaway2002aead}[see also][Section
+9.5]{BonehShoup2023}
 Why the name is there is the question in \cref{ex:mirror}.
 
 <<[[later.py]]>>=
@@ -3111,7 +3229,8 @@ show("Bob asks, Alice answers", check(number, answer))
 The first letter is genuine.
 Alice wrote it, with the right key, and nobody has changed it.
 It is only old, and authenticated encryption says nothing about
-that.\autocite[Section 9.3]{BonehShoup2023}
+that.\autocites[Section 1]{Rogaway2002aead}[see also][Section
+9.3]{BonehShoup2023}
 
 If Bob can ask, he gets help.
 The number is new, so no letter that Mallory has saved can hold it.
@@ -3221,12 +3340,16 @@ Somebody who gets old data in the place of new is the victim of a
 \emph{rollback attack}.\autocite[Section 3.3]{SiRiUS2003}
 
 \mode<article>{%
-What we proved has been known for long.
+The theorem and its proof are written for this lecture, but what they say has
+been known for long.
 The designers of a file system for servers that nobody has to trust wrote in
 2004 about two users, \(A\) and \(B\):
 \textcquote[Section 3.2]{SUNDR2004}{If B doesn't know whether A has accessed
 the file system, it cannot detect an attack in which the server simply
 discards A's changes}.
+The best that is possible without somebody to ask, \emph{fork consistency}, was
+defined by two of them two years
+before.\autocites{MazieresShasha2002}[Section 3.2]{SUNDR2004}
 
 \leavevmode\ltnote{%
   \textbf{Variation pattern}: contrast, in \cref{ex:mirror,ex:mirror-run}.
@@ -3263,7 +3386,9 @@ then with the writer's name as associated data:
   \runpython[showcommand, chdir]{examples/mirror.py}
 \end{example}
 
-This is a \emph{reflection attack}.\autocite[Section 10.5]{HAC}
+This is a \emph{reflection attack}.
+Mitchell described it in 1989, for two who want to know that the other one is
+there.\autocites{Mitchell1989}[see also][Section 10.5]{HAC}
 The key doesn't say which of the two wrote a message, so something else has
 to.
 Here are the rules with that repaired.
@@ -3307,7 +3432,8 @@ that does.
 
   \(A\) wins if the decryption doesn't refuse them, and
   \(\adv_{\text{CI}}(A)\) is the probability that it
-  wins.\autocite[Attack Game 9.3]{BonehShoup2023}
+  wins.\autocites[Sections 2 and 3]{Rogaway2002aead}[see also][Attack Game
+  9.3]{BonehShoup2023}
 \end{definition}
 
 The nonces are chosen by the adversary, so the game covers every way to choose
@@ -3315,6 +3441,11 @@ them that never repeats one.
 If we leave out the names, and count the nonce as a part of the ciphertext, we
 are almost back at \cref{def:ci}.
 But there the adversary doesn't choose the nonces, so this game asks for more.
+
+The rules in \cref{def:ask} are made for this lecture, and so is the theorem
+about them.
+The idea in them is old: Needham and Schroeder let a new number show that an
+answer is new.\autocite{NeedhamSchroeder1978}
 
 \begin{restatable}[A new random number]{theorem}{ThmAsk}%
   \label{thm:ask}
@@ -3472,9 +3603,11 @@ encryption keys needed to help you recover your end-to-end encrypted data}.
 The third question is about time.
 In a call, the key can be made for that call and erased after it.
 Then somebody who breaks into the phone next year finds no key for
-it.\autocite[Section 21.3]{BonehShoup2023}
-This is called \emph{forward secrecy}, and it belongs to the lecture
-\emph{Asymmetric cryptography}.
+it.
+This is called \emph{forward secrecy}, a term from
+Günther,\autocites{PerfectForwardSecrecy}[see also][Section
+4]{AuthKeyExchange}[and][Section 21.3]{BonehShoup2023} and it belongs to the
+lecture \emph{Asymmetric cryptography}.
 With a file it is different.
 Bruce Schneier once wrote that \textcquote{Schneier2010AtRest}{a stored
 message is a way for someone to communicate with himself through time}, but
@@ -3564,7 +3697,7 @@ them.\autocite[Section 5.5.7]{Anderson2020}
   Then each set has exactly one, and none is left over.
 \end{proof}
 
-This is a limit again.
+This is a limit again, and we have written it down for this lecture.
 If \(n\) is at least 1, there are two messages, and by \cref{thm:equal} such a
 cipher isn't CPA-secure.
 And since every string can be decrypted, no change is ever refused, so the
@@ -3581,8 +3714,12 @@ same sector somebody who looks at the disk twice sees whether it has gone back
 to what it was.
 
 This choice has been made for real disks.
-One mode of this kind is called XTS, and Windows has used it for its disk
-encryption since Windows 10.\autocite[Section 5.5.7]{Anderson2020}
+Halevi and Rogaway made a mode for sectors that is as secure as one can be
+there.\autocite[abstract]{HaleviRogaway2003}
+Another mode of this kind is called XTS.
+It is built on Rogaway's XEX,\autocites{Rogaway2004xex}[Chapter
+6]{Rogaway2011modes} and Windows has used it for its disk encryption since
+Windows 10.\autocite[Section 5.5.7]{Anderson2020}
 The standard says that authentication isn't provided, because the mode was
 designed \textcquote[Section 3]{SP80038E}{to provide encryption without data
 expansion}.
@@ -3888,8 +4025,8 @@ The solution leaves the restart open.
 The key is back, and so is last week's counter.
 The next message gets a nonce that a message from last week has had, and Eve
 gets the XOR of the two, as with the camera in \cref{ex:camera}.
-In GCM it can also let Mallory make tags of her own.\autocite[Section
-8]{SP80038D}
+In GCM it can also let Mallory make tags of her own.\autocites[Section
+3]{Joux2006}[Section 8]{SP80038D}
 It doesn't help to save the counter more often, for the backup is older than
 the last time that it was saved.
 The mistake is to rely on a value that somebody can put back.
@@ -3905,7 +4042,8 @@ it draws a new random number, and gets a new key from it.
 
 For the new key we need a function that makes keys from a key and a number.
 HKDF is one; its second step gives keys for as many different names as one
-likes.\autocite[Section 8.10.5]{BonehShoup2023}
+likes.\autocites[Section 4]{HKDF}[see also][Section
+8.10.5]{BonehShoup2023}
 It is built from a hash function, so it belongs to the lecture
 \emph{Cryptographic hash functions}.
 Here we only need that it is as good a box as AES in \cref{def:box}, with
@@ -3996,6 +4134,9 @@ Suppose that Bob's question is lost on its way to Alice, but hers reaches him.
 Then he has what he needs, and she would wait for ever.
 
 Here is what the rules promise.
+These rules too are ours, and the theorem about them, so nobody
+outside the course has examined them.
+Don't use them for anything important.
 
 \begin{restatable}[What the rules promise]{theorem}{ThmSession}%
   \label{thm:session}
@@ -4117,8 +4258,11 @@ lecture \emph{Cryptographic hash functions}, under the heading
 \emph{Encrypt-then-MAC}.
 That theorem is about two independent keys.
 AES-GCM is a variant with one key, from which it makes what both parts need, so
-it needs an analysis of its own.\autocite[Section 9.7 and Exercise
-9.14]{BonehShoup2023}
+it needs an analysis of its own.
+McGrew and Viega gave one in 2004.
+In 2012 others found an error in it, and repaired it, with a larger
+bound.\autocites{McGrewViega2004gcm}[abstract]{IwataOM2012}[see also][Section
+9.7]{BonehShoup2023}
 A document that a research group for the internet standards is working on has
 the numbers for one key, if AES is as good as a random permutation.
 Let \(q\) messages have \(b\) blocks together, with the associated data, and
