@@ -4,7 +4,7 @@ regex: ^Use\ of\ generative\ AI$
 published: true
 modules:
 - module: ^Course\ overview$
-  position: 11
+  position: 12
 ---
 **In short: you may use generative AI to study, but not for what an
 assignment is meant to teach you.** Every assignment has a short note,

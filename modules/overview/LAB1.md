@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 5
+  position: 6
 ---
 LAB1 consists of mandatory and optional assignments.
 

@@ -6,7 +6,7 @@ front_page: false
 editing_roles: teachers
 modules:
 - module: ^Course\ overview$
-  position: 7
+  position: 8
 ---
 (Canvas is being weird about links in modules - you either can\'t click
 on them or they open inside the page), so here is one page to find them
