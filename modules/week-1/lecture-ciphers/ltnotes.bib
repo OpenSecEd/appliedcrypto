@@ -791,10 +791,12 @@
 %   cipher falls apart into groups with one step each; repeated pieces of the
 %   ciphertext (Kasiski) and the index of coincidence show the number of
 %   steps; what a reflection attack and a forced delay are (chap10.pdf); a protocol is defined with two or more entities; what an adversary may do in the usual attack models; the Moscow-Washington line is reported to
-%   have used a one-time pad; Caesar is said to have used three steps.
-% FOUND-VIA: known item, not a search: chapters 1 and 7 of the handbook, from
-%   the authors' page, https://cacr.uwaterloo.ca/hac/about/chap1.pdf and
-%   chap7.pdf
+%   have used a one-time pad; Caesar is said to have used three steps; the two
+%   definitions of Goldwasser and Micali are equivalent; Diffie and Hellman
+%   noted the attack on double encryption.
+% FOUND-VIA: known item, not a search: chapters 1, 7 and 8 of the handbook, from
+%   the authors' page, https://cacr.uwaterloo.ca/hac/about/chap1.pdf,
+%   chap7.pdf and chap8.pdf
 % PICKED: a standard handbook, free to read, that treats the classical
 %   ciphers, which the course's textbook only touches.
 % QUOTE (Fact 1.40): "A necessary, but usually not sufficient, condition for an encryption scheme to be secure"
@@ -809,7 +811,12 @@
 % QUOTE (Section 10.5, chapter 10): "reflection attack: an interleaving"
 % QUOTE (Section 10.5, chapter 10, forced delay): "delayed message is not a replay."
 % QUOTE (Example 7.48): "According to folklore, Julius Caesar used the key k = 3."
-% VERIFIED: full-text of the passages cited, on 2026-12-29.
+% QUOTE (Fact 8.49): "A public-key encryption scheme is semantically secure if and only if"
+% QUOTE (Section 8.8, on Section 8.7): "lence of these two notions (Fact 8.49) was proven by Goldwasser and Micali"
+% QUOTE (Section 7.8): "noted the meet-in-the-middle attack on double encryption"
+% VERIFIED: full-text of the passages cited, on 2026-12-29, and those in
+%   Sections 7.8, 8.7 and 8.8 on 2027-01-01.  For the equivalence the handbook
+%   also names Micali, Rackoff and Sloan; the paper of 1984 has one direction.
 % COUNTER: none found, searched: the handbook's own notes to chapter 1, which
 %   say that the line is probably no longer protected by a one-time pad; the
 %   lecture says "is reported to have been".
@@ -1381,7 +1388,9 @@
 % === provenance: BellareDJR1997 ===
 % CLAIM: The game for chosen plaintexts with a secret key and many pairs of
 %   messages, left-or-right; it is equivalent to the one with a single pair,
-%   with a loss of at most the number of pairs.
+%   with a loss of at most the number of pairs, and that loss is real; the same
+%   game with chosen ciphertexts; CBC with random IVs is secure in the first
+%   sense if the block cipher is as good as a random permutation.
 % FOUND-VIA: known item, named in the review of the lecture notes; the authors'
 %   full version at https://cseweb.ucsd.edu/~mihir/papers/sym-enc.pdf
 % PICKED: the paper that introduced this form of the definition.
@@ -1389,7 +1398,11 @@
 % QUOTE (Section 2): "The adversary is allowed queries of the form"
 % QUOTE (before Theorem 4): "is secure in the left-or-right sense, but the
 %   security shown is quantitatively lower."
-% VERIFIED: full-text of Sections 1 and 2, on 2027-01-01, in the full version,
+% QUOTE (Definition 1): "never queries DK (·) on a ciphertext C output by the"
+% QUOTE (before Proposition 5): "the drop in security above is not due to any weakness in the"
+% QUOTE (proof of Theorem 4): "hybrid argument. Towards this, we define a sequence of"
+% QUOTE (Theorem 17): "Security of CBC using a pseudorandom permutation"
+% VERIFIED: full-text of Sections 1, 2 and 6, on 2027-01-01, in the full version,
 %   whose numbers of definitions and theorems are the ones cited.
 % COUNTER: scholar search '(IND-CCA OR IND-CCA1 OR IND-CCA2 OR
 %   "chosen-ciphertext attack") AND (definition OR definitions OR notions) AND
@@ -1456,13 +1469,18 @@
 }
 
 % === provenance: AuthEncryption ===
-% CLAIM: INT-CTXT and its game; INT-CTXT and IND-CPA together imply IND-CCA, by
+% CLAIM: Authenticated encryption is the name for privacy and authenticity
+%   together; INT-CTXT and its game; INT-CTXT and IND-CPA together imply IND-CCA, by
 %   which the paper means IND-CCA2, and not the other way around.
 % FOUND-VIA: known item, already in bibsp; the open-access copy at
 %   https://link.springer.com/content/pdf/10.1007/s00145-008-9026-x.pdf
 % PICKED: the paper that relates the notions for ciphers with a secret key.
+% QUOTE (Section 1): "form whose goal is to provide both privacy and authenticity of the encapsulated data."
+% QUOTE (Section 1.1): "poses are INT-PTXT ∧ IND-CPA and INT-CTXT ∧ IND-CPA."
 % QUOTE (Section 1.3): "The notions IND-CCA and NM-CCA were denoted IND-CCA2 and NM-CCA2"
 % QUOTE (Section 1.3): "INT-CTXT notion seems to have first appeared in"
+%   -- it means BellareRogaway2000 and KatzYung2000, not this paper.
+% QUOTE (Section 1.3, on those two): "works are concurrent and independent."
 % QUOTE (Section 2): "if it submits to VF a ciphertext C not"
 % QUOTE (Section 2): "challenge-decryption is disallowed only in the second phase"
 % QUOTE (Section 3): "secure and INT-CTXT secure is also IND-CCA"
@@ -1561,13 +1579,15 @@
 % === provenance: Kerckhoffs1883 ===
 % CLAIM: Kerckhoffs demanded that a system does no harm when the enemy gets it;
 %   and wrote that Kasiski's book of 1863 was the only published method against
-%   ciphers with a repeated key.
+%   ciphers with a repeated key; and showed how several short messages under
+%   one key are examined place by place.
 % FOUND-VIA: known item; transcription https://petitcolas.net/kerckhoffs/
 %   crypto_militaire_1.pdf and crypto_militaire_2.pdf.  The same work has the
 %   key KerckhoffsPrinciple in the old bibliography.bib, with the name misspelt.
 % PICKED: the original article.
 % QUOTE (part 1, p. 12): "Il faut qu’il n’exige pas le secret, et qu’il puisse sans inconvénient tomber entre les mains de l’ennemi"
 % QUOTE (part 2, p. 161): "il n’a été publié, à ma connaissance, aucun essai pour le déchiffrement des écritures secrètes à double clef."
+% QUOTE (part 2, p. 175): "La situation change si l’on se trouve en possession de plusieurs"
 % VERIFIED: full-text of the passages, in French.
 % COUNTER: WebSearch 'Babbage broke Vigenère cipher before Kasiski 1854 Thwaites
 %   1863 evidence historian Franksen Kahn' -- see Kasiski1863.
@@ -1762,15 +1782,18 @@
 }
 
 % === provenance: GoldwasserMicali1984 ===
-% CLAIM: Goldwasser and Micali introduced semantic security and the game where
-%   the adversary tells the encryptions of two messages apart, for public keys,
-%   and encryption that draws random numbers.
-% FOUND-VIA: known item; the version of 1982 at STOC was read (Crossref
-%   10.1145/800070.802212), the journal version could not be fetched.
-% PICKED: the journal version is the one that others cite.
-% QUOTE (BellareDJR1997, Section 1): "was the first to introduce formal notions of security for encryption"
-% VERIFIED: full-text of the version of 1982 only; that version has the property
-%   that no partial information leaks.
+% CLAIM: Goldwasser and Micali introduced, for public keys, the game where the
+%   adversary tells the encryptions of two messages apart (polynomial
+%   security), semantic security, and encryption that draws random numbers.
+%   They proved that the first gives the second.
+% FOUND-VIA: known item; scan of the journal version from Micali's page at MIT,
+%   in scholar's cache under its DOI.
+% PICKED: the primary source, in the journal version.
+% QUOTE (Section 5.1, p. 282): "generating deterministic encryption algorithms (e.g., RSA) cannot be polynomially secure"
+% QUOTE (Section 5.2, p. 286): "whatever an eavesdropper can compute about the cleartext given the cyphertext, he can also compute without the cyphertext"
+% QUOTE (Theorem 5.2, p. 287): "Each polynomially secure public key cryptosystem is semantically secure"
+% VERIFIED: full-text of pp. 281-288, read in the scan, on 2027-01-01.  Only
+%   this direction is proved there; for both, see HAC, Fact 8.49.
 % COUNTER: WebSearch 'history of security definitions for encryption semantic
 %   security Goldwasser Micali first definition earlier Shannon Yao chosen
 %   plaintext attack term origin' -- BellareDJR1997 and cryptoeprint:1998/021
@@ -1796,6 +1819,7 @@
 % PICKED: the only paper found that treats all of them for secret keys.
 % QUOTE (Section 1.1): "requires (informally) the scheme to be secure when used to encrypt a single message"
 % QUOTE (Section 4.3): "encryption scheme secure in the sense of ind-p0-c0 is not necessarily secure in the sense of ind-p1-c0"
+% QUOTE (Theorem 6): "in the sense of ind-p0-c2 (without any computational assumptions) but which is insecure"
 % VERIFIED: full-text.
 % COUNTER: WebSearch 'history of security definitions for encryption semantic
 %   security Goldwasser Micali first definition earlier Shannon Yao chosen
@@ -1851,6 +1875,7 @@
 %   https://ee.stanford.edu/~hellman/publications/32.pdf
 % PICKED: the paper that the standard's literature credits with counter mode.
 % QUOTE (p. 417): "The initial value assumed by the counter could be 0, part of the key, or a random value sent as an indicator"
+% QUOTE (p. 399): "select either the cipher"
 % VERIFIED: full-text of pp. 399, 402 and 415-418.
 % COUNTER: WebSearch 'counter mode encryption origin Diffie Hellman 1979
 %   earlier use counter mode history block cipher' -- LipmaaRogawayWagner2000

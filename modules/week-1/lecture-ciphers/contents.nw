@@ -994,6 +994,8 @@ All the characters at that place have been changed by the same byte of the
 pad, just as all the letters in one group of \cref{ex:five-run} had the same
 step.
 So each place can be examined by itself, whatever the length of the pad is.
+Kerckhoffs described it in 1883, for short messages under one long
+key.\autocite[175--176]{Kerckhoffs1883}
 
 It has happened.
 In the 1940s the Soviet Union used some pads twice, when it couldn't make
@@ -1258,8 +1260,6 @@ Blum and Micali asked instead that nobody can predict the next
 bit.\autocite[Sections 1.2 and 1.3]{BlumMicali1984}
 The form with two worlds is from our textbook,\autocite[Attack Game 3.1 and
 Definition 3.1]{BonehShoup2023} and we write all games in that way.
-What the games say is older, and for each of them we name those who said it
-first, as far as we know.
 
 \emph{Negligible} means so small that it doesn't matter in practice.
 Exactly, it is below \(1/n^c\) for every \(c\), once the key length \(n\) is
@@ -1320,28 +1320,16 @@ The adversary may choose the two messages, so it covers the case where Eve
 knows that the answer is \enquote{we accept} or \enquote{we refuse}, and only
 wants to know which.
 
-The name needs some care, since the same game has two names.
-With a public key anybody can encrypt, so \(A\) can make as many ciphertexts
-as it likes without asking anybody.
-There the game in \cref{def:one} is \acs{IND-CPA}: \emph{\acl{IND-CPA}}.%
+Goldwasser and Micali introduced this game, for public
+keys.\autocite[Section 5.1]{GoldwasserMicali1984}
+There it is \acs{IND-CPA}, \emph{\acl{IND-CPA}}, since anybody can encrypt with
+a public key, and \(A\) needn't ask for it.%
 \autocite[Sections 1.1 and 2.1]{cryptoeprint:1998/021}
-Our key is secret, and \(A\) gets one ciphertext and no more.
-That is a weaker promise,\autocite[Section 1.6]{cryptoeprint:1998/021} and
-\acs{IND-CPA} for a cipher with a secret key comes in \cref{def:cpa}.
-Katz and Yung, who sorted the definitions for secret keys, call ours
-\emph{IND-P0-C0}.
-P is for plaintexts that \(A\) may have encrypted, and C for ciphertexts that
-it may have decrypted.
-The number says when: 0 is never, 1 is until it gets the ciphertext that it has
-to understand, and 2 is all the time.%
-\autocite[Section 1.1 and Definition 2]{KatzYung2006}
-Another name for it is \emph{EAV-security}, from \emph{eavesdropper}: Eve only
-listens.\autocite[Section 3.2.1]{KatzLindell2020}
-
-Goldwasser and Micali introduced both the game and the words
-\emph{semantic security}, for public keys.
-They used the words for another definition, and showed that the two are
-equivalent.\autocite[Section 1.6]{cryptoeprint:1998/021}
+With a secret key and one ciphertext it promises
+less,\autocite[Section 1.6]{cryptoeprint:1998/021} and is called
+\emph{IND-P0-C0}.\autocite[Section 1.1 and Definition 2]{KatzYung2006}
+\acs{IND-CPA} for a secret key comes in \cref{def:cpa}, and the other names in
+\cref{sec:cca}.
 
 \begin{frame}
   \begin{exercise}[Borrowing Eve]\label{ex:tester}
@@ -1903,13 +1891,13 @@ fit.
 Mallory in \cref{ex:flip-run} is such an adversary: she wins every time
 against CTR and CBC, which never refuse anything.
 
-Three pairs of authors defined this in 2000.
-The game above is Katz and Yung's.
-Bellare and Rogaway have the same,\autocite[Section 1]{BellareRogaway2000} and
-the short name, for \emph{\acl{INT-CTXT}}, is from Bellare and Namprempre.
-They let \(A\) hand in many ciphertexts, and it wins if one of them is
-accepted.\autocites[Section 2]{AuthEncryption}[see also][Attack Game
-9.1 and Definition 9.1]{BonehShoup2023}
+Three pairs of authors defined this in 2000, and the short name, for
+\emph{\acl{INT-CTXT}}, is from one of them.\autocites[Definition
+5]{KatzYung2000}[Section 1]{BellareRogaway2000}[the name is from][Section
+2]{AuthEncryption}[see also][Attack Game 9.1 and Definition
+9.1]{BonehShoup2023}
+Some let \(A\) hand in many ciphertexts, and it wins if one of them is
+accepted.
 In our game it hands in one.
 The difference is small: with \(q\) tries the chance is at most \(q\) times
 as large, since \(A\) could have guessed which one of them would be the first
@@ -1919,7 +1907,7 @@ to be accepted.
   \begin{definition}[Authenticated encryption]
     \emph{Authenticated encryption} hides the message, and also refuses a
     ciphertext that wasn't made with the key: \acs{IND-CPA} and
-    \acs{INT-CTXT}.\autocite[Section 1]{BellareRogaway2000}
+    \acs{INT-CTXT}.\autocite[Sections 1 and 1.1]{AuthEncryption}
   \end{definition}
 \end{frame}
 
@@ -2469,7 +2457,7 @@ The usual words for the first half, what the adversary may do, are these.
       encrypted.
       The notion of security is \acs{IND-CPA}, in \cref{def:cpa}.
     \item[Chosen ciphertext] also get ciphertexts of their own choice
-      decrypted.
+      decrypted.\autocite[399]{DiffieHellman1979}
       There are two notions, \acs{IND-CCA1} and \acs{IND-CCA2}, in
       \cref{def:cca}.
   \end{description}
@@ -2500,11 +2488,10 @@ The standard name is \acs{IND-CPA}, for \emph{\acl{IND-CPA}}.
 This form of the game is from a paper by Bellare, Desai, Jokipii and Rogaway,
 where it is called \emph{left-or-right}.\autocite[see also][Attack Game
 5.2]{BonehShoup2023}
-They also describe a form with a single pair of different messages, which Katz
-and Yung call IND-P2-C0.
+They also describe a form with a single pair of different messages.
 A cipher that is secure in one of the forms is secure in the other, but the
 advantage with \(q\) pairs can be \(q\) times as large.%
-\autocite[Theorems 3 and 4]{BellareDJR1997}
+\autocite[Theorems 3 and 4 and Proposition 5]{BellareDJR1997}
 
 Compare with \cref{def:one}: there \(A\) got one ciphertext, and here it gets
 as many as it can pay for.
@@ -2543,7 +2530,8 @@ Eve has done it already, with the ballots.
     A cipher can encrypt two different messages of the same length, and
     decrypt them again.
     If equal messages always give equal ciphertexts under the same key, then
-    the cipher isn't CPA-secure.\autocite[Section 4.3]{KatzYung2006}
+    the cipher isn't CPA-secure.\autocites[for public
+    keys][282]{GoldwasserMicali1984}[Section 4.3]{KatzYung2006}
   \end{restatable}
   \begin{proof}
     Take two such messages \(m\) and \(m'\).
@@ -2765,7 +2753,8 @@ How much does that help her?
 
 \mode<article>{%
 \begin{exercise}[A decryption for free]\label{ex:decrypt}
-  Counter mode is CPA-secure when no nonce comes twice, by \cref{thm:ctr}.
+  Counter mode is CPA-secure when no nonce comes twice, by \cref{thm:ctr}, if
+  AES is as good as we assume.
   Mallory plays the same game against it, and gets one thing more.
   She may hand in any ciphertext and see its decryption, but not a
   ciphertext that the game has given her.
@@ -2790,11 +2779,14 @@ How much does that help her?
   its decryption is the pad for the next message.
 
   If the nonces are random, she can only guess which ones will come.
-  With nonces of 96 bits, and \(q\) ciphertexts that she has had decrypted, a
-  new nonce is one of those \(q\) with a probability of at most
-  \(q / 2^{96}\).
-  If it isn't, AES gets blocks that it hasn't had before, and the proof of
-  \cref{thm:ctr} works as it did.
+  Let \(m\) be the number of nonces that have been used with the key so far,
+  in the messages that she has had encrypted and in the ciphertexts that she
+  has had decrypted.
+  With 96 bits, a new nonce is one of them with a probability of at most
+  \(m / 2^{96}\).
+  With many new nonces these probabilities add up.
+  If none of the new ones has been used before, AES gets blocks that it hasn't
+  had before, and the proof of \cref{thm:ctr} works as it did.
 \end{solution}
 
 \begin{example}[Before and after]\label{ex:decrypt-run}
@@ -2822,30 +2814,13 @@ error.
     The cipher is secure in the sense of one of them if the advantage is
     negligible for every \(A\) that somebody could afford to
     run.\autocites[Definition 2.1]{cryptoeprint:1998/021}[for secret
-    keys][Figure 3]{AuthEncryption}
+    keys][Definition 1]{BellareDJR1997}[Definition 2]{KatzYung2006}
   \end{definition}
 \end{frame}
 
-CCA stands for \emph{chosen-ciphertext attack}.
-In the first kind \(A\) can't let its questions depend on the ciphertext that
-it wants to understand, and the attack is \emph{non-adaptive}.
-In the second kind it can, and the attack is \emph{adaptive}.
-The names with numbers were introduced for public
-keys.\autocite[Section 1.1]{cryptoeprint:1998/021}
-The first kind is from Naor and Yung in 1990.\autocite{NaorYung1990}
-It is also called a \emph{lunchtime attack}.
-The second is from Rackoff and Simon in 1991, who saw no reason to assume that
-an adversary would stop asking when it gets the ciphertext that it wants to
-understand.\autocite[433--435]{RackoffSimon1991}
-In Katz and Yung's names they are IND-P2-C1 and IND-P2-C2.
-There \(A\) hands over a single pair.
-We let it hand over many, as in \cref{def:cpa}.
-
-Many papers write only \acs{IND-CCA}.
-It often means \acs{IND-CCA2}: Bellare and Namprempre use it
-so,\autocite[Section 1.3]{AuthEncryption} and the paper that introduced the
-numbers recommends it.\autocite[Section 1.2]{cryptoeprint:1998/021}
-When you see the name without a number, look for the definition.
+The difference is when \(A\) may ask.
+In the first game its questions can't depend on the ciphertext that it wants to
+understand, and in the second they can.
 
 A malleable cipher can't be \acs{IND-CCA2}.
 Mallory changes the ciphertext in a way that she can predict, has it
@@ -2889,7 +2864,7 @@ without asking, and that game is \acs{IND-CPA}.
     For the last one that is a theorem; for the others the adversary only
     has to leave out some of its questions.
     No notion implies the one after it, as the ciphers in the last column
-    show.
+    show, if AES is as good as we assume.
     The theorem and the cipher in the fourth row are in Section 3 of Bellare
     and Namprempre's paper.}
   \label{tab:notions}
@@ -2898,6 +2873,46 @@ without asking, and that game is \acs{IND-CPA}.
 \Cref{tab:notions} puts the notions in order.
 Authenticated encryption is last, and the one to ask for.
 }
+
+You will meet these notions under several names.
+CCA stands for \emph{chosen-ciphertext attack}.
+The attack is \emph{non-adaptive} in the first game, and \emph{adaptive} in the
+second.
+The names with numbers were introduced for public
+keys.\autocite[Section 1.1]{cryptoeprint:1998/021}
+The first game is from Naor and Yung in 1990,\autocite{NaorYung1990} and is
+also called a \emph{lunchtime attack}.
+The second is from Rackoff and Simon in 1991, who saw no reason to assume that
+an adversary would stop asking when it gets the ciphertext that it wants to
+understand.\autocite[433--435]{RackoffSimon1991}
+
+Many papers write only \acs{IND-CCA}.
+It often means \acs{IND-CCA2}: Bellare and Namprempre use it
+so,\autocite[Section 1.3]{AuthEncryption} and the paper that introduced the
+numbers recommends it.\autocite[Section 1.2]{cryptoeprint:1998/021}
+When you see the name without a number, look for the definition.
+
+For ciphers with a secret key, Katz and Yung have names that say what \(A\) may
+do.
+P is for plaintexts that it may have encrypted, and C for ciphertexts that it
+may have decrypted.
+The number says when: 0 is never, 1 is until it gets the ciphertext that it has
+to understand, and 2 is all the time.%
+\autocite[Section 1.1 and Definition 2]{KatzYung2006}
+So the first four rows of \cref{tab:notions} are IND-P0-C0, IND-P2-C0,
+IND-P2-C1 and IND-P2-C2.
+There \(A\) hands over a single pair of different messages, while we let it
+hand over many from \cref{def:cpa} on.
+
+The first row has two more names.
+One is \emph{EAV-security}, from \emph{eavesdropper}: Eve only
+listens.\autocite[Section 3.2.1]{KatzLindell2020}
+The other is \emph{semantic security}, as in \cref{def:one}.
+Goldwasser and Micali used those words for another definition: what Eve can
+compute about the message from the ciphertext, she can also compute without it.
+They proved, for public keys, that a cipher that is secure in the game is
+secure in that sense too.\autocite[Theorem 5.2]{GoldwasserMicali1984}
+The two are in fact equivalent.\autocite[Fact 8.49]{HAC}
 
 \section{IVs and nonces in practice}
 \label{sec:ivs}
@@ -3039,6 +3054,11 @@ the message must not know beforehand which IV it will
 get.\autocite[Appendix C]{SP80038A}
 The two ways are to take a random block, or to take a nonce and encrypt it
 with AES, under the same key as the message.
+
+The first way is enough.
+With random IVs, CBC is CPA-secure, if AES is as good as we assume and one
+doesn't encrypt too many blocks with the same
+key.\autocite[Theorem 17]{BellareDJR1997}
 
 The second way is worth a closer look, because the advice is about to
 change.
@@ -4251,6 +4271,8 @@ No nonce is used twice with the same \(k_s\), unless two starts draw the same
 So with random keys we have \(n\) ciphers, each used as it should be.
 We can replace what they encrypt one key at a time, as in \cref{fig:worlds},
 and the advantages add up.
+That is called a \emph{hybrid argument}.\autocite[there is another one
+in][the proof of Theorem 4]{BellareDJR1997}
 It doesn't help Mallory to hand in messages of her own, since they are refused.
 
 Why is AES-GCM good, when it is used as it should be?
