@@ -1793,7 +1793,8 @@
 % QUOTE (Section 5.2, p. 286): "whatever an eavesdropper can compute about the cleartext given the cyphertext, he can also compute without the cyphertext"
 % QUOTE (Theorem 5.2, p. 287): "Each polynomially secure public key cryptosystem is semantically secure"
 % VERIFIED: full-text of pp. 281-288, read in the scan, on 2027-01-01.  Only
-%   this direction is proved there; for both, see HAC, Fact 8.49.
+%   this direction is proved there; for both, see MicaliRackoffSloan1988 and
+%   HAC, Fact 8.49.
 % COUNTER: WebSearch 'history of security definitions for encryption semantic
 %   security Goldwasser Micali first definition earlier Shannon Yao chosen
 %   plaintext attack term origin' -- BellareDJR1997 and cryptoeprint:1998/021
@@ -1875,6 +1876,8 @@
 %   https://ee.stanford.edu/~hellman/publications/32.pdf
 % PICKED: the paper that the standard's literature credits with counter mode.
 % QUOTE (p. 417): "The initial value assumed by the counter could be 0, part of the key, or a random value sent as an indicator"
+% QUOTE (p. 399, both texts at will): "will. This is the even more powerful"
+% QUOTE (p. 399, the name): "chosen text attack."
 % QUOTE (p. 399): "select either the cipher"
 % VERIFIED: full-text of pp. 399, 402 and 415-418.
 % COUNTER: WebSearch 'counter mode encryption origin Diffie Hellman 1979
@@ -2009,9 +2012,11 @@
 % CLAIM: Goldreich, Goldwasser and Micali introduced pseudorandom functions.
 % FOUND-VIA: credited in BellareKR2000, Section 1.
 % PICKED: the origin; first at FOCS 1984 (10.1109/SFCS.1984.715949).
-% QUOTE (abstract): "cannot be distinguished from random functions by any probabilistic polynomial-time algorithm that asks and receives the value of a function at arguments of its choice."
-% VERIFIED: abstract only (from OpenAlex); the credit is also verified in
-%   BellareKR2000, Section 1.
+% QUOTE (Section 1.1, p. 794): "Such a collection of functions Fis called a poly-random collection. Loosely speaking,"
+% VERIFIED: full-text of Sections 1 and 3 in the journal version, on the page
+%   of an author; a scan, and the quotation is from text recognition. The
+%   abstract has "a pseudorandom function generator", and the text says
+%   poly-random collection; the construction is Theorem 3, p. 800.
 % COUNTER: WebSearch 'origin of definition pseudorandom function family
 %   Goldreich Goldwasser Micali 1984 pseudorandom permutation Luby Rackoff 1988'
 %   -- a survey from 2017 and course notes give the same credit; nothing older
@@ -2538,6 +2543,107 @@
   booktitle = {Advances in Cryptology -- CRYPTO 2012},
   pages     = {31--49}, year = {2012}, series = {Lecture Notes in Computer Science}, publisher = {Springer},
   doi       = {10.1007/978-3-642-32009-5_3},
+}
+
+% === provenance: DiffieHellman1977 ===
+% CLAIM: Diffie and Hellman described and named the meet-in-the-middle attack
+%   on double encryption: about 2^56 in time and in memory against two keys
+%   of 56 bits.
+% FOUND-VIA: HAC, notes to Section 7.8, reference [346]; the author's list of
+%   publications, https://ee.stanford.edu/~hellman/publications.html (27.pdf)
+% PICKED: the oldest text with the attack that was found; later sources
+%   credit it.
+% QUOTE (Variable key-size techniques, p. 83): "example, with m = 2, a ‘meet in the middle attack” allows"
+% QUOTE (the same paragraph): "doubly enciphered data within the next 10 or 20 years. -"
+% VERIFIED: full-text of the reprint on the author's page, a scan. Both
+%   quotations are from text recognition and were compared with the page
+%   image; the printed text has "meet in the middle attack" and then
+%   "cryptanalysis with a complexity of only 2^56 in time and memory". The
+%   printed page is counted: the PDF has a cover, then pp. 74-84.
+% COUNTER: WebSearch 'meet-in-the-middle attack double encryption origin
+%   Diffie Hellman 1977 Merkle Hellman 1981 On the security of multiple
+%   encryption' -- same credit; Merkle and Hellman (1981, abstract) treat two
+%   keys used three times, and are later. Nothing older found.
+% DATE: 2027-01-01
+@article{DiffieHellman1977,
+  author  = {Diffie, Whitfield and Hellman, Martin E.},
+  title   = {Exhaustive Cryptanalysis of the {NBS} {Data} {Encryption} {Standard}},
+  journal = {Computer}, volume = {10}, number = {6},
+  pages   = {74--84}, year = {1977},
+  doi     = {10.1109/C-M.1977.217750},
+}
+
+% === provenance: BogdanovEtAl2011biclique ===
+% CLAIM: The first way to find a key of the full AES-128 faster than by trying
+%   all keys takes about 2^126.1 steps, with 2^88 pairs of plaintext and
+%   ciphertext; it is no threat in practice.
+% FOUND-VIA: known item, doi:10.1007/978-3-642-25385-0_19
+% PICKED: the original paper for the number that the textbook gives.
+% QUOTE (abstract, p. 344): "– The first key recovery method for the full AES-128 with computa-"
+% QUOTE (abstract, the next line): "tional complexity 2126.1 ."
+% QUOTE (abstract, p. 344): "complexity, it does not threaten the practical use of AES in any way."
+% VERIFIED: full-text; the abstract says 2^126.1, and Section 6, p. 359, has
+%   2^126.18. In the text of the file the exponent is not raised: "2126.1".
+% COUNTER: WebSearch 'best known single-key attack full AES-128 complexity
+%   after biclique 2^126.1 improved Tao Wu Bogdanov' -- slightly better ones
+%   came later: Tao and Wu (ACISP 2015, abstract) have 2^126.01 with 2^72
+%   texts; Bogdanov, Chang, Ghosh and Sanadhya (eprint 2014/932, abstract)
+%   have 2^125.56 with the whole code book. So write "the first", or "about
+%   2^126", and never "the best".
+% DATE: 2027-01-01
+@inproceedings{BogdanovEtAl2011biclique,
+  author    = {Bogdanov, Andrey and Khovratovich, Dmitry and Rechberger, Christian},
+  title     = {Biclique Cryptanalysis of the Full {AES}},
+  booktitle = {Advances in Cryptology -- ASIACRYPT 2011},
+  pages     = {344--371}, year = {2011}, series = {Lecture Notes in Computer Science}, publisher = {Springer},
+  doi       = {10.1007/978-3-642-25385-0_19},
+}
+
+% === provenance: Duong2011BEAST ===
+% CLAIM: BEAST, by Duong and Rizzo, decrypts cookies that a browser sends
+%   over SSL, and was shown at ekoparty in September 2011.
+% FOUND-VIA: WebSearch 'Duong Rizzo Here Come The XOR Ninjas 2011 BEAST pdf
+%   authors page'; the author's own blog,
+%   https://vnhacker.substack.com/p/beast
+% PICKED: the only text by one of the two that could be opened at its own
+%   place. Their paper, "Here Come The XOR Ninjas" (dated 13 May 2011 in the
+%   search results), has no publication that a search finds, and copies only
+%   in other people's places, and the author calls the one that was spread a
+%   "leaked draft". So it was not opened.
+% QUOTE (first paragraph): "So we gave a talk and a live demo at ekoparty last week to show how BEAST exploits a weakness in SSL to decrypt secret cookies."
+% VERIFIED: full-text of the blog post; the paper is NOT OPENED.
+% COUNTER: see Moeller2004 -- the weakness was known since 2002. The author
+%   says so too: "it's obvious that somebody would think of that when they
+%   read about Dai's attack", and that Rizzo got the idea from Moeller's
+%   tls-cbc.txt.
+% DATE: 2027-01-01
+@online{Duong2011BEAST,
+  author  = {Duong, Thai},
+  title   = {{BEAST}},
+  date    = {2011-09-26},
+  url     = {https://vnhacker.substack.com/p/beast},
+  urldate = {2027-01-01},
+}
+
+% === provenance: MicaliRackoffSloan1988 ===
+% CLAIM: The two definitions by Goldwasser and Micali, and one by Yao, are
+%   equivalent, for public keys.
+% FOUND-VIA: cited by BellareDJR1997, Section 1, and TsiounisYung1998, p.
+%   121; doi:10.1137/0217025
+% PICKED: the paper that has the other direction: semantic security gives the
+%   game with two messages.
+% QUOTE (abstract): "We prove all of them to be equivalent."
+% VERIFIED: abstract only (from Crossref).
+% COUNTER: see GoldwasserMicali1984 -- one direction is there already, as
+%   Theorem 5.2. TsiounisYung1998, p. 121: "The opposite direction was shown
+%   in [MRS88]".
+% DATE: 2027-01-01
+@article{MicaliRackoffSloan1988,
+  author  = {Micali, Silvio and Rackoff, Charles and Sloan, Bob},
+  title   = {The Notion of Security for Probabilistic Cryptosystems},
+  journal = {SIAM Journal on Computing}, volume = {17}, number = {2},
+  pages   = {412--426}, year = {1988},
+  doi     = {10.1137/0217025},
 }
 
 % === provenance: KatzLindell2020 ===

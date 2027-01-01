@@ -519,10 +519,11 @@ So how else could she find the key?
 She can always try all keys, if she knows a block or two and what they
 were encrypted to: the key is the one that fits.\autocite[Section
 4.2.2]{BonehShoup2023}
-For AES, nothing much better is known.
-The best way to find a 128-bit key that our textbook knows of, in the
-version of 2023, is about four times faster than trying them
-all.\autocite[Section 4.2.4]{BonehShoup2023}
+The first way to find a 128-bit key of AES that is faster than trying them all
+is from 2011, and it is only about four times
+faster.\autocite[344]{BogdanovEtAl2011biclique}
+Our textbook knew of nothing much better in
+2023.\autocite[Section 4.2.4]{BonehShoup2023}
 
 \begin{frame}
   \begin{exercise}[In 1999, and after]\label{ex:lengths}
@@ -609,7 +610,9 @@ It says nothing about a cipher where there is a better way, such as the
 substitution in \cref{sec:classical}.
 Even DES used twice, with two different keys of 112 bits together, can be
 broken with not much more work than DES used once, if one has the memory
-for it.\autocite[Section 4.2.3.1]{BonehShoup2023}
+for it, as Diffie and Hellman noticed in
+1977.\autocites[83]{DiffieHellman1977}[see also][Section
+4.2.3.1]{BonehShoup2023}
 So the length of the key isn't enough to know.
 The \emph{security level} of a cipher, or its \emph{security strength}, is
 \(s\) bits if the best known way to break it takes about \(2^s\)
@@ -2912,7 +2915,8 @@ Goldwasser and Micali used those words for another definition: what Eve can
 compute about the message from the ciphertext, she can also compute without it.
 They proved, for public keys, that a cipher that is secure in the game is
 secure in that sense too.\autocite[Theorem 5.2]{GoldwasserMicali1984}
-The two are in fact equivalent.\autocite[Fact 8.49]{HAC}
+The two are in fact equivalent.\autocites{MicaliRackoffSloan1988}[see
+also][Fact 8.49]{HAC}
 
 \section{IVs and nonces in practice}
 \label{sec:ivs}
@@ -3107,8 +3111,9 @@ message was the last block of the ciphertext before it.
 Anybody who listened knew it in advance.
 Möller described the attack in 2002, but thought that it wasn't really feasible
 against most protocols.\autocite[point 2]{Moeller2004}
-An attack on web browsers, called BEAST, later used it to break CBC in TLS 1.0
-completely.\autocite[Exercise 5.13]{BonehShoup2023}
+Duong and Rizzo made it work in web browsers in 2011, and called it BEAST: it
+decrypts the secret cookies that a browser
+sends.\autocites{Duong2011BEAST}[see also][Exercise 5.13]{BonehShoup2023}
 The next version, from 2006, sends a new IV with each
 message,\autocite[Section 1.1]{rfc4346} and neither of the two versions may
 be used any more, since 2021.\autocite{rfc8996}
