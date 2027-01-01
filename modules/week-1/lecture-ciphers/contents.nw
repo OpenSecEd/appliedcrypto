@@ -4288,14 +4288,14 @@ It is an encryption followed by a tag, and why that works is a theorem in the
 lecture \emph{Cryptographic hash functions}, under the heading
 \emph{Encrypt-then-MAC}.
 That theorem is about two independent keys.
-AES-GCM is a variant with one key, from which it makes what both parts need, so
-it needs an analysis of its own.
+AES-GCM makes what both parts need from one key, so it needs an analysis of its
+own.
 McGrew and Viega gave one in 2004.
 In 2012 others found an error in it, and repaired it, with a larger
 bound.\autocites{McGrewViega2004gcm}[31]{IwataOhashiMinematsu2012}[see
 also][Section 9.7]{BonehShoup2023}
-A document that a research group for the internet standards is working on has
-the numbers for one key, if AES is as good as a random permutation.
+A draft from a research group for the internet standards has the numbers for
+one key, if AES is as good as a random permutation.
 Let \(q\) messages have \(b\) blocks together, with the associated data, and
 let no message have more than \(L\) blocks.
 \begin{itemize}
@@ -4312,7 +4312,7 @@ Take \(n = 2^{20}\) starts, \(v = 2^{40}\) tries, and messages of at most
 \(2^{16}\) blocks, which is a mebibyte.
 With the numbers for AES-GCM, the last term in the theorem is then about
 \(2^{-51}\).
-The first two are smaller, also with \(2^{38}\) questions and as many messages.
+The first two are smaller, also when \(N\) and \(q\) are \(2^{38}\).
 
 But the factor \(v(n+1)\), here about \(2^{60}\), also multiplies the
 advantage against AES itself.
@@ -4327,15 +4327,15 @@ What do the rules \emph{not} promise?
     stopped, or came too late.
     But if Mallory stops the \emph{last} messages, Bob sees the same as if they
     hadn't been written.
-    Then he has to ask her, with a new random number, which number her last
-    message had.
-    If no answer comes, he can't know.
+    He has to ask her, with a new random number, for the number of her last
+    one.
+    Without an answer, he can't know.
   \item[That a refused message comes again] It is lost, and Alice isn't told.
     The new question only makes the next one work.
   \item[That Bob can read when Alice is away] After a restart he has to wait
     for an answer to his question.
-    If he reads what she wrote before, he may do that, but he is in the lower
-    right cell of \cref{tab:four}: it can be old.
+    He can read what she wrote before, but it can be old, as in the lower
+    right cell of \cref{tab:four}.
   \item[One order for several devices] If Alice writes from two devices at
     once, there is no common order, and each change between them can cost a
     refused message.
@@ -4349,16 +4349,15 @@ What do the rules \emph{not} promise?
 \end{description}
 And these rules don't cover a running computer that is copied, with its memory.
 Both copies go on with the same \(s\) and the same counter.
-To draw a new \(s\) needn't help: if the state of the random generator was
-copied too, both draw the same one.
-That is our own reasoning, from what a generator is.
+A new \(s\) needn't help, we think: if the random generator was copied too,
+both draw the same one.
 }
 
 What is left is the key itself.
-If somebody gets hold of it after a year, the whole year can be read.
+Whoever gets hold of it after a year can read the whole year.
 That is a reason to change keys often, and to erase the old ones.
-How two people can agree on a new key is a subject for the lecture
-\emph{Asymmetric cryptography}.
+How two people agree on a new key is a subject for \emph{Asymmetric
+cryptography}.
 
 \begin{frame}
   \begin{summary}
@@ -4579,6 +4578,6 @@ How two people can agree on a new key is a subject for the lecture
 \end{frame}
 }
 
-In the lecture \emph{Cryptographic hash functions} we look at tags like the
-one that made GCM refuse, and at how they can be made.
+In the lecture \emph{Cryptographic hash functions} we look at tags like GCM's,
+and at how they can be made.
 Take its quiz first, before you read anything about it.
