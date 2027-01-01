@@ -1141,8 +1141,8 @@ also][Theorem 2.5]{BonehShoup2023}
 
 So the key has to be as long as everything that will ever be sent, and it has
 to be delivered safely before that, as the couriers did.
-In \cref{sec:check-shannon} a program goes through all ciphers of a few small
-sizes, and finds none that breaks the theorem.
+A machine has checked the theorem in \cref{sec:check-shannon}, also for ciphers
+that draw random numbers.
 
 
 \subsection{A pad from a short key}
@@ -1440,8 +1440,7 @@ Blum and Micali wrote already about their own generator that its bits
 one-time pads}.
 The theorem in our textbook has one tester and the factor 2; the form with two
 testers is ours.\autocite[Theorem 3.1]{BonehShoup2023}
-For small generators, \cref{sec:check-stream} tries the theorem on every
-adversary that doesn't draw random numbers.
+A machine has checked our form in \cref{sec:check-stream}.
 
 \mode<article>{%
 \begin{exercise}[Where does it break?]\label{ex:where}
@@ -2677,6 +2676,8 @@ and what speaks for it is that many have tried to show the opposite.
   \(\text{nonce} \| 0\), \(\text{nonce} \| 1\) and so on, one block for each
   block of the message.
   It gives \(A\) message number \(b\), XOR those blocks.
+  If the message ends in the middle of a block, the rest of the last answer
+  isn't used.
   In the end it answers what \(A\) answers.
 
   In world 0 the box is AES, and \(A\) gets exactly what it gets in world
@@ -2712,9 +2713,9 @@ larger.\autocites[Section 1]{Rogaway2004nonce}[see also][Theorem
 There it is, the rule that a nonce must not be repeated: the proof uses it in
 one place, where it says that all blocks are different.
 Nothing in the proof asks for nonces that are random or secret.
-In \cref{sec:check-ctr} a program tries all adversaries that ask twice
-against a very small box, first with two nonces and then with the same one
-twice.
+A machine has checked the proof in \cref{sec:check-ctr}.
+A program there also shows what happens in a very small case when the same
+nonce is used twice: some adversaries gain, even if the box is random.
 
 How many blocks are too many?
 AES never gives two different blocks the same answer, since they must be
@@ -3730,7 +3731,7 @@ And since every string can be decrypted, no change is ever refused, so the
 cipher doesn't have ciphertext integrity either: hand in any string that you
 haven't got, and you win the game in \cref{def:ci}.
 It doesn't matter how clever the cipher is.
-(\Cref{sec:check-room} goes through all small ones.)
+(A machine has checked the theorem in \cref{sec:check-room}.)
 
 One can let the number of the sector go in, as something that both the writer
 and the reader know.
@@ -4265,7 +4266,9 @@ Don't use them for anything important.
 The name is used in the fourth point.
 If Mallory hands Bob's own message back to him, it is tried with Alice's name,
 and that combination no program has made.
-A program in \cref{sec:check-session} has tried many ways to deliver messages.
+A machine has checked the second half of the proof, where none of the four
+things happens, in \cref{sec:check-session}.
+And a program there has tried many ways to deliver messages.
 It found nothing against the theorem, but something as soon as one of the rules
 was taken away.
 
