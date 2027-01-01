@@ -132,6 +132,10 @@ And the lattice side has widened beyond \ac{LWE}: in 2025 and 2026 two
 groups built \ac{FHE} from the lattice isomorphism problem, one from
 \textcquote{BrancoEtAl2025}{a circular variant} of it and one in levelled
 form\autocite{BennettEtAl2026}.
+Neither assumption is weaker than \ac{LWE}, though: to assume the first
+\textcquote[222]{BrancoEtAl2025}{necessitates assuming the hardness of
+LWE}, and the second \textcquote[453]{BennettEtAl2026}{is stronger than
+the relevant version of LWE}.
 
 The newest part of the answer is from the last two weeks.
 In December 2026 three preprints appeared that claim
@@ -1501,10 +1505,19 @@ semantically secure bit-encryption scheme is circular secure cannot be
 proved by a black-box reduction, and built a scheme from multilinear
 maps that is plausibly semantically secure but loses its whole key in a
 circular attack\autocite{Rothblum2013}.
-Under \ac{LWE} itself, schemes that are \ac{IND-CPA} secure but not
-circular secure were built in 2016 for key cycles of every length, by
-Koppula and Waters and by Alamati and
-Peikert\autocite{KoppulaWaters2016,AlamatiPeikert2016}.
+The semantic security rests on an extension of the symmetric external
+Diffie--Hellman assumption (SXDH) to groups with $\ell$-multilinear maps,
+and for $\ell \ge 3$, Rothblum writes,
+\textcquote[579]{Rothblum2013}{there are no known candidates for which
+the SXDH problem is believed to be hard}, though also
+\textcquote[579]{Rothblum2013}{no evidence that such groups do not
+exist}.
+Under \ac{LWE} itself, Koppula and Waters built in 2016 schemes that are
+\ac{IND-CPA} secure but not circular secure, for key cycles of every
+length\autocite[681]{KoppulaWaters2016}.
+In the same year Alamati and Peikert did so from \ac{LWE} for every
+constant length, and from ring-\ac{LWE} for every polynomial
+length\autocite[659]{AlamatiPeikert2016}.
 These are counterexamples, schemes constructed for the purpose, and
 none of them is a scheme in use; they show that the assumption is a real
 extra assumption, not that the schemes in use are weak.
@@ -2315,6 +2328,13 @@ knows the underlying message}.
 The notion \textcquote{CheonEtAl2024}{strengthens IND-CPA security by
 giving the attacker access to a decryption oracle for ciphertexts for which
 it should know the underlying plaintexts}.
+For a scheme that always decrypts exactly the new notion adds nothing:
+\textcquote[660]{LiMicciancio2021}{\textins*{a}ny exact homomorphic
+encryption scheme $\mathcal{E}$ is IND-CPA secure if and only if it is
+IND-CPA\textsuperscript{D} secure}.
+The schemes that are called exact need not decrypt exactly in practice,
+and the attacks of 2024 on them, later in this section, use
+that\autocite[4]{ChecriEtAl2024}.
 Unlike IND-CCA2, which no \ac{FHE} scheme can meet
 (\cref{sec:cca}), IND-CPA\textsuperscript{D} can be met, as the next
 paragraphs show.
@@ -2389,6 +2409,11 @@ Bergamaschi and others put the general case plainly:
 \textcquote{BergamaschiEtAl2025}{the
 variance required for provable security is very high, inducing a large
 loss in message precision}.
+They go on to study less noise against a narrower class of attacks,
+which they call \enquote{semi-honest}, where all ciphertexts are made
+honestly, and they stress that their aim is not
+\textcquote[105]{BergamaschiEtAl2025}{to provide any definite conclusion
+on the concrete level of noise-flooding to apply when deploying CKKS}.
 
 \begin{frame}
   \begin{block}{What changed after 2021}
@@ -2418,6 +2443,11 @@ failure, and failures leak the key, so
 key-recovery attacks against all major exact FHE schemes} are possible,
 and BFV, BGV and TFHE \textcquote{ChecriEtAl2024}{are not CPAD secure in
 their basic form}.
+Of the libraries that Checri and others attacked, SEAL, OpenFHE, Lattigo
+and TFHElib gave up the key, while the BGV of HElib resisted, since it
+keeps a bound on the noise and its decryption
+\textcquote[5]{ChecriEtAl2024}{generates no output when the noise bound of
+a ciphertext exceeds a certain threshold}.
 Bossuat and others summarise that for exact schemes the attack is
 mitigated by making the probability of decryption failure
 negligible\autocite[8]{Bossuat2024}.
@@ -3028,9 +3058,12 @@ A CKKS decryption returns the message with its noise, and the noise is a
 linear function of the key; enough published decryptions give the key by
 linear algebra, as Li and Micciancio showed in
 2021\autocite{LiMicciancio2021}.
-BGV and BFV remove the noise when they decrypt, but their implementations
-fail to decrypt with a small probability, and in 2024 two groups showed
-that failures leak the key too\autocite{CheonEtAl2024,ChecriEtAl2024}.
+BGV and BFV remove the noise when they decrypt, but in most libraries a
+ciphertext with too much noise decrypts to the wrong message, and in 2024
+two groups showed that such failures leak the key
+too\autocite{CheonEtAl2024,ChecriEtAl2024}.
+The BGV of HElib resisted the attack of one of the groups, since it gives
+no output when the noise may be too large\autocite[5]{ChecriEtAl2024}.
 The defence is not to publish decryptions, or to add flooding noise sized
 for the number of them (\cref{sec:ckks}).
 
@@ -3126,5 +3159,4 @@ The first chapter of Gentry's thesis explains the construction informally:
 bootstrapping, the choice of ideal lattices and
 squashing\autocite[1--26]{Gentry2009Thesis}.
 And for the leak of \cref{sec:ckks}, the paper by Li and Micciancio is
-the primary source; we read only its abstract, since the publisher did
-not answer\autocite{LiMicciancio2021}.
+the primary source\autocite{LiMicciancio2021}.

@@ -673,22 +673,24 @@
 %   built from sub-exponentially hard indistinguishability obfuscation and
 %   one-way functions, without circular security.
 % FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
-%   returned by openalex, scopus and wos; full text not obtained (Springer
-%   answered HTTP 503 on 2026-12-25; the MIT open copy answered HTTP 405
-%   to scholar's fetch).
+%   returned by openalex, scopus and wos; full text from Springer,
+%   read 2027-01-01.
 % PICKED: the construction cited for this claim by all three December 2026
 %   preprints.
-% QUOTE (abstract): "We note that this constitutes the first construction
+% QUOTE (abstract, p. 468): "We note that this constitutes the first construction
 %   of full-fledged FHE that does not rely on encryption with circular
 %   security."
-% QUOTE (abstract): "from sub-exponentially hard indistinguishability
+% QUOTE (abstract, p. 468, passage 2): "from sub-exponentially hard indistinguishability
 %   obfuscation (for deterministic circuits) and one-way functions"
-% VERIFIED: abstract only (Web of Science record); corroborated by
-%   XiangEtAl2026, p. 2, which cites it for the same claim.
+% QUOTE (p. 468): "FHE from any X-pIO obfuscator and any re-randomizable
+%   encryption scheme that’s slightly super-polynomially secure"
+% VERIFIED: full-text: the abstract and p. 471 read, and the passages on
+%   circular security (pp. 474, 476, 494); no proofs checked.
+%   XiangEtAl2026, p. 2, cites it for the same claim.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
 %   (Appendix C, 2026-12-25) -- no record contradicts it; the text reports it as
 %   one of the routes beside lattices.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{CanettiEtAl2015,
   author    = {Canetti, Ran and Lin, Huijia and Tessaro, Stefano and
                Vaikuntanathan, Vinod},
@@ -707,21 +709,22 @@
 %   from sparse LPN together with an assumption that gives linearly
 %   homomorphic encryption, without lattices (2025, refereed).
 % FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis),
-%   returned by openalex and scopus; full text not obtained (Springer
-%   answered HTTP 503 on 2026-12-25).
+%   returned by openalex and scopus; full text from Springer,
+%   read 2027-01-01.
 % PICKED: the refereed predecessor that the December 2026 preprints name
 %   as the closest prior work.
-% QUOTE (abstract): "This gives the first constructions of somewhat
+% QUOTE (abstract, p. 3): "This gives the first constructions of somewhat
 %   homomorphic encryption that can evaluate the class of bounded-degree
 %   polynomials without relying on lattice assumptions or bilinear maps."
-% QUOTE (abstract): "O(logλ/loglogλ) multiplications followed by poly(λ)
-%   additions"
-% VERIFIED: abstract only (Scopus record); corroborated by GupteEtAl2026,
-%   p. i.
+% QUOTE (abstract, p. 3, passage 2): "O(log λ/ log log λ) multiplications followed by
+%   poly(λ) additions"
+% VERIFIED: full-text: the abstract read, and the passages on lattices in
+%   the introduction (pp. 4-5); no proofs checked. GupteEtAl2026, p. i,
+%   agrees.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
 %   (Appendix C, 2026-12-25) -- no record contradicts it; the text reports it as
 %   one of the routes beside lattices.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{CorriganGibbsEtAl2025,
   author    = {Corrigan-Gibbs, Henry and Henzinger, Alexandra and Kalai,
                Yael Tauman and Vaikuntanathan, Vinod},
@@ -890,22 +893,26 @@
 % CLAIM: The folklore conjecture that every semantically secure
 %   bit-encryption scheme is circular secure cannot be proved by a
 %   black-box reduction; a plausibly semantically secure scheme from
-%   multilinear maps is not circular secure.
+%   multilinear maps is not circular secure; it rests on an extension
+%   of SXDH for which no candidate groups are known.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query C2
 %   (circular security counterexamples, title-abstract, -l 0).
 % PICKED: the first result that addresses the conjecture behind FHE's
 %   circular-security assumption directly.
-% QUOTE (abstract): "we consider the folklore conjecture that every
+% QUOTE (abstract, p. 579): "we consider the folklore conjecture that every
 %   semantically-secure bit-encryption scheme is circular secure"
-% QUOTE (abstract): "We construct a public-key bit-encryption scheme that
+% QUOTE (abstract, p. 579, passage 2): "We construct a public-key bit-encryption scheme that
 %   is plausibly semantically secure, but is not circular secure. The
 %   circular security attack manages to fully recover the private-key."
-% QUOTE (abstract): "We show that the folklore conjecture cannot be proved
+% QUOTE (abstract, p. 579, passage 3): "We show that the folklore conjecture cannot be proved
 %   using a black-box reduction."
-% VERIFIED: abstract only (from the search export; Springer answered HTTP
-%   503 on 2026-12-25); the text states only what the abstract says.
+% QUOTE (abstract, p. 579, passage 4): "there are no known candidates for
+%   which the SXDH problem is believed to be hard. Nevertheless, there is
+%   also no evidence that such groups do not exist."
+% VERIFIED: full-text: pp. 579-581 (abstract and introduction up to the
+%   results) read; no proofs checked.
 % COUNTER: see MV24Slides
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{Rothblum2013,
   author    = {Rothblum, Ron D.},
   title     = {On the Circular Security of Bit-Encryption},
@@ -919,17 +926,23 @@
 
 % === provenance: KoppulaWaters2016 ===
 % CLAIM: There is a public-key scheme that is IND-CPA secure under LWE but
-%   not circular secure for cycles of arbitrary length.
+%   not circular secure for cycles of arbitrary length, and detecting a
+%   cycle is enough for recovering the key.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query C2
 %   (circular security counterexamples, title-abstract, -l 0).
 % PICKED: one of the two LWE-based separations for all cycle lengths.
-% QUOTE (abstract): "We describe a public key encryption that is IND-CPA
+% QUOTE (abstract, p. 681): "We describe a public key encryption that is IND-CPA
 %   secure under the Learning with Errors (LWE) assumption, but that is
 %   not circular secure for arbitrary length cycles."
-% VERIFIED: abstract only (from the search export; Springer answered HTTP
-%   503 on 2026-12-25).
+% QUOTE (p. 689): "if there exists an adversary that can distinguish
+%   between an encryption cycle and encryptions of zeros, then there exists
+%   an adversary that can recover the entire secret key given an encryption
+%   cycle"
+% VERIFIED: full-text: pp. 681-683 and the passage before Section 3.1 (p.
+%   689) read; no proofs checked. AlamatiPeikert2016, p. 662, confirms
+%   plain LWE for any polynomial length.
 % COUNTER: see MV24Slides.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{KoppulaWaters2016,
   author    = {Koppula, Venkata and Waters, Brent},
   title     = {Circular Security Separations for Arbitrary Length Cycles
@@ -943,21 +956,29 @@
 }
 
 % === provenance: AlamatiPeikert2016 ===
-% CLAIM: Counterexamples to k-circular security for every k from
-%   (ring-)LWE; circular security matters for FHE.
+% CLAIM: Counterexamples to k-circular security, from LWE for every
+%   constant k and from ring-LWE for every polynomial k; circular security matters for FHE.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-basis, query C2
 %   (circular security counterexamples, title-abstract, -l 0).
 % PICKED: the other LWE-based separation for all cycle lengths; its
 %   abstract names FHE.
-% QUOTE (abstract): "Circular security has applications in a wide variety
+% QUOTE (abstract, p. 659): "Circular security has applications in a wide variety
 %   of settings, ranging from security of symbolic protocols to fully
 %   homomorphic encryption."
-% QUOTE (abstract): "In this work we construct k-circular security
+% QUOTE (abstract, p. 659, passage 2): "In this work we construct k-circular security
 %   counterexamples for any k ≥ 2 based on (ring-)LWE."
-% VERIFIED: abstract only (from the search export; Springer answered HTTP
-%   503 on 2026-12-25).
+% QUOTE (abstract, p. 659, passage 3): "for any constant k = O(1), we
+%   construct a counterexample based on n-dimensional (plain) LWE for
+%   poly(n) approximation factors"
+% QUOTE (abstract, p. 659, passage 4): "for any k = poly(λ), we construct
+%   one based on degree-n ring-LWE"
+% QUOTE (p. 662): "their plain-LWE construction can handle any polynomial
+%   cycle length k = poly(λ), whereas our plain-LWE construction is
+%   restricted to any constant k = O(1)"
+% VERIFIED: full-text: pp. 659-662 (abstract, introduction, results) read;
+%   no proofs checked.
 % COUNTER: see MV24Slides.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{AlamatiPeikert2016,
   author    = {Alamati, Navid and Peikert, Chris},
   title     = {Three's Compromised Too: Circular Insecurity for Any Cycle
@@ -1060,22 +1081,26 @@
 % === provenance: LiMicciancio2021 ===
 % CLAIM: Passive attacks recover the CKKS key from decryptions, tested on
 %   HEAAN, SEAL, HElib and PALISADE; IND-CPA is not enough for
-%   approximate schemes, and a stronger notion is proposed.
+%   approximate schemes, and a stronger notion is proposed, which for
+%   exact schemes is the same as IND-CPA.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-cca, query S2
 %   (IND-CPA-D and noise flooding, title-abstract, -l 0).
 % PICKED: the primary source of the attack and the notion.
-% QUOTE (abstract): "We present passive attacks against CKKS"
-% QUOTE (abstract): "leading to complete key recovery with high
+% QUOTE (abstract, p. 648): "We present passive attacks against CKKS"
+% QUOTE (abstract, p. 648, passage 2): "leading to complete key recovery with high
 %   probability and very modest running times"
-% QUOTE (abstract): "We implemented and tested the attack against major
+% QUOTE (abstract, p. 648, passage 3): "We implemented and tested the attack against major
 %   open source homomorphic encryption libraries, including HEAAN, SEAL,
 %   HElib and PALISADE"
-% VERIFIED: abstract only (Scopus record in the session; Springer
-%   answered HTTP 503 on 2026-12-25); Bossuat2024 (full text, p. 8)
+% QUOTE (Lemma 1, p. 660): "Any exact homomorphic encryption scheme E is
+%   IND-CPA secure if and only if it is IND-CPAD secure."
+% VERIFIED: full-text: pp. 648-651 and 658-660 (abstract, introduction,
+%   Section 3.1 with Lemma 1) and the tables of the experiments (pp.
+%   670-671) read; the proof of Lemma 1 not checked. Bossuat2024, p. 8,
 %   describes the attack and the notion in the same terms.
 % COUNTER: scholar session tilkry-bg-f-cca, query C1 (key recovery, decryption
 %   failures; Appendix D) -- found the later attacks, cited beside it.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{LiMicciancio2021,
   author    = {Li, Baiyu and Micciancio, Daniele},
   title     = {On the Security of Homomorphic Encryption on Approximate
@@ -1094,14 +1119,15 @@
 %   bounds on the noise.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-cca, query S2.
 % PICKED: the proof that flooding works.
-% QUOTE (abstract): "proving that adding Gaussian noise to the output of
+% QUOTE (abstract, p. 560): "proving that adding Gaussian noise to the output of
 %   CKKS decryption suffices to achieve IND-CPAD security"
-% QUOTE (abstract): "nearly matching upper and lower bounds"
-% VERIFIED: abstract only (Springer answered HTTP 503 on 2026-12-25).
+% QUOTE (abstract, p. 560, passage 2): "nearly matching upper and lower bounds"
+% VERIFIED: full-text: the abstract and p. 561 read, and the passages on
+%   Theorem 2 and the bounds (pp. 563-564, 574); no proofs checked.
 % COUNTER: scholar session tilkry-bg-f-cca, query S2 (Appendix D) --
 %   GuoEtAl2024 and BergamaschiEtAl2025 qualify it: flooding from average-case
 %   estimates fails, and provable flooding costs precision.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{LMSS2022,
   author    = {Li, Baiyu and Micciancio, Daniele and Schultz-Wu, Mark and
                Sorrell, Jessica},
@@ -1117,16 +1143,21 @@
 
 % === provenance: BergamaschiEtAl2025 ===
 % CLAIM: The noise variance needed for provable IND-CPA-D security of
-%   CKKS is very high and costs much precision.
+%   CKKS is very high and costs much precision; less noise is studied
+%   against "semi-honest" attacks, without a recommended level.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-cca, query S2.
 % PICKED: a recent statement of the cost of provable flooding.
-% QUOTE (abstract): "the variance required for provable security is very
+% QUOTE (abstract, p. 102): "the variance required for provable security is very
 %   high, inducing a large loss in message precision"
-% VERIFIED: abstract only (OpenAlex record; the export glues some words
-%   together, the quote restores the spaces); Springer answered HTTP 503
-%   on 2026-12-25.
+% QUOTE (p. 104): "our model enforces that public keys and ciphertexts are
+%   created honestly"
+% QUOTE (p. 105): "We stress that the aim of our work is not to provide any
+%   definite conclusion on the concrete level of noise-flooding to apply
+%   when deploying CKKS."
+% VERIFIED: full-text: pp. 102-105 (abstract and introduction) read, and
+%   the passage on semi-honest behaviour (p. 116); no proofs checked.
 % COUNTER: see LMSS2022.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{BergamaschiEtAl2025,
   author    = {Bergamaschi, Flavio and Costache, Anamaria and
                Dachman-Soled, Dana and Kippen, Hunter and LaBuff, Lucas and
@@ -1202,17 +1233,29 @@
 
 % === provenance: ChecriEtAl2024 ===
 % CLAIM: BFV, BGV and TFHE are not CPA-D secure in their basic form; the
-%   attack was run against mainstream libraries.
+%   attack recovered the key from SEAL, OpenFHE, Lattigo and TFHElib,
+%   and HElib's BGV resisted it.
 % FOUND-VIA: scholar-lock search session tilkry-bg-f-cca, query C1.
 % PICKED: the second, independent extension of the attacks to exact
 %   schemes.
-% QUOTE (abstract): "which easily generalizes to other xHE schemes such as
+% QUOTE (abstract, p. 3): "which easily generalizes to other xHE schemes such as
 %   BFV, BGV and TFHE, showing that these cryptosystems are not CPAD
 %   secure in their basic form"
-% VERIFIED: abstract only (OpenAlex record; Springer answered HTTP 503 on
-%   2026-12-25).
+% QUOTE (p. 4): "“non-approximate” does not mean “exact”, and these
+%   schemes, at least in their basic forms, are practically vulnerable to
+%   CPAD adversaries."
+% QUOTE (p. 5): "namely SEAL/BFV, SEAL/BGV, OpenFHE/BFV, OpenFHE/BGV,
+%   Lattigo/BFV including in the threshold setting, and TFHElib."
+% QUOTE (p. 5, passage 2): "HElib/BGV resisted our attack due to its
+%   built-in noise upper bound tracking feature and, most importantly, the
+%   fact that its decryption function generates no output when the noise
+%   bound of a ciphertext exceeds a certain threshold."
+% QUOTE (p. 17): "HElib6 is the only library that performs noise level
+%   monitoring and in fact blocks decryption"
+% VERIFIED: full-text: pp. 3-6 (abstract and introduction) and the
+%   experiments on the libraries (pp. 17-20) read; no proofs checked.
 % COUNTER: see CheonEtAl2024.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{ChecriEtAl2024,
   author    = {Checri, Marina and Sirdey, Renaud and Boudguiga, Aymen and
                Bultel, Jean-Paul},
@@ -1499,19 +1542,25 @@
 
 % === provenance: BrancoEtAl2025 ===
 % CLAIM: FHE has been built from a circular variant of the lattice
-%   isomorphism problem (TCC 2025), a lattice problem other than LWE.
+%   isomorphism problem (TCC 2025), a lattice problem other than LWE, but with parameters that
+%   imply the hardness of LWE.
 % FOUND-VIA: scholar search session tilkry-bg-f-params (see app:params);
-%   full text not obtained (Springer HTTP 503 on 2026-12-25).
+%   full text from Springer, read 2027-01-01.
 % PICKED: the refereed paper that names the construction.
-% QUOTE (abstract): "we show that the hardness of (a circular variant of)
+% QUOTE (abstract, p. 220): "we show that the hardness of (a circular variant of)
 %   LIP implies the existence of a fully-homomorphic encryption scheme for
 %   all classical and quantum circuits"
-% VERIFIED: abstract only (session record); Crossref metadata.
+% QUOTE (p. 222): "assuming the hardness of distinguish-LIP for lattices
+%   considered in our setting necessitates assuming the hardness of LWE"
+% QUOTE (p. 222, passage 2): "to the best of our knowledge, an attack
+%   against LWE does not obviously imply an attack against our scheme"
+% VERIFIED: full-text: pp. 220-222 (abstract, results, hardness) read; no
+%   proofs checked.
 % COUNTER: scholar session tilkry-bg-f-basis, queries S1, C1, S2 and C2
 %   (Appendix C, 2026-12-25); scholar session tilkry-bg-f-params, queries S1, S2
 %   and C1 (Appendix E, 2026-12-25) -- BennettEtAl2026 builds levelled FHE from
 %   LIP independently; no analysis by others found.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{BrancoEtAl2025,
   author    = {Branco, Pedro and Malavolta, Giulio and Maradni, Zayd},
   title     = {Fully-Homomorphic Encryption from Lattice Isomorphism},
@@ -1525,18 +1574,21 @@
 
 % === provenance: BennettEtAl2026 ===
 % CLAIM: Levelled FHE has been built from the lattice isomorphism problem
-%   (CRYPTO 2026).
+%   (CRYPTO 2026), under an assumption stronger than LWE's.
 % FOUND-VIA: scholar search session tilkry-bg-f-basis (see app:basis);
-%   no open copy found by scholar-lock pdf fetch on 2026-12-25.
+%   full text from Springer, read 2027-01-01.
 % PICKED: the second, independent LIP construction.
-% QUOTE (abstract): "we show constructions of two powerful cryptographic
+% QUOTE (abstract, p. 446): "we show constructions of two powerful cryptographic
 %   primitives, identity-based encryption (IBE) and leveled fully
 %   homomorphic encryption (FHE). We then prove their security under the
 %   assumption that a suitable version of the Lattice Isomorphism Problem
 %   is hard."
-% VERIFIED: abstract only (session record); Crossref metadata.
+% QUOTE (p. 453): "If one compares to the state of the art, one sees that
+%   our assumption is stronger than the relevant version of LWE."
+% VERIFIED: full-text: the abstract and pp. 452-453 (the FHE scheme and its
+%   assumption) read; no proofs checked.
 % COUNTER: see BrancoEtAl2025
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{BennettEtAl2026,
   author    = {Bennett, Huck and Lai, Zhengnan and Stephens-Davidowitz,
                Noah},
@@ -1554,23 +1606,25 @@
 % CLAIM: vCCA, defined for FHE in 2024, links evaluated ciphertexts to
 %   their inputs and is proved the strongest notion known to be
 %   achievable by FHE; the construction adds a SNARK.
-% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); no
-%   open copy found by scholar-lock pdf fetch on 2026-12-25.
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca);
+%   full text from Springer, read 2027-01-01.
 % PICKED: the refereed paper that defines the notion.
-% QUOTE (abstract): "we require that a ciphertext obtained by the use of
+% QUOTE (abstract, p. 63): "we require that a ciphertext obtained by the use of
 %   homomorphic evaluation must be “linked” to the original input
 %   ciphertexts"
-% QUOTE (abstract): "We prove that vCCA security is the strongest notion
+% QUOTE (abstract, p. 63, passage 2): "We prove that vCCA security is the strongest notion
 %   known so far, that can be achieved by an FHE scheme; in particular,
 %   vCCA is strictly stronger than CCA1."
-% QUOTE (abstract): "extends it with a succinct non-interactive argument
+% QUOTE (abstract, p. 63, passage 3): "extends it with a succinct non-interactive argument
 %   of knowledge (SNARK) to verifiably control the evaluation algorithm"
-% VERIFIED: abstract only (session record); Crossref metadata.
+% VERIFIED: full-text: the abstract read, and the statements relating vCCA
+%   to other notions (pp. 66, 80-82); the proofs are in the full version
+%   and were not read.
 % COUNTER: scholar session tilkry-bg-f-cca, queries S1, S2 and C1 (Appendix D,
 %   2026-12-25) -- YangYuSusilo2025 builds a notion beyond CCA1 from
 %   circular-secure LWE; neither reaches IND-CCA2, which Bossuat2024 p. 8 rules
 %   out.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{ManulisNguyen2024,
   author    = {Manulis, Mark and Nguyen, Jérôme},
   title     = {Fully Homomorphic Encryption Beyond {IND-CCA1} Security:
@@ -1587,20 +1641,22 @@
 % CLAIM: One-hop FHE from circular-secure LWE in the standard model meets
 %   a notion strictly stronger than CCA1, with a special succinct
 %   argument of ciphertext validity (CRYPTO 2025).
-% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); no
-%   open copy found by scholar-lock pdf fetch on 2026-12-25.
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca);
+%   full text from Springer, read 2027-01-01.
 % PICKED: the refereed construction from LWE alone.
-% QUOTE (abstract): "We construct (1-hop) fully homomorphic encryption
+% QUOTE (abstract, p. 371): "We construct (1-hop) fully homomorphic encryption
 %   (FHE) schemes with chosen-ciphertext (CCA) security from the learning
 %   with errors (LWE) assumption in the standard model. Security of our
 %   construction only relies on the circular-secure LWE"
-% QUOTE (abstract): "the scheme achieves a security notion that is
+% QUOTE (abstract, p. 371, passage 2): "the scheme achieves a security notion that is
 %   strictly stronger than the CCA1 security"
-% QUOTE (abstract): "we design a special succinct argument to prove the
+% QUOTE (abstract, p. 371, passage 3): "we design a special succinct argument to prove the
 %   validity of FHE ciphertexts"
-% VERIFIED: abstract only (session record); Crossref metadata.
+% VERIFIED: full-text: the abstract read, and the passages on the security
+%   notion and on one-hop evaluation (pp. 374-376, 383, 395); no proofs
+%   checked.
 % COUNTER: see ManulisNguyen2024
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{YangYuSusilo2025,
   author    = {Yang, Rupeng and Yu, Zuoxia and Susilo, Willy},
   title     = {Fully Homomorphic Encryption with Chosen-Ciphertext Security
@@ -1742,19 +1798,20 @@
 % CLAIM: A client that reacts to decryption errors acts as a ciphertext
 %   verification oracle for a malicious server, which recovers the full
 %   key of TFHE, FHEW, BFV and BGV (ESORICS 2024).
-% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca); no
-%   open copy found by scholar-lock pdf fetch on 2026-12-25.
+% FOUND-VIA: scholar search session tilkry-bg-f-cca (see app:cca);
+%   full text from Springer, read 2027-01-01.
 % PICKED: the refereed attack that covers all four exact families.
-% QUOTE (abstract): "we demonstrate reaction-based full-key recovery
+% QUOTE (abstract, p. 457): "we demonstrate reaction-based full-key recovery
 %   attack on four state-of-the-art (R)LWE-based exact FHE schemes: TFHE,
 %   FHEW, B/FV, and BGV"
-% QUOTE (abstract): "a client pursuing FHE services from a malicious
+% QUOTE (abstract, p. 457, passage 2): "a client pursuing FHE services from a malicious
 %   server can inadvertently act as a Ciphertext Verification Oracle (CVO)
 %   when it reacts due to decryption errors"
-% VERIFIED: abstract only (session record); Crossref metadata.
+% VERIFIED: full-text: the abstract read, and the beginning of the
+%   experiments (p. 471); no proofs checked.
 % COUNTER: scholar session tilkry-bg-f-cca, queries S1, S2 and C1 (Appendix D,
 %   2026-12-25) -- no record contradicts it.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{ChaturvediEtAl2024,
   author    = {Chaturvedi, Bhuvnesh and Chakraborty, Anirban and
                Chatterjee, Ayantika and Mukhopadhyay, Debdeep},
