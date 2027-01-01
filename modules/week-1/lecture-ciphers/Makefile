@@ -82,6 +82,7 @@ contents.tex: contents.nw
 # List every file that each of them tangles.
 ATTACKS+=	examples/disk.py
 ATTACKS+=	examples/ownnonce.py
+ATTACKS+=	examples/decrypt.py
 ATTACKS+=	examples/date.py
 ATTACKS+=	examples/mirror.py
 ATTACKS+=	examples/backup.py

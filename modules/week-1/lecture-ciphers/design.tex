@@ -29,7 +29,7 @@ The course is at Master's level, and an introduction to cryptography is
 part of a course that the students have taken before.
 So four things are done in the room that such an introduction leaves out.
 Security is defined by games, with an advantage
-(\cref{def:prg,def:one,def:cpa,def:ci}).
+(\cref{def:prg,def:one,def:cpa,def:cca,def:ci}).
 Two statements are proved: that the one-time pad has perfect secrecy
 (\cref{thm:pad}), and that a stream cipher is as good as its generator
 (\cref{thm:stream}), which is a reduction.
@@ -102,7 +102,7 @@ about it then, and take the answers after it.
 \Cref{tab:time} has the plan.
 These are estimates that nobody has tried.
 They count two to three minutes for each exercise, with the discussion, and
-leave ten minutes for questions and for what takes longer than planned.
+leave nine minutes for questions and for what takes longer than planned.
 To fit them, many exercises and all the programs' code stand in the notes
 only.
 Protect the time for the proof of \cref{thm:stream} and for
@@ -128,11 +128,11 @@ If the time gets short, leave out \cref{fig:penguin,tab:ivs}, and let
     \Cref{sec:change} & 6 \\
     \Cref{sec:twice} & 3 \\
     \Cref{sec:nonces} & 4 \\
-    \Cref{sec:cpa} & 8 \\
+    \Cref{sec:cpa} & 9 \\
     \Cref{sec:ivs} & 1 \\
     \Cref{sec:who} & 15 \\
     \Cref{sec:year} & 3 \\
-    Questions & 5 \\
+    Questions & 4 \\
     \bottomrule
   \end{tabular}
   \caption{The plan for the two times 45 minutes.}
@@ -220,6 +220,16 @@ Sealed bids generalize it, in the notes.
 The students then meet \cref{def:cpa}, next to the game for one message in
 \cref{def:one}, and construct an adversary for it in \cref{ex:winner}.
 \emph{Possible to learn:} yes.
+
+\paragraph{It matters what the adversary may have decrypted, and when.}
+\emph{Offered:} a contrast in \cref{ex:decrypt}: the same game and the same
+counter mode; Mallory may have ciphertexts decrypted after she has seen
+hers, or only before, and the nonces are counted or random.
+\Cref{tab:notions} puts the notions in order, each with a cipher that meets it
+and not the next one.
+\emph{Possible to learn:} yes from the notes.
+In the room it is only told, in \cref{def:cca}, unless there is time for the
+slides after the summary.
 
 
 \section{Changing what is encrypted (\cref{CiphersLOChange})}

@@ -1247,7 +1247,7 @@ That was about the generator.
 What we want is a promise about the message.
 
 \begin{frame}
-  \begin{definition}[Security for one message]\label{def:one}
+  \begin{definition}[Semantic security, for one message]\label{def:one}
     An adversary \(A\) chooses two messages \(m_0\) and \(m_1\) of the same
     length.
     A random key is drawn, and in world \(b\), where \(b\) is 0 or 1, \(A\)
@@ -1255,8 +1255,8 @@ What we want is a promise about the message.
 
     \(A\) answers 0 or 1, and its advantage \(\adv_1(A)\) is the difference
     between the probabilities that it answers 1 in the two worlds.
-    The cipher is \emph{secure for one message} if the advantage is
-    negligible for every \(A\) that somebody could afford to
+    The cipher is \emph{semantically secure}, for one message, if the
+    advantage is negligible for every \(A\) that somebody could afford to
     run.\autocite[Attack Game 2.1 and Definition 2.2]{BonehShoup2023}
   \end{definition}
 \end{frame}
@@ -1276,10 +1276,22 @@ So her best chance is \(\tfrac12 + \tfrac12 \adv_1(A)\), and to be right
 noticeably more often than half of the times is the same as to have an
 advantage that isn't negligible.\autocite[Theorem 2.10]{BonehShoup2023}
 
-The textbook calls this \emph{semantic security}.
 The adversary may choose the two messages, so it covers the case where Eve
 knows that the answer is \enquote{we accept} or \enquote{we refuse}, and only
 wants to know which.
+
+The name needs some care, since the same game has two names.
+With a public key anybody can encrypt, so \(A\) can make as many ciphertexts
+as it likes without asking anybody.
+There the game in \cref{def:one} is \acs{IND-CPA}: \emph{\acl{IND-CPA}}.%
+\autocite[Sections 1.1 and 2.1]{cryptoeprint:1998/021}
+Our key is secret, and \(A\) gets one ciphertext and no more.
+That is a weaker promise, and \acs{IND-CPA} for a cipher with a secret key
+comes in \cref{def:cpa}.
+Goldwasser and Micali, who introduced both the game and the words
+\emph{semantic security}, used the words for another definition, and showed
+that the two are equivalent.%
+\autocite[Sections 1.1 and 1.6]{cryptoeprint:1998/021}
 
 \begin{frame}
   \begin{exercise}[Borrowing Eve]\label{ex:tester}
@@ -1811,7 +1823,7 @@ Mallory can still flip the bit, but she can't compute the tag that would
 fit.
 
 \begin{frame}
-  \begin{definition}[Ciphertext integrity]\label{def:ci}
+  \begin{definition}[Ciphertext integrity, \acs{INT-CTXT}]\label{def:ci}
     A random key is drawn.
     The adversary \(A\) hands over messages, one at a time, and gets them
     encrypted.
@@ -1828,17 +1840,26 @@ fit.
 Mallory in \cref{ex:flip-run} is such an adversary: she wins every time
 against CTR and CBC, which never refuse anything.
 
+The short name is for \emph{\acl{INT-CTXT}}.
+Bellare and Namprempre, who use it, let \(A\) hand in many ciphertexts, and it
+wins if one of them is accepted.%
+\autocite[Sections 1.3 and 2]{AuthEncryption}
+In our game it hands in one.
+The difference is small: with \(q\) tries the chance is at most \(q\) times
+as large, since \(A\) could have guessed which one of them would be the first
+to be accepted.
+
 \begin{frame}
   \begin{definition}[Authenticated encryption]
     \emph{Authenticated encryption} hides the message, and also refuses a
-    ciphertext that wasn't made with the key.\autocite[Definition
-    9.2]{BonehShoup2023}
+    ciphertext that wasn't made with the key: \acs{IND-CPA} and
+    \acs{INT-CTXT}.\autocite[Definition 9.2]{BonehShoup2023}
   \end{definition}
 \end{frame}
 
 The second half is ciphertext integrity.
-What \enquote{hides} means when one key is used for many messages gets a
-definition of its own in \cref{sec:cpa}.
+The first half, \acs{IND-CPA}, says what \enquote{hides} means when one key is
+used for many messages, and gets a definition of its own in \cref{sec:cpa}.
 
 Authenticated encryption doesn't notice when an old ciphertext is sent once
 more, or when one is stopped on the way.\autocite[Section
@@ -2366,8 +2387,11 @@ The usual words for the first half, what the adversary may do, are these.
     \item[Known plaintext] also see the messages for some of them.
     \item[Chosen plaintext] also get messages of their own choice
       encrypted.
+      The notion of security is \acs{IND-CPA}, in \cref{def:cpa}.
     \item[Chosen ciphertext] also get ciphertexts of their own choice
       decrypted.
+      There are two notions, \acs{IND-CCA1} and \acs{IND-CCA2}, in
+      \cref{def:cca}.
   \end{description}
 \end{definition}
 }
@@ -2376,7 +2400,7 @@ The other half of a definition is what counts as success.
 As before, the adversary has to tell two worlds apart.
 
 \begin{frame}
-  \begin{definition}[Security against chosen plaintexts]\label{def:cpa}
+  \begin{definition}[Chosen plaintexts, \acs{IND-CPA}]\label{def:cpa}
     A random key is drawn.
     The adversary \(A\) hands over two messages of the same length, and in
     world \(b\) it gets the encryption of number \(b\).
@@ -2387,18 +2411,28 @@ As before, the adversary has to tell two worlds apart.
     Its advantage \(\adv_{\text{CPA}}(A)\) is the difference between the
     probabilities that it answers 1 in the two worlds.
     The cipher is \emph{CPA-secure} if the advantage is negligible for every
-    \(A\) that somebody could afford to run.\autocite[Attack Game 5.2 and
-    Definition 5.2]{BonehShoup2023}
+    \(A\) that somebody could afford to run.\autocites[Definition
+    1]{BDJR1997}[see also][Attack Game 5.2]{BonehShoup2023}
   \end{definition}
 \end{frame}
 
-CPA stands for \emph{chosen-plaintext attack}.
+The standard name is \acs{IND-CPA}, for \emph{\acl{IND-CPA}}.
+This form of the game is from a paper by Bellare, Desai, Jokipii and Rogaway,
+where it is called \emph{left-or-right}.
+They also describe a form with a single pair of different messages.
+A cipher that is secure in one of the forms is secure in the other, but the
+advantage with \(q\) pairs can be \(q\) times as large.%
+\autocite[Theorems 3 and 4]{BDJR1997}
+
 Compare with \cref{def:one}: there \(A\) got one ciphertext, and here it gets
 as many as it can pay for.
 If it wants to see a message of its own choice encrypted, it hands over the
 same message twice.
 That is a lot to give away.
 It covers Eve and the ballots, and also the photos in \cref{sec:twice}.
+The difference between the two definitions is real.
+A stream cipher that always uses the same pad meets \cref{def:one}, by
+\cref{thm:stream}, and you will soon see that it can't meet \cref{def:cpa}.
 
 \begin{frame}
   \begin{exercise}[A winner]\label{ex:winner}
@@ -2598,6 +2632,159 @@ sometimes does.
 Whoever asks for \(Q\) blocks can use that, but the advantage that it gives is
 at most \(Q^2 / 2^{129}\).\autocite[Theorem 4.4]{BonehShoup2023}
 For \(2^{40}\) blocks, about 16 terabytes, that is \(2^{-49}\).
+}
+
+\subsection{When ciphertexts are decrypted}
+\label{sec:cca}
+
+\leavevmode\ltnote{%
+  Relevant learning objective: \cref{CiphersLOClaims}.
+
+  \textbf{Variation pattern}: contrast, in
+  \cref{ex:decrypt,ex:decrypt-run}, and then \cref{tab:notions}.
+
+  \textbf{What varies}: when Mallory may have something decrypted, then how
+  the nonces are chosen, and last the cipher.
+  \textbf{What stays invariant}: the game, and what she wants to know.
+
+  The names are in papers and standards, and the students must be able to
+  tell them apart.
+  In the room there is time for \cref{def:cca} only; \cref{ex:decrypt} has
+  slides after the summary.
+}%
+Mallory changed the payment order in \cref{sec:change} without knowing what
+the bank got.
+Sometimes she can find out, because a program does something with what it has
+decrypted: it prints it, answers it, or complains about it.
+How much does that help her?
+
+\mode<article>{%
+\begin{exercise}[A decryption for free]\label{ex:decrypt}
+  Counter mode is CPA-secure when no nonce comes twice, by \cref{thm:ctr}.
+  Mallory plays the same game against it, and gets one thing more.
+  She may hand in any ciphertext and see its decryption, but not a
+  ciphertext that the game has given her.
+  \begin{enumerate}
+    \item How does she win?
+    \item Assume that she may have things decrypted only \emph{before} she
+      hands over two different messages.
+      Can she still win?
+      Does it matter how the nonces are chosen?
+  \end{enumerate}
+\end{exercise}
+
+\begin{solution}[to \cref{ex:decrypt}]
+  In the first case she hands over two different messages, and flips one bit in
+  the ciphertext that she gets.
+  Now it is another ciphertext, so she may have it decrypted.
+  What comes back is one of her own messages, with one bit flipped.
+
+  In the second case she has to ask before she has anything to change.
+  If the nonces are counted, she knows which one comes next.
+  She hands in a ciphertext of her own with that nonce, and the XOR of it and
+  its decryption is the pad for the next message.
+
+  If the nonces are random, she can only guess which ones will come.
+  With nonces of 96 bits, and \(q\) ciphertexts that she has had decrypted, a
+  new nonce is one of those \(q\) with a probability of at most
+  \(q / 2^{96}\).
+  If it isn't, AES gets blocks that it hasn't had before, and the proof of
+  \cref{thm:ctr} works as it did.
+\end{solution}
+
+\begin{example}[Before and after]\label{ex:decrypt-run}
+  The list has Mallory's answers in world 0 and in world 1 (the program is in
+  \cref{sec:attack-decrypt}):
+  \runpython[showcommand, chdir]{examples/decrypt.py}
+\end{example}
+
+In the last line she does as in the third, but against GCM, and gets only an
+error.
+}
+
+\begin{frame}
+  \begin{definition}[Chosen ciphertexts, \acs{IND-CCA1} and
+    \acs{IND-CCA2}]\label{def:cca}
+    The game is the one for \acs{IND-CPA}, but \(A\) may also hand in
+    ciphertexts.
+    It gets their decryptions, or is told that they are refused.
+    \begin{description}
+      \item[\acs{IND-CCA1}] It may do so until it hands over two different
+        messages for the first time.
+      \item[\acs{IND-CCA2}] It may do so all the time, but not with a
+        ciphertext that the game has given it.
+    \end{description}
+    The cipher is secure in the sense of one of them if the advantage is
+    negligible for every \(A\) that somebody could afford to
+    run.\autocites[Definition 2.1]{cryptoeprint:1998/021}[for secret
+    keys][Figure 3]{AuthEncryption}
+  \end{definition}
+\end{frame}
+
+CCA stands for \emph{chosen-ciphertext attack}.
+In the first kind \(A\) can't let its questions depend on the ciphertext that
+it wants to understand, and the attack is \emph{non-adaptive}.
+In the second kind it can, and the attack is \emph{adaptive}.
+The names with numbers were introduced for public keys.
+The paper says that the first kind was formalized by Naor and Yung in 1990, and
+that the second is due to Rackoff and Simon in
+1991.\autocite[Section 1.1]{cryptoeprint:1998/021}
+There \(A\) hands over a single pair.
+We let it hand over many, as in \cref{def:cpa}.
+
+Many papers write only \acs{IND-CCA}.
+It often means \acs{IND-CCA2}: Bellare and Namprempre use it
+so,\autocite[Section 1.3]{AuthEncryption} and the paper that introduced the
+numbers recommends it.\autocite[Section 1.2]{cryptoeprint:1998/021}
+When you see the name without a number, look for the definition.
+
+A malleable cipher can't be \acs{IND-CCA2}.
+Mallory changes the ciphertext in a way that she can predict, has it
+decrypted, and undoes the change.
+A cipher with authenticated encryption is always \acs{IND-CCA2}.%
+\autocites[Theorem 3.1]{AuthEncryption}[see also][Theorem
+9.1]{BonehShoup2023}
+Whatever new ciphertext she hands in, it is refused, except with negligible
+probability.
+That is \acs{INT-CTXT}.
+So she knows the answer before she asks, and can just as well play the game
+without asking, and that game is \acs{IND-CPA}.
+
+\mode<article>{%
+\begin{table}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lR{0.33\linewidth}R{0.36\linewidth}@{}}
+    \toprule
+    Notion & The adversary may & Meets it, but not the next one \\
+    \midrule
+    \Cref{def:one} & get one ciphertext &
+      a stream cipher with the same pad each time \\
+    \acs{IND-CPA} & also have messages encrypted &
+      counter mode, nonces counted \\
+    \acs{IND-CCA1} & also have ciphertexts decrypted, before &
+      counter mode, nonces random \\
+    \acs{IND-CCA2} & also have them decrypted after &
+      an \acs{IND-CCA2} cipher with one ciphertext more, which Alice never
+      sends and Bob accepts \\
+    \acs{IND-CPA} and \acs{INT-CTXT} & as for \acs{IND-CPA}, and also hand in a
+      ciphertext of its own, to have it accepted & (GCM meets it) \\
+    \bottomrule
+  \end{tabular}
+  \caption{From the weakest notion to the strongest.
+    Each notion implies those in the rows before it.
+    For the last one that is a theorem
+    \parencite[Theorem 3.1]{AuthEncryption}; for the others the adversary only
+    has to leave out some of its questions.
+    No notion implies the one after it, as the ciphers in the last column
+    show.
+    The cipher in the fourth row is Bellare and Namprempre's
+    \parencite[Section 3]{AuthEncryption}.}
+  \label{tab:notions}
+\end{table}
+
+\Cref{tab:notions} puts the notions in order.
+Authenticated encryption is last, and the one to ask for.
 }
 
 \section{IVs and nonces in practice}
@@ -4075,6 +4262,26 @@ How two people can agree on a new key is a subject for the lecture
     It answers 0 if the ciphertexts are equal.
     Its answers in the two worlds:
     \runpython[showcommand, chdir]{examples/ownnonce.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}
+  \begin{exercise}[A decryption for free]
+    Counter mode is CPA-secure when no nonce comes twice.
+    Mallory plays the same game, but may also hand in any ciphertext and see
+    its decryption, except a ciphertext that the game has given her.
+    \begin{enumerate}
+      \item How does she win?
+      \item And if she may have things decrypted only \emph{before} she
+        hands over two different messages?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+\begin{frame}
+  \begin{example}[Before and after]
+    Mallory's answers in the two worlds:
+    \runpython[showcommand, chdir]{examples/decrypt.py}
   \end{example}
 \end{frame}
 

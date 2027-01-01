@@ -1377,3 +1377,115 @@
   month       = sep,
   url         = {https://datatracker.ietf.org/doc/draft-irtf-cfrg-aead-limits/13/}
 }
+
+% === provenance: BDJR1997 ===
+% CLAIM: The game for chosen plaintexts with a secret key and many pairs of
+%   messages, left-or-right; it is equivalent to the one with a single pair,
+%   with a loss of at most the number of pairs.
+% FOUND-VIA: known item, named in the review of the lecture notes; the authors'
+%   full version at https://cseweb.ucsd.edu/~mihir/papers/sym-enc.pdf
+% PICKED: the paper that introduced this form of the definition.
+% QUOTE (Section 1): "which we call left-or-right indistinguishability"
+% QUOTE (Section 2): "The adversary is allowed queries of the form"
+% QUOTE (before Theorem 4): "is secure in the left-or-right sense, but the
+%   security shown is quantitatively lower."
+% VERIFIED: full-text of Sections 1 and 2, on 2027-01-01, in the full version,
+%   whose numbers of definitions and theorems are the ones cited.
+% COUNTER: scholar search '(IND-CCA OR IND-CCA1 OR IND-CCA2 OR
+%   "chosen-ciphertext attack") AND (definition OR definitions OR notions) AND
+%   (subtleties OR inequivalent OR variants OR counterexample OR flawed)' -n
+%   ciphers-notions --group counter -l 200, on s2, openalex and arxiv
+%   (--in title-abstract), 2027-01-01 -- 47 records, read by title only.  One
+%   is about the definitions themselves: Bellare, Hofheinz and Kiltz, on when
+%   the decryption of the challenge should be forbidden.  It qualifies and
+%   doesn't refute: here a ciphertext is forbidden once the game has given it
+%   to the adversary, as in AuthEncryption.
+% DATE: 2027-01-01
+@inproceedings{BDJR1997,
+  author    = {Bellare, Mihir and Desai, Anand and Jokipii, E. and Rogaway, Phillip},
+  title     = {A concrete security treatment of symmetric encryption},
+  booktitle = {Proceedings 38th Annual Symposium on Foundations of Computer Science},
+  pages     = {394--403},
+  year      = {1997},
+  publisher = {IEEE},
+  doi       = {10.1109/SFCS.1997.646128},
+  note      = {Definitions and theorems are numbered as in the full version},
+  url       = {https://cseweb.ucsd.edu/~mihir/papers/sym-enc.pdf}
+}
+
+% === provenance: cryptoeprint:1998/021 ===
+% CLAIM: The names IND-CPA, IND-CCA1 and IND-CCA2 and their games; with a public
+%   key the adversary can encrypt by itself; who the notions are due to; that
+%   CCA without a number should mean CCA2; an attack without encryptions is
+%   weaker than CPA with a secret key.
+% FOUND-VIA: known item, named in the review of the lecture notes, and already
+%   in bibsp; the authors' full version of June 2001 at
+%   https://cseweb.ucsd.edu/~mihir/papers/relations.pdf
+% PICKED: the paper that introduced the names and ordered the notions.
+% QUOTE (Section 1.1): "In the public-key setting, giving the adversary the public key suffices to capture"
+% QUOTE (Section 1.1): "Under CCA1, formalized by Naor and Yung"
+% QUOTE (Section 1.1): "Under CCA2, due to Rackoff and Simon"
+% QUOTE (Section 1.1, footnote): "Goldwasser and Micali referred to IND-CPA as polynomial security, and also showed this was equivalent to"
+% QUOTE (Section 1.2): "should be understood to mean"
+% QUOTE (Section 1.6): "attack setting weaker than CPA, where the adversary is not given an encryption oracle."
+% QUOTE (Section 1.6): "Micali introduced, and showed equivalent, the notions of indistinguishability and semantic security"
+% VERIFIED: full-text of Sections 1 to 3.1, on 2027-01-01, in the full version.
+%   The copy at eprint.iacr.org couldn't be opened (403).
+% COUNTER: scholar search '(IND-CCA OR IND-CCA1 OR IND-CCA2 OR
+%   "chosen-ciphertext attack") AND (definition OR definitions OR notions) AND
+%   (subtleties OR inequivalent OR variants OR counterexample OR flawed)' -n
+%   ciphers-notions --group counter -l 200, on s2, openalex and arxiv
+%   (--in title-abstract), 2027-01-01 -- 47 records, read by title only.  One
+%   is about the definitions themselves: Bellare, Hofheinz and Kiltz, on when
+%   the decryption of the challenge should be forbidden.  It qualifies and
+%   doesn't refute: here a ciphertext is forbidden once the game has given it
+%   to the adversary, as in AuthEncryption.
+% DATE: 2027-01-01
+@inproceedings{cryptoeprint:1998/021,
+  author    = {Bellare, Mihir and Desai, Anand and Pointcheval, David and Rogaway, Phillip},
+  title     = {Relations among notions of security for public-key encryption schemes},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '98},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1462},
+  pages     = {26--45},
+  year      = {1998},
+  publisher = {Springer},
+  doi       = {10.1007/BFb0055718},
+  note      = {Sections are numbered as in the full version of June 2001},
+  url       = {https://cseweb.ucsd.edu/~mihir/papers/relations.pdf}
+}
+
+% === provenance: AuthEncryption ===
+% CLAIM: INT-CTXT and its game; INT-CTXT and IND-CPA together imply IND-CCA, by
+%   which the paper means IND-CCA2, and not the other way around.
+% FOUND-VIA: known item, already in bibsp; the open-access copy at
+%   https://link.springer.com/content/pdf/10.1007/s00145-008-9026-x.pdf
+% PICKED: the paper that relates the notions for ciphers with a secret key.
+% QUOTE (Section 1.3): "The notions IND-CCA and NM-CCA were denoted IND-CCA2 and NM-CCA2"
+% QUOTE (Section 1.3): "INT-CTXT notion seems to have first appeared in"
+% QUOTE (Section 2): "if it submits to VF a ciphertext C not"
+% QUOTE (Section 2): "challenge-decryption is disallowed only in the second phase"
+% QUOTE (Section 3): "secure and INT-CTXT secure is also IND-CCA"
+% QUOTE (Section 3, the counterexample): "will never be produced by the encryption algorithm"
+% VERIFIED: full-text of Sections 1 to 3, on 2027-01-01.
+% COUNTER: scholar search '(IND-CCA OR IND-CCA1 OR IND-CCA2 OR
+%   "chosen-ciphertext attack") AND (definition OR definitions OR notions) AND
+%   (subtleties OR inequivalent OR variants OR counterexample OR flawed)' -n
+%   ciphers-notions --group counter -l 200, on s2, openalex and arxiv
+%   (--in title-abstract), 2027-01-01 -- 47 records, read by title only.  One
+%   is about the definitions themselves: Bellare, Hofheinz and Kiltz, on when
+%   the decryption of the challenge should be forbidden.  It qualifies and
+%   doesn't refute: here a ciphertext is forbidden once the game has given it
+%   to the adversary, as in AuthEncryption.
+% DATE: 2027-01-01
+@article{AuthEncryption,
+  author    = {Bellare, Mihir and Namprempre, Chanathip},
+  title     = {Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm},
+  journal   = {Journal of Cryptology},
+  volume    = {21},
+  number    = {4},
+  pages     = {469--491},
+  year      = {2008},
+  publisher = {Springer},
+  doi       = {10.1007/s00145-008-9026-x}
+}

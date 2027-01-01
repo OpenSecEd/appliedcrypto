@@ -4,7 +4,7 @@
 \chapter{Attacks}
 \label{app:attacks}
 
-Here are the programs behind six attacks in the lecture.
+Here are the programs behind seven attacks in the lecture.
 Each one attacks a proposal that sounds right, and then the same proposal
 with one thing changed.
 All of them use small examples of our own and keys that we made.
@@ -154,6 +154,107 @@ With the counter the ciphertexts are always different, so the answer is the
 same in both worlds, and this adversary has no advantage.
 That another one doesn't have any either is what \cref{thm:ctr} is about; a
 program that tries one adversary can't show it.
+
+
+\section{A decryption for free (\cref{ex:decrypt})}
+\label{sec:attack-decrypt}
+
+Mallory plays the game in \cref{def:cca}.
+One function encrypts and decrypts, with CTR or with GCM.
+A nonce is either the next number or random.
+<<[[decrypt.py]]>>=
+from os import urandom
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.ciphers.modes import CTR
+
+from aes import decrypt, encrypt
+
+PAIR = b"we accept", b"we refuse"
+
+
+class Counter:
+    name = "CTR"
+
+    def __init__(self, key):
+        self.key = key
+
+    def encrypt(self, nonce, message):
+        return encrypt(self.key, CTR(nonce + bytes(4)), message)
+
+    def decrypt(self, nonce, sealed):
+        return decrypt(self.key, CTR(nonce + bytes(4)), sealed)
+
+
+class Refusing:
+    name = "GCM"
+
+    def __init__(self, key):
+        self.box = AESGCM(key)
+
+    def encrypt(self, nonce, message):
+        return self.box.encrypt(nonce, message, None)
+
+    def decrypt(self, nonce, sealed):
+        try:
+            return self.box.decrypt(nonce, sealed, None)
+        except InvalidTag:
+            return None
+
+
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+@
+
+In the first strategy she asks before she hands over the two messages.
+She guesses that the next nonce is number 1, and has nine zero bytes decrypted
+with it, which gives the pad.
+In the second she asks after, with one bit flipped.
+<<[[decrypt.py]]>>=
+
+
+def before(cipher, next_nonce, world):
+    pad = cipher.decrypt((1).to_bytes(12), bytes(9))
+    sealed = cipher.encrypt(next_nonce(), PAIR[world])
+    return 0 if xor(sealed, pad) == PAIR[0] else 1
+
+
+def after(cipher, next_nonce, world):
+    nonce = next_nonce()
+    sealed = cipher.encrypt(nonce, PAIR[world])
+    changed = bytes([sealed[0] ^ 1]) + sealed[1:]
+    answer = cipher.decrypt(nonce, changed)
+    if answer is None:
+        return 1
+    return 0 if bytes([answer[0] ^ 1]) + answer[1:] == PAIR[0] else 1
+
+
+def counted():
+    return (1).to_bytes(12)
+
+
+def at_random():
+    return urandom(12)
+
+
+for kind, nonces, asks, should_win in (
+    (Counter, counted, before, True),
+    (Counter, at_random, before, False),
+    (Counter, at_random, after, True),
+    (Refusing, at_random, after, False),
+):
+    cipher = kind(urandom(16))
+    answers = [asks(cipher, nonces, world) for world in (0, 1)]
+    how = f"{nonces.__name__:9}  asks {asks.__name__:6}"
+    print(f"{cipher.name}  {how}  answers {answers}")
+    assert (answers == [0, 1]) == should_win
+    assert should_win or answers[0] == answers[1]
+@
+
+\Cref{ex:decrypt-run} has the output.
+Where the two answers are equal, this Mallory has advantage zero.
+That doesn't show that no other adversary wins; for that we have the proofs.
 
 
 \section{A date in the letter (\cref{ex:date})}
