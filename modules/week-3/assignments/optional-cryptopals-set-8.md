@@ -1,4 +1,5 @@
 ---
+# GENERATED from ta/labs/cryptopals/cryptopals.nw: do not edit this copy, changes are overwritten. Edit the source and run 'make labs' in the week's directory.
 name: 'Optional: Cryptopals set 8'
 regex: ^Optional:\ Cryptopals\ set\ 8$
 due_at: '2027-03-01T18:00:00Z'
@@ -10,6 +11,14 @@ omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
 automatic_peer_reviews: false
+rubric:
+- description: Solved and explained
+  long_description: At least 80 % of the set is solved, and the student can
+    explain and run the code.
+  ratings:
+  - {description: Pass, points: 0.5}
+  - {description: Not yet, points: 0}
+use_rubric_for_grading: true
 modules:
 - module: '^Week 3 \('
   position: 14
@@ -25,7 +34,8 @@ GCM.
 nonce attacks from set 6, and your CTR code from set 3. You also need AES
 as a block cipher, for GCM.
 
-**To pass (0.5 points):** solve at least 8 of the 10 challenges, upload
+**To pass (0.5 points):**
+solve at least 8 of the 10 challenges, upload
 your code and explanations, and present them to a TA.
 
 The authors of Cryptopals call this set "really tough". Plan for it.

@@ -64,16 +64,16 @@ LAB1	Optional: Side channels (C, B, A)
 
 We see that for INL1 we broke up the quiz from one big assignment to smaller
 parts.
-In [[tilkry24]] and [[tilkry25]] the quiz was one big assignment
+Until [[tilkry25]] the quiz was one big assignment,
 [[INL1Quiz Cryptographic Concepts]].
 In [[tilkry26]] it is split into parts (e.g., [[INL1Quiz Ciphers]],
 [[INL1Quiz Hash functions]]).
-So we take the latest grade for the big quiz in the previous years and apply it
+So we take a pass on the big quiz in any of the previous years and apply it
 to all current quiz parts by grading with the regex [[^INL1Quiz]].
 A student from [[tilkry26]] instead has one result per part, and each part must
 only give the part with the same name.
-The written assignment changed in the same way: one [[INL1Written]] in
-[[tilkry24]] and [[tilkry25]], but [[INL1Written Peer Review]] and
+The written assignment changed in the same way: one [[INL1Written]] until
+[[tilkry25]], but [[INL1Written Peer Review]] and
 [[INL1Written Final]] from [[tilkry26]] on.
 With the regex [[^INL1Written]] as both source and target, a pass on the peer
 review would become a pass on the final version too.
@@ -95,7 +95,7 @@ INL1_REGEXES=(
 )
 @
 The big quiz and the old written assignment are not in this list, since their
-sources and targets differ; [[main]] transfers them separately.
+sources and targets differ; [[all_transfers]] has them separately.
 
 
 \section{LAB1}
@@ -103,26 +103,311 @@ sources and targets differ; [[main]] transfers them separately.
 Now we can do the same for LAB1.
 We see here that we added prefixes like `Mandatory:' to some of the 
 assignments.
+The design considerations, which were mandatory until [[tilkry26]], are not in
+the list, since [[tilkry27]] has no such assignment.
 <<constants>>=
 LAB1_REGEXES=(
-  "Cryptanalysis of Ciphertexts"
   "AES presentation"
   "Implement AES"
-  "Design Considerations"
   "Introduction to ProVerif"
   "Seminar.*usability"
   "Seminar.*Impact considerations"
 )
 @
 
-The optional assignments are not in the list, because their points changed in
-[[tilkry27]].
+The cryptanalysis isn't in the list either.
+It was mandatory until [[tilkry26]], and is optional from [[tilkry27]] on, where
+it gives 0.5 points.
+An old pass on it is still a pass on it, so we transfer it to the same lab, as
+points; see Section~\ref{ConvertPoints}.
+The lab on authenticated encryption, which took its place among the mandatory
+assignments, is new.
+Nobody has an old result on it, so returning students do it like everybody else.
+
+The other optional assignments are not in the list, because their points changed
+in [[tilkry27]].
 Copying an old grade as it is would give a returning student more points than
 the assignment can give now.
 We convert them in Section~\ref{ConvertPoints}.
 
 
-\section{A transfer function}
+\section{The seminars' preparations}\label{Preparations}
+
+Each of the two seminars has a preparation, which is an assignment of its own.
+It is mandatory too, but has a group of its own:
+\begin{verbatim}
+$ canvaslms assignments list -c tilkry2[4-7] -A "^Mandatory prep$" \
+  | cut -f 2-3 | sort -u
+Mandatory prep	MANDATORY Preparation for impact considerations seminar
+Mandatory prep	MANDATORY Preparation for usability seminar
+\end{verbatim}
+In [[tilkry22]] the seminar on impact considerations already had that name, but
+its preparation was called [[Preparation for VSD seminar]].
+So we have a source and a target for each preparation.
+Neither matches the seminar itself, which is in another group and doesn't have
+[[Preparation]] in its name.
+<<constants>>=
+PREPARATIONS="^Mandatory prep$"
+USABILITY_PREPARATION=(
+  "Preparation for usability"
+  "Preparation for usability"
+)
+IMPACT_PREPARATION=(
+  "Preparation for (impact considerations|VSD)"
+  "Preparation for impact considerations"
+)
+@
+
+Some students have passed a seminar without a result on its preparation; in
+[[tilkry22]] and [[tilkry23]] most have none.
+We don't make one up.
+We say how many they are, and with [[-v]] who, so that somebody can decide.
+A pass on the preparation from any round is enough, also from the current one.
+<<functions>>=
+# report_unprepared SEMINAR SOURCE TARGET: say how many have an old pass on the
+# seminar, but no pass on its preparation, old (SOURCE) or current (TARGET).
+report_unprepared() {
+  local seminar="$1" source="$2" target="$3"
+
+  local attended current unprepared
+  attended="$(old_results "^LAB1" "$seminar" | passes)"
+  [[ -z "$attended" ]] && return 0
+  if ! current="$(current_results "$PREPARATIONS" "$target")"; then
+    echo "Can't read the results on $target in $CURRENT_COURSE:" \
+      "can't say who lacks one" >&2
+    FAILED=$((FAILED + 1))
+    return 1
+  fi
+
+  unprepared="$(awk -F'\t' '
+    FILENAME == ARGV[1] { prepared[$1]; next }
+    !($1 in prepared) { print $1 }
+  ' <(old_results "$PREPARATIONS" "$source" | passes
+      cut -f 2-3 <<<"$current" | passes) \
+    <(printf '%s\n' "$attended") | sort -u)"
+  [[ -z "$unprepared" ]] && return 0
+
+  echo "Look by hand: $PREPARATIONS / $source:" \
+    "$(wc -l <<<"$unprepared") student(s) have passed the seminar, but not" \
+    "its preparation" >&2
+  if [[ "$VERBOSE" == 1 ]]; then
+    sed 's/^/  /' <<<"$unprepared" >&2
+  fi
+}
+@
+
+In the shared run (Section~\ref{Tests}), the preparations have these results.
+Somebody who prepared in another year than that of the seminar, or in this
+round, is nothing to look at.
+<<old results in the shared run>>=
+("tilkry22", "Preparation for usability seminar", "prepared-in-22", "1",
+ "2022-02-01 10:00"),
+("tilkry22", "Preparation for VSD seminar", "prepared-for-vsd", "1",
+ "2022-02-01 10:00"),
+("tilkry23", "Preparation for impact considerations seminar",
+ "prepared-in-23", "1", "2023-02-01 10:00"),
+("tilkry24", USABILITY_PREPARATION, "prepared-in-24", "P",
+ "2024-02-01 10:00"),
+("tilkry26", USABILITY_PREPARATION, "preparation-failed-now", "P",
+ "2026-02-01 10:00"),
+("tilkry26", USABILITY_PREPARATION, "preparation-passed-again", "P",
+ "2026-02-01 10:00"),
+("tilkry23", USABILITY_23, "prepared-another-year", "1", "2023-02-03 10:00"),
+("tilkry25", USABILITY_PREPARATION, "prepared-another-year", "P",
+ "2025-02-01 10:00"),
+("tilkry26", USABILITY, "prepared-now", "P", "2026-02-03 10:00"),
+("tilkry26", USABILITY, "preparation-failed", "P", "2026-02-03 10:00"),
+("tilkry26", USABILITY_PREPARATION, "preparation-failed", "F",
+ "2026-02-01 10:00"),
+("tilkry26", USABILITY, "seminar-failed", "F", "2026-02-03 10:00"),
+("tilkry26", USABILITY, "gone", "P", "2026-02-03 10:00"),
+<<new results in the shared run>>=
+("tilkry27", USABILITY_PREPARATION, "preparation-failed-now", "F",
+ "2027-01-28 10:00"),
+("tilkry27", USABILITY_PREPARATION, "preparation-passed-again", "P",
+ "2027-01-28 10:00"),
+("tilkry27", USABILITY_PREPARATION, "prepared-now", "P", "2027-01-28 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who, expected", [
+    ("prepared-in-22", [USABILITY_PREPARATION]),
+    ("prepared-for-vsd", [IMPACT_PREPARATION]),
+    ("prepared-in-23", [IMPACT_PREPARATION]),
+    ("prepared-in-24", [USABILITY_PREPARATION]),
+    ("prepared-another-year", [USABILITY, USABILITY_PREPARATION]),
+    ("prepared-now", [USABILITY]),
+    ("preparation-failed", [USABILITY]),
+    ("preparation-failed-now", []),
+    ("preparation-passed-again", []),
+])
+def test_preparations(shared, who, expected):
+    assert sorted(shared.of(who)) == sorted((name, "P") for name in expected)
+
+
+def test_a_seminar_without_its_preparation_is_counted(shared):
+    # usability-in-23, preparation-failed and the one who has only the seminar
+    # among those that kept their names; for impact only the last.
+    assert [line for line in shared.stderr.splitlines()
+            if line.endswith("but not its preparation")] == [
+        "Look by hand: ^Mandatory prep$ / Preparation for usability:"
+        " 3 student(s) have passed the seminar, but not its preparation",
+        "Look by hand: ^Mandatory prep$ / Preparation for"
+        " (impact considerations|VSD):"
+        " 1 student(s) have passed the seminar, but not its preparation"]
+
+
+def test_verbose_says_who_lacks_a_preparation(script):
+    done = transfer(script, "--dry-run", "-v", terminal=True,
+                    enrolled=["alice", "bob"],
+                    old=[("tilkry22", IMPACT_22, "alice", "1",
+                          "2022-02-18 10:00"),
+                         ("tilkry22", IMPACT_22, "bob", "1",
+                          "2022-02-18 10:00"),
+                         ("tilkry22", "Preparation for VSD seminar", "bob", "1",
+                          "2022-02-17 10:00")])
+    lines = done.stderr.splitlines()
+    assert "  alice@example.com" in lines
+    assert "  bob@example.com" not in lines
+@
+
+
+\section{The rounds of 2022 and 2023}\label{OldStyle}
+
+Those who began in [[tilkry22]] or [[tilkry23]] get their results moved too.
+Canvas looked different in these rounds.
+The assignments had almost the same names, but they were in other groups:
+\begin{verbatim}
+$ canvaslms assignments list -c tilkry2[23] | cut -f 2 | sort -u
+For reporting, nothing to submit here
+INL1 assignments
+Ladok components
+Mandatory assignments
+OLD DO NOT PUBLISH
+Optional assignments for higher grades
+Optional ungraded practice assignments
+Potential assignments, vt21 or later
+\end{verbatim}
+We read the four groups that have results for LAB1 and INL1, and give them the
+names of today as soon as we have read them.
+The seminars' preparations were among the mandatory assignments, so we tell
+them apart by their names.
+Then the rest of the script sees no difference between the rounds.
+No later round has groups with these names.
+The results of the design considerations come along, but no transfer asks for
+them.
+<<constants>>=
+OLD_STYLE_MANDATORY="Mandatory assignments"
+OLD_STYLE_OPTIONAL="Optional assignments for higher grades"
+OLD_STYLE_REPORTED="For reporting, nothing to submit here"
+RESULT_GROUPS="^(INL1|LAB1|$OLD_STYLE_MANDATORY\$|$OLD_STYLE_OPTIONAL\$"
+RESULT_GROUPS+="|$OLD_STYLE_REPORTED\$)|$PREPARATIONS"
+<<functions>>=
+# Read "course<TAB>group<TAB>assignment", write it with the groups of today.
+groups_of_today() {
+  awk -F'\t' -v OFS='\t' -v mandatory="$OLD_STYLE_MANDATORY" \
+      -v optional="$OLD_STYLE_OPTIONAL" -v reported="$OLD_STYLE_REPORTED" '
+    $2 == mandatory && $3 ~ /^Preparation / { $2 = "Mandatory prep" }
+    $2 == mandatory || $2 == optional { $2 = "LAB1" }
+    $2 == reported || $2 == "INL1 assignments" { $2 = "INL1" }
+    { print }
+  '
+}
+@
+
+The grades were of other kinds as well.
+A mandatory assignment had one point, and 1 was a pass.
+So were the results of INL1 that the teacher reported in [[tilkry23]]:
+[[INL1Quiz P]] for the quiz, and [[INL1Written and INL1Oral P]] for the other
+two.
+An optional assignment had the letters C, B and A, with the same demands as
+when it later had points: in Cryptopals, for instance, 80\,\% of set 1, 2 and
+3.
+We give them the points that they had later, 1, 1.5 and 2.5, and they are then
+converted like the others, see Section~\ref{ConvertPoints}.
+
+A 1 is only a pass where 1 was all there was to get.
+On the big quiz it was one point out of ten, and half a point on a mandatory
+assignment isn't a pass either.
+That is why we must know the group, which the lines with the results don't say,
+so we look it up in the list of assignments as it was read.
+<<functions>>=
+# grades_of_today ASSIGNMENTS: read "course<TAB>assignment<TAB>user<TAB>grade",
+# write it with the kinds of grades that we have today.
+grades_of_today() {
+  awk -F'\t' -v OFS='\t' -v mandatory="$OLD_STYLE_MANDATORY" \
+      -v optional="$OLD_STYLE_OPTIONAL" -v reported="$OLD_STYLE_REPORTED" '
+    BEGIN { points["C"] = "1"; points["B"] = "1.5"; points["A"] = "2.5" }
+    FILENAME == ARGV[1] { group[$1, $3] = $2; next }
+    { of = group[$1, $2] }
+    (of == mandatory || of == reported) && $4 == "1" { $4 = "P" }
+    of == optional && $4 in points { $4 = points[$4] }
+    { print }
+  ' <(printf '%s\n' "$1") -
+}
+@
+
+Some results from these rounds can't be moved by a rule, and are reported
+instead, as in Section~\ref{Accepted}:
+\begin{description}
+\item[The quiz of 2022] It has only points.
+  Its description in Canvas says what was needed for a pass: one point from each
+  question group, and two more from any of them.
+  The sum that we read doesn't say which groups the points are from, so it can't
+  decide.
+  Somebody must look at the student's answers.
+  In 2023 the pass was reported, and then the points don't matter.
+\item[The written assignment of 2022] It has only points too, and we haven't
+  found how many were needed.
+\item[The AES presentation] It was optional and had letters, and is mandatory
+  now.
+\end{description}
+The essay, which was optional then, has no successor.
+
+In the shared run (Section~\ref{Tests}) these students have results from the
+two rounds.
+Somebody with one point on the quiz has not passed it, somebody with a fail on a
+mandatory assignment has nothing, and half a point is for somebody to look at.
+<<old results in the shared run>>=
+("tilkry22", "Cryptanalysis of Ciphertexts", "broke-it-in-22", "1",
+ "2022-03-01 10:00"),
+("tilkry22", PROVERIF_22, "proverif-in-22", "1", "2022-03-01 10:00"),
+("tilkry22", PROVERIF_22, "no-proverif-in-22", "0", "2022-03-01 10:00"),
+("tilkry23", USABILITY_23, "usability-in-23", "1", "2023-03-01 10:00"),
+("tilkry23", USABILITY_23, "half-in-23", "0.5", "2023-03-01 10:00"),
+("tilkry23", "INL1Quiz Cryptographic Concepts 2023", "quiz-in-23", "8",
+ "2023-03-01 10:00"),
+("tilkry23", "INL1Quiz P", "quiz-in-23", "1", "2023-03-01 10:00"),
+("tilkry22", "INL1Quiz Cryptographic Concepts", "one-point-in-22", "1",
+ "2022-03-01 10:00"),
+("tilkry23", "INL1Written and INL1Oral P", "written-in-23", "1",
+ "2023-03-01 10:00"),
+("tilkry22", "INL1Written ", "points-in-22", "24", "2022-03-01 10:00"),
+("tilkry22", CRYPTOPALS, "letter-in-22", "B", "2022-03-01 10:00"),
+("tilkry23", SIDE_CHANNELS, "letter-in-23", "A", "2023-03-01 10:00"),
+("tilkry22", MPC, "letter-in-23", "C", "2022-03-01 10:00"),
+("tilkry23", OLD_AES, "presented-in-23", "A", "2023-03-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who, expected", [
+    ("broke-it-in-22", [(OPTIONAL_CRYPTANALYSIS, "0.5")]),
+    ("proverif-in-22", [(PROVERIF, "P")]),
+    ("no-proverif-in-22", []),
+    ("usability-in-23", [(USABILITY, "P")]),
+    ("half-in-23", []),
+    ("quiz-in-23", [(name, "P") for name in QUIZZES]),
+    ("one-point-in-22", []),
+    ("written-in-23", [("INL1Written Peer Review", "P"),
+                       ("INL1Written Final", "P"), ("INL1Oral", "P")]),
+    ("points-in-22", []),
+    ("letter-in-22", [("Optional: Cryptopals set 1", "0.5"),
+                      ("Optional: Cryptopals set 2", "0.5")]),
+    ("letter-in-23", [(NEW_SIDE_CHANNELS, "2"), (NEW_MPC, "1")]),
+    ("presented-in-23", []),
+])
+def test_results_from_2022_and_2023(shared, who, expected):
+    assert sorted(shared.of(who)) == sorted(expected)
+@
+
+
+\section{A transfer function}\label{Transfer}
 
 The core task is to take a grade from a previous course instance and apply it to
 an assignment in the current instance.
@@ -137,19 +422,57 @@ attempt is the one we trust, and (3) which students we are allowed to touch.
 The transfer is easiest to understand as a small data pipeline:
 
 \begin{description}
-\item[Query] fetch submissions from previous courses for one assignment regex.
-\item[Reduce] keep only the latest grade per student.
-\item[Convert] translate old points to new points, where they differ.
+\item[Select] take the old results on one assignment, without those that are
+  missing or failing.
 \item[Filter] keep only students enrolled in the current course.
+\item[Accept] keep only the kind of result that counts: passes for a mandatory
+  assignment, points for an optional one.
+\item[Reduce] keep only the best of these per student.
+\item[Convert] translate old points to new points, where they differ.
+\item[Compare] leave out those who have a result in the current course that is
+  at least as good, and those that somebody must look at.
 \item[Act] set that grade on the matching assignment(s) in the current course.
 \end{description}
 
+The order matters in two places.
+We accept before we reduce, since only results of the same kind can be compared.
+And we filter before we report anything about the results, so that a report is
+only about students that somebody can do something about.
+
 This is why we implement small helper functions.
-They each correspond to one stage of the pipeline, and the top-level
-[[transfer_results]] just connects them.
-Most assignments need no conversion, so that stage is a filter command given as
-the last, optional, arguments to [[transfer_results]].
+They each correspond to one stage of the pipeline, and [[transfer]] just
+connects them.
+The conversion is a command given as the last, optional, arguments.
 Without it we use [[cat]], which lets the grades through unchanged.
+
+The course, the previous courses and what we read about them are the same for
+all transfers, so [[main]] reads them once, before anything is written, into
+[[ENROLLED]], [[ASSIGNMENTS]], [[OLD_ASSIGNMENTS]] and [[OLD_RESULTS]].
+If one of them can't be read, or an old round is missing, it stops.
+Otherwise a student could be left without a result only because Canvas didn't
+answer, and the run would look as if there were nothing to transfer.
+To read the old results once also saves time: one call can take more than a
+minute, and there are more than twenty transfers.
+
+<<functions>>=
+# Transfer the results of one assignment:
+# transfer GROUP SOURCE TARGET ACCEPT [CONVERT...]
+transfer() {
+  local group="$1" source="$2" target="$3" accept="$4"; shift 4
+  local -a convert=("${@:-cat}")
+
+  local old best
+  old="$(old_results "$group" "$source")"
+  report_undecided "$group / $source" "$accept" "$old"
+  best="$("$accept" <<<"$old" | best_grades | "${convert[@]}")"
+
+  if [[ -z "$best" ]]; then
+    echo "No previous results to transfer for $group / $source" >&2
+    return 0
+  fi
+  apply_grades "$group" "$target" "$best"
+}
+@
 
 \subsection{Design choices}
 
@@ -162,18 +485,30 @@ obvious from the resulting shell pipeline alone.
   The group filter makes the name regex safer: it is easy to accidentally match
   a similarly named quiz in another module.
 
-\item[Latest submission wins]
-  We can see multiple submissions for the same assignment across course
-  instances. To keep the rule simple and predictable, we pick the latest
-  timestamp from the previous years and transfer that grade.
+\item[The best result wins]
+  A student can have results on the same assignment from several course
+  instances.
+  The best of those that count is the one that we transfer, whenever it is from.
+  A new try can then never cost a student anything.
 
-\item[Lexicographic timestamp comparison]
-  In [[latest_grades]] we compare timestamps as strings in [[awk]].
-  Canvas timestamps are in an ISO-like format (e.g., [[2024-03-12 15:56]]), so
-  lexicographic order coincides with chronological order.
+\item[Students don't have to do anything]
+  Every old result is transferred without the student asking for it, signing up
+  or handing in something.
+  The only ones that wait for somebody are those that the script lists, see
+  Sections~\ref{Preparations}, \ref{OldStyle}, \ref{Accepted}
+  and~\ref{Apply}.
+
+\item[What the script can't know]
+  A student who has a grade on LAB1 in Ladok is done with LAB1 for good, and
+  must do nothing more, not even the assignments that are new.
+  The grades in Ladok aren't in Canvas, so the script treats these students like
+  the others.
+  That does no harm: it only adds results.
+  But a missing result in Canvas doesn't say that such a student has something
+  left to do.
 
 \item[Carriage return cleanup]
-  The timestamp field may contain a trailing [[\r]] (carriage return).
+  The last field of a line may contain a trailing [[\r]] (carriage return).
   We remove it with [[tr -d '\r']] before feeding the data to [[awk]]; otherwise
   comparisons and later parsing can behave inconsistently.
 
@@ -205,7 +540,7 @@ student10@kth.se		N/A
 \end{verbatim}
 
 All we need to do now is that for every student in the current course,
-we simply look up their latest result from the previous years and set that 
+we simply look up their best result from the previous years and set that 
 result in the current year using
 \begin{verbatim}
 $ canvaslms submissions grade -c tilkry26 \
@@ -221,88 +556,405 @@ similar names.
 Without [[-A ^INL1]], a regex like [[^INL1Quiz]] could accidentally match other
 quiz-like assignments that happen to share a prefix.
 
+\subsection{Calling canvaslms}\label{Canvas}
+
+We read and write without the cache of [[canvaslms]], which may be older than
+today's changes, also in the old rounds, where somebody may just have graded a
+late assignment.
+
+The output of the script may end up in a log, so it must have no names or logins
+unless it goes to a terminal.
+The errors of [[canvaslms]] can have both, so we only let them through to a
+terminal.
+Whoever calls [[canvas]] must therefore say what failed.
 <<functions>>=
-# Transfer grades for one assignment pattern.
-transfer_results() {
-  local CURRENT_COURSE="$1"; shift
-  local PREVIOUS_COURSES="$1"; shift
-  local ASSIGNMENT_GROUP_REGEX="$1"; shift
-  local SOURCE_ASSIGNMENT_REGEX="$1"; shift
-  local TARGET_ASSIGNMENT_REGEX="$1"; shift
-  local -a convert=("${@:-cat}")
-
-  local latest_results
-  latest_results="$(latest_grades "$PREVIOUS_COURSES" \
-    "$ASSIGNMENT_GROUP_REGEX" "$SOURCE_ASSIGNMENT_REGEX" \
-    | "${convert[@]}")"
-
-  if [[ -z "$latest_results" ]]; then
-    echo "No previous results found for $ASSIGNMENT_GROUP_REGEX / $SOURCE_ASSIGNMENT_REGEX" >&2
-    return 0
+# Run canvaslms, with its messages only if a terminal shows them.
+canvas() {
+  if [[ -t 2 ]]; then
+    canvaslms --no-cache "$@"
+  else
+    canvaslms --no-cache "$@" 2>/dev/null
   fi
-
-  local current_users
-  current_users="$(enrolled_users "$CURRENT_COURSE")"
-
-  apply_grades "$CURRENT_COURSE" "$ASSIGNMENT_GROUP_REGEX" \
-    "$TARGET_ASSIGNMENT_REGEX" "$current_users" "$latest_results"
 }
 @
 
-\subsection{Finding the latest grades}
+These functions read what we need.
+<<functions>>=
+# Write the logins of the students in the current course.
+enrolled_users() (
+  set -o pipefail
+  canvas users -c "$CURRENT_COURSE" -s | cut -f 2 | tr -d '\r'
+)
 
-To transfer results we need a single grade per student.
-However, Canvas can show multiple entries across years (and potentially multiple
-attempts).
-We therefore compute a mapping from email to grade by selecting the newest
-timestamp.
+# Write "course<TAB>group<TAB>assignment" for the courses that match.
+assignments_in() (
+  set -o pipefail
+  canvas assignments list -c "$1" | cut -f 1-3 | tr -d '\r'
+)
 
-We explicitly ignore missing results ([[N/A]]/empty) and failing grades: [[F]]
-and the other grades that [[canvaslms]] counts as failing, such as
+# Write "course<TAB>assignment<TAB>user<TAB>grade".
+results_in() (
+  set -o pipefail
+  canvas submissions list -c "$1" -A "$RESULT_GROUPS" -l \
+    | cut -f 1-4 | tr -d '\r'
+)
+@
+
+[[canvaslms]] only says that nothing matches if none of the old rounds does.
+If one of them is missing, for instance since we lost access to it, we get the
+others and no error, and everybody with results from that round would be left
+without them.
+So we count what we got from each round, print the numbers, and stop if one of
+them is zero.
+We count LAB1, INL1 and the preparations separately, since a round where we
+didn't get all of them would otherwise look complete.
+There is a line for every student, also without a result, so we count those with
+a grade.
+The lines don't say which group the assignment is in, so we look that up in the
+list of assignments.
+A round that is missing in that list therefore has no results either.
+<<functions>>=
+# count_results ROUND GROUP: count the old results in this group of the round.
+count_results() {
+  awk -F'\t' -v round="$1" '
+    FILENAME == ARGV[1] { wanted[$1, $2]; next }
+    index($1, round) && ($1, $2) in wanted && $4 != "" && $4 != "N/A" { n++ }
+    END { print n + 0 }
+  ' <(matching "$OLD_ASSIGNMENTS" "^$2" ".") <(printf '%s\n' "$OLD_RESULTS")
+}
+
+# Print the number of results per old round, fail if some are missing.
+check_rounds() {
+  local round lab1 inl1 preparations absent=0
+  for round in "${PREVIOUS_COURSES[@]}"; do
+    lab1="$(count_results "$round" LAB1)"
+    inl1="$(count_results "$round" INL1)"
+    preparations="$(count_results "$round" "Mandatory prep")"
+    echo "$round: $lab1 result(s) in LAB1, $inl1 in INL1," \
+      "$preparations in Mandatory prep" >&2
+    if [[ "$lab1" == 0 || "$inl1" == 0 || "$preparations" == 0 ]]; then
+      echo "Can't find $round, with results in LAB1, INL1 and Mandatory" \
+        "prep." >&2
+      absent=1
+    fi
+  done
+  return "$absent"
+}
+@
+
+We then find the assignments of a transfer among those we have read.
+Our regexes are so simple that they mean the same in [[bash]] as in
+[[canvaslms]].
+<<functions>>=
+# matching LIST GROUP NAME: write "course<TAB>assignment" for those that match.
+matching() {
+  local course group name
+  while IFS=$'\t' read -r course group name; do
+    if [[ "$group" =~ $2 && "$name" =~ $3 ]]; then
+      printf '%s\t%s\n' "$course" "$name"
+    fi
+  done <<<"$1"
+}
+@
+
+\subsection{How we test the transfers}\label{Tests}
+
+The script writes grades, so the tests must never run the real [[canvaslms]].
+They run the script with a stand-in for it, which we define in
+Section~\ref{StandIn}.
+The script treats all students in one run, so the tests share one run too: each
+case is a made-up student, named after the case, and each section below adds its
+students and says what must happen to them.
+A student's old results are given as round, assignment, student, grade and time.
+Results that students already have in the current round are given in the same
+way.
+<<test functions>>=
+SHARED_OLD = [
+    <<old results in the shared run>>
+]
+SHARED_NEW = [
+    <<new results in the shared run>>
+]
+
+
+def test_the_cache_is_never_used(shared):
+    assert {call[0] for call in shared.calls} == {"--no-cache"}
+    assert any(call[1:3] == ["submissions", "list"] and "tilkry27" not in call
+               for call in shared.calls)
+
+
+def test_the_cache_is_not_used_in_a_terminal_either(script):
+    done = transfer(script, terminal=True, enrolled=["alice"],
+                    old=[("tilkry26", AES, "alice", "P", "2026-03-01 10:00")])
+    assert done.of("alice") == [(AES, "P")]
+    assert {call[0] for call in done.calls} == {"--no-cache"}
+
+
+def test_without_a_terminal_there_are_no_logins(shared):
+    assert shared.returncode == 0
+    assert "@" not in shared.stdout + shared.stderr
+
+
+@pytest.mark.parametrize("down", [
+    "users", "assignments", "submissions",
+    "users halfway", "assignments halfway", "submissions halfway"])
+def test_stops_when_something_cannot_be_read(script, down):
+    done = transfer(script, enrolled=["alice"], down=down,
+                    old=[("tilkry26", AES, "alice", "P", "2026-03-01 10:00")])
+    assert done.returncode != 0
+    assert done.writes == []
+    assert "Can't read" in done.stderr
+    assert "No previous results" not in done.stderr
+
+
+def test_says_how_many_results_each_round_gave(shared):
+    for round in ROUNDS:
+        names = [row[1] for row in SHARED_OLD if row[0] == round]
+        inl1 = sum(name.startswith("INL1") for name in names)
+        prep = sum("Preparation" in name for name in names)
+        lab1 = len(names) - inl1 - prep
+        assert (f"{round}: {lab1 + 1} result(s) in LAB1, {inl1 + 1} in INL1,"
+                f" {prep + 1} in Mandatory prep"
+                in shared.stderr.splitlines())
+
+
+@pytest.mark.parametrize("hidden, options", [
+    *(([f"assignments {round}", f"submissions {round}"], [])
+      for round in ROUNDS),
+    (["assignments tilkry25"], []),
+    (["submissions tilkry25"], []),
+    (["submissions tilkry25"], ["--dry-run"]),
+    (["submissions tilkry25 LAB1"], []),
+    (["submissions tilkry25 INL1"], []),
+    (["submissions tilkry25 Mandatory prep"], []),
+    (["submissions tilkry22 Preparation for usability seminar"], []),
+])
+def test_stops_when_a_round_is_missing(script, hidden, options):
+    round = hidden[0].split()[1]
+    done = transfer(script, *options, enrolled=["alice"], hidden=hidden,
+                    old=[(there, AES, "alice", "P", "2026-03-01 10:00")
+                         for there in ROUNDS])
+    assert done.returncode != 0
+    assert done.writes == []
+    assert f"Can't find {round}" in done.stderr
+@
+
+\subsection{Restricting to current enrollments}
+
+The submissions listing from the previous years can include students that are
+not in the current course instance.
+If we try to grade them anyway, Canvas may reject it (or we might accidentally
+write to the wrong set of users).
+So we first compute the set of current student login IDs and use it as a
+filter.
+
+<<functions>>=
+# Read lines that begin with a login, write those of enrolled students.
+enrolled_only() {
+  awk -F'\t' '
+    FILENAME == ARGV[1] { enrolled[$1]; next }
+    $1 in enrolled
+  ' <(printf '%s\n' "$ENROLLED") -
+}
+@
+
+The whole login must be the same.
+In the shared run, [[gone@example.com]] isn't enrolled, but
+[[notgone@example.com]] is.
+<<old results in the shared run>>=
+("tilkry26", CRYPTANALYSIS, "gone", "P", "2026-03-01 10:00"),
+<<test functions>>=
+def test_only_enrolled_students_are_graded(shared):
+    assert shared.of("gone") == shared.of("notgone") == []
+@
+
+\subsection{Finding the old results}
+
+We explicitly ignore missing results ([[N/A]]/empty), zero points and failing
+grades: [[F]] and the other grades that [[canvaslms]] counts as failing, such as
 [[must fix]].
 The intent is to only carry forward achieved results; a lack of result in a
 previous year should not turn into an [[F]] in the current year.
 
-We use the list output ([[canvaslms submissions list -l]]) because it contains the
-submission timestamp, which we need for the selection rule.
+<<constants>>=
+NO_RESULT="n/a,f,fx,must fix,incomplete"
+<<functions>>=
+# Write "user<TAB>grade" for the enrolled students' old results.
+old_results() {
+  local group="$1" source="$2"
+
+  awk -F'\t' -v none="$NO_RESULT" '
+    BEGIN {
+      n = split(none, words, ",")
+      for (i = 1; i <= n; i++) no_result[words[i]]
+    }
+    FILENAME == ARGV[1] { wanted[$1, $2]; next }
+    !(($1, $2) in wanted) { next }
+    $4 == "" || (tolower($4) in no_result) || $4 ~ /^0+([.]0*)?$/ { next }
+    { printf "%s\t%s\n", $3, $4 }
+  ' <(matching "$OLD_ASSIGNMENTS" "$group" "$source") \
+    <(printf '%s\n' "$OLD_RESULTS") \
+    | enrolled_only
+}
+
+# Read such lines, all passes or all points, write the best of each user.
+best_grades() {
+  LC_ALL=C awk -F'\t' '
+    # P+ is better than P, and points are their own value.
+    function value(grade) {
+      return grade == "P+" ? 2 : grade == "P" ? 1 : grade + 0
+    }
+    NF && (!($1 in best) || value($2) > value(best[$1])) { best[$1] = $2 }
+    END { for (u in best) printf "%s\t%s\n", u, best[u] }
+  '
+}
+@
+
+The best result wins, whether it is the newest, the oldest or the one in
+between, and whatever the order in which they are listed.
+<<old results in the shared run>>=
+("tilkry26", SIDE_CHANNELS, "best-is-newest", "1.5", "2026-03-01 10:00"),
+("tilkry25", SIDE_CHANNELS, "best-is-newest", "1", "2025-03-01 10:00"),
+("tilkry24", SIDE_CHANNELS, "best-is-oldest", "1.5", "2024-03-01 10:00"),
+("tilkry26", SIDE_CHANNELS, "best-is-oldest", "1", "2026-03-01 10:00"),
+("tilkry24", SIDE_CHANNELS, "best-is-between", "1", "2024-03-01 10:00"),
+("tilkry25", SIDE_CHANNELS, "best-is-between", "1.5", "2025-03-01 10:00"),
+("tilkry26", SIDE_CHANNELS, "best-is-between", "1", "2026-03-01 10:00"),
+("tilkry25", SIDE_CHANNELS, "failed-later", "1.5", "2025-03-01 10:00"),
+("tilkry26", SIDE_CHANNELS, "failed-later", "0", "2026-03-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who", [
+    "best-is-newest", "best-is-oldest", "best-is-between", "failed-later"])
+def test_the_best_of_several_results_wins(shared, who):
+    assert shared.of(who) == [(NEW_SIDE_CHANNELS, "1.5")]
+
+
+@pytest.mark.parametrize("grades, best", [
+    (["P", "P+"], "P+"), (["P+", "P"], "P+"), (["9", "10"], "10"),
+    (["1", ".5", "1.5"], "1.5"),
+])
+def test_best_grades(script, grades, best):
+    done = run_function(script, "best_grades", stdin="".join(
+        f"alice@example.com\t{grade}\n" for grade in grades))
+    assert done.stdout == f"alice@example.com\t{best}\n"
+@
+
+An assignment in another group, with a name that also matches, is another
+assignment.
+<<old results in the shared run>>=
+("tilkry26", "Preparation for AES presentation", "prepared", "P",
+ "2026-03-01 10:00"),
+<<test functions>>=
+def test_assignments_in_other_groups_are_left_alone(shared):
+    assert shared.of("prepared") == []
+    assert not any(name.startswith("Preparation") for name, *_ in shared.writes)
+@
+
+\subsection{Results that count}\label{Accepted}
+
+The mandatory assignments are graded pass or fail, and the summary of LAB1 in
+[[canvaslms]] takes every other grade on them as a fail.
+The AES presentation was optional and gave points in [[tilkry24]], so a grade
+from there must not be copied.
+For the optional assignments it is the other way around: only points count.
+<<functions>>=
+# Read "user<TAB>grade" lines, write those with a pass.
+passes() {
+  awk -F'\t' '$2 == "P" || $2 == "P+"'
+}
+
+# Read "user<TAB>grade" lines, write those with points.
+points() {
+  awk -F'\t' '$2 ~ /^([0-9]+([.][0-9]*)?|[.][0-9]+)$/'
+}
+@
+
+A student can have several results, and it is the best of those that count that
+we want.
+Here a pass is followed by a result of another kind, and so are points.
+<<old results in the shared run>>=
+("tilkry25", AES, "excused-later", "P", "2025-03-01 10:00"),
+("tilkry26", AES, "excused-later", "excused", "2026-03-01 10:00"),
+("tilkry25", AES, "points-later", "P+", "2025-03-01 10:00"),
+("tilkry24", OLD_AES, "points-later", "2.5", "2025-06-01 10:00"),
+("tilkry25", SIDE_CHANNELS, "letter-later", "1.5", "2025-03-01 10:00"),
+("tilkry26", SIDE_CHANNELS, "letter-later", "P", "2026-03-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who, expected", [
+    ("excused-later", ("Mandatory: AES presentation", "P")),
+    ("points-later", ("Mandatory: AES presentation", "P+")),
+    ("letter-later", ("Optional: Side channels", "1.5")),
+])
+def test_a_later_result_of_another_kind_hides_nothing(shared, who, expected):
+    assert shared.of(who) == [expected]
+@
+
+Some students have nothing that counts, but still something that isn't a fail,
+such as [[excused]].
+The script can't decide what that is worth, so it asks somebody to look.
+For this to be possible, it says which assignment it is about, and with [[-v]]
+also who.
 
 <<functions>>=
-latest_grades() {
-  local PREVIOUS_COURSES="$1"; shift
-  local ASSIGNMENT_GROUP_REGEX="$1"; shift
-  local SOURCE_ASSIGNMENT_REGEX="$1"; shift
+# Say how many students have old results of which none counts.
+report_undecided() {
+  local what="$1" accept="$2" old="$3"
 
-  canvaslms submissions list -c "$PREVIOUS_COURSES" -l \
-    -A "$ASSIGNMENT_GROUP_REGEX" -a "$SOURCE_ASSIGNMENT_REGEX" \
-    | cut -f 3-4,6 \
-    | tr -d '\r' \
-     | awk -F'\t' '
-      BEGIN {
-        n = split("n/a,f,fx,must fix,incomplete", words, ",")
-        for (i = 1; i <= n; i++) ignored[words[i]]
-      }
-      $2 != "" && !(tolower($2) in ignored) {
-        # Compare timestamps lexicographically.
-        if (!($1 in ts) || $3 > ts[$1]) {
-          ts[$1] = $3
-          grd[$1] = $2
-        }
-      }
-      END {
-        for (u in ts) {
-          printf "%s\t%s\n", u, grd[u]
-        }
-      }
-    '
+  local undecided
+  undecided="$(awk -F'\t' '
+    FILENAME == ARGV[1] { accepted[$1]; next }
+    NF && !($1 in accepted)
+  ' <("$accept" <<<"$old") <(printf '%s\n' "$old"))"
+  [[ -z "$undecided" ]] && return 0
+
+  echo "Look by hand: $what:" \
+    "$(cut -f 1 <<<"$undecided" | sort -u | wc -l) student(s) have an old" \
+    "result, but neither a fail nor one that we can transfer" >&2
+  if [[ "${VERBOSE:-0}" == 1 ]]; then
+    sed 's/^/  /' <<<"$undecided" >&2
+  fi
 }
+@
+
+A student with a fail, or who isn't here any more, is nothing to look at, and
+neither is one who also has a pass.
+<<old results in the shared run>>=
+("tilkry24", OLD_AES, "only-points", "2.5", "2024-03-01 10:00"),
+("tilkry24", OLD_AES, "gone", "2.5", "2024-03-01 10:00"),
+("tilkry26", AES, "failed", "F", "2026-03-01 10:00"),
+("tilkry26", CRYPTANALYSIS, "failed", "F", "2026-03-01 10:00"),
+("tilkry26", CRYPTANALYSIS, "graded-in-points", "3", "2026-03-01 10:00"),
+<<test functions>>=
+def test_results_that_cannot_be_transferred_are_reported(shared):
+    assert shared.of("only-points") == []
+    assert shared.of("graded-in-points") == []
+    assert shared.of("failed") == []
+    reports = [line for line in shared.stderr.splitlines()
+               if "have an old result, but neither" in line]
+    assert len(reports) == 5
+    for name, count in {"AES presentation": 2, "Cryptanalysis of Ciphertexts": 1,
+                        "^INL1Quiz (Cryptographic Concepts|P$)": 2,
+                        "^INL1Written and INL1Oral P$": 1,
+                        "Seminar.*usability": 1}.items():
+        assert any(f"{name}: {count} student(s) have an old" in line
+                   for line in reports)
+
+
+def test_verbose_says_who_to_look_at(script):
+    done = transfer(script, "--dry-run", "-v", terminal=True,
+                    enrolled=["only-points"],
+                    old=[("tilkry24", OLD_AES, "only-points", "2.5",
+                          "2024-03-01 10:00")])
+    assert "only-points@example.com\t2.5" in done.stderr
 @
 
 \subsection{Converting old points}\label{ConvertPoints}
 
 Until [[tilkry26]] each optional assignment gave C, B or A, worth 1, 1.5 and 2.5
 points.
-From [[tilkry27]] an A is worth 2 points, and Cryptopals is split into one
-assignment per set, worth 0.5 points each.
+From [[tilkry27]] an A is worth 2 points, Cryptopals is split into one
+assignment per set, worth 0.5 points each, and the cryptanalysis gives 0.5
+points instead of a pass.
 
 For side channels and secure multi-party computation we cap the points at 2.
 The old results also contain values between the grades, such as 1.75 and 2.25,
@@ -327,6 +979,17 @@ convert_lab_points() {
 }
 @
 
+The old grades and the values between them become these points.
+<<test functions>>=
+@pytest.mark.parametrize("old, new", [
+    ("1", "1"), ("1.5", "1.5"), ("1.75", "2"), ("2.25", "2"), ("2.5", "2"),
+])
+def test_convert_lab_points(script, old, new):
+    done = run_function(script, "convert_lab_points",
+                        stdin=f"alice@example.com\t{old}\n")
+    assert done.stdout == f"alice@example.com\t{new}\n"
+@
+
 An old Cryptopals grade says how many sets the student had done: C was the first
 set, B the first two and A the first three.
 So one old grade becomes up to three new results, and we run one transfer per
@@ -344,66 +1007,560 @@ convert_cryptopals_set() {
 }
 @
 
-\subsection{Restricting to current enrollments}
+Points between the grades give the sets of the grade below.
+<<old results in the shared run>>=
+("tilkry26", CRYPTOPALS, "set-1", "1", "2026-03-01 10:00"),
+("tilkry26", CRYPTOPALS, "sets-1-2", "1.5", "2026-03-01 10:00"),
+("tilkry26", CRYPTOPALS, "nearly-3", "2.25", "2026-03-01 10:00"),
+("tilkry26", CRYPTOPALS, "sets-1-3", "2.5", "2026-03-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who, sets", [
+    ("set-1", [1]), ("sets-1-2", [1, 2]), ("nearly-3", [1, 2]),
+    ("sets-1-3", [1, 2, 3]),
+])
+def test_old_cryptopals_grade_gives_its_sets(shared, who, sets):
+    assert shared.of(who) == [
+        (f"Optional: Cryptopals set {n}", "0.5") for n in sets]
+@
 
-The submissions listing from the previous years can include students that are not
-in the current course instance.
-If we try to grade them anyway, Canvas may reject it (or we might accidentally
-write to the wrong set of users).
-So we first compute the set of current student login IDs and use it as a
-filter.
-We get these login IDs from the second column of [[canvaslms users -s]] output.
-
+An old pass on the cryptanalysis is a pass now too, so it gives the 0.5 points
+of part 1.
 <<functions>>=
-enrolled_users() {
-  local CURRENT_COURSE="$1"; shift
-
-  # Use the users command to list current students by login ID.
-  canvaslms users -c "$CURRENT_COURSE" -s \
-    | cut -f 2 \
-    | tr -d '\r'
+# Read "user<TAB>grade" lines, write each user with these POINTS.
+convert_to_points() {
+  awk -F'\t' -v points="$1" 'NF { printf "%s\t%s\n", $1, points }'
 }
 @
 
-\subsection{Applying the grades}
+It gives nothing on the new mandatory lab, also when the pass is from the years
+when the cryptanalysis had no prefix in its name.
+<<old results in the shared run>>=
+("tilkry26", CRYPTANALYSIS, "broke-it", "P", "2026-03-01 10:00"),
+("tilkry24", "Cryptanalysis of Ciphertexts", "broke-it-in-24", "P",
+ "2024-03-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who", ["broke-it", "broke-it-in-24"])
+def test_old_cryptanalysis_is_still_the_cryptanalysis(shared, who):
+    assert [write for write in shared.writes if write[1] == login(who)] == [
+        ["Optional: Cryptanalysis of Ciphertexts", login(who), "0.5",
+         "Result from previous year."]]
+@
 
-Once we have the latest grade per student and a list of enrolled users, we can
-apply grades in the current course.
-We keep the grading call in one place and support a dry-run mode to make it
-easy to debug without writing anything.
+\subsection{Writing to Canvas}
+
+Everything that the script writes goes through one function, which counts the
+failures so that the script can end with an error.
+
+[[canvaslms]] takes the user as a regex and searches for it anywhere in the
+login, so the login [[an@example.com]] would also grade [[dan@example.com]].
+We therefore anchor the login and escape its special characters.
+We also take the input from [[/dev/null]], since the function is called in a
+loop that reads its lines from the same input.
 
 <<functions>>=
-apply_grades() {
-  local CURRENT_COURSE="$1"; shift
-  local ASSIGNMENT_GROUP_REGEX="$1"; shift
-  local TARGET_ASSIGNMENT_REGEX="$1"; shift
-  local current_users="$1"; shift
-  local latest_results="$1"; shift
-
-  local user grade
-  while IFS=$'\t' read -r user grade; do
-    [[ -z "$user" ]] && continue
-    grep -Fxq "$user" <<<"$current_users" || continue
-
-    if [[ "${VERBOSE:-0}" == 1 ]]; then
-      echo "grading: course=$CURRENT_COURSE group=$ASSIGNMENT_GROUP_REGEX assignment=$TARGET_ASSIGNMENT_REGEX user=$user grade=$grade" >&2
-    fi
-
-    if [[ "${DRY_RUN:-0}" == 1 ]]; then
-      continue
-    fi
-
-    if [[ "${VERBOSE:-0}" == 1 ]]; then
-      canvaslms submissions grade -c "$CURRENT_COURSE" \
-        -A "$ASSIGNMENT_GROUP_REGEX" -a "$TARGET_ASSIGNMENT_REGEX" \
-        -g "$grade" -u "$user" -m "Result from previous year."
-    else
-      canvaslms submissions grade -c "$CURRENT_COURSE" \
-        -A "$ASSIGNMENT_GROUP_REGEX" -a "$TARGET_ASSIGNMENT_REGEX" \
-        -g "$grade" -u "$user" -m "Result from previous year." >/dev/null
-    fi
-  done <<<"$latest_results"
+# Write a regex that matches this text and no other.
+exactly() {
+  printf '^%s$' "$(sed 's/[][\\.^$*+?(){}|]/\\&/g' <<<"$1")"
 }
+
+# write_grade GROUP ASSIGNMENT USER GRADE
+write_grade() {
+  if canvas submissions grade -c "$CURRENT_COURSE" \
+      -A "$1" -a "$(exactly "$2")" -u "$(exactly "$3")" -g "$4" \
+      -m "Result from previous year." </dev/null >/dev/null
+  then
+    WRITTEN=$((WRITTEN + 1))
+  else
+    FAILED=$((FAILED + 1))
+    echo "Failed to write a grade on $2" >&2
+  fi
+}
+@
+
+The dot matters as well: unescaped, it matches any character.
+<<old results in the shared run>>=
+("tilkry26", AES, "an", "P+", "2026-03-01 10:00"),
+<<test functions>>=
+def test_exactly_matches_only_that_login(script):
+    pattern = run_function(script, "exactly an+1@example.com").stdout
+    assert re.search(pattern, "an+1@example.com")
+    assert not re.search(pattern, "dan+1@example.com")
+    assert not re.search(pattern, "an+1@example-com")
+
+
+def test_only_the_right_student_is_graded(shared):
+    assert shared.of("an") == [("Mandatory: AES presentation", "P+")]
+    assert shared.of("dan") == []
+@
+
+\subsection{Applying the grades}\label{Apply}
+
+Once we have the best grade per student, we can apply grades in the current
+course.
+We support a dry-run mode to make it easy to debug without writing anything.
+
+A student may have done the assignment again, or for the first time, in the
+current course before we run the script, or between two runs.
+So we first read the results in the current course, and compare.
+The best result counts here too: we write the old one if there is none in this
+round, or a worse one.
+A result that is as good or better stays.
+This also makes it harmless to run the script again for those who register late:
+the others get neither a new grade nor a new comment.
+A target regex can match several assignments, such as the parts of the quiz, and
+a student can have a result on some of them, so we compare per assignment.
+If we can't read these results, we write nothing.
+We read them for each transfer, since an earlier transfer may have written some
+of them.
+
+Some results in this round are no grade to compare with, such as when the
+student is excused.
+The old result is a result, so we write it.
+
+In two cases we write nothing, and somebody must look.
+\begin{description}
+\item[Failed now, passed before] An assistant has looked at the work of this
+  round and failed it, so we don't write a pass over that.
+  The student still has to do nothing: the old result is theirs.
+\item[New work that waits for grading] It may be better than the old points, and
+  with a grade on it, it would look finished to the assistants.
+  An example is a student with part~1 of the cryptanalysis from before, who has
+  handed in part~2.
+  This is only so for points.
+  An old pass can't be improved, so we write it.
+\end{description}
+The script counts these for each assignment, and with [[-v]] it says who they
+are, with the old result beside the one of this round, so that it can be settled
+at once with [[canvaslms submissions grade]], as above.
+<<functions>>=
+# Write "assignment<TAB>user<TAB>grade<TAB>submitted" in the current course.
+current_results() (
+  set -o pipefail
+  canvas submissions list -c "$CURRENT_COURSE" -l -A "$1" -a "$2" \
+    | cut -f 2-5 | tr -d '\r'
+)
+
+# From the best old grades and the current results, write
+# "what to do<TAB>assignment<TAB>user<TAB>old grade<TAB>current grade".
+compare() {
+  LC_ALL=C awk -F'\t' -v OFS='\t' -v none="$NO_RESULT" '
+    function number(grade) { return grade ~ /^([0-9]+([.][0-9]*)?|[.][0-9]+)$/ }
+    function pass(grade) { return grade == "P" || grade == "P+" }
+    function kind(was, is, submitted) {
+      if (is == "" || is == "N/A")
+        return submitted == "" || submitted == "N/A" || pass(was) \
+          ? "set" : "waiting"
+      if (tolower(is) in failed || number(is) && is + 0 == 0) return "failed"
+      if (number(was) && number(is)) return is + 0 < was + 0 ? "set" : "fine"
+      return pass(was) && pass(is) ? "fine" : "set"
+    }
+    BEGIN {
+      n = split(none, words, ",")
+      for (i = 1; i <= n; i++) failed[words[i]]
+    }
+    FILENAME == ARGV[1] { old[$1] = $2; next }
+    !($2 in old) { next }
+    {
+      print kind(old[$2], $3, $4), $1, $2, old[$2],
+        ($3 == "" || $3 == "N/A" ? "-" : $3)
+    }
+  ' <(printf '%s\n' "$1") <(printf '%s\n' "$2")
+}
+
+# report_left KIND TEXT COMPARED: count those of this kind per assignment.
+report_left() {
+  local lines name
+  lines="$(awk -F'\t' -v kind="$1" '$1 == kind' <<<"$3")"
+  [[ -z "$lines" ]] && return 0
+  while IFS= read -r name; do
+    echo "Look by hand: $name:" \
+      "$(cut -f 2 <<<"$lines" | grep -Fxc -- "$name") student(s) $2" >&2
+  done <<<"$(cut -f 2 <<<"$lines" | sort -u)"
+  if [[ "$VERBOSE" == 1 ]]; then
+    awk -F'\t' '{ printf "  %s: %s: old %s, now %s\n", $2, $3, $4, $5 }' \
+      <<<"$lines" >&2
+  fi
+}
+
+# apply_grades GROUP TARGET BEST
+apply_grades() {
+  local group="$1" target="$2" best="$3"
+
+  local current
+  if ! current="$(current_results "$group" "$target")"; then
+    echo "Can't read the results on $group / $target in $CURRENT_COURSE" \
+      "(is it published?): nothing written there" >&2
+    FAILED=$((FAILED + 1))
+    return 1
+  fi
+
+  local compared
+  compared="$(compare "$best" "$current")"
+  report_left failed "failed in this round, but have passed before" \
+    "$compared"
+  report_left waiting "have an old result, and new work that isn't graded" \
+    "$compared"
+
+  local kind name user grade now
+  while IFS=$'\t' read -r kind name user grade now; do
+    [[ "$kind" == set ]] || continue
+
+    if [[ "$VERBOSE" == 1 ]]; then
+      echo "grading: course=$CURRENT_COURSE group=$group assignment=$name" \
+        "user=$user grade=$grade (now $now)" >&2
+    fi
+    if [[ "$DRY_RUN" == 1 ]]; then
+      WRITTEN=$((WRITTEN + 1))
+    else
+      write_grade "$group" "$name" "$user" "$grade"
+    fi
+  done <<<"$compared"
+}
+@
+
+<<test functions>>=
+def test_usual_comment(shared):
+    assert {comment for *_, comment in shared.writes} == {
+        "Result from previous year."}
+
+
+@pytest.mark.parametrize("terminal", [False, True])
+@pytest.mark.parametrize("options", [
+    ["--dry-run"], ["--dry-run", "-v"], ["-v", "--dry-run"],
+    ["--dry-run", "tilkry27"], ["tilkry27", "--dry-run"],
+])
+def test_dry_run_writes_nothing(script, options, terminal):
+    done = transfer(script, *options, terminal=terminal, enrolled=["alice"],
+                    old=[("tilkry26", AES, "alice", "P", "2026-03-01 10:00")])
+    assert done.writes == []
+    if terminal or "-v" not in options:
+        assert done.returncode == 0
+        assert "1 result(s) would be written." in done.stderr
+    assert ("user=alice@example.com grade=P" in done.stderr) == (
+        terminal and "-v" in options)
+
+
+def test_a_failed_write_gives_an_error_without_names(script):
+    done = transfer(script, enrolled=["alice"], fails_on="AES presentation",
+                    old=[("tilkry26", AES, "alice", "P", "2026-03-01 10:00")])
+    assert done.returncode != 0
+    assert "Mandatory: AES presentation" in done.stderr
+    assert "alice" not in done.stdout + done.stderr
+
+
+def test_verbose_only_writes_to_a_terminal(script):
+    done = transfer(script, "--dry-run", "-v", enrolled=["alice"],
+                    old=[("tilkry26", AES, "alice", "P", "2026-03-01 10:00")])
+    assert done.returncode != 0
+    assert "alice" not in done.stdout + done.stderr
+@
+
+These students have a result of this round.
+If it is as good as the old one, or better, it stays, and so does a fail.
+The one with a fail on one part of the quiz gets the other parts.
+A result in this round has a time of submission and one of grading; work that
+waits has only the first.
+<<old results in the shared run>>=
+("tilkry25", SIDE_CHANNELS, "better-now", "1", "2025-03-01 10:00"),
+("tilkry26", SIDE_CHANNELS, "fewer-points-now", "1.5", "2026-03-01 10:00"),
+("tilkry26", MPC, "zero-now", "1.5", "2026-03-01 10:00"),
+("tilkry26", AES, "failed-now", "P", "2026-03-01 10:00"),
+("tilkry26", AES, "excused-now", "P", "2026-03-01 10:00"),
+("tilkry26", AES, "passed-again", "P", "2026-03-01 10:00"),
+("tilkry25", BIG_QUIZ, "took-one-quiz", "P", "2025-03-01 10:00"),
+("tilkry26", CRYPTANALYSIS, "handed-in", "P", "2026-03-01 10:00"),
+("tilkry26", AES, "handed-in-again", "P", "2026-03-01 10:00"),
+<<new results in the shared run>>=
+("tilkry27", NEW_SIDE_CHANNELS, "better-now", "2", "2027-03-01 10:00"),
+("tilkry27", NEW_SIDE_CHANNELS, "fewer-points-now", "1", "2027-03-01 10:00"),
+("tilkry27", NEW_MPC, "zero-now", "0", "2027-03-01 10:00"),
+("tilkry27", AES, "failed-now", "F", "2027-03-01 10:00"),
+("tilkry27", AES, "excused-now", "excused", "2027-03-01 10:00"),
+("tilkry27", AES, "passed-again", "P+", "2027-03-01 10:00"),
+("tilkry27", "INL1Quiz Ciphers", "took-one-quiz", "F", "2027-01-13 10:00"),
+("tilkry27", OPTIONAL_CRYPTANALYSIS, "handed-in", "", "2027-02-01 10:00"),
+("tilkry27", AES, "handed-in-again", "", "2027-02-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who", [
+    "better-now", "zero-now", "failed-now", "passed-again", "handed-in"])
+def test_a_better_result_a_fail_and_waiting_work_stay(shared, who):
+    assert shared.of(who) == []
+
+
+@pytest.mark.parametrize("who, expected", [
+    ("fewer-points-now", (NEW_SIDE_CHANNELS, "1.5")),
+    ("excused-now", (AES, "P")),
+    ("handed-in-again", (AES, "P")),
+])
+def test_an_old_result_that_is_better_is_transferred(shared, who, expected):
+    assert shared.of(who) == [expected]
+
+
+def test_other_parts_of_the_quiz_are_transferred(shared):
+    assert sorted(shared.of("took-one-quiz")) == sorted(
+        (name, "P") for name in QUIZZES if name != "INL1Quiz Ciphers")
+
+
+def test_what_was_left_alone_is_counted(shared):
+    left = sorted(line.split(": ", 1)[1] for line in shared.stderr.splitlines()
+                  if line.startswith("Look by hand") and "/" not in line)
+    failed = "1 student(s) failed in this round, but have passed before"
+    assert left == sorted([
+        f"{NEW_MPC}: {failed}", f"{AES}: {failed}",
+        f"INL1Quiz Ciphers: {failed}", f"{USABILITY_PREPARATION}: {failed}",
+        f"{OPTIONAL_CRYPTANALYSIS}: 1 student(s) have an old result, and new"
+        " work that isn't graded"])
+
+
+@pytest.mark.parametrize("grade", ["0", ""])
+def test_verbose_says_who_was_left_alone(script, grade):
+    done = transfer(script, "--dry-run", "-v", terminal=True, enrolled=["bob"],
+                    old=[("tilkry26", MPC, "bob", "1.5", "2026-03-01 10:00")],
+                    new=[("tilkry27", NEW_MPC, "bob", grade,
+                          "2027-03-01 10:00")])
+    assert (f"{NEW_MPC}: bob@example.com: old 1.5, now {grade or '-'}"
+            in done.stderr)
+
+
+def test_a_name_that_ends_in_a_space_is_counted(script):
+    name = NEW_MPC + " "
+    done = transfer(script, enrolled=["bob"],
+                    assignments=[*(set(TILKRY27) - {NEW_MPC}), name],
+                    old=[("tilkry26", MPC, "bob", "1.5", "2026-03-01 10:00")],
+                    new=[("tilkry27", name, "bob", "0", "2027-03-01 10:00")])
+    assert f"Look by hand: {name}: 1 student(s) failed in" in done.stderr
+
+
+def test_a_second_run_writes_nothing(script):
+    old = [("tilkry26", CRYPTANALYSIS, "alice", "P", "2026-03-01 10:00"),
+           ("tilkry26", CRYPTOPALS, "alice", "2.5", "2026-03-01 10:00"),
+           ("tilkry26", MPC, "alice", "1.5", "2026-03-01 10:00")]
+    new = [("tilkry27", NEW_MPC, "alice", "1", "2027-01-12 10:00")]
+    first = transfer(script, enrolled=["alice"], old=old, new=new)
+    assert len(first.writes) == 5
+    second = transfer(script, enrolled=["alice"], old=old, new=new)
+    assert second.returncode == 0
+    assert second.writes == first.writes
+
+
+def test_nothing_is_written_when_the_current_results_cannot_be_read(
+        script):
+    done = transfer(script, enrolled=["alice"], unreadable="AES presentation",
+                    old=[("tilkry26", AES, "alice", "P", "2026-03-01 10:00")])
+    assert done.returncode != 0
+    assert done.writes == []
+@
+
+
+\section{All transfers}
+
+This function is the list of all transfers.
+It calls the function that it gets for each of them, so that the same list
+serves for checking that the assignments exist and for the transfer itself.
+
+For the optional assignments, the source regex is the old name in full,
+including [[(C, B, A)]] for Cryptopals.
+The per-set assignments also have Cryptopals in their names, so a shorter regex
+would convert their points a second time when [[tilkry27]] becomes a previous
+round.
+Side channels and secure multi-party computation had [[(C, B, A)]] in their
+names until [[tilkry26]], and lose it in [[tilkry27]], where the labs just give
+points.
+Canvas has the old names in the new round too, until the pages are pushed there,
+so the regexes stop before the parentheses and match both.
+Therefore the names don't say if the points are old or new: the list of
+previous courses does.
+When [[tilkry27]] is added to it, results from that round must be transferred
+without conversion, and so must the results on its two labs that changed place:
+the cryptanalysis has points there, and authenticated encryption has passes.
+
+<<functions>>=
+# Call "DO GROUP SOURCE TARGET ACCEPT [CONVERT...]" for each transfer.
+all_transfers() {
+  local do="$1" r
+
+  # INL1: until 25 the quiz was one big assignment; in 26 it is split into
+  # parts.  A pass on the big quiz should be copied to all quiz parts.
+  # In 23 the passes were reported by themselves.
+  "$do" "^INL1" "^INL1Quiz (Cryptographic Concepts|P$)" "^INL1Quiz" passes
+
+  # INL1Written was one assignment until 25; from 26 it is split into two.
+  # In 23 it was reported together with the oral part.
+  local written_and_oral="^INL1Written and INL1Oral P$"
+  "$do" "^INL1" "^INL1Written *$|$written_and_oral" "^INL1Written" passes
+  "$do" "^INL1" "$written_and_oral" "^INL1Oral" passes
+
+  # The parts from 26, and the oral part, keep their names.
+  for r in "${INL1_REGEXES[@]}"; do
+    "$do" "^INL1" "$r" "$r" passes
+  done
+
+  # LAB1: the mandatory assignments that keep their names.
+  for r in "${LAB1_REGEXES[@]}"; do
+    "$do" "^LAB1" "$r" "$r" passes
+  done
+
+  "$do" "$PREPARATIONS" "${USABILITY_PREPARATION[@]}" passes
+  "$do" "$PREPARATIONS" "${IMPACT_PREPARATION[@]}" passes
+
+  # The cryptanalysis was mandatory until 26, and gives points from 27 on.
+  "$do" "^LAB1" "Cryptanalysis of Ciphertexts" \
+    "^Optional: Cryptanalysis of Ciphertexts$" passes convert_to_points 0.5
+
+  # Optional assignments: the points changed in 27.
+  for r in "Side channels" "Secure multi-party computation"; do
+    "$do" "^LAB1" "$r" "$r" points convert_lab_points
+  done
+
+  local old_cryptopals="Cryptopals \(C, B, A\)"
+  "$do" "^LAB1" "$old_cryptopals" "Cryptopals set 1$" \
+    points convert_cryptopals_set 1
+  "$do" "^LAB1" "$old_cryptopals" "Cryptopals set 2$" \
+    points convert_cryptopals_set 1.5
+  "$do" "^LAB1" "$old_cryptopals" "Cryptopals set 3$" \
+    points convert_cryptopals_set 2.5
+}
+@
+
+For INL1, the big quiz gives all parts, but a part gives only itself, and the
+same for the written assignment.
+All of INL1 is graded pass or fail, so only passes count there as well.
+Someone who was excused from the big quiz has not passed the parts.
+<<old results in the shared run>>=
+("tilkry25", BIG_QUIZ, "big-quiz", "P", "2025-03-01 10:00"),
+("tilkry26", "INL1Quiz Ciphers", "one-part", "P", "2026-03-01 10:00"),
+("tilkry25", "INL1Written", "written", "P", "2025-03-01 10:00"),
+("tilkry26", "INL1Written Peer Review", "peer-review", "P",
+ "2026-03-01 10:00"),
+("tilkry25", "INL1Oral", "oral", "P", "2025-03-01 10:00"),
+("tilkry25", BIG_QUIZ, "excused", "excused", "2025-03-01 10:00"),
+<<test functions>>=
+@pytest.mark.parametrize("who, targets", [
+    ("big-quiz", QUIZZES),
+    ("one-part", ["INL1Quiz Ciphers"]),
+    ("written", ["INL1Written Final", "INL1Written Peer Review"]),
+    ("peer-review", ["INL1Written Peer Review"]),
+    ("oral", ["INL1Oral"]),
+    ("excused", []),
+])
+def test_inl1(shared, who, targets):
+    assert sorted(shared.of(who)) == sorted((name, "P") for name in targets)
+@
+
+An assignment that kept its name gives itself and nothing else.
+We try all of them, since one that is missing in the lists above would leave the
+results behind without a word, and a regex that is too wide would give a student
+something that they haven't done.
+<<old results in the shared run>>=
+*(("tilkry26", name, f"kept-{i}", "P", "2026-03-01 10:00")
+  for i, name in enumerate(KEPT)),
+<<test functions>>=
+@pytest.mark.parametrize("i, name", enumerate(KEPT))
+def test_an_assignment_that_kept_its_name_gives_only_itself(shared, i, name):
+    assert shared.of(f"kept-{i}") == [(name, "P")]
+@
+
+The two labs that lost [[(C, B, A)]] are found with either name, both where the
+results come from and where they go.
+In the first case Canvas has the old names in the new round, in the second it
+has the new ones, and in the third an old round has been renamed too.
+<<test functions>>=
+OLD_NAMES, NEW_NAMES = (SIDE_CHANNELS, MPC), (NEW_SIDE_CHANNELS, NEW_MPC)
+
+
+@pytest.mark.parametrize("source, target", [
+    (OLD_NAMES, OLD_NAMES), (OLD_NAMES, NEW_NAMES), (NEW_NAMES, NEW_NAMES),
+])
+def test_side_channels_and_mpc_before_and_after_the_rename(
+        script, source, target):
+    others = [name for name in TILKRY27 if name not in NEW_NAMES]
+    old_others = [name for name in TILKRY26 if name not in OLD_NAMES]
+    done = transfer(
+        script, enrolled=["alice"], assignments=[*others, *target],
+        old_assignments=dict.fromkeys(ROUNDS, [*old_others, *source]),
+        old=[("tilkry26", source[0], "alice", "2.5", "2026-03-01 10:00"),
+             ("tilkry26", source[1], "alice", "1.5", "2026-03-01 10:00")])
+    assert done.returncode == 0, done.stderr
+    assert done.of("alice") == [(target[0], "2"), (target[1], "1.5")]
+@
+
+\subsection{Do the assignments exist?}
+
+The names in the list must be those in Canvas.
+If a target doesn't match, for instance because a lab hasn't got its new name
+yet, only some of the results would be transferred.
+If a source doesn't match in any of the old rounds, all its results would be
+left behind without a word.
+So we check all of them before we write anything, also in a dry run, which is
+when somebody has the time to correct it.
+
+A source that only some of the rounds lack is no error: the quiz and the written
+assignment were split in [[tilkry26]], so the rounds before it lack the parts,
+and [[tilkry26]] lacks the whole.
+Only [[tilkry23]] has the written and the oral part reported together.
+But it can also mean that a lab had another name in one round, so we say which
+rounds lack it.
+Every line about something in LAB1, or a preparation, is worth a look.
+
+<<functions>>=
+# Called as DO by all_transfers: count the names that don't exist, and say
+# which old rounds lack a source.
+check_names() {
+  local round found
+  local -a without=()
+  found="$(matching "$OLD_ASSIGNMENTS" "$1" "$2")"
+  for round in "${PREVIOUS_COURSES[@]}"; do
+    cut -f 1 <<<"$found" | grep -qF -- "$round" || without+=("$round")
+  done
+  if [[ -z "$found" ]]; then
+    echo "No assignment in the old rounds matches $1 / $2" >&2
+    MISSING=$((MISSING + 1))
+  elif [[ "${#without[@]}" -gt 0 ]]; then
+    echo "Not in ${without[*]}: $1 / $2" >&2
+  fi
+  if [[ -z "$(matching "$ASSIGNMENTS" "$1" "$3")" ]]; then
+    echo "No assignment in $CURRENT_COURSE matches $1 / $3" >&2
+    MISSING=$((MISSING + 1))
+  fi
+}
+@
+
+One of the cases is an assignment that is missing in its group, while a similar
+name exists in another.
+<<test functions>>=
+@pytest.mark.parametrize("options", [[], ["--dry-run"]])
+@pytest.mark.parametrize("round, missing", [
+    ("tilkry27", "Optional: Cryptanalysis of Ciphertexts"),
+    ("tilkry27", "Mandatory: AES presentation"),
+    ("the old rounds", "Optional: Side channels (C, B, A)"),
+])
+def test_a_missing_name_stops_everything(script, round, missing, options):
+    names = {"tilkry27": TILKRY27, "the old rounds": TILKRY26}
+    names[round] = [name for name in names[round] if name != missing]
+    done = transfer(script, *options, enrolled=["alice"],
+                    assignments=names["tilkry27"],
+                    old_assignments=dict.fromkeys(
+                        ROUNDS, names["the old rounds"]),
+                    old=[("tilkry26", "INL1Oral", "alice", "P",
+                          "2026-03-01 10:00")])
+    assert done.returncode != 0
+    assert done.writes == []
+    core = missing.split(": ")[1].split(" (")[0]
+    assert f"No assignment in {round} matches" in done.stderr
+    assert core in done.stderr
+
+
+@pytest.mark.parametrize("rounds", [["tilkry25"], ["tilkry25", "tilkry26"]])
+def test_an_assignment_missing_in_some_rounds_is_reported(script, rounds):
+    others = [name for name in TILKRY26 if name != SIDE_CHANNELS]
+    done = transfer(script, enrolled=["alice"],
+                    old_assignments=dict.fromkeys(rounds, others),
+                    old=[("tilkry24", AES, "alice", "P", "2024-03-01 10:00")])
+    assert done.returncode == 0
+    assert done.of("alice") == [(AES, "P")]
+    assert [line for line in done.stderr.splitlines()
+            if line.startswith("Not in") and "LAB1" in line] == [
+                f"Not in {' '.join(rounds)}: ^LAB1 / Side channels"]
 @
 
 
@@ -411,73 +1568,404 @@ apply_grades() {
 
 The [[main]] function is part of the [[<<main program>>]] chunk in
 [[<<trnsfr-results.sh>>]].
-It calls [[transfer_results]] to copy results from [[tilkry2[4-6] ]] to the
-current course.
-
-The script assumes the newest submission timestamp in the previous rounds is the
-one we want to carry forward, regardless of grade format (P/F, numeric, etc.).
-
-For the optional assignments, the source regex is the old name in full,
-including [[(C, B, A)]] for Cryptopals.
-The per-set assignments also have Cryptopals in their names, so a shorter regex
-would convert their points a second time when [[tilkry27]] becomes a previous
-round.
-Side channels and secure multi-party computation keep their names, so there the
-range of previous courses is what separates old points from new.
-When [[tilkry27]] is added to it, results from that round must be transferred
-without conversion.
+It copies results from all previous rounds that Canvas has, from [[tilkry22]]
+on, to the current course.
+The normal use is
+\begin{verbatim}
+$ ./trnsfr-results.sh --dry-run -v   # what would be written, and for whom
+$ ./trnsfr-results.sh                # write it
+\end{verbatim}
+With [[-v]] the output has logins, so it only works in a terminal.
 
 <<main program>>=
 main() {
-  local CURRENT_COURSE="tilkry27"
+  CURRENT_COURSE="tilkry27"
+  PREVIOUS_COURSES=("tilkry22" "tilkry23" "tilkry24" "tilkry25" "tilkry26")
   DRY_RUN=0
   VERBOSE=0
+  MISSING=0
+  FAILED=0
+  WRITTEN=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --dry-run) DRY_RUN=1; shift ;;
       -v|--verbose) VERBOSE=1; shift ;;
+      -*) echo "Unknown option: $1" >&2; return 2 ;;
       *) CURRENT_COURSE="$1"; shift ;;
     esac
   done
 
-  export DRY_RUN VERBOSE
-  local PREVIOUS_COURSES="tilkry2[4-6]"
+  if [[ "$VERBOSE" == 1 && ! -t 2 ]]; then
+    echo "-v shows logins, so it only works in a terminal." >&2
+    return 2
+  fi
 
-  # INL1: in 24/25 the quiz was one big assignment; in 26 it is split into parts.
-  # Any result on the big quiz should be copied to all quiz parts.
-  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
-    "^INL1Quiz Cryptographic Concepts" "^INL1Quiz"
+  <<read what all transfers need>>
 
-  # INL1Written was one assignment in 24/25; from 26 it is split into two.
-  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
-    "^INL1Written$" "^INL1Written"
+  all_transfers check_names
+  if [[ "$MISSING" -gt 0 ]]; then
+    echo "Nothing was written: correct the names above first." >&2
+    return 1
+  fi
 
-  # The parts from 26, and the oral part, keep their names.
-  local r
-  for r in "${INL1_REGEXES[@]}"; do
-    transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^INL1" \
-      "$r" "$r"
-  done
-
-  # LAB1: transfer latest grade for each matching assignment.
-  for r in "${LAB1_REGEXES[@]}"; do
-    transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
-      "$r" "$r"
-  done
-
-  # Optional assignments: the points changed in 27.
-  for r in "Side channels" "Secure multi-party computation"; do
-    transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
-      "$r" "$r" convert_lab_points
-  done
-
-  local old_cryptopals="Cryptopals \(C, B, A\)"
-  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
-    "$old_cryptopals" "Cryptopals set 1$" convert_cryptopals_set 1
-  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
-    "$old_cryptopals" "Cryptopals set 2$" convert_cryptopals_set 1.5
-  transfer_results "$CURRENT_COURSE" "$PREVIOUS_COURSES" "^LAB1" \
-    "$old_cryptopals" "Cryptopals set 3$" convert_cryptopals_set 2.5
+  all_transfers transfer
+  report_unprepared "Seminar.*usability" "${USABILITY_PREPARATION[@]}"
+  report_unprepared "Seminar.*Impact considerations" "${IMPACT_PREPARATION[@]}"
+  if [[ "$DRY_RUN" == 1 ]]; then
+    echo "$WRITTEN result(s) would be written." >&2
+  else
+    echo "$WRITTEN result(s) written." >&2
+  fi
+  if [[ "$FAILED" -gt 0 ]]; then
+    echo "$FAILED error(s), see above. Correct them and run the script again" \
+      "in a terminal, which also shows the messages of canvaslms." >&2
+    return 1
+  fi
 }
+@
+
+An empty answer is as bad as none: there are always students and assignments,
+and [[check_rounds]] sees if there are no old results.
+<<read what all transfers need>>=
+if ! ENROLLED="$(enrolled_users)" || [[ -z "$ENROLLED" ]]; then
+  echo "Can't read the students of $CURRENT_COURSE: nothing written." >&2
+  return 1
+fi
+local old_rounds as_read
+old_rounds="$(IFS="|"; echo "${PREVIOUS_COURSES[*]}")"
+if ! ASSIGNMENTS="$(assignments_in "$CURRENT_COURSE")" \
+    || ! as_read="$(assignments_in "$old_rounds")" \
+    || [[ -z "$ASSIGNMENTS" || -z "$as_read" ]]; then
+  echo "Can't read the assignments: nothing written." >&2
+  return 1
+fi
+OLD_ASSIGNMENTS="$(groups_of_today <<<"$as_read")"
+if ! OLD_RESULTS="$(results_in "$old_rounds")"; then
+  echo "Can't read the results of the old rounds: nothing written." >&2
+  return 1
+fi
+OLD_RESULTS="$(grades_of_today "$as_read" <<<"$OLD_RESULTS")"
+if ! check_rounds; then
+  echo "Nothing written: old results are missing." >&2
+  return 1
+fi
+@
+
+
+\section{The stand-in for [[canvaslms]]}\label{StandIn}
+
+The stand-in answers from a table of made-up results, and records everything
+that the script writes.
+We don't replay a recording of the real program, since that would hold the
+results of real students, and we want to choose the cases.
+What the stand-in can't tell is whether the names still match those in Canvas.
+The script checks that itself.
+
+It imitates the real program where the script depends on it.
+It searches for its regexes in the course, in the assignment's name and group
+and in the login,
+prints the columns of [[canvaslms submissions list -l]] (course, assignment,
+login, grade, time of submission and of grading), has a line without a grade for
+an enrolled student who has no result, fails when nothing matches, and has
+logins in its errors.
+It also records how it was called.
+In one way it is more willing than the real program: it also grades students who
+aren't enrolled, so that the tests see it if the script tries.
+<<[[test_trnsfr_results.py]]>>=
+import json
+import os
+import pty
+import re
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+SOURCE = Path(__file__).resolve().parent / "trnsfr-results.nw"
+
+<<test helpers>>
+
+
+<<test functions>>
+<<test helpers>>=
+STAND_IN = r"""#!{python} -I
+import json, re, sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+args = [arg for arg in sys.argv[1:] if arg != "--no-cache"]
+with (here / "calls.jsonl").open("a") as out:
+    print(json.dumps(sys.argv[1:]), file=out)
+data = json.loads((here / "data.json").read_text())
+log = here / "writes.jsonl"
+writes = ([json.loads(line) for line in log.read_text().splitlines()]
+          if log.exists() else [])
+
+
+def option(name, default=None):
+    return args[args.index(name) + 1] if name in args else default
+
+
+def course(round):
+    return f"DD2520 VT{round[-2:]} ({round})"
+
+
+# Whether this command is asked for the round, and shows it.
+def listed(round):
+    return (re.search(option("-c"), course(round))
+            and f"{args[0]} {round}" not in data["hidden"])
+
+
+def group(name, round="tilkry27"):
+    return data["groups"].get(round, {}).get(name) or (
+        "Mandatory prep" if "Preparation" in name
+        else "INL1" if name.startswith("INL1") else "LAB1")
+
+
+def matches(name, round="tilkry27"):
+    return (re.search(option("-A", ""), group(name, round))
+            and re.search(option("-a", ""), name))
+
+
+def fail(message):
+    sys.exit("[ERROR] stand-in: " + message)
+
+
+if args[0] == data["down"]:
+    fail("no answer for somebody@example.com")
+now = re.search(option("-c"), course("tilkry27"))
+old_names = [(round, name) for round, names in data["old_assignments"].items()
+             for name in names]
+old_names += [tuple(row[:2]) for row in data["old"]]
+targets = [name for name in data["assignments"] if matches(name)]
+if args[0] == "users":
+    for login in data["enrolled"]:
+        print(course("tilkry27"), login, "Name", sep="\t")
+elif args[:2] == ["assignments", "list"]:
+    names = [("tilkry27", name) for name in targets] if now else [
+        (round, name) for round, name in dict.fromkeys(old_names)
+        if listed(round) and matches(name, round)]
+    if not names:
+        fail("no assignments")
+    for round, name in names:
+        print(course(round), group(name, round), name, "2027-03-01 19:00", sep="\t")
+elif args[:2] == ["submissions", "list"] and now:
+    if data["unreadable"] and re.search(data["unreadable"], option("-a")):
+        fail("no answer")
+    grades = {(name, login): (grade, time, time if grade else "N/A")
+              for _, name, login, grade, time in data["new"]}
+    grades.update({(name, login): (grade, "N/A", "2027-01-12 10:00")
+                   for name, login, grade, _ in writes})
+    if not targets:
+        fail("no submissions")
+    for name in targets:
+        for login in data["enrolled"]:
+            print(course("tilkry27"), name, login,
+                  *grades.get((name, login), ("", "N/A", "N/A")), sep="\t")
+elif args[:2] == ["submissions", "list"]:
+    rows = [row for row in data["old"]
+            if listed(row[0]) and matches(row[1], row[0])
+            and not {f"submissions {row[0]} {group(row[1], row[0])}",
+                     f"submissions {row[0]} {row[1]}"} & {*data["hidden"]}]
+    if not rows:
+        fail("no submissions")
+    for round, name, login, grade, time in rows:
+        print(course(round), name, login, grade, time, time, sep="\t")
+elif args[:2] == ["submissions", "grade"]:
+    logins = {*data["enrolled"], *(row[2] for row in data["old"])}
+    found = [(name, login) for name in targets for login in sorted(logins)
+             if re.search(option("-u"), login)]
+    if not found or any(data["fails_on"] and re.search(data["fails_on"], name)
+                        for name, _ in found):
+        fail("cannot grade " + str(found))
+    with log.open("a") as out:
+        for name, login in found:
+            print(json.dumps([name, login, option("-g"), option("-m")]),
+                  file=out)
+else:
+    fail("unknown command " + " ".join(args))
+if data["down"] == args[0] + " halfway":
+    fail("the connection broke")
+"""
+
+AUTHENC = "Mandatory: Authenticated encryption with a library"
+AES = "Mandatory: AES presentation"
+OLD_AES = "Optional: AES presentation (C, A)"
+CRYPTANALYSIS = "Mandatory: Cryptanalysis of Ciphertexts"
+OPTIONAL_CRYPTANALYSIS = "Optional: Cryptanalysis of Ciphertexts"
+SIDE_CHANNELS = "Optional: Side channels (C, B, A)"
+MPC = "Optional: Secure multi-party computation (C, B, A)"
+NEW_SIDE_CHANNELS = "Optional: Side channels"
+NEW_MPC = "Optional: Secure multi-party computation"
+CRYPTOPALS = "Optional: Cryptopals (C, B, A)"
+BIG_QUIZ = "INL1Quiz Cryptographic Concepts v2025"
+IMPLEMENT = "Mandatory: Implement AES (Kattis Problem)"
+USABILITY = "MANDATORY Seminar (29/1): usability (Sonja)  ON CAMPUS"
+USABILITY_PREPARATION = "MANDATORY Preparation for usability seminar"
+IMPACT_PREPARATION = "MANDATORY Preparation for impact considerations seminar"
+PROVERIF = ("MANDATORY Lab (19, 26/2): Introduction to ProVerif"
+            "  (Karl and Jesper)  ON CAMPUS")
+QUIZZES = [f"INL1Quiz {topic}" for topic in (
+    "Ciphers", "Hash functions", "Asymmetric Cryptography",
+    "Zero-Knowledge Proofs", "Secure Multi-Party Computation",
+    "Non-Cryptographic Attacks", "Randomness")]
+TILKRY27 = [
+    *QUIZZES, "INL1Written Peer Review", "INL1Written Final", "INL1Oral",
+    AUTHENC, AES, IMPLEMENT, USABILITY,
+    "MANDATORY Seminar (5/2): Impact considerations around crypto systems"
+    " (Sonja)  ON CAMPUS",
+    PROVERIF, USABILITY_PREPARATION, IMPACT_PREPARATION,
+    OPTIONAL_CRYPTANALYSIS, NEW_SIDE_CHANNELS, NEW_MPC,
+    *(f"Optional: Cryptopals set {n}" for n in range(1, 9)),
+    "Preparation for AES presentation",
+]
+TILKRY26 = [
+    *(name for name in TILKRY27 if not re.search("^Opt|Authenticated", name)),
+    BIG_QUIZ, "INL1Written", "INL1Written and INL1Oral P",
+    CRYPTANALYSIS, CRYPTOPALS, SIDE_CHANNELS, MPC,
+]
+KEPT = [name for name in TILKRY27
+        if name in TILKRY26 and not name.startswith("Prep")]
+
+# The names and the groups of the two rounds with other groups.
+PROVERIF_22 = ("LIVE (MANDATORY) Lab 25/2 (2 sessions for load balancing):"
+               " Introduction to ProVerif  (Karl and Jesper)")
+IMPACT_22 = ("LIVE (MANDATORY) Seminar 18/2: Impact considerations around"
+             " crypto systems (Sonja)")
+USABILITY_23 = "LIVE (MANDATORY) Seminar 3/2 morning: usability (Sonja)"
+OLD_STYLE = {
+    "INL1Quiz P": "For reporting, nothing to submit here",
+    "INL1Written and INL1Oral P": "For reporting, nothing to submit here",
+    "INL1Quiz Cryptographic Concepts": "INL1 assignments",
+    "INL1Quiz Cryptographic Concepts 2023": "INL1 assignments",
+    "INL1Written ": "INL1 assignments",
+    "INL1": "Ladok components",
+    "INL1Oral": "OLD DO NOT PUBLISH",
+    "Cryptanalysis of Ciphertexts": "Mandatory assignments",
+    "Implement AES (Kattis Problem)": "Mandatory assignments",
+    IMPACT_22: "Mandatory assignments",
+    "Preparation for usability seminar": "Mandatory assignments",
+    "Preparation for VSD seminar": "Mandatory assignments",
+    "Preparation for impact considerations seminar": "Mandatory assignments",
+    USABILITY_23: "Mandatory assignments",
+    PROVERIF_22: "Mandatory assignments",
+    OLD_AES: "Optional assignments for higher grades",
+    CRYPTOPALS: "Optional assignments for higher grades",
+    SIDE_CHANNELS: "Optional assignments for higher grades",
+    MPC: "Optional assignments for higher grades",
+}
+GROUPS = {"tilkry22": OLD_STYLE, "tilkry23": OLD_STYLE}
+ROUNDS = ["tilkry22", "tilkry23", "tilkry24", "tilkry25", "tilkry26"]
+
+
+def login(who):
+    """The login of a made-up student."""
+    return f"{who}@example.com"
+
+
+def tangle(directory):
+    """The script, tangled from its source."""
+    path = directory / "trnsfr-results.sh"
+    with path.open("w") as out:
+        subprocess.run(["notangle", "-R[[trnsfr-results.sh]]", str(SOURCE)],
+                       stdout=out, check=True)
+    return path
+
+
+@pytest.fixture
+def script(tmp_path):
+    return tangle(tmp_path)
+
+
+def run_function(script, call, stdin=""):
+    """Run one function of the script, where no canvaslms can be found."""
+    return subprocess.run(
+        ["bash", "-c", f'source "{script}"; {call}'], input=stdin,
+        capture_output=True, text=True, check=True,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(script.parent)})
+
+
+def transfer(script, *options, enrolled, old, new=(), assignments=TILKRY27,
+             old_assignments={}, hidden=(), down="", unreadable="",
+             fails_on="", terminal=False):
+    """Run the script; return what it wrote and printed.
+
+    Each old round has the assignments in GROUPS or else TILKRY26, unless
+    `old_assignments` has others for it, and two students who aren't here any
+    more: one with a result in INL1, LAB1 and a preparation, and one without
+    any. In a terminal, `stderr` has everything that was printed.
+    """
+    old = [*old, *((round, name, who, grade, time) for round in ROUNDS
+                   for name in (("INL1Quiz P", "Cryptanalysis of Ciphertexts",
+                                 "Preparation for usability seminar")
+                                if round in GROUPS else
+                                ("INL1Oral", IMPLEMENT, USABILITY_PREPARATION))
+                   for who, grade, time in (("left", "P", "2024-06-01 10:00"),
+                                            ("left-early", "", "N/A")))]
+    bin_dir = script.parent / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    (bin_dir / "data.json").write_text(json.dumps({
+        "enrolled": [login(who) for who in enrolled],
+        "old": [(*row[:2], login(row[2]), *row[3:]) for row in old],
+        "new": [(*row[:2], login(row[2]), *row[3:]) for row in new],
+        "assignments": list(assignments),
+        "groups": GROUPS,
+        "old_assignments": {**dict.fromkeys(ROUNDS, TILKRY26),
+                            **{round: list(names)
+                               for round, names in GROUPS.items()},
+                            **old_assignments},
+        "hidden": list(hidden),
+        "down": down, "unreadable": unreadable, "fails_on": fails_on}))
+    program = bin_dir / "canvaslms"
+    program.write_text(STAND_IN.replace("{python}", sys.executable))
+    program.chmod(0o755)
+
+    command = ["bash", str(script), *options]
+    env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "HOME": str(script.parent)}
+    if terminal:
+        returncode, stdout, stderr = run_in_terminal(command, env)
+    else:
+        done = subprocess.run(command, env=env, capture_output=True, text=True)
+        returncode, stdout, stderr = done.returncode, done.stdout, done.stderr
+
+    log = bin_dir / "writes.jsonl"
+    lines = log.read_text().splitlines() if log.exists() else []
+    writes = [json.loads(line) for line in lines]
+    return SimpleNamespace(
+        returncode=returncode, stdout=stdout, stderr=stderr, writes=writes,
+        calls=[json.loads(line) for line in
+               (bin_dir / "calls.jsonl").read_text().splitlines()]
+        if (bin_dir / "calls.jsonl").exists() else [],
+        of=lambda who: [(name, grade) for name, user, grade, _ in writes
+                        if user == login(who)])
+
+
+def run_in_terminal(command, env):
+    """Run a command whose output goes to a terminal, and read it from there."""
+    reader, writer = pty.openpty()
+    running = subprocess.Popen(command, env=env, stdout=writer, stderr=writer)
+    os.close(writer)
+    printed = b""
+    try:
+        while part := os.read(reader, 4096):
+            printed += part
+    except OSError:  # how a terminal says that there is no more
+        pass
+    os.close(reader)
+    return running.wait(), "", printed.decode().replace("\r\n", "\n")
+
+
+@pytest.fixture(scope="module")
+def shared(tmp_path_factory):
+    """One run for all the students in the tables; the tests only read it."""
+    students = {row[2] for row in SHARED_OLD} - {"gone"}
+    done = transfer(
+        tangle(tmp_path_factory.mktemp("shared")),
+        enrolled=sorted(students | {"dan", "notgone"}),
+        old=SHARED_OLD, new=SHARED_NEW)
+    assert done.returncode == 0, done.stderr
+    return done
 @

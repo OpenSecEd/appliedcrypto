@@ -85,6 +85,91 @@ modules/
 - `didactic/` - Pedagogical LaTeX package (variation theory support)
 - `bibsp/` - Bibliography styling
 - `beamer-didactic/` - Beamer presentation theme
+- `ta/` - **Private**: literate lab sources with solutions and the TA guide
+  (see Lab Sources below); not fetched by default
+
+## Lab Sources
+
+The labs are written as literate sources in the private repository
+`OpenSecEd/appliedcrypto-ta`, the submodule `ta/`. It holds solutions, so
+nothing from it may be copied here by hand, quoted in a commit message or
+described in a pull request. For each such lab, this repository has
+
+- a link, `modules/week-N/lab-<lab>`, to the lab's directory in `ta/`;
+- the lab's name in `LABS` (optional) or `MANDATORY_LABS` (mandatory) in that
+  week's `Makefile`;
+- generated, committed copies: `assignments/optional-<lab>.md`,
+  `modules/ai-agents/optional-<lab>.md` and the lab's data, if any; a
+  mandatory lab's copies have no `optional-` in their names. Each has a
+  line saying that it is generated (JSON files and word lists can't have one).
+  **Never edit a copy**: edit the source.
+
+Three labs have pages with other names, or several pages: `aes`,
+`cryptopals` and `cryptanalysis`. They have no link and aren't in `LABS`,
+so `make labs` leaves them out, and their pages are in `ASSIGNMENTS` and
+`PAGES` as usual. Their copies are generated all the same, with
+
+```bash
+make -C ta/labs/<lab> publish check-public PUBLIC=$PWD
+```
+
+The pages of side channels, secure multi-party computation and ProVerif
+belong to other teachers. They have no such line, and `publish` leaves
+them alone; `check-public` says whether the source still agrees with them.
+
+**New labs in Canvas.** `make push` only changes what is there: for a lab
+that Canvas doesn't have, `canvaslms` stops with an error, and nothing
+after it is pushed. Don't add `--create` to the rules in `module.mk`. They
+would then make a second copy each time a name changes. Create a new lab
+once, by hand, here in a course `COURSE`:
+
+```bash
+canvaslms --no-cache assignments edit --create -c COURSE \
+  -f modules/week-2/assignments/LAB.md
+```
+
+Several new labs in the same module are created in the order of their
+`position:`. Then set how students hand in, in the web interface, since
+`canvaslms` can't: *Submission Type* Online, *File Uploads*. A new
+assignment takes no uploads before that.
+
+**The labs of 2027.** The five new ones exist in `tilkry27`, unpublished and
+with their upload types set: authenticated encryption, computational
+hardness, password hashing, the shared folder, and key derivation and TLS.
+Don't create them again there. What is left, when the branch with the labs
+is on `master`, and in this order:
+
+1. Push week 1, with `make push-assignments` in `modules/week-1`. Don't
+   wait with this one: until it is done, the page on cryptanalysis in
+   Canvas links to an agent file that has got a new name on `master`.
+2. Transfer the results of earlier rounds right after that, with
+   `admin/trnsfr-results.sh` and `--dry-run` first, so that returning
+   students see their results before they start. It needs the new name of
+   the cryptanalysis from step 1, and stops if a name is missing.
+3. Publish the new labs: change `published:` in the source of each lab, and
+   push weeks 2 and 5.
+4. Push the overview pages together with step 3 or after it, since they name
+   the new labs. Then push the other weeks as usual.
+
+The submodule has `update = none` in `.gitmodules`, so that the usual
+`git submodule update` works for those without access. With access, turn it
+on once per clone, and it then follows the others:
+
+```bash
+git submodule init ta
+git config submodule.ta.update checkout
+git submodule update ta
+```
+
+To change a lab:
+
+```bash
+# 1. Edit modules/week-N/lab-<lab>/<lab>.nw, commit it in ta/ and push that
+#    first; otherwise nobody else can fetch the commit used here.
+# 2. Generate the copies, and check that they match the sources:
+cd modules/week-N && make labs && make check-labs
+# 3. Commit the copies together with ta/ here.
+```
 
 ## Canvas LMS Integration
 

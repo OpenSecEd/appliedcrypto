@@ -7,7 +7,7 @@ designing secure systems.
 
 Each subdirectory has a README. For lectures, it contains a link to the video 
 recording, a short summary, the intended learning outcomes and reading 
-instructions. For assignments, it shortly describes the assignment. Apart from 
+instructions. For assignments, it briefly describes the assignment. Apart from 
 this README, there are the sources for the material.
 
 The recommended order for the lectures:
@@ -29,6 +29,9 @@ submodules:
 $ git submodule update --recursive --init
 ```
 Then you can go into the directory of the desired document and run `make`.
+
+The submodule `ta` is private, since it holds solutions. The command above skips 
+it, and nothing here needs it: the instructions generated from it are committed. 
 
 
 ## Contributing

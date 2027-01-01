@@ -23,6 +23,45 @@ pull-quizzes:
 
 push-slides: ${SLIDES}
 
+# Labs whose source is in the private submodule ta/: the optional ones in LABS,
+# the mandatory ones in MANDATORY_LABS. Each has a link lab-<lab> to its
+# directory there, and is published as the generated and committed copies
+# assignments/<page>.md and ../ai-agents/<page>.md, plus its data, if any. The
+# page is optional-<lab> for an optional lab and <lab> for a mandatory one; the
+# lab's Makefile in ta/ says the same with PAGE. Without the submodule the
+# committed copies are used as they are.
+# The mandatory labs come first, as in the module in Canvas.
+ALL_LABS := $(MANDATORY_LABS) $(LABS)
+LAB_PAGES := $(MANDATORY_LABS:%=assignments/%.md)
+LAB_PAGES += $(LABS:%=assignments/optional-%.md)
+ASSIGNMENTS += $(LAB_PAGES)
+LAB_MAKE = $(MAKE) --no-print-directory -C lab-$(1) $(2) \
+	PUBLIC=$(abspath ../..) INCLUDE_MAKEFILES=$(abspath ../../makefiles)
+
+.PHONY: labs check-labs $(ALL_LABS:%=publish-lab-%) $(ALL_LABS:%=check-lab-%)
+labs: $(ALL_LABS:%=publish-lab-%)
+check-labs: $(ALL_LABS:%=check-lab-%)
+
+$(ALL_LABS:%=publish-lab-%): publish-lab-%: | lab-%/Makefile
+	$(call LAB_MAKE,$*,publish)
+
+$(ALL_LABS:%=check-lab-%): check-lab-%: | lab-%/Makefile
+	$(call LAB_MAKE,$*,check-public)
+
+$(ALL_LABS:%=lab-%/Makefile):
+	@echo "$@ is missing: this needs the private submodule ta/," >&2
+	@echo "see \"Lab Sources\" in CLAUDE.md." >&2
+	@false
+
+# With the submodule, a changed source gives a new page before it is pushed.
+# The arguments are the page and the lab.
+define lab_page
+assignments/$(1).md: $(wildcard lab-$(2)/$(2).nw)
+	$$(if $$<,$$(call LAB_MAKE,$(2),publish))
+endef
+$(foreach l,$(LABS),$(eval $(call lab_page,optional-$(l),$(l))))
+$(foreach l,$(MANDATORY_LABS),$(eval $(call lab_page,$(l),$(l))))
+
 PUSH_STAMPDIR_PAGES := .pushed-pages.d
 PUSH_STAMPDIR_ASSIGNMENTS := .pushed-assignments.d
 PUSH_STAMPDIR_QUIZZES := .pushed-quizzes.d

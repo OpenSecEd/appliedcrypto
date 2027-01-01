@@ -21,8 +21,8 @@ specified in the weekly modules.
 ### Final grade
 
 **You pick your grade by choosing optional LAB assignments for higher
-grades.** Passing all mandatory assignments, including the AES
-presentation, gives E; each passed optional assignment raises the grade.
+grades.** Passing all mandatory assignments gives E; each passed optional
+assignment gives points that raise the grade.
 You also need to pass INL1. The [grading
 criteria]($WIKI_REFERENCE$/pages/grading-criteria "Grading criteria"){.inline_disabled
 target="_blank" api-endpoint="$WIKI_REFERENCE$/pages/grading-criteria"
@@ -60,16 +60,17 @@ In a lab session. Unless otherwise specified (the ProVerif lab), all lab
 sessions are help and presentation sessions (help will be prioritized),
 where you can ask questions to TAs.
 
-The AES presentation is mandatory. Some optional assignments are also
-presented (the assignment says so). You may present an optional
-assignment in parts. Each Cryptopals set is an assignment of its own:
-present the sets one at a time as you finish them, or several at once.
+You present every lab briefly to a TA, mandatory or optional. You can
+present your AES implementation and the lab on authenticated encryption in
+the same slot. You may present an optional assignment in parts. Each
+Cryptopals set is an assignment of its own: present the sets one at a
+time as you finish them, or several at once.
 
 If you want to present during such a session, you can join the queue
-and state in comments \"AES pres\" or \"Cryptopals pres\" along with
-your zoom link if the session is on zoom. A TA will join you on a
-best-effort basis, i.e. if the queue allows as helping students with
-their assignment has priority, you may have to wait a bit.
+and state in comments \"AES pres\", \"AuthEnc pres\" or \"Cryptopals
+pres\" along with your zoom link if the session is on zoom. A TA will
+join you on a best-effort basis, i.e. if the queue allows as helping
+students with their assignment has priority, you may have to wait a bit.
 
 We will also schedule bookable slots for presentations to prevent
 queueing delays. The slots are published in the Canvas calendar one to
