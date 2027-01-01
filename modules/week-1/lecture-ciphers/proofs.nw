@@ -257,11 +257,13 @@ The sum over all messages is the probability of \(c\):
 
 <<perfect secrecy>>=
 /-- `Pr(M = m and C = c)`. -/
-noncomputable def joint (enc : K → M → C) (P : Prior M) (m : M) (c : C) : ℚ :=
+noncomputable def joint (enc : K → M → C) (P : Prior M) (m : M)
+    (c : C) : ℚ :=
   P.p m * Pr K (fun k => enc k m = c)
 
 /-- `Pr(C = c)`. -/
-noncomputable def cipherPr (enc : K → M → C) (P : Prior M) (c : C) : ℚ :=
+noncomputable def cipherPr (enc : K → M → C) (P : Prior M)
+    (c : C) : ℚ :=
   ∑ m, joint enc P m c
 @
 
@@ -290,11 +292,13 @@ theorem Pr_unique {E : K → Prop} (h : ∃! k, E k) :
   rw [← Pr_point k]
   exact Pr_congr fun x => ⟨only x, fun hx => hx ▸ hk⟩
 
-/-- Each ciphertext comes from exactly one key, whatever the message is. -/
+/-- Each ciphertext comes from exactly one key, whatever the message
+is. -/
 theorem perfect_of_one_key [Nonempty K] (enc : K → M → C)
     (h : ∀ m c, ∃! k, enc k m = c) : PerfectSecrecy enc := by
   intro P m c _
-  have same : ∀ m, joint enc P m c = P.p m * (1 / Fintype.card K) :=
+  have same : ∀ m,
+      joint enc P m c = P.p m * (1 / Fintype.card K) :=
     fun m => by rw [joint, Pr_unique (h m c)]
   have mean : cipherPr enc P c = 1 / Fintype.card K := by
     simp only [cipherPr, same]
@@ -323,7 +327,8 @@ theorem pad_perfect {Y : Type*} [AddCommGroup Y] [Fintype Y] :
     PerfectSecrecy (fun k m : Y => m + k) := by
   apply perfect_of_one_key
   intro m c
-  exact ⟨c - m, add_sub_cancel m c, fun k hk => eq_sub_of_add_eq' hk⟩
+  exact ⟨c - m, add_sub_cancel m c, fun k hk =>
+    eq_sub_of_add_eq' hk⟩
 @
 
 The pad that turns \(m\) into \(c\) is \(c - m\), and no other pad does.
@@ -331,14 +336,17 @@ For bits it is \(m \oplus c\), as in the lecture, since plus and minus are
 the same thing modulo 2:
 
 <<the one-time pad>>=
-theorem minus_is_plus {n : ℕ} (a b : Fin n → ZMod 2) : a - b = a + b :=
+theorem minus_is_plus {n : ℕ} (a b : Fin n → ZMod 2) :
+    a - b = a + b :=
   funext fun i => CharTwo.sub_eq_add (a i) (b i)
 
 theorem pad_bits (n : ℕ) :
-    PerfectSecrecy (fun k m : Fin n → ZMod 2 => m + k) := pad_perfect
+    PerfectSecrecy (fun k m : Fin n → ZMod 2 => m + k) :=
+      pad_perfect
 
 theorem pad_letters (n : ℕ) :
-    PerfectSecrecy (fun k m : Fin n → ZMod 26 => m + k) := pad_perfect
+    PerfectSecrecy (fun k m : Fin n → ZMod 26 => m + k) :=
+      pad_perfect
 @
 
 Two facts about pads are in the text beside the theorem, and they are short in
@@ -350,7 +358,8 @@ one ciphertext from the other, or XORs them:
 
 <<a pad used twice, and a pad from a seed>>=
 theorem pad_twice {Y : Type*} [AddCommGroup Y] (m₁ m₂ k : Y) :
-    (m₁ + k) - (m₂ + k) = m₁ - m₂ := add_sub_add_right_eq_sub m₁ m₂ k
+    (m₁ + k) - (m₂ + k) = m₁ - m₂ :=
+      add_sub_add_right_eq_sub m₁ m₂ k
 @
 
 \paragraph{Made from a seed.}
@@ -362,7 +371,8 @@ that some seed turns \(m\) into \(c\).
 <<a pad used twice, and a pad from a seed>>=
 theorem seed_fits {S Y : Type*} [Fintype S] [AddCommGroup Y]
     (stretch : S → Y) (c : Y) :
-    Nat.card {m : Y // ∃ s, m + stretch s = c} ≤ Fintype.card S := by
+    Nat.card {m : Y // ∃ s, m + stretch s = c}
+      ≤ Fintype.card S := by
   rw [← Nat.card_eq_fintype_card]
   apply Nat.card_le_card_of_surjective
     fun s => ⟨c - stretch s, s, sub_add_cancel c _⟩
@@ -444,7 +454,8 @@ Bob can decrypt, and that is the assumption [[correct]].
 
 <<as many keys as messages>>=
 /-- Theorem "Shannon". -/
-theorem keys_ge_messages [Nonempty K] [Nonempty M] (enc : K → M → C)
+theorem keys_ge_messages [Nonempty K] [Nonempty M]
+    (enc : K → M → C)
     (dec : K → C → M) (correct : ∀ k m, dec k (enc k m) = m)
     (secret : PerfectSecrecy enc) :
     Fintype.card M ≤ Fintype.card K := by
@@ -462,7 +473,8 @@ message comes out when \(c\) is decrypted with all the keys.
 We may choose how likely the messages are, so let them be equally likely.
 
 <<all messages are equally likely>>=
-have hM : (0 : ℚ) < Fintype.card M := by exact_mod_cast Fintype.card_pos
+have hM : (0 : ℚ) < Fintype.card M :=
+    by exact_mod_cast Fintype.card_pos
 let P : Prior M :=
   { p := fun _ => 1 / Fintype.card M
     nonneg := fun _ => by positivity
@@ -480,7 +492,8 @@ all of them would be, also the one for the message that we took.
 obtain ⟨k₀⟩ := ‹Nonempty K›
 obtain ⟨m₀⟩ := ‹Nonempty M›
 let c := enc k₀ m₀
-have none_if_zero : ∀ m, joint enc P m c = 0 → ∀ k, enc k m ≠ c := by
+have none_if_zero : ∀ m,
+    joint enc P m c = 0 → ∀ k, enc k m ≠ c := by
   classical
   intro m h k hk
   have hp : Pr K (fun k => enc k m = c) = 0 :=
@@ -662,7 +675,8 @@ The same random choices [[ρ]] go into both.
 
 <<the stream cipher>>=
 section stream
-variable {Y S R : Type*} [AddCommGroup Y] [Fintype Y] [Fintype S] [Fintype R]
+variable {Y S R : Type*} [AddCommGroup Y] [Fintype Y] [Fintype S]
+    [Fintype R]
 
 /-- An adversary for one message. -/
 structure OneTime (Y R : Type*) where
@@ -678,7 +692,8 @@ Then the two games, first \cref{def:one} and then \cref{def:prg}:
 
 <<the stream cipher>>=
 /-- `A` answers 1 in world `b`. -/
-noncomputable def world (G : S → Y) (A : OneTime Y R) (b : Bool) : ℚ :=
+noncomputable def world (G : S → Y) (A : OneTime Y R)
+    (b : Bool) : ℚ :=
   Pr (S × R) fun w => A.answer w.2 (G w.1 + A.message w.2 b) = true
 
 /-- The advantage in the game for one message. -/
@@ -721,7 +736,8 @@ theorem random_pad (A : OneTime Y R) (b : Bool) :
 
 /-- Theorem "A stream cipher is as good as its generator". -/
 theorem stream_cipher (G : S → Y) (A : OneTime Y R) :
-    advOne G A ≤ advG G (tester A false) + advG G (tester A true) :=
+    advOne G A
+      ≤ advG G (tester A false) + advG G (tester A true) :=
   square _ _ _ _ (by rw [random_pad, random_pad])
 
 end stream
@@ -802,10 +818,12 @@ The adversary in the lecture's proof hands over \((m, m)\) and then
 section equal
 variable {K M C : Type*} [DecidableEq C]
 
-/-- The adversary in the lecture's proof.  A question is two messages. -/
+/-- The adversary in the lecture's proof.  A question is two
+messages. -/
 def compare (m m' : M) : Prog (Bool → M) C Bool :=
   .ask (fun _ => m) fun c =>
-    .ask (fun b => if b then m' else m) fun c' => .done (decide (c ≠ c'))
+    .ask (fun b => if b then m' else m) fun c' =>
+      .done (decide (c ≠ c'))
 
 /-- Theorem "Equal messages". -/
 theorem equal_messages [Fintype K] [Nonempty K] (enc : K → M → C)
@@ -815,7 +833,8 @@ theorem equal_messages [Fintype K] [Nonempty K] (enc : K → M → C)
       Pr K fun k => (compare m m').run (fun q => enc k (q b)) = true
     |world false - world true| = 1 := by
   intro world
-  have zero : world false = 0 := Pr_none fun k => by simp [compare, Prog.run]
+  have zero : world false = 0 :=
+    Pr_none fun k => by simp [compare, Prog.run]
   have one : world true = 1 := Pr_all fun k => by
     have : enc k m ≠ enc k m' := fun h =>
       different (by rw [← (correct k).1, h, (correct k).2])
@@ -965,7 +984,8 @@ Here [[f]] is the box: AES with some key, or random answers.
 
 <<counter mode>>=
 /-- The ciphertext of message `b`, when the box is `f`. -/
-def encrypt [Add Y] (f : N × Fin B → Y) (b : Bool) (q : Pair N Y B) :
+def encrypt [Add Y] (f : N × Fin B → Y) (b : Bool)
+    (q : Pair N Y B) :
     List Y :=
   List.ofFn fun i => f (q.place i) + q.message b i
 @
@@ -981,7 +1001,8 @@ twice in a list.
 
 <<counter mode>>=
 /-- No nonce is used twice, whatever the box and the world are. -/
-def NewNonces [Add Y] (p : Prog (Pair N Y B) (List Y) Bool) : Prop :=
+def NewNonces [Add Y]
+    (p : Prog (Pair N Y B) (List Y) Bool) : Prop :=
   ∀ f b, ((p.asked (encrypt f b)).map Pair.nonce).Nodup
 @
 
@@ -1002,12 +1023,14 @@ variable [AddCommGroup Y]
 
 /-- The difference between the two messages in block number `j`. -/
 def Pair.change (q : Pair N Y B) (j : Fin B) : Y :=
-  if h : j.val < q.len then q.message false ⟨j, h⟩ - q.message true ⟨j, h⟩
+  if h : j.val < q.len then
+    q.message false ⟨j, h⟩ - q.message true ⟨j, h⟩
   else 0
 
 open Classical in
 /-- The change at every place, for the pairs in the list `l`. -/
-noncomputable def change (l : List (Pair N Y B)) (x : N × Fin B) : Y :=
+noncomputable def change (l : List (Pair N Y B))
+    (x : N × Fin B) : Y :=
   if h : ∃ q ∈ l, q.nonce = x.1 then h.choose.change x.2 else 0
 @
 
@@ -1022,7 +1045,8 @@ fails.
 theorem change_place (l : List (Pair N Y B))
     (new : (l.map Pair.nonce).Nodup) (q : Pair N Y B) (hq : q ∈ l)
     (i : Fin q.len) :
-    change l (q.place i) = q.message false i - q.message true i := by
+    change l (q.place i)
+      = q.message false i - q.message true i := by
   have h : ∃ q' ∈ l, q'.nonce = (q.place i).1 := ⟨q, hq, rfl⟩
   have only : h.choose = q :=
     List.inj_on_of_nodup_map new h.choose_spec.1 hq h.choose_spec.2
@@ -1042,10 +1066,12 @@ noncomputable def other (p : Prog (Pair N Y B) (List Y) Bool)
     (f : N × Fin B → Y) : N × Fin B → Y :=
   fun x => f x + change (p.asked (encrypt f false)) x
 
-theorem same_view (p : Prog (Pair N Y B) (List Y) Bool) (new : NewNonces p)
+theorem same_view (p : Prog (Pair N Y B) (List Y) Bool)
+    (new : NewNonces p)
     (f : N × Fin B → Y) :
     p.run (encrypt f false) = p.run (encrypt (other p f) true) ∧
-      p.asked (encrypt f false) = p.asked (encrypt (other p f) true) := by
+      p.asked (encrypt f false)
+        = p.asked (encrypt (other p f) true) := by
   apply Prog.run_congr
   intro q seen
   unfold encrypt
@@ -1066,7 +1092,8 @@ Then the changes are the same too, and we can take them away.
 theorem other_injective (p : Prog (Pair N Y B) (List Y) Bool)
     (new : NewNonces p) : Function.Injective (other p) := by
   intro f g h
-  have asks : p.asked (encrypt f false) = p.asked (encrypt g false) := by
+  have asks : p.asked (encrypt f false)
+    = p.asked (encrypt g false) := by
     rw [(same_view p new f).2, (same_view p new g).2, h]
   funext x
   have hx := congrFun h x
@@ -1107,23 +1134,28 @@ def askEach {Q Ans O : Type*} : {n : ℕ} → (Fin n → Q) →
     ((Fin n → Ans) → Prog Q Ans O) → Prog Q Ans O
   | 0, _, next => next Fin.elim0
   | _ + 1, qs, next => .ask (qs 0) fun a =>
-      askEach (fun i => qs i.succ) fun rest => next (Fin.cons a rest)
+      askEach (fun i => qs i.succ) fun rest =>
+        next (Fin.cons a rest)
 
 theorem run_askEach {Q Ans O : Type*} (oracle : Q → Ans) {n : ℕ}
     (qs : Fin n → Q) (next : (Fin n → Ans) → Prog Q Ans O) :
     (askEach qs next).run oracle
         = (next fun i => oracle (qs i)).run oracle ∧
       (askEach qs next).asked oracle
-        = List.ofFn qs ++ (next fun i => oracle (qs i)).asked oracle := by
+        = List.ofFn qs
+          ++ (next fun i => oracle (qs i)).asked oracle := by
   induction n with
   | zero =>
-    have : (fun i => oracle (qs i)) = Fin.elim0 := funext fun i => i.elim0
+    have : (fun i => oracle (qs i)) = Fin.elim0 :=
+      funext fun i => i.elim0
     simp [askEach, this]
   | succ n ih =>
-    have : Fin.cons (oracle (qs 0)) (fun i : Fin n => oracle (qs i.succ))
+    have : Fin.cons (oracle (qs 0))
+      (fun i : Fin n => oracle (qs i.succ))
         = fun i => oracle (qs i) :=
       Fin.cons_self_tail (fun i => oracle (qs i))
-    simp only [askEach, Prog.run, Prog.asked, ih, this, List.ofFn_succ,
+    simp only [askEach, Prog.run, Prog.asked, ih, this,
+      List.ofFn_succ,
       List.cons_append, and_self]
 @
 
@@ -1176,7 +1208,8 @@ The two advantages are those in \cref{def:cpa} and \cref{def:box}:
 noncomputable def advCPA (E : K → N × Fin B → Y)
     (A : R → Prog (Pair N Y B) (List Y) Bool) : ℚ :=
   |Pr (K × R) (fun w => (A w.2).run (encrypt (E w.1) false) = true)
-    - Pr (K × R) (fun w => (A w.2).run (encrypt (E w.1) true) = true)|
+    - Pr (K × R) (fun w =>
+        (A w.2).run (encrypt (E w.1) true) = true)|
 
 /-- The advantage in the game with the box. -/
 noncomputable def advBox (E : K → N × Fin B → Y)
@@ -1186,7 +1219,8 @@ noncomputable def advBox (E : K → N × Fin B → Y)
 
 /-- Theorem "Counter mode". -/
 theorem counter_mode (E : K → N × Fin B → Y)
-    (A : R → Prog (Pair N Y B) (List Y) Bool) (new : ∀ r, NewNonces (A r)) :
+    (A : R → Prog (Pair N Y B) (List Y) Bool)
+    (new : ∀ r, NewNonces (A r)) :
     advCPA E A ≤ advBox E (fun r => boxTester false (A r))
       + advBox E (fun r => boxTester true (A r)) := by
   simp only [advCPA, advBox, boxTester_run]
@@ -1246,7 +1280,8 @@ namespace Tilkry.Ask
 
 open Finset
 
-/-- Everything that happens, as a program with two kinds of steps. -/
+/-- Everything that happens, as a program with two kinds of
+steps. -/
 inductive Play (X N M C O : Type*) where
   | done (o : O)
   | write (x : X) (next : C → Play X N M C O)
@@ -1291,7 +1326,8 @@ gives: a message, or [[none]] if it is refused.
 one play after another.
 
 <<running a play>>=
-def run (enc : X → C) (dec : N → C → Option M) : Play X N M C O → O
+def run (enc : X → C) (dec : N → C → Option M) :
+    Play X N M C O → O
   | done o => o
   | write x next => run enc dec (next (enc x))
   | read n c next => run enc dec (next (dec n c))
@@ -1304,7 +1340,8 @@ def written (enc : X → C) (dec : N → C → Option M) :
   | l, read n c next => written enc dec l (next (dec n c))
 
 /-- First `p`, and then what `f` says. -/
-def bind (f : O → Play X N M C O') : Play X N M C O → Play X N M C O'
+def bind (f : O → Play X N M C O') :
+    Play X N M C O → Play X N M C O'
   | done o => f o
   | write x next => write x fun c => bind f (next c)
   | read n c next => read n c fun m => bind f (next m)
@@ -1329,7 +1366,8 @@ are the \(v\) combinations in the theorem.
 def Made (enc : X → C) (l : List X) (n : N) (c : C) : Prop :=
   ∃ x ∈ l, name x = n ∧ enc x = c
 
-/-- Bob accepts something that Alice hasn't made since he drew `r`. -/
+/-- Bob accepts something that Alice hasn't made since he drew
+`r`. -/
 def Accepts (start : M → Y) (alice : N) (r : Y) (enc : X → C)
     (dec : N → C → Option M) : List X → Play X N M C O → Prop
   | _, .done _ => False
@@ -1356,7 +1394,8 @@ noncomputable def tries (enc : X → C) (dec : N → C → Option M) :
   | _, .done _ => 0
   | l, .write x next => tries enc dec (x :: l) (next (enc x))
   | l, .read n c next =>
-      tries enc dec l (next (dec n c)) + if Made name enc l n c then 0 else 1
+      tries enc dec l (next (dec n c))
+        + if Made name enc l n c then 0 else 1
 @
 
 \paragraph{Two ways for it to happen.}
@@ -1370,8 +1409,10 @@ The assumption [[correct]] says that decryption gives the message back.
 <<Bob accepts an old answer, or a forged one>>=
 variable {enc : X → C} {dec : N → C → Option M}
 
-theorem two_ways (correct : ∀ x, dec (name x) (enc x) = some (msg x))
-    (start : M → Y) (alice : N) (r : Y) (old : List X) (p : Play X N M C O)
+theorem two_ways
+    (correct : ∀ x, dec (name x) (enc x) = some (msg x))
+    (start : M → Y) (alice : N) (r : Y) (old : List X)
+    (p : Play X N M C O)
     (now : List X) (h : Accepts name start alice r enc dec now p) :
     (∃ x ∈ old, name x = alice ∧ start (msg x) = r) ∨
       Forged name enc dec (now ++ old) p := by
@@ -1386,14 +1427,16 @@ theorem two_ways (correct : ∀ x, dec (name x) (enc x) = some (msg x))
         rcases List.mem_append.1 hx with hx | hx
         · exact absurd ⟨x, hx, same_name, rfl⟩ not_now
         · rw [← same_name, correct] at opens
-          exact ⟨x, hx, same_name, by rw [Option.some.inj opens, begins]⟩
+          exact ⟨x, hx, same_name,
+            by rw [Option.some.inj opens, begins]⟩
       · exact Or.inr (Or.inl ⟨made, by simp [opens]⟩)
     · exact (ih _ now later).imp_right Or.inr
 
 /-- A forgery in the second part is one in the whole. -/
 theorem forged_later (f : O → Play X N M C O') (p : Play X N M C O)
     (l : List X)
-    (h : Forged name enc dec (p.written enc dec l) (f (p.run enc dec))) :
+    (h : Forged name enc dec (p.written enc dec l)
+      (f (p.run enc dec))) :
     Forged name enc dec l (p.bind f) := by
   induction p generalizing l with
   | done o => exact h
@@ -1407,9 +1450,11 @@ At most \(q\) values are bad.
 
 <<Bob accepts an old answer, or a forged one>>=
 theorem old_number [Fintype Y] (old : List Y) (q : ℕ)
-    (few : old.length ≤ q) : Pr Y (fun r => r ∈ old) ≤ q / Fintype.card Y := by
+    (few : old.length ≤ q) :
+    Pr Y (fun r => r ∈ old) ≤ q / Fintype.card Y := by
   classical
-  have : univ.filter (fun r => r ∈ old) = old.toFinset := by ext r; simp
+  have : univ.filter (fun r => r ∈ old) = old.toFinset :=
+    by ext r; simp
   rw [Pr_eq, this]
   gcongr
   exact_mod_cast (List.toFinset_card_le old).trans few
@@ -1438,7 +1483,8 @@ def forger : ℕ → List (X × C) → Play X N M C O →
     | none, 0 => .done (some (n, c))
     | none, i + 1 => forger i sent (next none)
 
-/-- It wins the game for ciphertext integrity, with nonces and names. -/
+/-- It wins the game for ciphertext integrity, with nonces and
+names. -/
 def Wins (enc : X → C) (dec : N → C → Option M) (l : List X)
     (p : Prog X C (Option (N × C))) : Prop :=
   ((p.asked enc ++ l).map nonce).Nodup ∧
@@ -1465,11 +1511,13 @@ theorem written_before (p : Play X N M C O) (l : List X) :
   | write x next ih => exact (List.suffix_cons x l).trans (ih _ _)
   | read n c next ih => exact ih _ l
 
-theorem forger_wins (correct : ∀ x, dec (name x) (enc x) = some (msg x))
+theorem forger_wins
+    (correct : ∀ x, dec (name x) (enc x) = some (msg x))
     (p : Play X N M C O) (v : ℕ) (sent : List (X × C))
     (few : tries name enc dec (sent.map Prod.fst) p ≤ v)
     (right : ∀ s ∈ sent, s.2 = enc s.1)
-    (fresh : ((p.written enc dec (sent.map Prod.fst)).map nonce).Nodup)
+    (fresh :
+      ((p.written enc dec (sent.map Prod.fst)).map nonce).Nodup)
     (h : Forged name enc dec (sent.map Prod.fst) p) :
     ∃ i < v, Wins name nonce enc dec (sent.map Prod.fst)
       (forger name msg i sent p) := by
@@ -1479,9 +1527,12 @@ theorem forger_wins (correct : ∀ x, dec (name x) (enc x) = some (msg x))
     obtain ⟨i, less, different, n, c, result, new, opens⟩ :=
       ih (enc x) v ((x, enc x) :: sent) few
         (by simpa using right) fresh h
-    have same_list := List.perm_middle (a := x) (l₂ := sent.map Prod.fst)
-      (l₁ := (forger name msg i ((x, enc x) :: sent) (next (enc x))).asked enc)
-    refine ⟨i, less, (same_list.map nonce).nodup_iff.1 different, n, c, result,
+    have same_list := List.perm_middle (a := x)
+      (l₂ := sent.map Prod.fst)
+      (l₁ := (forger name msg i ((x, enc x) :: sent)
+        (next (enc x))).asked enc)
+    refine ⟨i, less, (same_list.map nonce).nodup_iff.1 different,
+      n, c, result,
       ?_, opens⟩
     rintro ⟨y, hy, made⟩
     exact new ⟨y, same_list.mem_iff.2 hy, made⟩
@@ -1504,7 +1555,8 @@ have same : name s.1 = n ∧ s.2 = c := by
 have opens : dec n c = some (msg s.1) := by
   rw [← same.1, ← same.2, right s hs, correct]
 have made : Made name enc (sent.map Prod.fst) n c :=
-  ⟨s.1, List.mem_map_of_mem hs, same.1, by rw [← right s hs, same.2]⟩
+  ⟨s.1, List.mem_map_of_mem hs, same.1,
+    by rw [← right s hs, same.2]⟩
 rcases h with ⟨new, _⟩ | later
 · exact absurd made new
 · rw [opens] at later
@@ -1528,7 +1580,8 @@ have new : ¬ Made name enc (sent.map Prod.fst) n c := by
 rw [ite_eq_right new] at few
 cases opens : dec n c with
 | some m =>
-  have different := (((written_before (next (dec n c)) _).map nonce).sublist
+  have different :=
+    (((written_before (next (dec n c)) _).map nonce).sublist
     ).nodup fresh
   refine ⟨0, by omega, ?_⟩
   unfold forger
@@ -1541,7 +1594,8 @@ cases opens : dec n c with
   · rw [opens] at later
     rw [Play.written, opens] at fresh
     rw [opens] at few
-    obtain ⟨i, less, wins⟩ := ih _ (v - 1) sent (by omega) right fresh later
+    obtain ⟨i, less, wins⟩ :=
+      ih _ (v - 1) sent (by omega) right fresh later
     refine ⟨i + 1, by omega, ?_⟩
     unfold forger
     simpa only [found] using wins
@@ -1560,7 +1614,8 @@ theorem guess_try {Ω : Type*} [Fintype Ω] (v : ℕ) (E : Ω → Prop)
     split_ifs with hw
     · obtain ⟨i, hi⟩ := h w hw
       have : (v : ℚ) ≠ 0 := by exact_mod_cast i.pos.ne'
-      have one := Pr_mono (E := fun j => j = i) (E' := fun j => F (w, j))
+      have one := Pr_mono (E := fun j => j = i)
+        (E' := fun j => F (w, j))
         fun j hj => hj ▸ hi
       rw [Pr_point, Fintype.card_fin] at one
       calc (1 : ℚ) = v * (1 / v) := by field_simp
@@ -1583,13 +1638,17 @@ chosen.
 <<three things that can happen>>=
 /-- The advantage in the game for ciphertext integrity. -/
 noncomputable def ciAdv [Fintype K] [Fintype R] (enc : K → X → C)
-    (dec : K → N → C → Option M) (B : R → Prog X C (Option (N × C))) : ℚ :=
-  Pr (K × R) fun w => Wins name nonce (enc w.1) (dec w.1) [] (B w.2)
+    (dec : K → N → C → Option M)
+    (B : R → Prog X C (Option (N × C))) : ℚ :=
+  Pr (K × R) fun w =>
+    Wins name nonce (enc w.1) (dec w.1) [] (B w.2)
 
-theorem three_ways [Fintype K] [Fintype R] [Fintype Y] (enc : K → X → C)
+theorem three_ways [Fintype K] [Fintype R] [Fintype Y]
+    (enc : K → X → C)
     (dec : K → N → C → Option M)
     (correct : ∀ k x, dec k (name x) (enc k x) = some (msg x))
-    (start : M → Y) (alice : N) (q v : ℕ) (before : R → Play X N M C St)
+    (start : M → Y) (alice : N) (q v : ℕ)
+    (before : R → Play X N M C St)
     (after : R → Y → St → Play X N M C O)
     (few : ∀ k ρ, (((before ρ).written (enc k) (dec k) []).filter
       fun x => name x = alice).length ≤ q)
@@ -1597,30 +1656,37 @@ theorem three_ways [Fintype K] [Fintype R] [Fintype Y] (enc : K → X → C)
       ((before ρ).bind (after ρ r)) ≤ v) :
     Pr ((K × R) × Y) (fun w =>
         Accepts name start alice w.2 (enc w.1.1) (dec w.1.1) []
-          (after w.1.2 w.2 ((before w.1.2).run (enc w.1.1) (dec w.1.1))))
+          (after w.1.2 w.2
+            ((before w.1.2).run (enc w.1.1) (dec w.1.1))))
       ≤ Pr ((K × R) × Y) (fun w => ¬ ((((before w.1.2).bind
           (after w.1.2 w.2)).written (enc w.1.1) (dec w.1.1) []).map
             nonce).Nodup)
         + (q / Fintype.card Y + v * ciAdv name nonce enc dec
           fun w : (R × Y) × Fin v => forger name msg w.2.val []
             ((before w.1.1).bind (after w.1.1 w.1.2))) := by
-  let old := fun w : K × R => (((before w.2).written (enc w.1) (dec w.1)
+  let old := fun w : K × R =>
+    (((before w.2).written (enc w.1) (dec w.1)
     []).filter fun x => name x = alice).map fun x => start (msg x)
-  let play := fun w : (K × R) × Y => (before w.1.2).bind (after w.1.2 w.2)
+  let play := fun w : (K × R) × Y =>
+    (before w.1.2).bind (after w.1.2 w.2)
   let forged := fun w : (K × R) × Y =>
-    (((play w).written (enc w.1.1) (dec w.1.1) []).map nonce).Nodup ∧
+    (((play w).written
+        (enc w.1.1) (dec w.1.1) []).map nonce).Nodup ∧
       Forged name (enc w.1.1) (dec w.1.1) [] (play w)
   have both := Pr_le_add (E := fun w => w.2 ∈ old w.1 ∨ forged w)
     (E' := fun w => w.2 ∈ old w.1) (F := forged) fun _ h => h
-  refine (Pr_le_add (F := fun w => w.2 ∈ old w.1 ∨ forged w) ?_).trans
+  refine (Pr_le_add (F := fun w => w.2 ∈ old w.1 ∨ forged w)
+    ?_).trans
     (add_le_add le_rfl (both.trans (add_le_add ?_ ?_)))
   · rintro ⟨⟨k, ρ⟩, r⟩ accepts
     rw [or_iff_not_imp_left, not_not]
     intro fresh
-    rcases two_ways name msg (correct k) start alice r _ _ [] accepts with
+    rcases two_ways name msg (correct k) start alice r _ _ []
+      accepts with
       ⟨x, hx, his, begins⟩ | h
     · left
-      simp only [old, List.mem_map, List.mem_filter, decide_eq_true_eq]
+      simp only [old, List.mem_map, List.mem_filter,
+        decide_eq_true_eq]
       exact ⟨x, ⟨hx, his⟩, begins⟩
     · exact Or.inr ⟨fresh, forged_later name _ _ [] h⟩
   · refine Pr_le_of_fiber _ _ (by positivity) fun w => ?_
@@ -1637,12 +1703,14 @@ refine (guess_try v forged (fun w => Wins name nonce (enc w.1.1.1)
   (dec w.1.1.1) [] (forger name msg w.2.val [] (play w.1)))
   ?_).trans (le_of_eq ?_)
 · rintro ⟨⟨k, ρ⟩, r⟩ ⟨fresh, h⟩
-  obtain ⟨i, less, wins⟩ := forger_wins name msg nonce (correct k) _ v []
+  obtain ⟨i, less, wins⟩ :=
+    forger_wins name msg nonce (correct k) _ v []
     (forged_few k ρ r) (by simp) fresh h
   exact ⟨⟨i, less⟩, wins⟩
 · rw [ciAdv]
   congr 1
-  let regroup : ((K × R) × Y) × Fin v ≃ K × ((R × Y) × Fin v) :=
+  let regroup :
+      ((K × R) × Y) × Fin v ≃ K × ((R × Y) × Fin v) :=
     { toFun := fun w => (w.1.1.1, ((w.1.1.2, w.1.2), w.2))
       invFun := fun w => (((w.1, w.2.1.1), w.2.1.2), w.2.2)
       left_inv := fun _ => rfl
@@ -1663,7 +1731,8 @@ theorem equal_nonces [Fintype V] (n : ℕ) :
       ≤ n * (n - 1) / 2 / Fintype.card V := by
   induction n with
   | zero =>
-    rw [Pr_none fun t => not_not.2 (Function.injective_of_subsingleton t)]
+    rw [Pr_none fun t => not_not.2
+      (Function.injective_of_subsingleton t)]
     simp
   | succ n ih =>
     rw [← Pr_equiv (E := fun w : V × (Fin n → V) =>
@@ -1675,12 +1744,14 @@ theorem equal_nonces [Fintype V] (n : ℕ) :
       rw [Fin.cons_injective_iff] at h
       simp only [List.mem_ofFn]
       tauto
-    · have first : Pr (V × (Fin n → V)) (fun w => w.1 ∈ List.ofFn w.2)
+    · have first : Pr (V × (Fin n → V))
+        (fun w => w.1 ∈ List.ofFn w.2)
           ≤ n / Fintype.card V := by
         rw [Pr_swap]
         exact Pr_le_of_fiber _ _ (by positivity) fun t =>
           old_number _ n List.length_ofFn.le
-      have rest : Pr (V × (Fin n → V)) (fun w => ¬ Function.Injective w.2)
+      have rest : Pr (V × (Fin n → V))
+        (fun w => ¬ Function.Injective w.2)
           ≤ n * (n - 1) / 2 / Fintype.card V :=
         Pr_le_of_fiber _ _ ((Pr_nonneg _).trans ih) fun _ => ih
       refine (add_le_add first rest).trans (le_of_eq ?_)
@@ -1695,15 +1766,19 @@ It gives back the number of the next message too, so that the second part of
 the play can go on from there.
 
 <<random nonces>>=
-def numbered (t : ℕ → V) : ℕ → Play X N M C O → Play (X × V) N M C (O × ℕ)
+def numbered (t : ℕ → V) :
+    ℕ → Play X N M C O → Play (X × V) N M C (O × ℕ)
   | i, .done o => .done (o, i)
-  | i, .write x next => .write (x, t i) fun c => numbered t (i + 1) (next c)
+  | i, .write x next => .write (x, t i) fun c =>
+      numbered t (i + 1) (next c)
   | i, .read n c next => .read n c fun m => numbered t i (next m)
 
 /-- The nonces of the first `i` messages, the last first. -/
-def used (t : ℕ → V) (i : ℕ) : List V := (List.range i).reverse.map t
+def used (t : ℕ → V) (i : ℕ) : List V :=
+    (List.range i).reverse.map t
 
-theorem numbered_uses (t : ℕ → V) {enc : X × V → C} {dec : N → C → Option M}
+theorem numbered_uses (t : ℕ → V) {enc : X × V → C}
+    {dec : N → C → Option M}
     (p : Play X N M C O) (i : ℕ) (l : List (X × V))
     (h : l.map Prod.snd = used t i) :
     ((numbered t i p).written enc dec l).map Prod.snd
@@ -1717,7 +1792,8 @@ theorem numbered_uses (t : ℕ → V) {enc : X × V → C} {dec : N → C → Op
 theorem written_bind {enc : X → C} {dec : N → C → Option M}
     (f : O → Play X N M C O') (p : Play X N M C O) (l : List X) :
     (p.bind f).written enc dec l
-      = (f (p.run enc dec)).written enc dec (p.written enc dec l) := by
+      = (f (p.run enc dec)).written enc dec
+        (p.written enc dec l) := by
   induction p generalizing l with
   | done o => rfl
   | write x next ih => exact ih _ _
@@ -1734,35 +1810,45 @@ and that is less than the \(Q^2/2^{97}\) of the theorem.
 
 <<a new random number>>=
 /-- Message number `i` gets the nonce `t i`. -/
-def tape {Q : ℕ} [NeZero Q] (t : Fin Q → V) (i : ℕ) : V := t (Fin.ofNat Q i)
+def tape {Q : ℕ} [NeZero Q] (t : Fin Q → V) (i : ℕ) : V :=
+    t (Fin.ofNat Q i)
 
 /-- Theorem "A new random number". -/
 theorem new_number [Fintype K] [Fintype R] [Fintype Y] [Fintype V]
     (enc : K → X × V → C) (dec : K → N → C → Option M)
     (correct : ∀ k x, dec k (name x.1) (enc k x) = some (msg x.1))
     (start : M → Y) (alice : N) (Q q v : ℕ) [NeZero Q]
-    (before : R → Play X N M C St) (after : R → Y → St → Play X N M C O)
+    (before : R → Play X N M C St)
+    (after : R → Y → St → Play X N M C O)
     (first : R × (Fin Q → V) → Play (X × V) N M C (St × ℕ))
-    (first_is : ∀ ρ t, first (ρ, t) = numbered (tape t) 0 (before ρ))
-    (second : R × (Fin Q → V) → Y → St × ℕ → Play (X × V) N M C (O × ℕ))
+    (first_is : ∀ ρ t,
+      first (ρ, t) = numbered (tape t) 0 (before ρ))
+    (second : R × (Fin Q → V) → Y → St × ℕ →
+      Play (X × V) N M C (O × ℕ))
     (second_is : ∀ ρ t r s,
       second (ρ, t) r s = numbered (tape t) s.2 (after ρ r s.1))
-    (all : ∀ k ρ r, (((first ρ).bind (second ρ r)).written (enc k) (dec k)
+    (all : ∀ k ρ r,
+      (((first ρ).bind (second ρ r)).written (enc k) (dec k)
       []).length ≤ Q)
     (few : ∀ k ρ, (((first ρ).written (enc k) (dec k) []).filter
       fun x => name x.1 = alice).length ≤ q)
-    (forged_few : ∀ k ρ r, tries (fun x => name x.1) (enc k) (dec k) []
+    (forged_few : ∀ k ρ r,
+      tries (fun x => name x.1) (enc k) (dec k) []
       ((first ρ).bind (second ρ r)) ≤ v) :
     Pr ((K × (R × (Fin Q → V))) × Y) (fun w =>
-        Accepts (fun x => name x.1) start alice w.2 (enc w.1.1) (dec w.1.1) []
-          (second w.1.2 w.2 ((first w.1.2).run (enc w.1.1) (dec w.1.1))))
+        Accepts (fun x => name x.1) start alice w.2
+          (enc w.1.1) (dec w.1.1) []
+          (second w.1.2 w.2
+            ((first w.1.2).run (enc w.1.1) (dec w.1.1))))
       ≤ Q * (Q - 1) / 2 / Fintype.card V + (q / Fintype.card Y
         + v * ciAdv (fun x => name x.1) Prod.snd enc dec
           fun w : ((R × (Fin Q → V)) × Y) × Fin v =>
             forger (fun x => name x.1) (fun x => msg x.1) w.2.val []
               ((first w.1.1).bind (second w.1.1 w.1.2))) := by
-  refine (three_ways (fun x : X × V => name x.1) (fun x => msg x.1) Prod.snd
-    enc dec correct start alice q v first second few forged_few).trans
+  refine (three_ways (fun x : X × V => name x.1)
+    (fun x => msg x.1) Prod.snd
+    enc dec correct start alice q v first second few
+      forged_few).trans
     (add_le_add ?_ le_rfl)
   <<equal nonces need equal draws>>
 @
@@ -1771,19 +1857,23 @@ If all \(Q\) nonces are different, no nonce is used twice.
 So the first term is at most the probability that two of the \(Q\) are equal.
 
 <<equal nonces need equal draws>>=
-let regroup : (K × (R × (Fin Q → V))) × Y ≃ (K × R × Y) × (Fin Q → V) :=
+let regroup :
+    (K × (R × (Fin Q → V))) × Y ≃ (K × R × Y) × (Fin Q → V) :=
   { toFun := fun w => ((w.1.1, w.1.2.1, w.2), w.1.2.2)
     invFun := fun w => ((w.1.1, (w.1.2.1, w.2)), w.1.2.2)
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl }
-refine le_trans (Pr_mono (E' := fun w => ¬ Function.Injective w.1.2.2) ?_) ?_
+refine le_trans
+    (Pr_mono (E' := fun w => ¬ Function.Injective w.1.2.2) ?_) ?_
 · rintro ⟨⟨k, ρ, t⟩, r⟩ twice different
   refine twice ?_
   have less := all k (ρ, t) r
-  have nonces := numbered_uses (tape t) (enc := enc k) (dec := dec k)
+  have nonces := numbered_uses (tape t)
+    (enc := enc k) (dec := dec k)
     (before ρ) 0 [] rfl
   rw [← first_is] at nonces
-  have nonces := numbered_uses (tape t) (enc := enc k) (dec := dec k)
+  have nonces := numbered_uses (tape t)
+    (enc := enc k) (dec := dec k)
     (after ρ r ((first (ρ, t)).run (enc k) (dec k)).1) _ _ nonces
   rw [← second_is, ← written_bind] at nonces
   rw [← List.length_map (f := Prod.snd), nonces] at less
@@ -1791,15 +1881,18 @@ refine le_trans (Pr_mono (E' := fun w => ¬ Function.Injective w.1.2.2) ?_) ?_
     List.length_range] at less
   show (List.map Prod.snd _).Nodup
   rw [nonces, used]
-  refine List.Nodup.map_on ?_ (List.nodup_reverse.2 List.nodup_range)
+  refine List.Nodup.map_on ?_
+    (List.nodup_reverse.2 List.nodup_range)
   intro i hi j hj same
   simp only [List.mem_reverse, List.mem_range] at hi hj
   have := congrArg Fin.val (different same)
   simpa [Fin.ofNat, Nat.mod_eq_of_lt (hi.trans_le less),
     Nat.mod_eq_of_lt (hj.trans_le less)] using this
-· refine (Pr_equiv (E' := fun w => ¬ Function.Injective w.2) regroup
+· refine (Pr_equiv (E' := fun w => ¬ Function.Injective w.2)
+    regroup
     fun _ => Iff.rfl).le.trans ?_
-  exact Pr_le_of_fiber _ _ ((Pr_nonneg _).trans (equal_nonces Q)) fun _ =>
+  exact Pr_le_of_fiber _ _ ((Pr_nonneg _).trans (equal_nonces Q))
+    fun _ =>
     equal_nonces Q
 @
 
@@ -1894,7 +1987,8 @@ So it can't take a value twice: it is one to one.
 have onto : Function.Surjective dec := fun m =>
   ⟨enc m (Classical.arbitrary R), correct m _⟩
 have one : Function.Injective dec :=
-  ((Fintype.bijective_iff_surjective_and_card dec).2 ⟨onto, room.symm⟩).1
+  ((Fintype.bijective_iff_surjective_and_card dec).2
+    ⟨onto, room.symm⟩).1
 @
 
 Two encryptions of \(m\) decrypt to the same thing, so they are equal.
@@ -2161,7 +2255,8 @@ def Counts (wrote : Letter S Q → Prop) : Prop :=
 
 /-- Alice runs only one program at a time. -/
 def OneAtATime (wrote : Letter S Q → Prop) : Prop :=
-  ∀ a b c, wrote a → wrote b → wrote c → a.s = c.s → a.s ≠ b.s →
+  ∀ a b c, wrote a → wrote b → wrote c →
+    a.s = c.s → a.s ≠ b.s →
     a.time < b.time → c.time < b.time
 @
 
@@ -2184,8 +2279,8 @@ structure Device (S Q : Type*) where
   heard : List (Letter S Q)
   all : List (Letter S Q)
 
-/-- The rule for reading: the same `s` and a larger number, or another `s` and
-the program's own question. -/
+/-- The rule for reading: the same `s` and a larger number, or
+another `s` and the program's own question. -/
 def Accepts (d : Device S Q) (y : Letter S Q) : Prop :=
   (∃ j, d.last = some (y.s, j) ∧ j < y.i) ∨
     ((∀ j, d.last ≠ some (y.s, j)) ∧ y.question = d.question)
@@ -2195,7 +2290,8 @@ def Accepts (d : Device S Q) (y : Letter S Q) : Prop :=
 with a question was written before that question was drawn.
 
 <<Bob's device>>=
-/-- The question `q`, drawn at the time `t`, is in no message until then. -/
+/-- The question `q`, drawn at the time `t`, is in no message until
+then. -/
 def Fresh (wrote : Letter S Q → Prop) (q : Q) (t : ℕ) : Prop :=
   ∀ a, wrote a → a.question = q → t < a.time
 @
@@ -2220,7 +2316,8 @@ inductive Can (wrote : Letter S Q → Prop) : Device S Q → Prop
       Can wrote ⟨t, t, q, t, none, [], d.all⟩
   | same (d : Device S Q) (t : ℕ) (y : Letter S Q) (j : ℕ)
       (before : Can wrote d) (later : d.now ≤ t) (hers : wrote y)
-      (sent : y.time < t) (last : d.last = some (y.s, j)) (larger : j < y.i) :
+      (sent : y.time < t) (last : d.last = some (y.s, j))
+      (larger : j < y.i) :
       Can wrote ⟨t, d.start, d.question, d.asked, some (y.s, y.i),
         y :: d.heard, y :: d.all⟩
   | other (d : Device S Q) (t : ℕ) (y : Letter S Q) (q : Q)
@@ -2240,20 +2337,26 @@ We list what is true of every state, and show that each of the four steps
 keeps it true.
 
 <<what is always true of the device>>=
-structure Always (wrote : Letter S Q → Prop) (d : Device S Q) : Prop where
+structure Always (wrote : Letter S Q → Prop)
+    (d : Device S Q) : Prop where
   asked_after : d.start ≤ d.asked
   asked_before : d.asked ≤ d.now
   fresh : Fresh wrote d.question d.asked
   hers : ∀ z ∈ d.all, wrote z
   past : ∀ z ∈ d.all, z.time < d.now
-  /-- What it has accepted is older than its question, or has the last `s`. -/
-  old : ∀ z ∈ d.all, z.time < d.asked ∨ ∃ j, d.last = some (z.s, j)
+  /-- What it has accepted is older than its question, or has the
+  last `s`. -/
+  old : ∀ z ∈ d.all,
+    z.time < d.asked ∨ ∃ j, d.last = some (z.s, j)
   /-- No message with the last `s` had a larger number. -/
   largest : ∀ z ∈ d.all, ∀ j, d.last = some (z.s, j) → z.i ≤ j
   /-- The last message, which is newer than the program's start. -/
-  newest : ∀ s j, d.last = some (s, j) → ∃ z, wrote z ∧ z.s = s ∧ z.i = j ∧
-    d.start < z.time ∧ (OneAtATime wrote → ∀ x ∈ d.heard, x.time ≤ z.time)
-  /-- The first message with the last `s` is older than the question. -/
+  newest : ∀ s j, d.last = some (s, j) →
+    ∃ z, wrote z ∧ z.s = s ∧ z.i = j ∧
+    d.start < z.time ∧
+    (OneAtATime wrote → ∀ x ∈ d.heard, x.time ≤ z.time)
+  /-- The first message with the last `s` is older than the
+  question. -/
   change : ∀ s j, d.last = some (s, j) →
     ∃ f, wrote f ∧ f.s = s ∧ f.time < d.asked
   nothing : d.last = none → d.heard = []
@@ -2263,7 +2366,8 @@ If this is true of a state, the three claims are true of the next message that
 is accepted.
 
 <<what is always true of the device>>=
-theorem next_one {wrote : Letter S Q → Prop} (counts : Counts wrote)
+theorem next_one {wrote : Letter S Q → Prop}
+    (counts : Counts wrote)
     {d : Device S Q} (always : Always wrote d) {y : Letter S Q}
     (hers : wrote y) (ok : Accepts d y) :
     d.start < y.time ∧ y ∉ d.all ∧
@@ -2279,7 +2383,8 @@ With the same \(s\), the numbers say it all.
 The message is newer than the last one, which is newer than the rest:
 
 <<the same \(s\) as the last message>>=
-obtain ⟨z, hz, same, number, after, newest⟩ := always.newest _ _ last
+obtain ⟨z, hz, same, number, after, newest⟩ :=
+    always.newest _ _ last
 have newer := (counts z y hz hers same).1 (number ▸ larger)
 refine ⟨after.trans newer, fun again => ?_, fun one x hx =>
   (newest one x hx).trans_lt newer⟩
@@ -2294,14 +2399,16 @@ question.
 
 <<another \(s\) than the last message>>=
 have after := always.fresh y hers answer
-refine ⟨always.asked_after.trans_lt after, fun again => ?_, fun one x hx => ?_⟩
+refine ⟨always.asked_after.trans_lt after, fun again => ?_,
+    fun one x hx => ?_⟩
 · rcases always.old y again with older | ⟨j, last⟩
   · omega
   · exact another j last
 · cases last : d.last with
   | none => rw [always.nothing last] at hx; cases hx
   | some l =>
-    obtain ⟨z, hz, same, _, _, newest⟩ := always.newest l.1 l.2 last
+    obtain ⟨z, hz, same, _, _, newest⟩ :=
+      always.newest l.1 l.2 last
     obtain ⟨f, hf, first, older⟩ := always.change l.1 l.2 last
     have differ : f.s ≠ y.s := fun h =>
       another l.2 (by rw [last, ← h, first])
@@ -2344,14 +2451,16 @@ exact {
       rw [last] at h
       exact ⟨y.i, by rw [(Prod.mk.inj (Option.some.inj h)).1]⟩⟩
   largest := List.forall_mem_cons.2
-    ⟨fun k h => (Prod.mk.inj (Option.some.inj h)).2.le, fun z hz k h => by
+    ⟨fun k h => (Prod.mk.inj (Option.some.inj h)).2.le,
+      fun z hz k h => by
       obtain ⟨same, number⟩ := Prod.mk.inj (Option.some.inj h)
       have := ih.largest z hz j (by rw [last, same])
       omega⟩
   newest := fun s k h => by
     obtain ⟨same, number⟩ := Prod.mk.inj (Option.some.inj h)
     exact ⟨y, hers, same, number, after, fun one =>
-      List.forall_mem_cons.2 ⟨le_rfl, fun x hx => (newer one x hx).le⟩⟩
+      List.forall_mem_cons.2
+        ⟨le_rfl, fun x hx => (newer one x hx).le⟩⟩
   change := fun s k h => by
     obtain ⟨same, _⟩ := Prod.mk.inj (Option.some.inj h)
     exact ih.change s j (by rw [last, same])
@@ -2375,9 +2484,11 @@ exact {
   fresh := fresh
   hers := List.forall_mem_cons.2 ⟨hers, ih.hers⟩
   past := List.forall_mem_cons.2 ⟨sent, now⟩
-  old := List.forall_mem_cons.2 ⟨.inl sent, fun z hz => .inl (now z hz)⟩
+  old := List.forall_mem_cons.2
+    ⟨.inl sent, fun z hz => .inl (now z hz)⟩
   largest := List.forall_mem_cons.2
-    ⟨fun k h => (Prod.mk.inj (Option.some.inj h)).2.le, fun z hz k h => by
+    ⟨fun k h => (Prod.mk.inj (Option.some.inj h)).2.le,
+      fun z hz k h => by
       obtain ⟨same, number⟩ := Prod.mk.inj (Option.some.inj h)
       have older : z.time < y.time := by
         rcases ih.old z hz with old | ⟨j, last⟩
@@ -2389,7 +2500,8 @@ exact {
   newest := fun s k h => by
     obtain ⟨same, number⟩ := Prod.mk.inj (Option.some.inj h)
     exact ⟨y, hers, same, number, after, fun one =>
-      List.forall_mem_cons.2 ⟨le_rfl, fun x hx => (newer one x hx).le⟩⟩
+      List.forall_mem_cons.2
+        ⟨le_rfl, fun x hx => (newer one x hx).le⟩⟩
   change := fun s k h =>
     ⟨y, hers, (Prod.mk.inj (Option.some.inj h)).1, sent⟩
   nothing := fun h => by cases h }
@@ -2400,7 +2512,8 @@ exact {
 <<what the rules promise>>=
 /-- Theorem "What the rules promise", when nothing goes wrong. -/
 theorem promise {wrote : Letter S Q → Prop} (counts : Counts wrote)
-    {d : Device S Q} (can : Can wrote d) {y : Letter S Q} (hers : wrote y)
+    {d : Device S Q} (can : Can wrote d) {y : Letter S Q}
+    (hers : wrote y)
     (ok : Accepts d y) :
     d.start < y.time ∧ y ∉ d.all ∧
       (OneAtATime wrote → ∀ z ∈ d.heard, z.time < y.time) :=
@@ -2418,9 +2531,11 @@ accepts it at the time 2.
 
 <<what the rules promise>>=
 example : ∃ (wrote : Letter ℕ ℕ → Prop) (d : Device ℕ ℕ),
-    Counts wrote ∧ OneAtATime wrote ∧ Can wrote d ∧ d.heard ≠ [] := by
+    Counts wrote ∧ OneAtATime wrote ∧ Can wrote d ∧
+      d.heard ≠ [] := by
   refine ⟨(· = ⟨0, 1, 0, 1⟩), _, ?_, ?_,
-    .other _ 2 ⟨0, 1, 0, 1⟩ 1 (.first 0 0 ?_) ?_ rfl ?_ ?_ rfl ?_, ?_⟩
+    .other _ 2 ⟨0, 1, 0, 1⟩ 1 (.first 0 0 ?_) ?_ rfl ?_ ?_ rfl ?_,
+      ?_⟩
   · rintro a b rfl rfl _; simp
   · rintro a b c rfl rfl rfl _ h; exact absurd rfl h
   all_goals simp [Fresh]
