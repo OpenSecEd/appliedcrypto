@@ -249,22 +249,24 @@ structure Prior (M : Type*) [Fintype M] where
 variable {K M C : Type*} [Fintype K] [Fintype M]
 @
 
-The key is drawn independently of the message, and all keys are equally
-likely.
+Which ciphertext a message becomes depends on the key, and in some ciphers
+also on random numbers that the encryption draws.
+The definition needs only one number about all that: [[turns m c]] is the
+probability that \(m\) becomes \(c\).
+The key is drawn independently of the message.
 So the probability that the message is \(m\) \emph{and} the ciphertext is
 \(c\) is a product.
 The sum over all messages is the probability of \(c\):
 
 <<perfect secrecy>>=
 /-- `Pr(M = m and C = c)`. -/
-noncomputable def joint (enc : K → M → C) (P : Prior M) (m : M)
+def joint (turns : M → C → ℚ) (P : Prior M) (m : M)
     (c : C) : ℚ :=
-  P.p m * Pr K (fun k => enc k m = c)
+  P.p m * turns m c
 
 /-- `Pr(C = c)`. -/
-noncomputable def cipherPr (enc : K → M → C) (P : Prior M)
-    (c : C) : ℚ :=
-  ∑ m, joint enc P m c
+def cipherPr (turns : M → C → ℚ) (P : Prior M) (c : C) : ℚ :=
+  ∑ m, joint turns P m c
 @
 
 The left side of the definition, \(\Pr(M = m \mid C = c)\), is the first
@@ -274,18 +276,23 @@ That \(c\) can occur means that its probability isn't zero.
 
 <<perfect secrecy>>=
 /-- `Pr(M = m | C = c) = Pr(M = m)`, always. -/
-def PerfectSecrecy (enc : K → M → C) : Prop :=
-  ∀ (P : Prior M) (m : M) (c : C), cipherPr enc P c ≠ 0 →
-    joint enc P m c / cipherPr enc P c = P.p m
+def PerfectSecrecy (turns : M → C → ℚ) : Prop :=
+  ∀ (P : Prior M) (m : M) (c : C), cipherPr turns P c ≠ 0 →
+    joint turns P m c / cipherPr turns P c = P.p m
 @
 
 The proof in the lecture uses only one thing about the pad:
 \enquote{whatever the message \(m\) is, the ciphertext is \(c\) for exactly
 one pad}.
-So we first prove that every cipher with this property has perfect secrecy.
+So we first prove that every cipher with this property has perfect secrecy,
+when all keys are equally likely.
 The sign [[∃!]] says that there is exactly one.
 
 <<the one-time pad>>=
+/-- `m` becomes `c`, when all keys are equally likely. -/
+noncomputable def evenly (enc : K → M → C) (m : M) (c : C) : ℚ :=
+  Pr K fun k => enc k m = c
+
 theorem Pr_unique {E : K → Prop} (h : ∃! k, E k) :
     Pr K E = 1 / Fintype.card K := by
   obtain ⟨k, hk, only⟩ := h
@@ -295,12 +302,13 @@ theorem Pr_unique {E : K → Prop} (h : ∃! k, E k) :
 /-- Each ciphertext comes from exactly one key, whatever the message
 is. -/
 theorem perfect_of_one_key [Nonempty K] (enc : K → M → C)
-    (h : ∀ m c, ∃! k, enc k m = c) : PerfectSecrecy enc := by
+    (h : ∀ m c, ∃! k, enc k m = c) :
+    PerfectSecrecy (evenly enc) := by
   intro P m c _
   have same : ∀ m,
-      joint enc P m c = P.p m * (1 / Fintype.card K) :=
-    fun m => by rw [joint, Pr_unique (h m c)]
-  have mean : cipherPr enc P c = 1 / Fintype.card K := by
+      joint (evenly enc) P m c = P.p m * (1 / Fintype.card K) :=
+    fun m => by rw [joint, evenly, Pr_unique (h m c)]
+  have mean : cipherPr (evenly enc) P c = 1 / Fintype.card K := by
     simp only [cipherPr, same]
     rw [← Finset.sum_mul, P.sum_one, one_mul]
   have hK : (Fintype.card K : ℚ) ≠ 0 := by
@@ -324,7 +332,7 @@ subtract, and that is what \texttt{[AddCommGroup Y]} says.
 <<the one-time pad>>=
 /-- Theorem "One-time pad", for all strings that can be added. -/
 theorem pad_perfect {Y : Type*} [AddCommGroup Y] [Fintype Y] :
-    PerfectSecrecy (fun k m : Y => m + k) := by
+    PerfectSecrecy (evenly fun k m : Y => m + k) := by
   apply perfect_of_one_key
   intro m c
   exact ⟨c - m, add_sub_cancel m c, fun k hk =>
@@ -341,11 +349,11 @@ theorem minus_is_plus {n : ℕ} (a b : Fin n → ZMod 2) :
   funext fun i => CharTwo.sub_eq_add (a i) (b i)
 
 theorem pad_bits (n : ℕ) :
-    PerfectSecrecy (fun k m : Fin n → ZMod 2 => m + k) :=
+    PerfectSecrecy (evenly fun k m : Fin n → ZMod 2 => m + k) :=
       pad_perfect
 
 theorem pad_letters (n : ℕ) :
-    PerfectSecrecy (fun k m : Fin n → ZMod 26 => m + k) :=
+    PerfectSecrecy (evenly fun k m : Fin n → ZMod 26 => m + k) :=
       pad_perfect
 @
 
@@ -400,9 +408,12 @@ The proof doesn't depend on it, but the statement has the sign [[ℚ]].
     With as many keys as messages, some have.
     So the test isn't one that every cipher fails, and the theorem couldn't
     ask for one key more.
+    In these ciphers all keys are equally likely, and the encryption draws no
+    random numbers.
   \item[What Lean contributes]
     It proves the theorem for all sizes.
-    The cipher can be any function of the key and the message.
+    Some keys may be more likely than others, and the encryption may draw
+    random numbers.
     That Bob can decrypt isn't said in the theorem, since we expect it of a
     cipher, but here it is an assumption that you can see: [[correct]].
 \end{description}
@@ -449,15 +460,29 @@ for size in (2, 2, 2), (3, 3, 3):
 \subsection*{The proof in Lean}
 
 [[PerfectSecrecy]] is the definition from \cref{sec:check-pad}.
-The cipher can be any function now.
-Bob can decrypt, and that is the assumption [[correct]].
+The cipher can be any function now: [[enc k r m]] is the ciphertext of \(m\)
+with the key \(k\), when the encryption draws the random number \(r\).
+[[D.p (k, r)]] is how likely it is that \(k\) and \(r\) are drawn.
+We add that up for all \(k\) and \(r\) that turn \(m\) into \(c\), and get the
+probability that \(m\) becomes \(c\):
+
+<<as many keys as messages>>=
+open Classical in
+/-- `m` becomes `c`, when key and random number are as likely as `D`
+says. -/
+noncomputable def drawn {R : Type*} [Fintype R] (D : Prior (K × R))
+    (enc : K → R → M → C) (m : M) (c : C) : ℚ :=
+  ∑ w with enc w.1 w.2 m = c, D.p w
+@
+
+Bob can decrypt, whatever was drawn, and that is the assumption [[correct]].
 
 <<as many keys as messages>>=
 /-- Theorem "Shannon". -/
-theorem keys_ge_messages [Nonempty K] [Nonempty M]
-    (enc : K → M → C)
-    (dec : K → C → M) (correct : ∀ k m, dec k (enc k m) = m)
-    (secret : PerfectSecrecy enc) :
+theorem keys_ge_messages {R : Type*} [Fintype R] [Nonempty M]
+    (D : Prior (K × R)) (enc : K → R → M → C) (dec : K → C → M)
+    (correct : ∀ k r m, dec k (enc k r m) = m)
+    (secret : PerfectSecrecy (drawn D enc)) :
     Fintype.card M ≤ Fintype.card K := by
   <<all messages are equally likely>>
   <<a ciphertext that can occur>>
@@ -483,45 +508,46 @@ let P : Prior M :=
       field_simp }
 @
 
-Take some key and some message, and encrypt.
+Take some message, and encrypt it with a key and a random number that can be
+drawn.
+There are such, since the probabilities add up to 1.
 The ciphertext \(c\) that we get can occur.
 Its probability is a sum of numbers that aren't negative, so if it were zero,
 all of them would be, also the one for the message that we took.
 
 <<a ciphertext that can occur>>=
-obtain ⟨k₀⟩ := ‹Nonempty K›
 obtain ⟨m₀⟩ := ‹Nonempty M›
-let c := enc k₀ m₀
-have none_if_zero : ∀ m,
-    joint enc P m c = 0 → ∀ k, enc k m ≠ c := by
-  classical
-  intro m h k hk
-  have hp : Pr K (fun k => enc k m = c) = 0 :=
-    (mul_eq_zero.1 h).resolve_left (by positivity)
-  have : Nonempty K := ⟨k⟩
-  rw [Pr_eq, div_eq_zero_iff] at hp
-  have := hp.resolve_right (by exact_mod_cast Fintype.card_ne_zero)
-  rw [Nat.cast_eq_zero, card_eq_zero, filter_eq_empty_iff] at this
-  exact this (mem_univ k) hk
-have occurs : cipherPr enc P c ≠ 0 := by
+obtain ⟨w₀, likely⟩ : ∃ w, D.p w ≠ 0 := by
+  by_contra none
+  push Not at none
+  simpa [none] using D.sum_one
+let c := enc w₀.1 w₀.2 m₀
+have occurs : cipherPr (drawn D enc) P c ≠ 0 := by
   intro h
-  have := (sum_eq_zero_iff_of_nonneg fun m _ =>
-    mul_nonneg (P.nonneg m) (Pr_nonneg _)).1 h m₀ (mem_univ m₀)
-  exact none_if_zero m₀ this k₀ rfl
+  have h := (sum_eq_zero_iff_of_nonneg fun m _ =>
+    mul_nonneg (P.nonneg m) (sum_nonneg fun w _ => D.nonneg w)).1
+      h m₀ (mem_univ m₀)
+  have h := (mul_eq_zero.1 h).resolve_left (by positivity)
+  exact likely ((sum_eq_zero_iff_of_nonneg fun w _ =>
+    D.nonneg w).1 h w₀ (by simp [c]))
 @
 
 Now perfect secrecy.
 After Eve has seen \(c\), each message is as likely as before, and before,
 none was impossible.
-So for every message there is a key that turns it into \(c\).
+So for every message there are a key and a random number that turn it into
+\(c\).
 
 <<every message can have given it>>=
-have possible : ∀ m, ∃ k, enc k m = c := by
+have possible : ∀ m, ∃ k r, enc k r m = c := by
   intro m
   by_contra no
   push Not at no
+  classical
+  have never : drawn D enc m c = 0 :=
+    sum_eq_zero fun w h => absurd (mem_filter.1 h).2 (no w.1 w.2)
   have h := secret P m c occurs
-  rw [joint, Pr_none no, mul_zero, zero_div] at h
+  rw [joint, never, mul_zero, zero_div] at h
   exact absurd h (by positivity : (0 : ℚ) < 1 / Fintype.card M).ne
 @
 
@@ -532,14 +558,13 @@ more messages than keys.
 <<decrypt it with every key>>=
 apply Fintype.card_le_of_surjective fun k => dec k c
 intro m
-obtain ⟨k, hk⟩ := possible m
-exact ⟨k, by show dec k c = m; rw [← hk, correct]⟩
+obtain ⟨k, r, h⟩ := possible m
+exact ⟨k, by show dec k c = m; rw [← h, correct]⟩
 @
 
 \paragraph{What is only read.}
-Both in Python and in Lean all keys are equally likely, and the ciphertext is
-decided by the key and the message.
-In Lean the probabilities are rational numbers, as in \cref{sec:check-pad}.
+In Lean the probabilities are rational numbers, as in \cref{sec:check-pad},
+and there are finitely many random numbers to draw from.
 
 
 \section{A stream cipher is as good as its generator}
@@ -862,14 +887,16 @@ And that the adversary does little work: two questions, and one comparison.
 
 \begin{description}
   \item[What Python contributes]
-    It tries all adversaries that ask twice, against all ciphers with two
-    keys, when a block is one bit.
+    It tries all adversaries that ask twice and draw no random numbers,
+    against all ciphers with two keys, when a block is one bit.
+    The two nonces are fixed, so these adversaries don't choose them.
     It also shows why a nonce must be new: with the same nonce twice, some
     adversaries gain even if the box is random.
   \item[What Lean contributes]
-    It proves the theorem for all block ciphers, all numbers and lengths of
-    messages, and all adversaries that choose each pair, and its nonce, after
-    they have seen the ciphertexts before.
+    It proves the theorem for all block ciphers, and for all numbers and
+    lengths of messages, also those that end in the middle of a block.
+    The adversaries may draw random numbers, and they choose each pair, and
+    its nonce, after they have seen the ciphertexts before.
     It also proves that \(B_0\) and \(B_1\), which are written out as
     [[boxTester]], ask one question for each block.
     One thing differs from \cref{def:box}: the random box draws all its
@@ -952,42 +979,77 @@ print("the same nonce:", winners, "of", len(adversaries), "gain")
 
 A block that goes into the block cipher is a nonce and a number, so it is a
 pair in [[N × Fin B]], where [[B]] is how many numbers there are.
-The blocks that come out are in [[Y]].
+What comes out is a block of [[w]] bits, [[Fin w → Bit]].
+All that the proof needs of bits is that we can add and subtract them.
 
 What the adversary hands over is a nonce and two messages with the same number
-of blocks.
-There may not be more of them than there are numbers, and that is the part
+of bits.
+They may end in the middle of a block.
+But there may not be more bits than [[B]] blocks have, and that is the part
 that the lecture calls \enquote{no message may be so long that the block
 number starts again}.
 
 <<counter mode>>=
 section counter
-variable {N Y : Type*} {B : ℕ}
+variable {N Bit : Type*} {B w : ℕ}
 
-/-- A nonce, and two messages of `len` blocks. -/
-structure Pair (N Y : Type*) (B : ℕ) where
+/-- A nonce, and two messages of `len` bits. -/
+structure Pair (N Bit : Type*) (B w : ℕ) where
   nonce : N
   len : ℕ
-  short : len ≤ B
-  message : Bool → Fin len → Y
+  short : len ≤ B * w
+  message : Bool → Fin len → Bit
 
-/-- What goes into the block cipher for block `i`. -/
-def Pair.place (q : Pair N Y B) (i : Fin q.len) : N × Fin B :=
-  (q.nonce, Fin.castLE q.short i)
+/-- What goes into the block cipher for bit `i`. -/
+def Pair.block (q : Pair N Bit B w) (i : Fin q.len) : N × Fin B :=
+  (q.nonce, (Fin.castLE q.short i).divNat)
+
+/-- Where in the block that comes out bit `i` finds its own. -/
+def Pair.place (q : Pair N Bit B w) (i : Fin q.len) : Fin w :=
+  (Fin.castLE q.short i).modNat
 @
 
 [[Fin.castLE]] only says that a number below [[len]] is also a number below
-[[B]].
-Encryption in world \(b\) adds the box's answers to the blocks of message
-\(b\).
+[[B * w]].
+When bit number \(i\) is divided by \(w\), [[divNat]] is the quotient, the
+number of its block, and [[modNat]] is the remainder, its place in that block.
+
+The last block counts as one block, also if the message ends in the middle of
+it.
+Lean wants to know two things about the number of blocks: it is at most
+[[B]], and every bit is in one of them.
+
+<<counter mode>>=
+/-- How many blocks the message takes; the last may be cut. -/
+def Pair.blocks (q : Pair N Bit B w) : ℕ := (q.len + w - 1) / w
+
+theorem Pair.blocks_le (q : Pair N Bit B w) : q.blocks ≤ B := by
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · simp [Pair.blocks]
+  · have := q.short
+    exact Nat.lt_succ_iff.1 ((Nat.div_lt_iff_lt_mul hw).2
+      (by rw [Nat.succ_mul]; omega))
+
+theorem Pair.block_lt (q : Pair N Bit B w) (i : Fin q.len) :
+    (q.block i).2.val < q.blocks := by
+  have hw : 0 < w := (q.place i).pos
+  have := Nat.div_mul_le_self i.val w
+  have := i.isLt
+  exact (Nat.le_div_iff_mul_le hw).2 (by
+    change (i.val / w + 1) * w ≤ _
+    rw [Nat.succ_mul]; omega)
+@
+
+Encryption in world \(b\) adds the box's answers to message \(b\), bit by bit.
+If the message ends in the middle of a block, the rest of the last answer
+isn't used.
 Here [[f]] is the box: AES with some key, or random answers.
 
 <<counter mode>>=
 /-- The ciphertext of message `b`, when the box is `f`. -/
-def encrypt [Add Y] (f : N × Fin B → Y) (b : Bool)
-    (q : Pair N Y B) :
-    List Y :=
-  List.ofFn fun i => f (q.place i) + q.message b i
+def encrypt [Add Bit] (f : N × Fin B → Fin w → Bit) (b : Bool)
+    (q : Pair N Bit B w) : List Bit :=
+  List.ofFn fun i => f (q.block i) (q.place i) + q.message b i
 @
 
 The adversary is a program that asks questions.
@@ -1001,8 +1063,8 @@ twice in a list.
 
 <<counter mode>>=
 /-- No nonce is used twice, whatever the box and the world are. -/
-def NewNonces [Add Y]
-    (p : Prog (Pair N Y B) (List Y) Bool) : Prop :=
+def NewNonces [Add Bit]
+    (p : Prog (Pair N Bit B w) (List Bit) Bool) : Prop :=
   ∀ f b, ((p.asked (encrypt f b)).map Pair.nonce).Nodup
 @
 
@@ -1016,21 +1078,22 @@ Take a box [[f]], and let \(A\) play in world 0 with it.
 Now we build another box, for which world 1 looks exactly the same to \(A\).
 Where [[f]] has added \(x\) to a block of \(m_0\), the other box must add
 \(x \oplus m_0 \oplus m_1\) to the block of \(m_1\).
-So the change is the difference between the two messages:
+So the change is the difference between the two messages, and zero after their
+end:
 
 <<counter mode>>=
-variable [AddCommGroup Y]
+variable [AddCommGroup Bit]
 
 /-- The difference between the two messages in block number `j`. -/
-def Pair.change (q : Pair N Y B) (j : Fin B) : Y :=
-  if h : j.val < q.len then
-    q.message false ⟨j, h⟩ - q.message true ⟨j, h⟩
+def Pair.change (q : Pair N Bit B w) (j : Fin B) : Fin w → Bit :=
+  fun i => if h : i + w * j < q.len then
+    q.message false ⟨_, h⟩ - q.message true ⟨_, h⟩
   else 0
 
 open Classical in
 /-- The change at every place, for the pairs in the list `l`. -/
-noncomputable def change (l : List (Pair N Y B))
-    (x : N × Fin B) : Y :=
+noncomputable def change (l : List (Pair N Bit B w))
+    (x : N × Fin B) : Fin w → Bit :=
   if h : ∃ q ∈ l, q.nonce = x.1 then h.choose.change x.2 else 0
 @
 
@@ -1042,16 +1105,17 @@ This is the only place where the proof needs new nonces, and without them it
 fails.
 
 <<counter mode>>=
-theorem change_place (l : List (Pair N Y B))
-    (new : (l.map Pair.nonce).Nodup) (q : Pair N Y B) (hq : q ∈ l)
+theorem change_place (l : List (Pair N Bit B w))
+    (new : (l.map Pair.nonce).Nodup) (q : Pair N Bit B w)
+    (hq : q ∈ l)
     (i : Fin q.len) :
-    change l (q.place i)
+    change l (q.block i) (q.place i)
       = q.message false i - q.message true i := by
-  have h : ∃ q' ∈ l, q'.nonce = (q.place i).1 := ⟨q, hq, rfl⟩
+  have h : ∃ q' ∈ l, q'.nonce = (q.block i).1 := ⟨q, hq, rfl⟩
   have only : h.choose = q :=
     List.inj_on_of_nodup_map new h.choose_spec.1 hq h.choose_spec.2
   rw [change, dite_eq_left h, only]
-  simp [Pair.change, Pair.place]
+  simp [Pair.change, Pair.block, Pair.place, Nat.mod_add_div]
 @
 
 Now the other box, and the claim about it.
@@ -1062,13 +1126,13 @@ answers the same.
 
 <<counter mode>>=
 /-- The box for which world 1 looks as world 0 does with `f`. -/
-noncomputable def other (p : Prog (Pair N Y B) (List Y) Bool)
-    (f : N × Fin B → Y) : N × Fin B → Y :=
+noncomputable def other (p : Prog (Pair N Bit B w) (List Bit) Bool)
+    (f : N × Fin B → Fin w → Bit) : N × Fin B → Fin w → Bit :=
   fun x => f x + change (p.asked (encrypt f false)) x
 
-theorem same_view (p : Prog (Pair N Y B) (List Y) Bool)
+theorem same_view (p : Prog (Pair N Bit B w) (List Bit) Bool)
     (new : NewNonces p)
-    (f : N × Fin B → Y) :
+    (f : N × Fin B → Fin w → Bit) :
     p.run (encrypt f false) = p.run (encrypt (other p f) true) ∧
       p.asked (encrypt f false)
         = p.asked (encrypt (other p f) true) := by
@@ -1077,8 +1141,8 @@ theorem same_view (p : Prog (Pair N Y B) (List Y) Bool)
   unfold encrypt
   congr 1
   funext i
-  rw [other, change_place _ (new f false) q seen i, add_assoc,
-    sub_add_cancel]
+  rw [other, Pi.add_apply, change_place _ (new f false) q seen i,
+    add_assoc, sub_add_cancel]
 @
 
 One thing is left.
@@ -1089,7 +1153,7 @@ By [[same_view]], \(A\) asks the same with both.
 Then the changes are the same too, and we can take them away.
 
 <<counter mode>>=
-theorem other_injective (p : Prog (Pair N Y B) (List Y) Bool)
+theorem other_injective (p : Prog (Pair N Bit B w) (List Bit) Bool)
     (new : NewNonces p) : Function.Injective (other p) := by
   intro f g h
   have asks : p.asked (encrypt f false)
@@ -1105,14 +1169,14 @@ So the lower side is zero.
 [[A r]] is the program that \(A\) is when its random choices are [[r]].
 
 <<counter mode>>=
-variable [Fintype N] [DecidableEq N] [Fintype Y]
+variable [Fintype N] [DecidableEq N] [Fintype Bit]
 variable {K R : Type*} [Fintype K] [Fintype R]
 
-theorem random_box (A : R → Prog (Pair N Y B) (List Y) Bool)
+theorem random_box (A : R → Prog (Pair N Bit B w) (List Bit) Bool)
     (new : ∀ r, NewNonces (A r)) :
-    Pr ((N × Fin B → Y) × R)
+    Pr ((N × Fin B → Fin w → Bit) × R)
         (fun w => (A w.2).run (encrypt w.1 false) = true)
-      = Pr ((N × Fin B → Y) × R)
+      = Pr ((N × Fin B → Fin w → Bit) × R)
         (fun w => (A w.2).run (encrypt w.1 true) = true) := by
   refine Pr_inj (fun w => (other (A w.2) w.1, w.2)) ?_ rfl
     fun w => by rw [(same_view _ (new w.2) w.1).1]
@@ -1164,10 +1228,13 @@ Then \(B_b\) itself:
 <<counter mode>>=
 /-- The program `B_b` in the lecture. -/
 def boxTester (b : Bool) :
-    Prog (Pair N Y B) (List Y) Bool → Prog (N × Fin B) Y Bool
+    Prog (Pair N Bit B w) (List Bit) Bool →
+      Prog (N × Fin B) (Fin w → Bit) Bool
   | .done answer => .done answer
-  | .ask q next => askEach q.place fun pad =>
-      boxTester b (next (List.ofFn fun i => pad i + q.message b i))
+  | .ask q next =>
+      askEach (fun j => (q.nonce, Fin.castLE q.blocks_le j))
+        fun pad => boxTester b (next (List.ofFn fun i =>
+          pad ⟨_, q.block_lt i⟩ (q.place i) + q.message b i))
 @
 
 It answers what \(A\) answers in world \(b\).
@@ -1175,9 +1242,9 @@ And it asks one question for each block that \(A\) wants encrypted, as the
 theorem says:
 
 <<counter mode>>=
-omit [Fintype N] [DecidableEq N] [Fintype Y] in
-theorem boxTester_run (b : Bool) (f : N × Fin B → Y)
-    (p : Prog (Pair N Y B) (List Y) Bool) :
+omit [Fintype N] [DecidableEq N] [Fintype Bit] in
+theorem boxTester_run (b : Bool) (f : N × Fin B → Fin w → Bit)
+    (p : Prog (Pair N Bit B w) (List Bit) Bool) :
     (boxTester b p).run f = p.run (encrypt f b) := by
   induction p with
   | done answer => rfl
@@ -1185,11 +1252,12 @@ theorem boxTester_run (b : Bool) (f : N × Fin B → Y)
     rw [boxTester, (run_askEach _ _ _).1, ih]
     rfl
 
-omit [Fintype N] [DecidableEq N] [Fintype Y] in
-theorem boxTester_questions (b : Bool) (f : N × Fin B → Y)
-    (p : Prog (Pair N Y B) (List Y) Bool) :
+omit [Fintype N] [DecidableEq N] [Fintype Bit] in
+theorem boxTester_questions (b : Bool)
+    (f : N × Fin B → Fin w → Bit)
+    (p : Prog (Pair N Bit B w) (List Bit) Bool) :
     ((boxTester b p).asked f).length
-      = ((p.asked (encrypt f b)).map Pair.len).sum := by
+      = ((p.asked (encrypt f b)).map Pair.blocks).sum := by
   induction p with
   | done answer => rfl
   | ask q next ih =>
@@ -1205,21 +1273,22 @@ The two advantages are those in \cref{def:cpa} and \cref{def:box}:
 
 <<counter mode>>=
 /-- The advantage against counter mode with the block cipher `E`. -/
-noncomputable def advCPA (E : K → N × Fin B → Y)
-    (A : R → Prog (Pair N Y B) (List Y) Bool) : ℚ :=
+noncomputable def advCPA (E : K → N × Fin B → Fin w → Bit)
+    (A : R → Prog (Pair N Bit B w) (List Bit) Bool) : ℚ :=
   |Pr (K × R) (fun w => (A w.2).run (encrypt (E w.1) false) = true)
     - Pr (K × R) (fun w =>
         (A w.2).run (encrypt (E w.1) true) = true)|
 
 /-- The advantage in the game with the box. -/
-noncomputable def advBox (E : K → N × Fin B → Y)
-    (D : R → Prog (N × Fin B) Y Bool) : ℚ :=
+noncomputable def advBox (E : K → N × Fin B → Fin w → Bit)
+    (D : R → Prog (N × Fin B) (Fin w → Bit) Bool) : ℚ :=
   |Pr (K × R) (fun w => (D w.2).run (E w.1) = true)
-    - Pr ((N × Fin B → Y) × R) (fun w => (D w.2).run w.1 = true)|
+    - Pr ((N × Fin B → Fin w → Bit) × R)
+        (fun w => (D w.2).run w.1 = true)|
 
 /-- Theorem "Counter mode". -/
-theorem counter_mode (E : K → N × Fin B → Y)
-    (A : R → Prog (Pair N Y B) (List Y) Bool)
+theorem counter_mode (E : K → N × Fin B → Fin w → Bit)
+    (A : R → Prog (Pair N Bit B w) (List Bit) Bool)
     (new : ∀ r, NewNonces (A r)) :
     advCPA E A ≤ advBox E (fun r => boxTester false (A r))
       + advBox E (fun r => boxTester true (A r)) := by
