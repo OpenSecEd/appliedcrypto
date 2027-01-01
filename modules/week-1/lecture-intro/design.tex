@@ -1,0 +1,326 @@
+% The design of the lecture, written before its frames: per outcome the
+% critical aspects, what the lecture offers for each, and whether a
+% student can learn it from that.  Revised to match the text.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever teaches the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects that a student has to discern to reach it, and says what the
+lecture offers for each and whether a student can learn it from that.
+
+The analysis follows the variation theory of learning: an aspect is
+discerned when it varies against a background that stays invariant, and
+the contrast has to come before the
+generalization.\autocite[45--47]{Marton2015}
+Each section therefore asks first, shows two or more cases that differ in
+one thing, and only then explains and defines.
+
+The four objectives serve the outcomes of the whole course:
+\cref{IntroLOPath} the ones on concepts and on threats,
+\cref{IntroLOAdversary} the one on threats and countermeasures,
+\cref{IntroLOSecret} the ones on terminology and on concepts, and
+\cref{IntroLOGoals} all three of them.
+
+\paragraph{Level.}
+The course is at Master's level, and its students have taken a course in
+computer security, but none in networks that we can count on.
+So the networks are taught from the beginning, with what the standards
+promise, and what is about security is held at the level of the course.
+The adversary is a model with five parts (\cref{def:adversary}), the goals
+are defined so that one can test whether they are broken
+(\cref{def:goals,def:secrecy}), and two arguments are carried out in the
+room: that somebody who has recorded a login can use it
+(\cref{prop:login}), and that secrecy doesn't give integrity
+(\cref{prop:coin}).
+Both use the same tool, the \emph{view} of a party
+(\cref{def:view}), which the printer in \cref{sec:sender} introduces on
+the simplest case there is.
+A third, that withstanding a stronger adversary is enough
+(\cref{prop:weaker}), is one sentence in the room and a proof in the notes.
+The students find an assumption that nobody has stated in \cref{ex:better}.
+In the notes they repair a definition in \cref{ex:novel}, find the flaw in a
+proof in \cref{ex:since}, and construct a scheme and prove what it gives in
+\cref{ex:codes}.
+Passwords, keys and the words confidentiality, integrity and availability
+are likely to be known from the earlier course; they get little time in
+the room.
+
+\paragraph{Time.}
+\Cref{tab:time} has the plan.
+It takes 80 of the 90 minutes, questions included, and the rest is slack
+for a class that nobody has tried this on.
+The room has 18 exercises.
+We count two to three minutes for each with its discussion, and half a
+minute to one minute for every other slide.
+Who introduced a definition or a method stands in a footnote, and needs no
+time in the room.
+\Cref{ex:postbox,ex:claim} get nine minutes together, since they are the
+only practice in stating a claim.
+The break comes when \cref{ex:new} has been asked and not yet answered, so
+that the students can think about it.
+These are estimates that nobody has tried.
+A live poll takes the place of an exercise; it isn't added to it.
+
+\begin{table}
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Part & Exercises & Minutes \\
+    \midrule
+    \Cref{sec:open}, with the answers to \cref{ex:pharmacy} & 1 & 5 \\
+    \Cref{sec:path,sec:names} & 3 & 11 \\
+    \Cref{sec:sender,sec:tcp} & 2 & 10 \\
+    \Cref{sec:model} & 1 & 5 \\
+    \Cref{sec:login}, until \cref{ex:new} has been asked & 3 & 8 \\
+    \emph{Break} & & \\
+    \Cref{sec:login}, the answers to \cref{ex:new} & & 2 \\
+    \Cref{sec:key} & 1 & 4 \\
+    \Cref{sec:mallory} & 1 & 5 \\
+    \Cref{sec:letter} & 2 & 8 \\
+    \Cref{sec:metadata} & 1 & 3 \\
+    \Cref{sec:endtoend} & 1 & 4 \\
+    \Cref{sec:postbox} & 2 & 9 \\
+    The summary & & 1 \\
+    Questions & & 5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The plan: 39 minutes before the break and 41 after it.}
+  \label{tab:time}
+\end{table}
+
+What stands outside the frames is in the notes only: \cref{ex:answers},
+which the room is told, \cref{ex:bank,ex:record,ex:late,ex:notice}, the
+program in \cref{sec:tcp} with \cref{ex:same-sum}, \cref{prop:weaker},
+\cref{ex:follows} on Kerckhoffs' principle, \cref{ex:runs} on the goals,
+\cref{ex:codes}, Briar's adversary model in \cref{sec:claim}, and the three
+systems in \cref{sec:next}.
+They are practice on what the room has met, or need more time to think than
+the room has.
+\Cref{ex:codes} is the one to recommend for after the lecture.
+
+Some exercises that stand in their places in the notes have slides after the
+summary: \cref{ex:wifi,ex:eve,ex:novel,ex:noserver}, with what belongs to
+them, and the remark about changing as a way of reading in
+\cref{sec:mallory}.
+After them come the slides of \cref{sec:more}.
+None of these is in the plan.
+If the time gets short, tell \cref{ex:notebook} instead of asking it.
+Protect \cref{sec:letter} and \cref{ex:claim}.
+
+\paragraph{Attacks on our own solutions.}
+\Cref{sec:more} has three contrasts where one thing varies.
+Its slides come after the summary, outside the plan, and the programs are in
+\cref{app:attacks}.
+In \cref{ex:since} it is the moment that the server is compared with: after
+Alice's login, or before it.
+The theorem is false with the first and true with the second.
+In \cref{ex:apart} it is how the reply is made from the number and the
+password, side by side or mixed.
+It answers a false converse of \cref{prop:login}: that something is new is
+necessary, not sufficient.
+In \cref{ex:saving} it is how the second code word is chosen, from the first
+one or at random.
+It shows what one assumption in the solution of \cref{ex:codes} is for, and
+that the secrecy stands when the integrity falls.
+Three more are in the notes only.
+In \cref{ex:same-sum}, two amounts are compared, one that is chosen with care
+and one that isn't.
+The noise that a checksum misses is told, in \cref{sec:tcp}, with a number.
+In \cref{ex:late} our own test of freshness lets an old order through, and
+\cref{ex:banks} compares a bank that remembers with one that also has a time
+limit.
+
+\paragraph{The lecture and the labs.}
+Which labs count for what stands on the course's grading page only, and
+neither the slides nor the notes repeat it.
+The lab on formal methods gives a tool, ProVerif, a protocol and lets it
+search for attacks.
+The attacker there is built in, with \textcquote[Chapter
+3]{ProVerifManual}{\enquote{Dolev-Yao} capabilities}: the network
+adversary of \cref{def:network}.
+What the lecture has to give before that lab is why this adversary is
+chosen, and that a goal is something one can test.
+The lab on authenticated encryption builds on the difference between
+secrecy, integrity and freshness, which \cref{tab:goals} and
+\cref{prop:coin} give; what it needs about ciphers comes with the lectures
+on ciphers and on hash functions.
+Implementing and attacking ciphers needs a computer and more time, and
+belongs with the later lectures and their labs.
+
+\paragraph{Protocols.}
+\Cref{def:protocol} gives the word its usual meaning, two or more who take
+part, with networks as the example.
+In all examples here the parties are two, and both are there: who they are
+and when they meet stays invariant, so a student can't discern from this
+lecture that these are aspects of a protocol.
+That is left to the lecture \emph{Ciphers}, which varies them and widens
+the definition to one person at two times.
+That these two aspects are critical is posited; we have found no study of
+it so far.
+
+
+\section{The way of a message (\cref{IntroLOPath})}
+\label{sec:design-path}
+
+\IntroLOPath*
+
+\paragraph{A message passes networks that others run.}
+\emph{Offered:} a contrast in \cref{tab:http-https}: the same page and the
+same way, without and with protection.
+\Cref{ex:wifi}, in the notes only, asks the same question about another
+protection, the password of a wireless network, which covers one step of the
+way.
+E-mail and the mobile network generalize it, in the text.
+\emph{Possible to learn:} yes for who can read and change.
+That networks can \emph{stop} a message is the row that doesn't vary, and
+it returns as a contrast in \cref{tab:goals}.
+
+\paragraph{A name is turned into an address by asking, and the answer can
+be wrong.}
+\emph{Offered:} a contrast in \cref{tab:answers}: the same name with a
+right, an old and a forged answer.
+In the notes \cref{ex:answers} asks for it first; in the room it is told.
+\emph{Possible to learn:} yes.
+How the right computer can be recognized is only named, with a promise of
+where it comes, since it needs signatures and certificates.
+
+\paragraph{The sender address is what the sender wrote.}
+\emph{Offered:} a contrast in \cref{tab:printer}: the same packet with a
+true and a false sender address.
+E-mail and a letter on paper generalize it.
+\emph{Possible to learn:} yes.
+That some networks stop such packets is only told; the students need to
+know that the rule exists, not how it works.
+
+\paragraph{TCP repairs accidents, not what somebody does on purpose.}
+\emph{Offered:} a contrast in \cref{ex:packets}: the same three packets,
+arriving in six ways.
+\emph{Possible to learn:} yes, since the last two cases change the same
+word and differ only in the checksum.
+That it doesn't notice every accident either is told, in the notes only.
+
+\paragraph{The promise of a protocol has limits.}
+\emph{Offered:} a contrast in \cref{tab:promises}: the same network, and
+four protocols with what each promises and what it doesn't.
+The slide has three of them, without UDP.
+\emph{Possible to learn:} yes.
+
+
+\section{What is secret, and what for (\cref{IntroLOSecret})}
+\label{sec:design-secret}
+
+\IntroLOSecret*
+
+\paragraph{A secret can show who one is, or transform a message.}
+\emph{Offered:} a contrast in \cref{tab:choir}: the same password and
+server, where the password is compared or a key is made from it.
+\Cref{ex:bank}, in the notes only, generalizes the comparison.
+\emph{Possible to learn:} yes.
+How two computers agree on a key is promised for a later lecture.
+
+\paragraph{To hide the secret isn't enough: something in a login has to be
+new.}
+\emph{Offered:} a contrast in \cref{ex:choir,ex:better,ex:new}: the same
+password and the same recording, where what is sent is the password,
+something computed from it, and something computed from it and a new number.
+The fob in \cref{sec:key} generalizes it.
+\emph{Possible to learn:} yes.
+That this aspect is critical is our own assumption; the search for the
+whole course found no study of what learners believe about replay.
+
+\paragraph{The key is the secret, not the method.}
+\emph{Offered:} a contrast in \cref{ex:fob}: the same cars and the same
+thief, where the security rests on the keys or on the method, and then what
+it costs to change each of them.
+\Cref{ex:eve}, in the notes only, varies what the adversary knows (nothing,
+the method, the key), and AES, a published standard, is one more case in the
+text.
+What the principle does \emph{not} say varies in \cref{ex:follows}, in the
+notes only.
+\emph{Possible to learn:} yes.
+
+
+\section{What encryption gives (\cref{IntroLOGoals})}
+\label{sec:design-goals}
+
+\IntroLOGoals*
+
+\paragraph{Encryption hides the content, and gives neither integrity,
+delivery nor freshness.}
+\emph{Offered:} a contrast in \cref{tab:goals}: the same ciphertext, and
+four things that the adversary does with it.
+\Cref{ex:record}, in the notes only, generalizes it.
+\emph{Possible to learn:} yes.
+
+\paragraph{A goal is something that one can test.}
+\emph{Offered:} a contrast in \cref{ex:runs}, in the notes only: what Alice
+sent stays the same, and what the bank accepted varies.
+Three of the goals can be read off such a list, and secrecy can't, which is
+what \cref{ex:knew} lets the students find.
+A copy breaks freshness and a forgery doesn't, so the tests can be told
+apart; \cref{ex:late}, in the notes only, varies \emph{when} the bank
+accepts, and shows that no test of ours notices an order that is late.
+\emph{Possible to learn:} from the notes, yes.
+In the room the test is told, together with \cref{def:goals}.
+
+\paragraph{That nobody can read a message doesn't mean that nobody can
+change it.}
+\emph{Offered:} a contrast in \cref{ex:letter}: the same scheme and the
+same adversary, and two goals, of which one holds and the other
+doesn't.
+\Cref{ex:codes}, in the notes only, varies the scheme instead, so that both
+hold.
+\emph{Possible to learn:} yes.
+The students see how a changed ciphertext can change the message in a
+chosen way for a single character; for longer messages they do it in the
+lecture on ciphers.
+
+\paragraph{Against an active adversary, confidentiality needs integrity.}
+\emph{Offered:} one case, the mail server, without variation, in the notes
+only.
+\emph{Possible to learn:} no, it is only told.
+We accept that here, since a contrast needs attacks with chosen
+ciphertexts, which belong with authenticated encryption.
+
+
+\section{Secure against whom (\cref{IntroLOAdversary})}
+\label{sec:design-adversary}
+
+\IntroLOAdversary*
+
+\paragraph{An adversary is described by what they can do, not by who they
+are.}
+\emph{Offered:} a contrast in \cref{ex:places}: the same network, and three
+places in it that give different powers.
+Briar's adversary, in \cref{tab:briar}, in the notes only, generalizes it to
+a real system.
+\emph{Possible to learn:} yes for what they see and do.
+What they know varies in \cref{ex:eve}, in the notes only.
+What they can compute doesn't vary in this lecture: that \cref{prop:coin}
+holds against any computer is told, and the contrast comes in
+\emph{Ciphers}.
+
+\paragraph{Encryption leaves who, when and how much.}
+\emph{Offered:} a contrast in \cref{tab:metadata}: the same encrypted
+message, and four things that an observer asks for.
+\Cref{ex:notice}, in the notes only, generalizes it to a message where these
+alone tell the story.
+The length is left out when \cref{ex:payment} introduces a secure cipher
+and when \cref{def:secrecy} defines secrecy, so that \cref{ex:notebook} can
+ask for it and \cref{ex:novel}, in the notes only, can turn it against the
+definition.
+\emph{Possible to learn:} yes.
+
+\paragraph{Security holds against a stated adversary, and where the
+message is in the clear decides which.}
+\emph{Offered:} a contrast in \cref{tab:chats}, first in where the message
+is encrypted and then in who the adversary is.
+\Cref{ex:noserver}, in the notes only, takes the server away, and asks which
+of its tasks cryptography can take over.
+\Cref{ex:postbox} is the fusion: the way, the name, the goals and the
+place where the letter is in the clear all vary together.
+\Cref{ex:claim} turns the answer into a claim.
+\emph{Possible to learn:} yes, if the students choose adversaries
+themselves in \cref{ex:postbox}.

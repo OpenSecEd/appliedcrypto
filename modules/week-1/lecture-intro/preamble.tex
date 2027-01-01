@@ -1,31 +1,75 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[british]{babel}
+% Both languages of the course.  The main language is the edition: the
+% driver passes it, \PassOptionsToPackage{main=british}{babel} or
+% main=swedish, and didactic's onlyin blocks and \ensv follow it.
+% PROJECT: language-specific.
+\usepackage[british,english]{babel}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+% Table columns of text, set flush left.
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A figure or table never appears before its place in the text: many of
+% them answer the exercise that stands just before.
+\usepackage{flafter}
 
-\usepackage[natbib,style=alphabetic,maxbibnames=99]{biblatex}
-\addbibresource{../../week-8/project/bibliography.bib}
+\usepackage[
+  natbib,
+  style=verbose,
+  citestyle=verbose,
+  singletitle=false,
+  useprefix=true,
+  maxbibnames=99,
+]{biblatex}
+\addbibresource{ltnotes.bib}
 
 \usepackage[all]{foreign}
 \renewcommand{\foreignfullfont}{}
 \renewcommand{\foreignabbrfont}{}
 
 \usepackage{import}
+% beamer loads graphicx itself; memoir does not, and a deck with figures
+% needs it in both jobs.
+\usepackage{graphicx}
 
 \usepackage[strict]{csquotes}
 \usepackage[single]{acro}
+% PROJECT: language-specific.  An English deck declares acronyms plainly.
+% A deck in another language puts its own term first, the English term
+% once in parentheses at first use: acro prints "long (short)" on first
+% use, so the own-language word has to be the long form and the English
+% expansion has to ride along inside it.  A Swedish example:
+% \DeclareAcronym{IDE}{
+%   short = IDE,
+%   long  = {utvecklingsmiljö
+%            (\foreignlanguage{english}{integrated development
+%             environment})},
+% }
 
 \usepackage{subcaption}
 
-\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
 \usepackage{xparse}
 
 \let\email\texttt
 
+% minted v3+ (TeX Live 2024+) auto-detects the output directory; the old
+% [outputdir=...] package option is an error there.
 \usepackage{minted}
-\setminted{autogobble}
+\setminted{autogobble,fontsize=\footnotesize}
 
-\usepackage{pythontex}
+% PythonTeX runs the example programs and embeds their real terminal
+% sessions (didactic's \runpython[transcript]), so the deck never
+% hand-copies its own output: pythontex runs from ltxobj (the outputdir),
+% and workingdir=.. moves it up to the deck directory so examples/...
+% resolves.  The two editions of a bilingual deck build in different
+% output directories (see the Makefile), since PythonTeX's files there
+% do not say which job made them.
+\usepackage[makestderr]{pythontex}
 \setpythontexoutputdir{.}
 \setpythontexworkingdir{..}
 
@@ -33,10 +77,169 @@
 \usepackage{amssymb}
 \usepackage{mathtools}
 \usepackage{amsthm}
-\usepackage{thmtools}
+\usepackage{thmtools,thm-restate}
 \usepackage[unq]{unique}
-\DeclareMathOperator{\powerset}{\mathcal{P}}
 
-\usepackage[binary-units]{siunitx}
+\usepackage[binary-units,parse-numbers=false]{siunitx}
 
-\usepackage[capitalize]{cleveref}
+\makeatletter
+\@ifclassloaded{beamer}
+  {\relax}
+  {\usepackage[colorlinks]{hyperref}}
+% A source inside a frame is cited with \autocite, as in the prose: the
+% slide prints the whole reference at its foot the first time, as the
+% notes do in the margin.  A slide has room for several of them only in
+% the smallest size, and the navigation symbols sit where the last line
+% of a long footnote ends and overprint it.
+\@ifclassloaded{beamer}{%
+  \setbeamerfont{footnote}{size=\tiny}%
+  \setbeamertemplate{navigation symbols}{}%
+}{}
+\makeatother
+% cleveref takes its language from its own options or the class
+% options, not from babel, and its names from the LAST language among
+% them: so the driver passes the languages, the edition's last, and
+% capitalise for English only.  Load it with none here.  (Without
+% capitalise, for Swedish typography, a sentence-initial reference is
+% \Cref.)
+\usepackage{cleveref}
+% Our own reference names, in an \AtBeginDocument hook registered after
+% cleveref's own (from the language option) so ours win.  cleveref's
+% Swedish names call the appendix type "Appendix", but memoir and babel
+% call it "Bilaga"; the prose refers back to numbered lines of a program
+% listing as lines ("rader"), not cleveref's "item"/"punkt".  \ensv picks
+% the edition's half, so a single-language deck needs no change here.
+% capitalise never reaches names set with \crefname, so the English
+% halves are capitalised by hand.  Each \ensv is a pair that
+% didactic-sync.py stamps; only that script writes the stamps.
+\AtBeginDocument{%
+  \crefname{appendix}%
+    {\ensv{Appendix}{bilaga}} % sync english=2d4b3e swedish=edf9eb
+    {\ensv{Appendices}{bilagor}} % sync english=c14d56 swedish=84e46d
+  \Crefname{appendix}%
+    {\ensv{Appendix}{Bilaga}} % sync english=2d4b3e swedish=2603a2
+    {\ensv{Appendices}{Bilagor}} % sync english=c14d56 swedish=9dc348
+  \crefname{enumi}%
+    {\ensv{Line}{rad}} % sync english=d7852c swedish=9a07c3
+    {\ensv{Lines}{raderna}} % sync english=3b26a5 swedish=10766e
+  \Crefname{enumi}%
+    {\ensv{Line}{Rad}} % sync english=d7852c swedish=aaa6ca
+    {\ensv{Lines}{Raderna}} % sync english=3b26a5 swedish=9490da
+  \crefname{footnote}%
+    {\ensv{Footnote}{fotnot}} % sync english=aa8885 swedish=4c81fc
+    {\ensv{Footnotes}{fotnoterna}} % sync english=ad6fb5 swedish=bad1f2
+  \Crefname{footnote}%
+    {\ensv{Footnote}{Fotnot}} % sync english=aa8885 swedish=a0b3e4
+    {\ensv{Footnotes}{Fotnoterna}} % sync english=ad6fb5 swedish=50cd70
+}
+
+\usepackage[marginparmargin=outer]{didactic}
+% didactic sets footnotes --- and, under the verbose citation style, every
+% \autocite --- as margin notes, and LaTeX allocates \marginpar boxes from
+% the same pool of eighteen boxes as floats.  A chapter with this many
+% margin references empties the pool and dies with "Too many unprocessed
+% floats" pages later, in a place that has nothing to do with the cause.
+\extrafloats{200}
+% memoir places a side caption with \rlap, so it takes part in no
+% collision avoidance at all and silently overprints an \ltnote that
+% happens to sit at the same height.  Aligning the caption with the BOTTOM
+% of the figure moves it below the notes, which anchor where they stand in
+% the body text.  (\setsidecappos is memoir's; beamer does not define it.)
+\ifdefined\setsidecappos\setsidecappos{b}\fi
+\ProvideSemanticEnv{lo}{Learning Objective}
+  [style=definition,numbered=yes]
+  {LO}{LO}
+  {Learning objective}{Learning objectives}
+\ProvideTranslation{british}{Learning Objective}{Learning Objective}
+\ProvideTranslation{british}{LO}{LO}
+\ProvideTranslation{british}{Learning objective}{Learning objective}
+\ProvideTranslation{british}{Learning objectives}{Learning objectives}
+% PROJECT: language-specific.
+\ProvideTranslation{swedish}{Learning Objective}{Lärandemål}
+\ProvideTranslation{swedish}{LO}{lm}
+\ProvideTranslation{swedish}{Learning objective}{Lärandemål}
+\ProvideTranslation{swedish}{Learning objectives}{Lärandemål}
+
+% didactic 2.19.3 (installed 29 December) makes the lists in yellow blocks
+% readable, so the list part of this fix is gone.  Left: the references in
+% the margin are links; hyperref's light green is hard to read in that size.
+\makeatletter
+\@ifclassloaded{beamer}{}{\hypersetup{citecolor=green!40!black}}
+\makeatother
+
+% Paper titles in the generated hit-list tables can carry Greek letters;
+% scholar's table export sets them in math mode itself, and this mapping
+% stays as a guard for the same characters typed anywhere else.
+\DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+
+% The figures are macros here and not in contents.nw, since the text
+% outside frames is skipped in the slides.
+\tikzset{
+  stop/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+    text width=1.55cm, minimum height=1.05cm, inner sep=2pt},
+  end/.style={stop, thick},
+  way/.style={-{Latex[length=1.8mm]}, thick},
+}
+% The way of the recipe, from the site to the laptop.
+\newcommand{\recipepath}{%
+  \begin{tikzpicture}[node distance=0.42cm]
+    \node[end] (site) {The recipe site};
+    \node[stop, right=of site] (net) {The site's network};
+    \node[stop, right=of net] (prov) {The site's provider};
+    \node[stop, right=of prov] (yours) {Your internet provider};
+    \node[stop, right=of yours] (home) {Your wireless network};
+    \node[end, below=0.55cm of home] (laptop) {Your laptop};
+    \draw[way] (site) -- (net);
+    \draw[way] (net) -- (prov);
+    \draw[way] (prov) -- (yours);
+    \draw[way] (yours) -- (home);
+    \draw[way] (home) -- (laptop);
+  \end{tikzpicture}%
+}
+% An encrypted chat message in a packet.
+\newcommand{\chatpacket}{%
+  \begin{tikzpicture}[font=\scriptsize]
+    \node[draw, align=center, minimum height=1cm, text width=2cm]
+      (from) {\begin{tabular}{@{}c@{}}From\\ \texttt{192.0.2.44}\end{tabular}};
+    \node[draw, align=center, minimum height=1cm, text width=2.2cm,
+      right=-0.4pt of from] (to)
+      {\begin{tabular}{@{}c@{}}To\\ \texttt{198.51.100.7}\end{tabular}};
+    \node[draw, fill=black!20, align=center, minimum height=1cm,
+      text width=4cm, right=-0.4pt of to] (body)
+      {\texttt{8f 02 c1 5e 77 d4 \dots}};
+    \draw[<->] ([yshift=-3mm]body.south west) --
+      node[below] {the length can be measured}
+      ([yshift=-3mm]body.south east);
+  \end{tikzpicture}%
+}
+% The same chat encrypted link by link and end to end.  The argument is the
+% distance between the two, less on a slide, where the question stands
+% under the figure.
+\newcommand{\chatways}[1][2.5]{%
+  \begin{tikzpicture}[font=\scriptsize]
+    \foreach \y/\name in {0/link, -#1/end} {
+      \node[end] (a\name) at (0,\y) {Alice's phone};
+      \node[stop] (s\name) at (4.2,\y) {The server};
+      \node[end] (b\name) at (8.4,\y) {Bob's phone};
+    }
+    \node[anchor=west] at (-0.95,0.95) {\textbf{Link by link}};
+    \node[anchor=west] at (-0.95,0.95-#1) {\textbf{End to end}};
+    \draw[way, blue!70!black] (alink) -- node[above] {key K} (slink);
+    \draw[way, orange!80!black] (slink) -- node[above] {key L} (blink);
+    \draw[way, green!45!black] (aend) -- node[above] {key M} (send);
+    \draw[way, green!45!black] (send) -- node[above] {key M} (bend);
+    \node[below=0.5mm of alink] {has K};
+    \node[below=0.5mm of slink] {has K and L};
+    \node[below=0.5mm of blink] {has L};
+    \node[below=0.5mm of aend] {has M};
+    \node[below=0.5mm of send] {has no key};
+    \node[below=0.5mm of bend] {has M};
+  \end{tikzpicture}%
+}
+
+% The signs in the Lean code of the appendix.
+\input{../../proofs/leansigns.tex}

@@ -1,0 +1,310 @@
+% The programs that carry out the attacks in the lecture.  Woven into the
+% appendix of both editions of the notes; the programs are tangled to
+% examples/, and their output is printed in the main text.
+
+\chapter{Attacks}
+\label{app:attacks}
+
+The lecture has some statements and solutions that look right but aren't.
+Here are the programs that show it, one section for each.
+What the attack means, and what repairs it, stands with the exercise in the
+main text.
+The programs are small and use only Python's standard library.
+In each, [[assert]] stops the program with an error if what we say here is
+false; [[make check-proofs]] in the lecture's directory runs them all.
+None of them attacks a real system, and none of the solutions that they
+break should be copied.
+
+
+\section{Noise and the checksum (\cref{sec:tcp})}
+\label{sec:attack-noise}
+
+It is easy to believe that a checksum notices all noise, and that only
+somebody who computes a new one can get past it.
+But the checksum is a sum.
+If noise makes one term larger and another one smaller by the same amount,
+the sum is as before.
+
+The program takes the text of Alice's first packet, and flips every pair of
+bits in it:
+
+<<[[noise.py]]>>=
+from itertools import combinations
+
+from checksum import checksum
+
+TEXT = "Dinner at seven, "
+
+
+def flip(data, bit):
+    data[bit // 8] ^= 1 << bit % 8
+@
+
+The highest bit is 0 in all characters of the text.
+If noise flips one of these bits, a term gets larger by an amount that no
+other single flip can take away again.
+So the checksum notices it, and the program can skip those cases when it
+looks for texts with the same sum.
+
+<<[[noise.py]]>>=
+pairs = list(combinations(range(8 * len(TEXT)), 2))
+missed = []
+for one, two in pairs:
+    data = bytearray(TEXT.encode())
+    flip(data, one)
+    flip(data, two)
+    if max(data) < 128:
+        text = data.decode()
+        if checksum(1, text) == checksum(1, TEXT):
+            missed.append(text)
+print(len(missed), "of", len(pairs), "go unnoticed")
+print("Filner at seven, " in missed)
+assert len(missed) == 184 and "Filner at seven, " in missed
+@
+
+\begin{example}[Two flipped bits]
+  The last line asks for one of the texts that Bob would accept:
+  \runpython[showcommand, chdir]{examples/noise.py}
+\end{example}
+
+In that text D has become F, which makes one term larger by 512, and the
+first n has become l, which makes the next term smaller by 512.
+The two bits stand in the same place in their terms, one was 0 and the other
+was 1.
+That is the condition, and most pairs don't fulfil it.
+The numbers hold for this text and for two flipped bits, and say nothing
+about how often a cable flips two bits.
+
+
+\section{The same checksum (\cref{ex:same-sum})}
+\label{sec:attack-amounts}
+
+Mallory uses the same weakness on purpose.
+A sum doesn't depend on the order of its terms, and here a term is a pair of
+characters.
+So she lets two pairs change places, \texttt{10} and \texttt{25}.
+The third amount changes a single character, for comparison.
+
+<<[[amounts.py]]>>=
+from checksum import checksum
+
+sums = []
+for text in ("Pay 1025 kr", "Pay 2510 kr", "Pay 1026 kr"):
+    sums.append(checksum(1, text))
+    print(text, "has the checksum", sums[-1])
+assert sums[0] == sums[1] != sums[2]
+@
+
+She needs the pairs to be split where the program splits them.
+In \texttt{1:Pay 1025 kr} the pairs are \texttt{1:}, \texttt{Pa},
+\texttt{y\textvisiblespace}, \texttt{10}, \texttt{25} and so on, so the
+amount happens to be two whole pairs.
+
+
+\section{A first version (\cref{ex:since})}
+\label{sec:attack-count}
+
+The first version of the theorem says that a copy of a login is accepted if
+nothing has changed since.
+To show that a statement is false one needs a single case where the
+assumptions hold and the conclusion doesn't.
+
+Both servers know Alice's scrambled password.
+We scramble with a function from Python's library, of a kind that we study
+in the lecture \emph{Cryptographic hash functions}:
+
+<<[[twoservers.py]]>>=
+import hashlib
+
+
+def scramble(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+STORED = scramble("Alice's password")
+@
+
+Each server is a function.
+It gets the count and what somebody sends, and gives back its decision and
+the count afterwards.
+The first one ignores the count.
+The second accepts only a reply that is made for the present count, and then
+counts one step.
+
+<<[[twoservers.py]]>>=
+def compares(count, sent):
+    return sent == STORED, count
+
+
+def counts(count, sent):
+    if sent == scramble(f"{STORED} {count}"):
+        return True, count + 1
+    return False, count
+@
+
+Alice logs in once with the reply that the server expects.
+Then Mallory sends the same reply.
+Nothing happens between, so when she begins, the server knows exactly what
+it knew when Alice had finished: the assumption in the first version holds.
+The program prints whether the server also knows the same as when Alice
+\emph{began}.
+
+<<[[twoservers.py]]>>=
+for server, login in (
+    (compares, STORED),
+    (counts, scramble(f"{STORED} 0")),
+):
+    began = 0
+    alice, finished = server(began, login)
+    copy, _ = server(finished, login)
+    print("The server that", server.__name__)
+    print("  accepts Alice:", alice)
+    print("  knows the same as when she began:", finished == began)
+    print("  accepts the copy:", copy)
+    assert alice and copy == (finished == began)
+    assert copy == (server is compares)
+@
+
+
+\section{A number beside the password (\cref{ex:apart})}
+\label{sec:attack-apart}
+
+The server sends a new number each time, and still an old login is enough.
+The scrambling is the same as in \cref{sec:attack-count}:
+
+<<[[newlogin.py]]>>=
+import hashlib
+import secrets
+
+
+def scramble(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+STORED = scramble("Alice's password")
+@
+
+The two logins differ in one line, how the reply is made:
+
+<<[[newlogin.py]]>>=
+def side_by_side(number):
+    return number, STORED
+
+
+def mixed(number):
+    return scramble(number + STORED)
+@
+
+Mallory has recorded one reply, and is now sent another number.
+If the reply has two parts, she keeps the old password and puts the new
+number beside it.
+Otherwise she has nothing better than to send the old reply:
+
+<<[[newlogin.py]]>>=
+def mallory(number, recorded):
+    if isinstance(recorded, tuple):
+        return number, recorded[1]
+    return recorded
+
+
+for answer in (side_by_side, mixed):
+    recorded = answer(secrets.token_hex(16))
+    number = secrets.token_hex(16)
+    accepted = mallory(number, recorded) == answer(number)
+    print(answer.__name__, "accepts Mallory:", accepted)
+    assert accepted == (answer is side_by_side)
+@
+
+With the mixed reply the program only shows that the old one isn't accepted.
+That it is hard to change the number inside it is a property of the function,
+which the lecture \emph{Cryptographic hash functions} is about.
+
+
+\section{A week later (\cref{ex:late})}
+\label{sec:attack-late}
+
+Our test of freshness counts: the bank may not accept an order more times
+than Alice sent it.
+A bank that remembers what it has accepted passes that test.
+Here an order is its text and the hour when Alice sent it, and we take for
+granted that Mallory can't change either:
+
+<<[[late.py]]>>=
+ORDER = ("100 kr to Mallory", 0)
+
+
+def remembers(order, hour, accepted):
+    return order not in accepted
+@
+
+The second bank also looks at the clock, and accepts nothing that is more
+than an hour old:
+
+<<[[late.py]]>>=
+def limits(order, hour, accepted):
+    text, sent = order
+    return order not in accepted and hour - sent <= 1
+@
+
+Mallory sends a copy at once, when the bank has already accepted the order.
+Or she stops the order, and lets it through after a week, which is 168 hours:
+
+<<[[late.py]]>>=
+for bank in (remembers, limits):
+    print("The bank that", bank.__name__)
+    copy, late = bank(ORDER, 0, [ORDER]), bank(ORDER, 168, [])
+    print("  accepts a copy:", copy)
+    print("  accepts it a week late:", late)
+    assert not copy and late == (bank is remembers)
+    assert bank(ORDER, 0, []), "an honest order, in time"
+@
+
+
+The limit has a price.
+The clocks of Alice and the bank have to agree, and an honest order that is
+delayed for more than an hour is refused.
+
+
+\section{Is one string enough? (\cref{ex:saving})}
+\label{sec:attack-codes}
+
+The shorter key makes the second string from the first, by changing its last
+bit:
+
+<<[[codewords.py]]>>=
+import secrets
+
+
+def flip(word):
+    return word ^ 1
+
+
+def saving():
+    approve = secrets.randbits(128)
+    return approve, flip(approve)
+@
+
+Our solution to \cref{ex:codes} draws both at random, and not equal:
+
+<<[[codewords.py]]>>=
+def separate():
+    approve = refuse = secrets.randbits(128)
+    while refuse == approve:
+        refuse = secrets.randbits(128)
+    return approve, refuse
+@
+
+In both cases Mallory changes the last bit of what she sees.
+We let Alice approve; if she refuses, it goes the same way.
+A thousand tries can't show the chance in the second case, about
+$3 \cdot 10^{-39}$; it comes from the proof in the solution.
+
+<<[[codewords.py]]>>=
+for choose in (saving, separate):
+    forged = 0
+    for _ in range(1000):
+        approve, refuse = choose()
+        forged += flip(approve) == refuse
+    print(choose.__name__, "forged", forged, "of 1000")
+    assert forged == (1000 if choose is saving else 0)
+@

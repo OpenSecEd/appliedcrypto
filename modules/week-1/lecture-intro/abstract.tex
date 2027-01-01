@@ -1,22 +1,53 @@
-% What's the problem?
-% Why is it a problem? Research gap left by other approaches?
-% Why is it important? Why care?
-% What's the approach? How to solve the problem?
-% What's the findings? How was it evaluated, what are the results, limitations, 
-% what remains to be done?
+% The abstract of the notes: Overview, Learning objectives,
+% Prerequisites, Reading.
+% The course's outcomes (modules/overview/content.md), in their order there:
+% CO1 terminology, CO2 concepts and security properties, CO3
+% documentation, CO4 threats and countermeasures.
+% Path: CO2, CO4.  Secret: CO1, CO2.  Goals: CO1, CO2, CO4.
+% Adversary: CO4.
 
-% XXX Summary
-\emph{Summary:}
-\dots
+\emph{Overview}
+What can go wrong when two computers talk to each other, and what does
+encryption do about it?
+We follow a message through the networks that carry it, and ask at each
+stop what somebody there can do.
+From that we build a model of an adversary, exact enough to argue with.
+Then we ask what a secret is for, first in a login and then in a cipher.
+With that in place we let the adversary loose on one encrypted payment
+order, and say for each security goal how one can tell that it is broken.
+One question we settle with a proof: is a message that nobody can read
+also a message that nobody can change?
+We end with a whole system, a digital postbox, and with what a claim that
+it is secure has to say.
+How ciphers work inside is left to the lecture \emph{Ciphers}.
 
-% XXX Motivation and intended learning outcomes
-\emph{Intended learning outcomes:}
-\dots
+\emph{Learning objectives}
+After this module, you should be able to:
+\begin{restatable}{lo}{IntroLOPath}\label{IntroLOPath}%
+  analyse the way of a message: through whose networks it goes, what each
+  of them can see, change or forge, and what the protocols on the way
+  promise;
+\end{restatable}
+\begin{restatable}{lo}{IntroLOSecret}\label{IntroLOSecret}%
+  explain what has to be secret in a system and what a key is used for
+  there, and find what a proposed login takes for granted;
+\end{restatable}
+\begin{restatable}{lo}{IntroLOGoals}\label{IntroLOGoals}%
+  decide which security goal an attack violates, and prove or disprove
+  that a simple mechanism provides a goal;
+\end{restatable}
+\begin{restatable}{lo}{IntroLOAdversary}\label{IntroLOAdversary}%
+  state an adversary model, evaluate a system against it, and write a
+  claim of security that is either true or false.
+\end{restatable}
 
-% XXX Prerequisites
-\emph{Prerequisites:}
-\dots
+\emph{Prerequisites}
+You can read and write short programs in Python, and you know what a
+probability is.
+We assume nothing about networks: what we need, we explain.
 
-% XXX Reading material
-\emph{Reading:}
-\dots
+\emph{Reading}
+The textbook by \textcite{BonehShoup2023} is free to read.
+We refer to its sections where you can read more.
+For the terms we follow the internet's own security
+glossary.\autocite{rfc4949}
