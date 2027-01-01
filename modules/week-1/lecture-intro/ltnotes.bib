@@ -1738,9 +1738,12 @@
 % FOUND-VIA (here): copied, with its provenance, from the search for original
 %   papers for the course's lectures, 1 January 2027.
 % PICKED: the definition that later games for authentication start from.
-% QUOTE (abstract): "they have lacked even a meaningful definition"
-% QUOTE (Definition 4.2): "(Acceptance ⇒ matching conversations.)"
-% VERIFIED: full-text; Sections 1 to 4 read.
+% QUOTE (abstract of the longer version): "they have lacked even a meaningful definition"
+% QUOTE (Section 4, p. 238): "A central idea in the definition is that of matching conversations."
+% VERIFIED: full-text; Sections 1 to 4 read. In the version in LNCS, read on
+%   2027-01-01, matching conversations are Definition 1 (p. 238) and secure
+%   mutual authentication is Definition 2 (p. 239), both in Section 4. The
+%   authors' longer version numbers them 4.1 and 4.2.
 % COUNTER: WebSearch 'Bellare Rogaway 1993 "Entity authentication and key
 %   distribution" first formal definition game matching conversations adversary
 %   controls network sessions signature challenge response login security model
@@ -1756,37 +1759,12 @@
   doi       = {10.1007/3-540-48329-2_21},
 }
 
-% === provenance: NaorYung1990 ===
-% CLAIM: Naor and Yung defined security against chosen ciphertexts that are
-%   asked for before the challenge (IND-CCA1), for public keys.
-% FOUND-VIA: cryptoeprint:1998/021, Section 1.1.
-% CLAIM (here): They defined what a cipher should withstand when the adversary
-%   has things decrypted, for public keys.
-% FOUND-VIA (here): copied, with its provenance, from the search for original
-%   papers for the course's lectures, 1 January 2027.
-% PICKED: the origin.
-% QUOTE (abstract): "No such secure cryptosystems were known before."
-% VERIFIED: abstract only (from OpenAlex); that it is the origin of CCA1 is
-%   verified in cryptoeprint:1998/021, Section 1.1.
-% COUNTER: WebSearch 'Rackoff Simon 1991 "chosen ciphertext attack" adaptive
-%   definition pdf course copy' -- nothing older found.
-% DATE: 2027-01-01
-@inproceedings{NaorYung1990,
-  author    = {Naor, Moni and Yung, Moti},
-  title     = {Public-Key Cryptosystems Provably Secure against Chosen
-    Ciphertext Attacks},
-  booktitle = {Proceedings of the 22nd Annual {ACM} Symposium on Theory of
-    Computing},
-  pages     = {427--437},
-  year      = {1990},
-  doi       = {10.1145/100216.100273},
-}
-
 % === provenance: RackoffSimon1991 ===
 % CLAIM: Rackoff and Simon defined security against chosen ciphertexts also
 %   after the challenge (IND-CCA2), for public keys.
 % FOUND-VIA: cryptoeprint:1998/021, Section 1.1.
-% CLAIM (here): As for Naor and Yung, in a stronger form.
+% CLAIM (here): They defined what a cipher should withstand when the adversary
+%   has everything decrypted but the challenge, for public keys.
 % FOUND-VIA (here): copied, with its provenance, from the search for original
 %   papers for the course's lectures, 1 January 2027.
 % PICKED: the origin.
@@ -1878,17 +1856,26 @@
 %   and encryption that draws random numbers.
 % FOUND-VIA: known item; the version of 1982 at STOC was read (Crossref
 %   10.1145/800070.802212), the journal version could not be fetched.
-% CLAIM (here): They introduced the game with two messages, for public keys.
+% CLAIM (here): They introduced the game with two messages, for public keys, as
+%   polynomial security, and proved that it gives semantic security, which was
+%   another definition.
 % FOUND-VIA (here): copied, with its provenance, from the search for original
 %   papers for the course's lectures, 1 January 2027.
 % PICKED: the journal version is the one that others cite.
-% QUOTE (BellareDJR1997, Section 1): "was the first to introduce formal notions of security for encryption"
-% VERIFIED: full-text of the version of 1982 only; that version has the property
-%   that no partial information leaks.
+% QUOTE (Section 5.1, p. 282): "that PKCs generating deterministic encryption algorithms (e.g., RSA) cannot be"
+% QUOTE (Section 5.2, p. 286): "can also compute without the cyphertext. We prove that every polynomially secure"
+% QUOTE (Section 5.1, p. 282, the same length): "Without loss of generality, we assume that all m € M, have the same length /, = Q(k)"
+% VERIFIED: full-text of Section 5 in the journal version, on the page of an
+%   author; a scan, and the quotations are from text recognition. Theorem
+%   5.2, p. 287: polynomial security (the game with two messages) gives
+%   semantic security. Nothing there proves the converse.
 % COUNTER: WebSearch 'history of security definitions for encryption semantic
 %   security Goldwasser Micali first definition earlier Shannon Yao chosen
 %   plaintext attack term origin' -- BellareDJR1997 and cryptoeprint:1998/021
 %   credit the same paper; none found that names another origin.
+%   BellareDJR1997, Section 1, says that the paper proved the two notions
+%   equivalent; the paper has one direction only. The other is in
+%   MicaliRackoffSloan1988.
 % DATE: 2027-01-01
 @article{GoldwasserMicali1984,
   author  = {Goldwasser, Shafi and Micali, Silvio},
@@ -2108,4 +2095,201 @@
   pages   = {644--654},
   year    = {1976},
   doi     = {10.1109/TIT.1976.1055638},
+}
+
+% === provenance: Morris1985 ===
+% CLAIM: The sender writes the source address itself, so a false one can be
+%   sent; with a guessed sequence number a whole conversation can be forged.
+% FOUND-VIA: cited by Bellovin1989; the index page
+%   https://pdos.csail.mit.edu/archive/rtm/papers/117-abstract.html
+% CLAIM (here): An attacker who takes the address of a trusted computer, and
+%   opens a conversation without seeing an answer.
+% FOUND-VIA (here): copied, with its provenance, from the search for original
+%   papers for the course's lectures, 1 January 2027.
+% PICKED: the oldest text that was found with a false sender address as an
+%   attack.
+% QUOTE (p. 1, the paragraph on port 514, after the cover): "this scheme is that the source host itself fills in the IP source host id, and there is no provision in 4.2BSD or"
+% VERIFIED: full-text, on the author's own page; dated 25 February 1985.
+% COUNTER: see Bellovin1989 -- it credits Morris with the sequence numbers.
+%   WebSearch 'Robert T. Morris 1985 "A Weakness in the 4.2BSD Unix TCP/IP
+%   Software" pdf forged source address' -- nothing older was found, but I
+%   didn't look for more than that, so don't write "the first".
+% DATE: 2027-01-01
+@techreport{Morris1985,
+  author      = {Morris, Robert T.},
+  title       = {A Weakness in the {4.2BSD} {Unix} {TCP/IP} Software},
+  institution = {AT\&T Bell Laboratories},
+  type        = {Computer Science Technical Report},
+  number      = {117}, year = {1985},
+  url         = {https://pdos.csail.mit.edu/archive/rtm/papers/117-abstract.html},
+  urldate     = {2027-01-01},
+}
+
+% === provenance: BorisovGoldbergWagner2001 ===
+% CLAIM: WEP, the early standard for wireless networks, encrypts each frame
+%   on the radio link with a key that the members share, and fails to keep it
+%   secret.
+% FOUND-VIA: WebSearch 'Borisov Goldberg Wagner "Intercepting Mobile
+%   Communications: The Insecurity of 802.11" pdf'; an author's list,
+%   https://cs.uwaterloo.ca/~iang/pubs.html (pubs/wep-mob01.pdf)
+% CLAIM (here): The members share a key, and each frame is encrypted with it
+%   in the air (Sections 2 and 3.2); it is broken.
+% FOUND-VIA (here): copied, with its provenance, from the search for original
+%   papers for the course's lectures, 1 January 2027.
+% PICKED: it describes the protocol, what it protects and several attacks;
+%   that fits the lecture's sentence best.
+% QUOTE (abstract): "several serious security flaws in the protocol, stemming from misapplication of cryptographic primitives. The flaws lead to a number of practical attacks that demonstrate that WEP fails to achieve"
+% QUOTE (Section 2): "parties to protect the body of a transmitted frame of data. Encryption of a frame proceeds as follows:"
+% QUOTE (Section 3): "fact that many users share the same key means that it is difficult to"
+% VERIFIED: full-text, in an author's own copy (9 pages, the proceedings have
+%   10); cite sections.
+% COUNTER: WebSearch 'WEP 802.11 first published weaknesses Walker October
+%   2000 Unsafe at any key size before Borisov Goldberg Wagner 2001 Fluhrer
+%   Mantin Shamir history' -- the paper says itself that several results
+%   "have been anticipated in earlier independent work by Simon et. al [19]
+%   and by Walker [24]". So write "showed", never "were the first".
+% DATE: 2027-01-01
+@inproceedings{BorisovGoldbergWagner2001,
+  author    = {Borisov, Nikita and Goldberg, Ian and Wagner, David},
+  title     = {Intercepting Mobile Communications: The Insecurity of 802.11},
+  booktitle = {Proceedings of the 7th Annual International Conference on Mobile Computing and Networking ({MobiCom} '01)},
+  pages     = {180--189}, year = {2001}, publisher = {ACM},
+  doi       = {10.1145/381677.381695},
+}
+
+% === provenance: BellovinMerritt1992 ===
+% CLAIM: A login with a password where somebody who has recorded everything
+%   has nothing to test a guessed password against.
+% FOUND-VIA: known item, doi:10.1109/RISP.1992.213269; the index of an
+%   author's page, https://www.cs.columbia.edu/~smb/papers/ (neke.pdf)
+% CLAIM (here): There are logins for passwords where a recording gives nothing
+%   to test a guess against.
+% FOUND-VIA (here): copied, with its provenance, from the search for original
+%   papers for the course's lectures, 1 January 2027.
+% PICKED: the protocol that the later ones for passwords alone start from.
+% QUOTE (Section 3): "hence guesses at P yield no information."
+% QUOTE (abstract): "property that the password is protected against off-line"
+% VERIFIED: full-text, in an author's own copy; cite sections, since its
+%   pages aren't those of the proceedings.
+% COUNTER: WebSearch 'first password-authenticated key exchange protocol
+%   secure against offline dictionary attack history Bellovin Merritt 1992
+%   EKE earlier Lomas Gong Saltzer Needham 1989 poorly chosen keys' -- don't
+%   write "the first": Section 6 says that Lomas and others had a protocol
+%   with the same goals, where both sides know the public key of a server.
+%   The argument here is informal. Bellare, Pointcheval and Rogaway (eprint
+%   2000/014, abstract) say that some of the later protocols of this kind
+%   "don't actually work", and give definitions.
+% DATE: 2027-01-01
+@inproceedings{BellovinMerritt1992,
+  author    = {Bellovin, Steven M. and Merritt, Michael},
+  title     = {Encrypted Key Exchange: Password-Based Protocols Secure Against Dictionary Attacks},
+  booktitle = {Proceedings of the 1992 {IEEE} Computer Society Symposium on Research in Security and Privacy},
+  pages     = {72--84}, year = {1992}, publisher = {IEEE},
+  doi       = {10.1109/RISP.1992.213269},
+}
+
+% === provenance: DingledineMathewsonSyverson2004 ===
+% CLAIM: Tor is a network of computers run by volunteers, where each computer
+%   on the way knows only its neighbours.
+% FOUND-VIA: known item; the page of the conference,
+%   https://www.usenix.org/conference/13th-usenix-security-symposium/tor-second-generation-onion-router
+% CLAIM (here): The same, and that somebody who watches both ends can confirm
+%   who talks with whom.
+% FOUND-VIA (here): copied, with its provenance, from the search for original
+%   papers for the course's lectures, 1 January 2027.
+% PICKED: the paper that describes the design, by its makers.
+% QUOTE (Section 1): "through the network and build a circuit, in which each node"
+% QUOTE (Section 1, passage 2): "and successor, but no other nodes in the circuit. Traffic flows"
+% QUOTE (Section 1, passage 3): "and ports to which it will connect. These exit policies are critical in a volunteer-based distributed infrastructure, because"
+% QUOTE (Section 3.1): "like all practical low-latency systems, Tor does not protect"
+% VERIFIED: full-text, from the conference: Section 1, and the threat model
+%   in Section 3.1.
+% COUNTER: see Chaum1981 -- the idea of relays is older, and the paper says
+%   that onion routing is from Goldschlag, Reed and Syverson (1996). Against
+%   the strong reading: Section 3.1 says that Tor does not protect against an
+%   adversary who sees all traffic, and that one who watches both ends can
+%   confirm a suspicion. So "to hide from the networks who talks with whom"
+%   needs a reservation.
+% DATE: 2027-01-01
+@inproceedings{DingledineMathewsonSyverson2004,
+  author    = {Dingledine, Roger and Mathewson, Nick and Syverson, Paul},
+  title     = {Tor: The Second-Generation Onion Router},
+  booktitle = {Proceedings of the 13th {USENIX} Security Symposium},
+  year      = {2004}, publisher = {USENIX Association},
+  url       = {https://www.usenix.org/conference/13th-usenix-security-symposium/tor-second-generation-onion-router},
+  urldate   = {2027-01-01},
+}
+
+% === provenance: GilbertMacWilliamsSloane1974 ===
+% CLAIM: Codes with a secret key where the one who carries the message knows
+%   what it says and not the key, and is found out with a high chance if they
+%   change it.
+% FOUND-VIA: known item, doi:10.1002/j.1538-7305.1974.tb02751.x; scan at
+%   archive.org, item bstj53-3-405
+% PICKED: the oldest paper found with integrity from a shared key and without
+%   secrecy.
+% QUOTE (abstract, p. 405): "We consider a new kind of coding problem, which has applications in a variety of situations."
+% QUOTE (abstract, p. 405, passage 2): "protect G against B, who knows"
+% VERIFIED: full-text of pp. 405-410, in the scan with text recognition. With K
+%   keys the one in the middle can always succeed with the chance
+%   1/sqrt(K), Section 2, so a good code needs many keys.
+% COUNTER: WebSearch 'history of message authentication codes with
+%   unconditional security, origin: Gilbert MacWilliams Sloane 1974 "Codes
+%   which detect deception", Simmons authentication theory, earlier work' --
+%   no older construction found. The paper says that Simmons gave them the
+%   problem (p. 406). So "studied", and never "the first".
+% DATE: 2027-01-01
+@article{GilbertMacWilliamsSloane1974,
+  author  = {Gilbert, E. N. and MacWilliams, F. J. and Sloane, N. J. A.},
+  title   = {Codes Which Detect Deception},
+  journal = {Bell System Technical Journal},
+  volume  = {53}, number = {3}, pages = {405--424}, year = {1974},
+  doi     = {10.1002/j.1538-7305.1974.tb02751.x},
+}
+
+% === provenance: rfc1071 ===
+% CLAIM: The checksum of the internet protocols is a sum, which doesn't depend
+%   on the order of the 16-bit numbers.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc1071.txt
+% PICKED: the document that describes how this checksum is computed, and why
+%   the order is free.
+% QUOTE (Section 2): "sum can be done in any order, and it can be arbitrarily split"
+% VERIFIED: full-text; Sections 1 and 2 read.
+% COUNTER: none found, searched: the document's own text for conditions -- the
+%   order is free as long as each byte keeps its place, first or second, in its
+%   pair. The lecture moves whole pairs.
+% DATE: 2027-01-01
+@techreport{rfc1071,
+  author      = {Braden, R. and Borman, D. and Partridge, C.},
+  title       = {Computing the Internet Checksum},
+  type        = {RFC},
+  number      = {1071},
+  institution = {RFC Editor},
+  year        = {1988},
+  doi         = {10.17487/RFC1071},
+  url         = {https://www.rfc-editor.org/rfc/rfc1071.txt}
+}
+
+% === provenance: rfc4226 ===
+% CLAIM: A standard for one-time passwords where both sides keep a counter.
+% FOUND-VIA: known item: https://www.rfc-editor.org/rfc/rfc4226.txt
+% PICKED: the standard that the textbook's Section 18.5.1 builds on.
+% QUOTE (Section 5.1): "MUST be synchronized between the HOTP generator (client)"
+% QUOTE (Section 7.2): "server increments the counter value by one."
+% VERIFIED: full-text; Sections 4, 5 and 7 read. It is about tokens for people
+%   and says nothing about cars, which the textbook does.
+% COUNTER: none found, searched: the document's own text for the limits --
+%   Section 7.4 says that the two counters may be out of step, and that the
+%   server then looks some values ahead.
+% DATE: 2027-01-01
+@techreport{rfc4226,
+  author      = {M'Raihi, D. and Bellare, M. and Hoornaert, F. and Naccache, D.
+    and Ranen, O.},
+  title       = {{HOTP}: An {HMAC}-Based One-Time Password Algorithm},
+  type        = {RFC},
+  number      = {4226},
+  institution = {RFC Editor},
+  year        = {2005},
+  doi         = {10.17487/RFC4226},
+  url         = {https://www.rfc-editor.org/rfc/rfc4226.txt}
 }

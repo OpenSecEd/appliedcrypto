@@ -235,7 +235,7 @@ a packet on.
 \mode<all>{%
 \newcommand{\exwifi}{%
   \begin{exercise}[A password on the wireless network]\label{ex:wifi}
-    The address begins with \texttt{http://} again, but now your wireless
+    The address again begins with \texttt{http://}, but now your wireless
     network at home asks for a password.
     Which of your answers\only<article>{ to \cref{ex:recipe}} change?
     Is there anybody who could read the recipe before, and can't now?
@@ -255,7 +255,8 @@ a packet on.
 
 An early standard for this, now broken, shows the idea: the members of
 the wireless network share a key, and each packet is encrypted with it
-while it is in the air.\autocite[Section 9.10]{BonehShoup2023}
+while it is in the air.\autocites[Sections 2 and
+3.2]{BorisovGoldbergWagner2001}[Section 9.10]{BonehShoup2023}
 The next network on the way doesn't have that key, so the protection is
 taken off before the packet goes there.
 So nothing changes for those who run the networks: whoever runs a network
@@ -482,8 +483,8 @@ It answers to the address that stands in the packet, and that is the
 office's.
 Mallory can print, but she doesn't see the answer, unless she is on the
 way between the printer and the office.
-In a paper from 1989 Bellovin describes how an attacker picks the address of
-a computer that the receiver trusts.\autocite[Section 3.1]{Bellovin1989}
+In a report from 1985 Morris describes how an attacker picks the address of
+a computer that the receiver trusts.\autocite{Morris1985}
 Those who aren't on the way can send packets that
 \textcquote[Section 3.5]{rfc3552}{appear to come from any hosts but
 cannot necessarily receive datagrams intended for other hosts}.
@@ -507,9 +508,9 @@ it.\autocite[Section 3.4.1]{rfc9293}
 So whoever wants to forge an address in such a conversation has to see that
 number, or guess it.
 Somebody on the way sees it, and somebody elsewhere normally doesn't.
-Once it could be guessed: in 1985 Morris showed how to open a conversation
-under a false address without seeing a single
-answer.\autocite[Section 2]{Bellovin1989}
+Once it could be guessed: Morris showed how to open a conversation under a
+false address without seeing a single answer.\autocites{Morris1985}[See
+also][Section 2]{Bellovin1989}
 So the standard of today wants numbers that an outsider can't
 compute.\autocite[Section 3.4.1]{rfc9293}
 
@@ -546,7 +547,11 @@ No, and the reason is so useful that we give it a name.
 The word is used like this about protocols; Goldwasser, Micali and Rackoff
 count the same three parts.\autocite[Section 3.3, p.~194]{GMR1989zk}
 It gives us a way to show that \emph{no} rule works, without going through
-the rules one by one.
+the rules one by one.\footnote{%
+  An early argument of the same form is about three computers that tell
+  each other a value, when one of them may lie.
+  They can't always agree, since an honest one can't tell which of the
+  other two is lying \parencite[Section 4]{PeaseShostakLamport1980}.}
 Find two situations where the view is the same, but where the right thing
 to do isn't.
 Here they are the two columns of \cref{tab:printer}: the printer should
@@ -555,10 +560,6 @@ both.
 The only way out is to change the view: something has to reach the printer
 that Mallory couldn't have sent.
 
-An early argument of the same form is about three computers that tell each
-other a value, when one of them may lie.
-They can't always agree, since an honest one can't tell which of the other
-two is lying.\autocite[Section 4]{PeaseShostakLamport1980}
 The textbook argues like this in its proofs: in two games where the adversary
 has the same view, she has the same chance to win.\autocite[p.~376, for
 example]{BonehShoup2023}
@@ -763,7 +764,7 @@ Is it enough that Mallory can't compute the checksum?
 \end{exercise}
 
 The checksum adds the bytes in pairs, and a sum doesn't depend on the
-order of its terms.
+order of its terms.\autocite[Section 2]{rfc1071}
 In \texttt{Pay 1025 kr} the pairs are \texttt{Pa}, \texttt{y\textvisiblespace},
 \texttt{10}, \texttt{25}, and so on, so Mallory can let \texttt{10} and
 \texttt{25} change places.
@@ -1005,8 +1006,8 @@ Most of those who listen can't do half of it.
   But the system withstands everybody in the first model.
 \end{proof}
 
-The theorem and its proof are ours.
-It doesn't work the other way round.
+The theorem\footnote{The theorem and its proof are ours.} doesn't work the
+other way round.
 A checksum notices most of what noise does, and falls to Mallory, who
 computes a new one.
 So it is a mistake to assume too little, while assuming too much only costs
@@ -1203,10 +1204,9 @@ computation on Alice's side.
   \end{proof}
 \end{frame}
 
-The problem is an old one,\autocite[Section 5]{NeedhamSchroeder1978} and the
-theorem and its proof are ours.
-This is the argument from equal views in \cref{sec:sender}, with one
-difference.
+The problem is an old one.\autocite[Section 5]{NeedhamSchroeder1978}
+The proof\footnote{The theorem and its proof are ours.} is the argument from
+equal views in \cref{sec:sender}, with one difference.
 A server has a clock and may keep a log, so its whole view is never the same
 twice.
 What counts is the part that its decision uses.
@@ -1259,25 +1259,33 @@ There are three ways, in \cref{tab:new}.
     \label{tab:new}
   \end{table}
   \only<presentation>{%
-    All three are in papers from 1978 to
+    The three ideas are in papers from 1978 to
     1981.\autocites[Section 5]{NeedhamSchroeder1978}%
     {DenningSacco1981}{Lamport1981}}
 \end{frame}
 
+In the first, the server sends a new random number each time, and an old
+answer doesn't fit the new number.
+In the second, the answer depends on the time, so after a while a copy is
+worth nothing.
+In the third, both sides count, and no answer is accepted twice.
+
 The first way is called \emph{challenge-response}: the random number is the
-challenge.
-In 1978 Needham and Schroeder let the receiver of a message send such a
-number, so that it could know that the message wasn't played from a
-recording.
-They called the number a \emph{nonce}, which means
+challenge.\footnote{%
+  In 1978 Needham and Schroeder let the receiver of a message send such a
+  number, so that it could know that the message wasn't played from a
+  recording.
+  The year after, Diffie and Hellman described a login with a challenge
+  where the key is never sent \parencite[421--422]{DiffieHellman1979}.}
+The number is also called a \emph{nonce}, which means
 \textcquote[Section 5]{NeedhamSchroeder1978}{used only once}.
-The year after, Diffie and Hellman described a login with a challenge where
-the key is never sent.\autocite[421--422]{DiffieHellman1979}
-The second way is in a paper by Denning and Sacco, who put the time in
-messages that deliver keys.\autocite{DenningSacco1981}
-The third is Lamport's.\autocite{Lamport1981}
-In his login the server doesn't have to keep anything secret, which is more
-than our table promises.
+The two other ways are nearly as old.\footnote{%
+  The second is in a paper by Denning and Sacco, who put the time in
+  messages that deliver keys \parencite{DenningSacco1981}.
+  The third is in a paper by Lamport, where each password is used once
+  \parencite{Lamport1981}.
+  There the server doesn't have to keep anything secret, which is more than
+  our table promises.}
 To read more, the handbook has all three,\autocite[Section 10.3.1]{HAC} and the
 textbook has the first.\autocite[Section 18.6.1]{BonehShoup2023}
 
@@ -1291,7 +1299,8 @@ other at home, until one of them gives the same answer.
 So let the whole login go through a connection that is already encrypted to
 the right server, as with https, or use a protocol that is made for
 passwords, where a recording gives nothing to test a guess
-against.\autocite[Section 21.11]{BonehShoup2023}
+against.\autocites[Section 3]{BellovinMerritt1992}[Section
+21.11]{BonehShoup2023}
 
 We have now withstood somebody who listens and later sends a copy.
 What about the network adversary?
@@ -1440,7 +1449,10 @@ But \cref{prop:login} isn't.
 The car is a server, and pressing the button is a login, so a fob that
 always sends the same signal can be copied without knowing its key.
 One solution is a counter in the fob and in the car, the third row of
-\cref{tab:new}.\autocite[Section 18.5.1]{BonehShoup2023}
+\cref{tab:new}.
+A standard for passwords that are used once has such a counter on both
+sides,\autocite[Sections 5.1 and 7.2]{rfc4226} and the textbook shows how a
+car key can use it.\autocite[Section 18.5.1]{BonehShoup2023}
 
 Now we can give the words their meaning.
 
@@ -1616,7 +1628,8 @@ The tests for integrity and freshness compare what one side has accepted
 with what the other has sent.
 This is how goals for protocols are often stated.
 Bellare and Rogaway did so for logins in
-1993,\autocite[Definitions 4.1 and 4.2]{BellareRogaway1993ead} and Lowe has
+1993,\autocite[Section 4, Definitions 1 and 2]{BellareRogaway1993ead} and
+Lowe has
 both of our tests: whenever the bank accepts, Alice has sent exactly this,
 and the bank never accepts a message more times than Alice sent
 it.\autocite[Definition 2.4]{Lowe1997}
@@ -1739,9 +1752,11 @@ her.\autocite[Section 9.2.1]{BonehShoup2023}
 So integrity isn't something that we add when confidentiality is done;
 against an adversary who can change messages, and not only listen, we need
 both.
-Naor and Yung, and Rackoff and Simon, defined what a cipher should withstand
-when the adversary has such help, for ciphers where anybody may
-encrypt.\autocites{NaorYung1990}{RackoffSimon1991}
+Rackoff and Simon defined what a cipher should withstand when the adversary
+can have everything decrypted except the ciphertext that she wants to
+read.\autocite[435]{RackoffSimon1991}
+Theirs is a cipher where anybody may encrypt, which we meet in the lecture
+\emph{Asymmetric cryptography}.
 Encryption that gives both is called \emph{authenticated
 encryption},\autocites{BellareNamprempre2000}{BellareRogaway2000} and that is
 what the current standard behind https
@@ -1789,8 +1804,7 @@ ciphertext \emph{helps} her.
 We therefore let her know everything but one thing.
 
 \begin{frame}
-  \begin{definition}[Semantic security for one message, first
-    version]\label{def:secrecy}
+  \begin{definition}[A test of secrecy, first version]\label{def:secrecy}
     Mallory knows how the cipher works, and plays this game, our \emph{test
     of secrecy}:
     \begin{enumerate}
@@ -1800,24 +1814,14 @@ We therefore let her know everything but one thing.
         She gets that message encrypted.
       \item She says which message it was.
     \end{enumerate}
-    The cipher \emph{hides} messages, or is \emph{semantically secure} for
-    one message, if no Mallory is right noticeably more often than half of
-    the times.\autocites{GoldwasserMicali1984}[Definition 2]{KatzYung2006}
+    The cipher \emph{hides} messages if no Mallory is right noticeably more
+    often than half of the times.
   \end{definition}
 \end{frame}
 
-Goldwasser and Micali introduced the game and the words \emph{semantic
-security}, for ciphers where anybody may encrypt.
-Here Alice and Bob have one key, and Mallory gets one ciphertext and no
-other help.
-Katz and Yung, who sorted the definitions for such ciphers, call that
-\emph{IND-P0-C0}.
-IND is short for \emph{indistinguishable}, and the zeros say that she may
-never ask for the encryption of a plaintext (P) or the decryption of a
-ciphertext (C).\autocite[Section 1.1]{KatzYung2006}
-In the lecture \emph{Ciphers} she may ask for more.
-The textbook has such a game too.\autocite[Section 2.2.5]{BonehShoup2023}
-We call ours a first version, since we will change one thing in it later.
+The idea is Goldwasser and
+Micali's.\autocite[Section 5.1]{GoldwasserMicali1984}
+We call this a first version, since we will change one thing in it later.
 
 Half of the times is what she gets by guessing, without looking at the
 ciphertext.
@@ -1892,7 +1896,7 @@ Write down your four answers before you read on.
     \label{prop:coin}
     However Mallory computes, and for however long, she is right in the test
     of secrecy with a chance of exactly
-    $1/2$.\autocites{Vernam1926}[682]{ShannonSecrecy}
+    $1/2$.\autocite[682]{ShannonSecrecy}
     Still, she can always make the bank read the opposite of what Alice
     answered.
   \end{restatable}
@@ -1901,6 +1905,8 @@ Write down your four answers before you read on.
 \mode<presentation>{%
 \begin{frame}
   \begin{proof}
+    The cipher is Vernam's, with one bit.\autocite{Vernam1926}
+
     \emph{Secrecy.}
     Whatever Alice answers, the character is A with the chance $1/2$ and B
     with the chance $1/2$.
@@ -1959,20 +1965,11 @@ Write down your four answers before you read on.
 \end{proof}
 }
 
-Python has gone through all the cases, and Lean, which checks proofs, has
-checked this one too: see \cref{sec:check-coin}.
+Python has gone through all the cases.
+Lean, which checks proofs, has checked the proof, with a first step that
+draws the character instead of the coin: see \cref{sec:check-coin}.
 
-Write 0 for heads, \enquote{approve} and A, and 1 for the others.
-Then the character is the sum of the coin and the answer, where $1 + 1$
-counts as 0.
-Vernam described this cipher in 1926, for texts of any length and a key that
-is as long and is used once.\autocite{Vernam1926}
-Shannon defined perfect secrecy, and wrote that Vernam's cipher has
-it.\autocite[682]{ShannonSecrecy}
-The textbook has a proof for texts of any
-length;\autocite[Theorem 2.2]{BonehShoup2023} the one by equal views is ours.
-
-She doesn't learn whether she has turned a yes into a no or a no into a
+Mallory doesn't learn whether she has turned a yes into a no or a no into a
 yes, and she doesn't need to.
 For a single answer the first half is as strong as secrecy can be, so the
 fault isn't a weakness in the cipher.
@@ -1992,6 +1989,17 @@ the first half only.
 So was that it is used for one answer.
 If Alice used the same coin again tomorrow, Mallory would see whether the
 two characters are equal, and then she knows whether the two answers are.
+
+Write 0 for heads, \enquote{approve} and A, and 1 for the others.
+Then the character is the sum of the coin and the answer, where $1 + 1$
+counts as 0.
+Vernam described this cipher in 1926, for texts of any length and a key that
+is as long and is used once.\autocite{Vernam1926}
+Shannon defined perfect secrecy, and wrote that Vernam's cipher has
+it.\autocite[682]{ShannonSecrecy}
+The textbook has a proof for texts of any length.\footnote{%
+  Theorem 2.2 \parencite{BonehShoup2023}.
+  The proof by equal views is ours.}
 
 \leavevmode\ltnote{%
   \Cref{ex:codes} is in the notes only, and is the exercise to recommend
@@ -2038,9 +2046,13 @@ two characters are equal, and then she knows whether the two answers are.
   old one again.
 \end{solution}
 
-To agree on one secret value for each possible answer is an old idea.
-Diffie and Hellman describe a signature for one message that builds on it,
-and credit Lamport.\autocite[650]{DiffieHellman}
+Secrets that only protect a message from being changed are an old idea.
+In 1974 Gilbert, MacWilliams and Sloane studied codes where the one in the
+middle can read the message but lacks the key, and is found out with a high
+chance if she changes it.\autocite{GilbertMacWilliamsSloane1974}
+In Lamport's signature, which Diffie and Hellman describe, only the sender
+has the secrets, and the receiver has values to check them
+against.\autocite[650]{DiffieHellman}
 }
 
 If Alice sends the word \enquote{approve} together with its string, the
@@ -2159,7 +2171,8 @@ But one of them is a problem for our test.
     \end{enumerate}
     The cipher \emph{hides} messages, or is \emph{semantically secure} for
     one message, if no Mallory is right noticeably more often than half of
-    the times.\autocites{GoldwasserMicali1984}[Definition 2]{KatzYung2006}
+    the times.\autocites[Section 5.1]{GoldwasserMicali1984}[Definition
+    2]{KatzYung2006}
   \end{definition}}
 }
 
@@ -2182,6 +2195,25 @@ chooses must have the same length.\autocites[Section
 2]{BellareDJR1997}[Section 2.2.2]{BonehShoup2023}
 
 \defsecrecy
+
+Goldwasser and Micali introduced this game, for ciphers where anybody may
+encrypt, and called what it tests \emph{polynomial
+security}.\autocite[Section 5.1]{GoldwasserMicali1984}
+They used the words \emph{semantic security} for another definition:
+whatever Mallory can compute about the message from the ciphertext, she can
+also compute without it.
+They proved that a cipher that is secure in the game is secure in that sense
+too,\autocite[Theorem 5.2]{GoldwasserMicali1984} and today the words are used
+for both.\autocite[Definition 2.2]{BonehShoup2023}
+
+Here Alice and Bob have one key, and Mallory gets one ciphertext and no
+other help.
+Katz and Yung, who sorted the definitions for such ciphers, call that
+\emph{IND-P0-C0}.
+IND is short for \emph{indistinguishability}, and the zeros say that she may
+never ask for the encryption of a plaintext (P) or the decryption of a
+ciphertext (C).\autocite[Section 1.1]{KatzYung2006}
+In the lecture \emph{Ciphers} she may ask for more.
 
 In the cipher with one coin, both answers are sent as one character.
 There the messages are the two answers and not the words, so we count them
@@ -2411,18 +2443,21 @@ For those who are online at different times there is
 \textcquote{BriarMailbox}{a helper app}, Briar Mailbox, that one can run on a
 spare phone.
 To hide from the networks who talks with whom, it sends over the internet
-through Tor, a network of computers that others run for the
-purpose.\autocite{BriarHow}
+through Tor,\autocite{BriarHow} a network of computers that volunteers run,
+where each computer on the way knows only its
+neighbours.\autocite[Section 1]{DingledineMathewsonSyverson2004}
+Somebody who watches both ends can still see that the traffic
+matches.\autocite[Section 3.1]{DingledineMathewsonSyverson2004}
 
 Taking away the server takes away one that had to be trusted, and somebody
 has to do its work.
 In every system it is worth asking what we trust the one in the middle for,
 and which part of that cryptography could do instead.
 Saltzer, Reed and Clark call one of the answers the \emph{end-to-end
-argument}: if the network encrypts for us,
-\textcquote[\enquote{Secure transmission of data}]{SaltzerReedClark1984}{it
-must be trusted to manage securely the required encryption keys}, so let the
-ends do it.
+argument}: let the ends encrypt.
+One of their three reasons is that a network that does it for us
+\textcquote[\enquote{Secure transmission of data}]{SaltzerReedClark1984}{must
+be trusted to manage securely the required encryption keys}.
 
 
 \section{A digital postbox, and what comes next}
