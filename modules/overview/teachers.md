@@ -12,8 +12,8 @@ modules:
 
 - Daniel Bosk \[DB, dbosk@kth.se\] (course responsible and examiner,
   lecturer)
-- Sonja Buchegger \[SB\], Martin Ekerå \[ME\], Roberto Guanciales
-  \[RG\], Karl Norrmann \[KN\], Mats Näslund \[MN\] (lecturers)
+- Sonja Buchegger \[SB\], Martin Ekerå \[ME\], Roberto Guanciale
+  \[RG\], Karl Norrman \[KN\], Mats Näslund \[MN\] (lecturers)
 - Jesper Amilon \[JA\] (teaching assistants)
 
 ### Student representation (course board, kursnämnd)
