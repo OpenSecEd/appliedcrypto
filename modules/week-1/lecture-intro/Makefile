@@ -101,8 +101,9 @@ ${ATTACKS} ${PROOFS}:
 	  echo "$@: a chunk is missing or empty in $<"; exit 1; }
 	$(if $(filter %.py,$@),${NOWEB_PYCODEFMT})
 
-# Runs the Python programs in PROOFS; each must exit non-zero if what it
-# checks doesn't hold.  Another tool is run by such a program.
+# Runs the Python programs in ATTACKS and PROOFS; each must exit non-zero
+# if what it shows or checks doesn't hold.  Another tool is run by such a
+# program.
 .PHONY: check-proofs
 check-proofs: ${ATTACKS} ${PROOFS}
 	@for f in ${APPENDICES}; do noroots $$f; done | tr -d '<>[]' | \
@@ -112,7 +113,7 @@ check-proofs: ${ATTACKS} ${PROOFS}
 	@test -z "$(wildcard proofs.nw)" || \
 	  test -n "$(filter %.py,${PROOFS})" || \
 	  { echo "proofs.nw: no Python program runs the checks"; exit 1; }
-	@for p in $(filter %.py,${PROOFS}); do \
+	@for p in $(filter %.py,${ATTACKS} ${PROOFS}); do \
 	  echo "== $$p"; python3 $$p || exit 1; done
 # end
 

@@ -1,6 +1,8 @@
-% What a machine has checked of the lecture's proofs.  Woven into the
-% appendix of both editions of the notes; the program is tangled to
-% examples/coin.py and run by "make check-proofs".
+% What a machine has checked of the lecture's proofs, one section per
+% theorem: the theorem, what the program contributes, the program, and what
+% people have to read.  Woven into the appendix of both editions of the
+% notes; the program is tangled to examples/coin.py and run by "make
+% check-proofs".
 
 \chapter{Proofs checked by machine}
 \label{app:proofs}
@@ -8,9 +10,28 @@
 The proofs in the lecture are meant to be read and judged by people.
 One of them is about something so small that a program can also go through
 all the cases.
+\Cref{prop:weaker,prop:login} have no section here: their proofs are short
+arguments in words, and have only been read.
 
 
-\section{The cipher with one coin (\cref{prop:coin})}
+\section{The cipher with one coin}
+\label{sec:check-coin}
+
+\ThmCoin*
+
+\begin{description}
+  \item[What Python contributes]
+    It goes through every case: all messages that Mallory can choose, all
+    ways to guess from the character that she gets, both sides of the coin,
+    and both choices of what to encrypt.
+    The chance is exactly $1/2$ every time.
+    It also turns every answer round.
+  \item[What is left to you]
+    Mallory may make random choices, and the program doesn't try that.
+\end{description}
+
+
+\subsection*{The Python program}
 
 The cipher is \cref{tab:coin}, written down once more:
 
@@ -71,21 +92,17 @@ assert turned
   \runpython[showcommand, chdir]{examples/coin.py}
 \end{example}
 
-\paragraph{How to run it.}
-[[make check-proofs]] in the lecture's directory runs the program, and fails
-if one of the two statements is false.
-We ran it with Python 3.14.4.
-It needs nothing but the standard library.
+We ran it with Python 3.14.4, and it needs nothing but the standard library.
+[[make check-proofs]] in the lecture's directory runs it, and fails if one of
+the two statements is false.
 
-\paragraph{What was checked.}
-In all $4 \cdot 4$ combinations of messages and strategies the chance is
-exactly $1/2$, and in all four combinations of key and answer the bank reads
-the other answer.
 
-\paragraph{What was not checked.}
-Mallory may also make random choices.
-Then she picks one of the four strategies at random, and the average of
-chances that are all $1/2$ is $1/2$; that step is ours, not the program's.
+\subsection*{What is only read}
+
+If Mallory makes random choices, she picks one of the strategies at random.
+The average of chances that are all $1/2$ is $1/2$.
+That step is ours, not the program's.
+
 Nor does the program know that the coin is fair and that Mallory knows
 nothing about it: that is assumed when we count the four cases as equally
 likely.

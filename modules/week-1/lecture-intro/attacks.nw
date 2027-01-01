@@ -5,16 +5,18 @@
 \chapter{Attacks}
 \label{app:attacks}
 
-The lecture has some statements and solutions that look right and aren't.
+The lecture has some statements and solutions that look right but aren't.
 Here are the programs that show it, one section for each.
 What the attack means, and what repairs it, stands with the exercise in the
 main text.
 The programs are small and use only Python's standard library.
+In each, [[assert]] stops the program with an error if what we say here is
+false; [[make check-proofs]] in the lecture's directory runs them all.
 None of them attacks a real system, and none of the solutions that they
 break should be copied.
 
 
-\section{Noise that the checksum misses (\cref{sec:tcp})}
+\section{Noise and the checksum (\cref{sec:tcp})}
 \label{sec:attack-noise}
 
 It is easy to believe that a checksum notices all noise, and that only
@@ -57,6 +59,7 @@ for one, two in pairs:
             missed.append(text)
 print(len(missed), "of", len(pairs), "go unnoticed")
 print("Filner at seven, " in missed)
+assert len(missed) == 184 and "Filner at seven, " in missed
 @
 
 \begin{example}[Two flipped bits]
@@ -73,7 +76,7 @@ The numbers hold for this text and for two flipped bits, and say nothing
 about how often a cable flips two bits.
 
 
-\section{Two amounts with one checksum (\cref{ex:same-sum})}
+\section{The same checksum (\cref{ex:same-sum})}
 \label{sec:attack-amounts}
 
 Mallory uses the same weakness on purpose.
@@ -85,8 +88,11 @@ The third amount changes a single character, for comparison.
 <<[[amounts.py]]>>=
 from checksum import checksum
 
+sums = []
 for text in ("Pay 1025 kr", "Pay 2510 kr", "Pay 1026 kr"):
-    print(text, "has the checksum", checksum(1, text))
+    sums.append(checksum(1, text))
+    print(text, "has the checksum", sums[-1])
+assert sums[0] == sums[1] != sums[2]
 @
 
 She needs the pairs to be split where the program splits them.
@@ -95,7 +101,7 @@ In \texttt{1:Pay 1025 kr} the pairs are \texttt{1:}, \texttt{Pa},
 amount happens to be two whole pairs.
 
 
-\section{A server that counts (\cref{ex:since})}
+\section{A first version (\cref{ex:since})}
 \label{sec:attack-count}
 
 The first version of the theorem says that a copy of a login is accepted if
@@ -105,7 +111,7 @@ assumptions hold and the conclusion doesn't.
 
 Both servers know Alice's scrambled password.
 We scramble with a function from Python's library, of a kind that we study
-in the lecture \emph{Hash functions}:
+in the lecture \emph{Cryptographic hash functions}:
 
 <<[[twoservers.py]]>>=
 import hashlib
@@ -155,6 +161,8 @@ for server, login in (
     print("  accepts Alice:", alice)
     print("  knows the same as when she began:", finished == began)
     print("  accepts the copy:", copy)
+    assert alice and copy == (finished == began)
+    assert copy == (server is compares)
 @
 
 
@@ -204,16 +212,15 @@ for answer in (side_by_side, mixed):
     number = secrets.token_hex(16)
     accepted = mallory(number, recorded) == answer(number)
     print(answer.__name__, "accepts Mallory:", accepted)
+    assert accepted == (answer is side_by_side)
 @
 
-Against the mixed reply she would have to change the number inside something
-that is scrambled.
-That this is hard is a property of the function, which the lecture
-\emph{Hash functions} is about.
-The program only shows that the old reply isn't accepted.
+With the mixed reply the program only shows that the old one isn't accepted.
+That it is hard to change the number inside it is a property of the function,
+which the lecture \emph{Cryptographic hash functions} is about.
 
 
-\section{An order that waits (\cref{ex:late})}
+\section{A week later (\cref{ex:late})}
 \label{sec:attack-late}
 
 Our test of freshness counts: the bank may not accept an order more times
@@ -239,24 +246,26 @@ def limits(order, hour, accepted):
     return order not in accepted and hour - sent <= 1
 @
 
-Mallory tries two things.
-She sends a copy at once, when the bank has already accepted the order.
-Or she stops the order, so that the bank has accepted nothing, and lets it
-through after a week, which is 168 hours:
+Mallory sends a copy at once, when the bank has already accepted the order.
+Or she stops the order, and lets it through after a week, which is 168 hours:
 
 <<[[late.py]]>>=
 for bank in (remembers, limits):
     print("The bank that", bank.__name__)
-    print("  accepts a copy:", bank(ORDER, 0, [ORDER]))
-    print("  accepts it a week late:", bank(ORDER, 168, []))
+    copy, late = bank(ORDER, 0, [ORDER]), bank(ORDER, 168, [])
+    print("  accepts a copy:", copy)
+    print("  accepts it a week late:", late)
+    assert not copy and late == (bank is remembers)
+    assert bank(ORDER, 0, []), "an honest order, in time"
 @
+
 
 The limit has a price.
 The clocks of Alice and the bank have to agree, and an honest order that is
 delayed for more than an hour is refused.
 
 
-\section{One string instead of two (\cref{ex:saving})}
+\section{Is one string enough? (\cref{ex:saving})}
 \label{sec:attack-codes}
 
 The shorter key makes the second string from the first, by changing its last
@@ -275,8 +284,7 @@ def saving():
     return approve, flip(approve)
 @
 
-This is how our solution to \cref{ex:codes} chooses them, both at random and
-not equal:
+Our solution to \cref{ex:codes} draws both at random, and not equal:
 
 <<[[codewords.py]]>>=
 def separate():
@@ -288,6 +296,8 @@ def separate():
 
 In both cases Mallory changes the last bit of what she sees.
 We let Alice approve; if she refuses, it goes the same way.
+A thousand tries can't show the chance in the second case, about
+$3 \cdot 10^{-39}$; it comes from the proof in the solution.
 
 <<[[codewords.py]]>>=
 for choose in (saving, separate):
@@ -296,8 +306,5 @@ for choose in (saving, separate):
         approve, refuse = choose()
         forged += flip(approve) == refuse
     print(choose.__name__, "forged", forged, "of 1000")
+    assert forged == (1000 if choose is saving else 0)
 @
-
-A thousand tries are enough to see the difference, and not enough to measure
-the chance in the second case.
-That chance, about $3 \cdot 10^{-39}$, comes from the proof in the solution.
