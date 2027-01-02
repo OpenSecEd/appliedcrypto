@@ -2624,8 +2624,7 @@ Variants of the coset problem have faster algorithms.
 \ac{LWE} also reduces to an extrapolated form of the dihedral coset
 problem, and in 2025 Bai, Jangir, Kirshanova, Ngo and Youmans gave a
 quasi-polynomial quantum algorithm for that form over power-of-two
-moduli; they stress in their abstract, the part we could obtain, that it
-\textcquote{BaiEtAl2025EDCP}{does not affect
+moduli; they stress that it \textcquote{BaiEtAl2025EDCP}{does not affect
 the security of LWE with standard parameters, as the reduction from
 standard LWE to EDCP limits the number of samples to be polynomial}.
 
@@ -2882,14 +2881,18 @@ family of schemes into question}, while each of these schemes keeps
 parameter sets that have never been broken.
 One example: key-recovery attacks of 2025 and 2026 use the characteristic
 of the field.
-Furue and Ikematsu report in the abstract of their paper, which is the
-part we could obtain, that an intersection attack in their framework
-\textcquote{FurueIkematsu2026}{reduces the security of multiple
-parameters compared to their claimed security levels}, and they credit
-an earlier attack by Ran with \textcquote{FurueIkematsu2026}{reducing the
-security of its proposed parameters}.
-Its signatures are short and its public keys large: the classic version
-of UOV has a public key of 272 KB at the lowest level, and variants
+Ran's attack, for characteristic 2, \textcquote[363]{Ran2026}{reduces the
+security of uov-Ip, uov-III, and uov-V, by 4, 11, and 20 bits
+respectively}, and that of MAYO2 by 28 bits.
+Furue and Ikematsu generalise it, and their intersection attack
+\textcquote[313]{FurueIkematsu2026}{reduces the security of uov-V by
+approximately 50 bits compared to its claimed security level}.
+These are estimates of the cost, and the fourth parameter set of UOV,
+uov-Is, stays above its level in
+them\autocite[310]{FurueIkematsu2026}.
+The family's signatures are short and its public keys large: the classic
+version of UOV has a public key of 272 KB at the lowest level (uov-Ip,
+weakened by Ran), and variants
 reduce it to 43 KB at a cost in verification speed\autocite[4]{UOVspec}.
 The family also has the clearest example of a scheme that fell late:
 Rainbow, from 2005 and late in NIST's process, had its lowest level

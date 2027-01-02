@@ -1955,8 +1955,10 @@
 %   ones available, labelled as such in the text.
 % QUOTE (p. 5): "Falcon = GPV framework + NTRU lattices + Fast Fourier
 %   sampling"
-% QUOTE (Table 3.3, p. 51): Falcon-512 and Falcon-1024 have public key
-%   bytelength 897 and 1793 and signature bytelength 666 and 1280.
+% QUOTE (Table 3.3, p. 51; columns Falcon-512, Falcon-1024): "Public key
+%   bytelength 897 1 793"
+% QUOTE (Table 3.3, p. 51, passage 2): "Signature bytelength sbytelen 666
+%   1 280"
 % QUOTE (p. 20): "both the key generation procedure and the fast Fourier
 %   sampling are non-trivial to understand and delicate to implement"
 % QUOTE (p. 20, passage 2): "it may prove to be a major limitation when implementation
@@ -2176,8 +2178,8 @@
 %   chapter's first writer on 24 December 2026 (src/SQIspec.pdf),
 %   https://sqisign.org/
 % PICKED: the designers' specification.
-% QUOTE (Table 1, p. 5): public key 65, 97, 129 and signature 148, 224, 292
-%   bytes for NIST-I, III and V.
+% QUOTE (Table 1, p. 5; columns public key, secret key, signature):
+%   "NIST-I 65 353 148"
 % VERIFIED: full-text, Table 1 read 2026-12-25.
 % COUNTER: scholar search, session tilkry-bg-l-families (S1 multivariate, S2
 %   isogenies, S3 codes, S4 MPC/VOLE in the head and hash-based, 2025 on,
@@ -2344,12 +2346,15 @@
 %   works/10.1007/978-3-030-84245-1_27, read 2026-12-25.
 % PICKED: the lower bound that says the classical exponent is optimal for
 %   the near-neighbour approach.
-% QUOTE (abstract): "within a broad class of lattice sieving algorithms
+% QUOTE (abstract, p. 791): "within a broad class of lattice sieving algorithms
 %   covering almost all approaches to date, their asymptotic time
-%   complexity of 2 0.292d+o(d) is optimal"
-% VERIFIED: abstract only; the full text was refused by the publisher
-%   (HTTP 403) and the ePrint copy is not reachable from here. The text
-%   quotes only the abstract's statement.
+%   complexity of 20.292d+o(d) is optimal" (the exponent, 0.292d+o(d),
+%   stands on the line in the text layer)
+% QUOTE (p. 794): "we prove that within the framework of running a
+%   “pairwise” lattice sieve with some form of hash-based nearest neighbor
+%   search"
+% VERIFIED: full-text: pp. 791-794 (abstract and introduction up to the
+%   contributions) read; no proofs checked.
 % COUNTER: scholar search '("lattice sieving" OR "lattice sieve" OR "sieving for
 %   shortest vectors" OR "heuristic sieving") AND (quantum OR complexity OR
 %   cost)' and '("learning with errors" OR "LWE" OR "shortest vector
@@ -2357,7 +2362,7 @@
 %   algorithms" OR "quantum speedup")' (session tilkry-bg-l-attacks, S1 and
 %   C1, 2026-12-25) -- no classical sieve below 0.292 found;
 %   the bound holds for a class of algorithms, which the text says.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{KirshanovaLaarhoven2021,
   author    = {Kirshanova, Elena and Laarhoven, Thijs},
   title     = {Lower Bounds on Lattice Sieving and Information Set
@@ -2472,10 +2477,48 @@
   doi           = {10.48550/arXiv.2610.31196}
 }
 
+% === provenance: Ran2026 ===
+% CLAIM: A key-recovery attack on UOV over fields of characteristic 2
+%   costs 4, 11 and 20 bits less than the best earlier attack on uov-Ip,
+%   uov-III and uov-V, and 28 bits less on MAYO2; uov-Is is not affected.
+% FOUND-VIA: scholar search session tilkry-bg-l-families, group S1 (query
+%   as for FurueIkematsu2026), where it is outside tier 1 because its
+%   title has no word for an attack; picked up through the introduction of
+%   FurueIkematsu2026 (reference 20). Full text from Springer, read
+%   2027-01-01.
+% PICKED: the original paper of the attack that FurueIkematsu2026
+%   generalises and NISTIR8610 describes.
+% QUOTE (abstract, p. 363): "This new attack has a lower time complexity
+%   than previous methods and reduces the security of uov-Ip, uov-III, and
+%   uov-V, by 4, 11, and 20 bits respectively. In addition, the attack is
+%   applicable to MAYO2 and reduces its security by 28 bits."
+% QUOTE (p. 364): "We show that the correctness of this attack is based on
+%   the well-known heuristic assumption on the existence of semi-regular
+%   sequences over F2"
+% VERIFIED: full-text: pp. 363-365 (abstract, introduction and Table 1)
+%   read; no proofs checked.
+% COUNTER: scholar search, session tilkry-bg-l-families (S1, 2026-12-24) --
+%   NISTIR8610, p. 17, confirms the reductions and the three parameter
+%   sets, and says that other parameters should meet the target; see also
+%   FurueIkematsu2026, whose attack costs still less.
+% DATE: 2027-01-01
+@inproceedings{Ran2026,
+  author    = {Ran, Lars},
+  title     = {Wedges, Oil, and Vinegar: An Analysis of {UOV} in the Exterior
+               Algebra},
+  booktitle = {Advances in Cryptology -- {EUROCRYPT} 2026},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {363--388},
+  publisher = {Springer},
+  year      = {2026},
+  doi       = {10.1007/978-3-032-25327-9_13}
+}
 % === provenance: FurueIkematsu2026 ===
 % CLAIM: Key-recovery attacks using truncated polynomial rings reduce the
 %   security of several proposed UOV parameter sets below their claimed
-%   levels; an earlier attack by Ran had already reduced it.
+%   levels, uov-V by about 50 bits, while uov-Is (Table 3, p. 310:
+%   2^159 gates against the 2^143 of level I) stays above its level; an
+%   earlier attack by Ran had already reduced it.
 % FOUND-VIA: scholar search '("oil and vinegar" OR "UOV" OR "SNOVA" OR
 %   "QR-UOV" OR "multivariate signature" OR "multivariate signatures")'
 %   --year 2025- --in title-abstract -l 0 (session tilkry-bg-l-families,
@@ -2483,21 +2526,26 @@
 %   read 2026-12-25.
 % PICKED: the most recent result in the screened tier that lowers the
 %   security of the proposed UOV parameters.
-% QUOTE (abstract): "Recently, Ran proposed a new key recovery attack on
+% QUOTE (abstract, p. 289): "Recently, Ran proposed a new key recovery attack on
 %   UOV over a field of even characteristic, reducing the security of its
 %   proposed parameters."
-% QUOTE (abstract, passage 2): "the intersection attack using the proposed framework
+% QUOTE (abstract, p. 289, passage 2): "the intersection attack using the proposed framework
 %   outperforms the reconciliation attack against the proposed parameters
 %   of UOV and reduces the security of multiple parameters compared to
 %   their claimed security levels."
-% VERIFIED: abstract only; the publisher's server answered HTTP 503 and
-%   no open copy was found. The text quotes only the abstract.
+% QUOTE (p. 313): "the attack reduces the security of uov-V by
+%   approximately 50 bits compared to its claimed security level"
+% QUOTE (p. 310): "for uov-Ip, uov-III, and uov-V, the complexity of the
+%   intersection attack using the proposed framework is lower than the
+%   claimed security level by 10–50 bits"
+% VERIFIED: full-text: pp. 289-291 (abstract and introduction) and 309-313
+%   (the estimates and the conclusion) read; no proofs checked.
 % COUNTER: scholar search, session tilkry-bg-l-families (S1 multivariate, S2
 %   isogenies, S3 codes, S4 MPC/VOLE in the head and hash-based, 2025 on,
 %   2026-12-24; tier 1 screened 2026-12-25) -- Suzuki et al. (2026, same session) find the
 %   parameters resistant to an extended MinRank attack; the text says the
 %   parameters are weakened, not broken.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{FurueIkematsu2026,
   author    = {Furue, Hiroki and Ikematsu, Yasuhiko},
   title     = {Key Recovery Attacks on {UOV} Using $p^\ell$-Truncated
@@ -2551,18 +2599,21 @@
 %   abstract; read 2026-12-25.
 % PICKED: the counter-search's record on the coset problem to which LWE
 %   reduces; its authors state its consequence for LWE.
-% QUOTE (abstract): "We present a quasi-polynomial time quantum algorithm
+% QUOTE (abstract, p. 416): "We present a quasi-polynomial time quantum algorithm
 %   for the EDCP problems over power-of-two moduli using a quasi-polynomial
 %   number of samples"
-% QUOTE (abstract, passage 2): "We stress that our algorithm does not affect the
+% QUOTE (abstract, p. 416, passage 2): "We stress that our algorithm does not affect the
 %   security of LWE with standard parameters, as the reduction from standard
 %   LWE to EDCP limits the number of samples to be polynomial."
-% VERIFIED: abstract only; no open copy was found and the publisher's copy
-%   was not delivered. The text quotes only the abstract.
+% QUOTE (p. 422): "Our algorithm requires a quasi-polynomial number of .EDCP
+%   samples, whereas the existing reductions from standard LWE to .EDCP
+%   [13,47] generate only a polynomial number of samples."
+% VERIFIED: full-text: pp. 416-417 (abstract and introduction) and 422 (the
+%   consequence for LWE) read; no proofs checked.
 % COUNTER: scholar search, session tilkry-bg-l-attacks, C1 (as above) --
 %   Gupte (2026) extends the result to smooth moduli; no record claims an
 %   effect on LWE with standard parameters.
-% DATE: 2026-12-25
+% DATE: 2027-01-01
 @inproceedings{BaiEtAl2025EDCP,
   author    = {Bai, Shi and Jangir, Hansraj and Kirshanova, Elena and Ngo,
                Tran and Youmans, William},
