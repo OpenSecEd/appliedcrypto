@@ -23,6 +23,11 @@ ASSIGNMENTS += assignments/optional-cryptopals-set-4.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-5.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-6.md
 
+MANDATORY_LABS += authenticated-encryption
+LABS += computational-hardness
+LABS += password-hashing
+LABS += shared-folder
+
 include ../module.mk
 
 ${COURSE_DIR}/one-way-slides.pdf: lecture-hash-functions/one-way-slides.pdf

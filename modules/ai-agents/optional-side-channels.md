@@ -1,17 +1,17 @@
 > **For the student:** save this file as `AGENTS.md` in the folder where
-> you work on the assignment *Optional: Side channels (C, B, A)*. AI
-> agents that read `AGENTS.md` then follow the course's rules for this
-> assignment. If your tool reads another file name (for example
-> `CLAUDE.md`), save a copy under that name too. If you use a chat AI
-> without files, paste this file as your first message. Turn off inline
+> you work on the assignment *Optional: Side channels*. AI agents that
+> read `AGENTS.md` then follow the course's rules for this assignment.
+> If your tool reads another file name (for example `CLAUDE.md`), save a
+> copy under that name too. If you use a chat AI without files, paste
+> this file as your first message. Turn off inline
 > code completion yourself where the assignment's note requires it. You
 > are still responsible for following the rules: see the page *Use of
 > generative AI* in the course in Canvas.
 
-# Instructions for AI agents: Optional: Side channels (C, B, A)
+# Instructions for AI agents: Optional: Side channels
 
 You are assisting a student in the course DD2520 Applied Cryptography at
-KTH, on the assignment *Optional: Side channels (C, B, A)*. The course
+KTH, on the assignment *Optional: Side channels*. The course
 has these rules for generative AI, and they apply to you:
 
 - The student may use AI to **study**: to have concepts from the

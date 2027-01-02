@@ -1,16 +1,53 @@
 ---
-name: 'Optional: Side channels (C, B, A)'
-regex: ^Optional:\ Side\ channels\ \(C,\ B,\ A\)$
+name: 'Optional: Side channels'
+# Canvas still has the old name, with (C, B, A).  After the first push,
+# take the part in parentheses with the question mark away.
+regex: ^Optional:\ Side\ channels(\ \(C,\ B,\ A\))?$
 due_at: '2027-03-01T18:00:00Z'
 points_possible: 2
 assignment_group: ^LAB1$
 published: true
 grading_type: points
-grading_standard: ^Numbers\ for\ letters$
+grading_standard: []
 omit_from_final_grade: false
 allowed_attempts: -1
 peer_reviews: false
 automatic_peer_reviews: false
+rubric:
+- description: Implementation
+  long_description: Quality of implementation
+  ratings:
+  - description: Good
+    long_description: Good implementation of at least one chosen
+      countermeasure.
+    points: 1
+  - description: Reasonable
+    long_description: Reasonable implementation of at least one chosen
+      countermeasure.
+    points: 0.5
+  - description: Not sufficient
+    long_description: None of the implemented countermeasures have a good
+      enough implementation.
+    points: 0
+- description: Reasoning
+  long_description: Quality of reasoning
+  ratings:
+  - description: 'Correct, nuanced, explicit'
+    long_description: Correct, nuanced reasoning for motivating correctness of
+      the chosen countermeasure(s) and making explicit any assumptions on the
+      runtime, compiler, hardware, etc. that made your countermeasure secure.
+    points: 1
+  - description: 'Mostly correct, basic reasoning, explicit'
+    long_description: Mostly correct, basic reasoning for motivating
+      correctness of the chosen countermeasure(s) and making explicit any
+      assumptions on the runtime, compiler, hardware, etc. that made your
+      countermeasure secure.
+    points: 0.5
+  - description: Not sufficient
+    long_description: None of the implemented countermeasures have a good
+      enough implementation.
+    points: 0
+use_rubric_for_grading: true
 modules:
 - module: '^Week 3 \('
   position: 6
@@ -47,12 +84,7 @@ presentation session (book a slot in the Canvas calendar).
 **Deadline:** the deadline is recommended, not enforced. You can
 also present or submit later, at the latest in Lab Week in June.
 
-Grading criteria (C gives 1 point, B 1.5 and A 2):
-
-  ---------------------------------------------------------------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  C                                                                                        B                                                                                                                                                                                                                                                                A
-  Reasonable implementation of chosen countermeasure. Clear reasoning with few mistakes.   Good implementation of chosen countermeasure(s). Mostly correct, basic reasoning for motivating correctness of the chosen countermeasure(s) and making explicit any assumptions on the runtime, compiler, hardware, etc. that made your countermeasure secure.   Good implementation of chosen countermeasure(s). Correct, nuanced reasoning for motivating correctness of the chosen countermeasure(s) and making explicit any assumptions on the runtime, compiler, hardware, etc. that made your countermeasure secure.
-  ---------------------------------------------------------------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+**Points:** up to 2 points, see the rubric.
 
 **Use of AI:** The purpose is that you choose and implement a
 countermeasure and argue why it is effective. The countermeasure, the
@@ -66,5 +98,6 @@ for this assignment in your working folder; it tells the agent these
 rules. From a terminal:
 
 ```
-curl -o AGENTS.md https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master/modules/ai-agents/optional-side-channels.md
+url=https://raw.githubusercontent.com/OpenSecEd/appliedcrypto/master
+curl -f -o AGENTS.md $url/modules/ai-agents/optional-side-channels.md
 ```

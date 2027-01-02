@@ -12,6 +12,8 @@ ASSIGNMENTS += assignments/hac-ch12-key-establishment.md
 ASSIGNMENTS += assignments/hac-ch13-key-management.md
 ASSIGNMENTS += assignments/hac-ch15-patents-standards.md
 
+LABS += kdf-tls
+
 include ../module.mk
 
 # Note: Canvas treats module/page selectors as regexes.

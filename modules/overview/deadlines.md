@@ -33,10 +33,9 @@ miss them, the next chance is in Lab Week in June.
 session they prepare for.
 
 Some assignments are graded automatically, those can be finished at any
-time. Other assignments must be presented for a TA. Those can be
-presented during the lab sessions or in presentation slots, which are
-published in the Canvas calendar one to two weeks in advance. Some
-assignments have dedicated lab sessions.
+time. Every lab is presented briefly to a TA, during the lab sessions or in
+presentation slots, which are published in the Canvas calendar one to two
+weeks in advance. The lab on ProVerif has its own lab sessions.
 
 ## All deadlines in 2027
 
@@ -50,12 +49,17 @@ All times are Stockholm time.
 | Fri 26/2 19:00 | INL1Written Peer Review, submission | INL1, strict |
 | Mon 1/3 19:00 | Mandatory: Implement AES (Kattis Problem) | LAB1, recommended |
 | Mon 1/3 19:00 | Mandatory: AES presentation | LAB1, recommended |
+| Mon 1/3 19:00 | Mandatory: Authenticated encryption with a library | LAB1, recommended |
 | Mon 1/3 19:00 | Optional: Cryptopals set 1, set 2, ..., set 8 | LAB1, recommended |
-| Mon 1/3 19:00 | Optional: Side channels (C, B, A) | LAB1, recommended |
-| Mon 1/3 19:00 | Optional: Secure multi-party computation (C, B, A) | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Side channels | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Secure multi-party computation | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Computational hardness | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Password hashing | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Key derivation and TLS | LAB1, recommended |
+| Mon 1/3 19:00 | Optional: Shared folder on a public disk | LAB1, recommended |
 | Wed 3/3 19:00 | INL1Written Peer Review, feedback to your peer | INL1, strict |
 | Fri 5/3 19:00 | INL1Written Final | INL1, strict |
-| Mon 8/3 18:00 | Mandatory: Cryptanalysis of Ciphertexts | LAB1, recommended |
+| Mon 8/3 18:00 | Optional: Cryptanalysis of Ciphertexts | LAB1, recommended |
 | Mon 8/3 -- Fri 12/3 (due Fri 12/3 17:00) | INL1Oral, book a slot in the Canvas calendar | INL1, strict |
 | Lab Week in June (dates to be announced) | last chance to present LAB1 assignments in this course round | LAB1 |
 

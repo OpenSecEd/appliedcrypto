@@ -1,3 +1,5 @@
+<!-- GENERATED from ta/labs/aes/aes-agent.nw: do not edit this copy, changes are overwritten. Edit the source and run 'make labs' in the week's directory. -->
+
 > **For the student:** save this file as `AGENTS.md` in the folder where
 > you work on the assignment *Mandatory: Implement AES (Kattis
 > Problem)*. AI agents that read `AGENTS.md` then follow the course's

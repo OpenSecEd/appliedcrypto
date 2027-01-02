@@ -12,10 +12,10 @@ QUIZZES += INL1Quiz-ciphers.json
 ASSIGNMENTS += assignments/hac-ch1-overview-of-cryptography.md
 ASSIGNMENTS += assignments/hac-ch6-stream-ciphers.md
 ASSIGNMENTS += assignments/hac-ch7-block-ciphers.md
-ASSIGNMENTS += assignments/cryptanalysis-of-ciphertexts.md
+ASSIGNMENTS += assignments/optional-cryptanalysis-of-ciphertexts.md
 ASSIGNMENTS += assignments/aes-nist-fips-197.md
 ASSIGNMENTS += assignments/implement-aes-kattis.md
-ASSIGNMENTS += assignments/aes-presentation.html.md
+ASSIGNMENTS += assignments/aes-presentation.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-1.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-2.md
 ASSIGNMENTS += assignments/optional-cryptopals-set-3.md
@@ -58,12 +58,12 @@ pull-assignments:
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "HAC Ch 6" > assignments/hac-ch6-stream-ciphers.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "HAC Ch 7" > assignments/hac-ch7-block-ciphers.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "HAC Ch 7" > assignments/hac-ch7-block-ciphers.md
-	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Cryptanalysis of Ciphertexts" > assignments/cryptanalysis-of-ciphertexts.md \
-		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Cryptanalysis of Ciphertexts" > assignments/cryptanalysis-of-ciphertexts.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Cryptanalysis of Ciphertexts" > assignments/optional-cryptanalysis-of-ciphertexts.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Cryptanalysis of Ciphertexts" > assignments/optional-cryptanalysis-of-ciphertexts.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "FIPS 197" > assignments/aes-nist-fips-197.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "FIPS 197" > assignments/aes-nist-fips-197.md
 	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "Implement AES" > assignments/implement-aes-kattis.md \
 		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "Implement AES" > assignments/implement-aes-kattis.md
-	canvaslms assignments view --html -c "${COURSE}" -M "${MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md \
-		|| canvaslms assignments view --html -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.html.md
+	canvaslms assignments view -c "${COURSE}" -M "${MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.md \
+		|| canvaslms assignments view -c "${PULL_COURSE}" -M "${PULL_MODULE_RE}" -a "AES presentation" > assignments/aes-presentation.md
 	$(call pull_cryptopals_sets,1 2 3)

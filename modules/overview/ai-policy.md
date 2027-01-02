@@ -13,10 +13,10 @@ for your use of AI.
 
 The learning and the assessment in this course are intertwined. The
 assignments are where you train and show that *you* can analyse,
-design and implement cryptography: break a cipher, implement AES, model
-a protocol in ProVerif, argue about the security of a system. If an AI
-does that work, you miss the training, and the assignment says nothing
-about what you can do.
+design and implement cryptography: implement AES, use a crypto library
+correctly, model a protocol in ProVerif, argue about the security of a
+system. If an AI does that work, you miss the training, and the
+assignment says nothing about what you can do.
 
 ## You may use AI to study
 
@@ -42,8 +42,8 @@ doubt.
 
 Each assignment trains something specific, and that part you must do
 yourself. Other parts you may get help with. For example, in the
-cryptanalysis assignment the purpose is to break the ciphers. You may
-ask an AI to *"write a function for frequency analysis"*, but not to
+optional lab on cryptanalysis the purpose is to break the ciphers. You
+may ask an AI to *"write a function for frequency analysis"*, but not to
 *"write a function that breaks this cipher"*. In the AES assignment the
 purpose is to read a standard and turn it into code, so there you may
 not use AI for any of the code.

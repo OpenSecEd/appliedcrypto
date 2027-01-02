@@ -12,7 +12,9 @@ LAB1 consists of mandatory and optional assignments.
 
 The mandatory assignments must be done and get a passing grade to pass
 the course. These are prefixed with "Mandatory" (or "MANDATORY"). Passing
-all of them gives E. **The AES presentation is mandatory.**
+all of them gives E. **You present every lab briefly to a TA**, mandatory
+or optional. You do the ProVerif lab in a scheduled lab session, and the
+seminars at their scheduled times.
 
 The optional assignments determine the final grade of the course. Each
 optional assignment that you pass gives points that raise the grade.
@@ -22,11 +24,11 @@ target="_blank" api-endpoint="$WIKI_REFERENCE$/pages/grading-criteria"
 api-returntype="Page"} list all LAB1 assignments and how the grade is
 calculated.
 
-Most of these assignments are handed in on Canvas (or Kattis) and
-presented during the lab sessions or in presentation slots that are
-published in the Canvas calendar one to two weeks in advance. Each
-assignment says whether it is presented. You may present an optional
-assignment in parts. Each Cryptopals set is an assignment of its own.
+Most of these assignments are handed in on Canvas (or Kattis). You present
+the labs during the lab sessions or in presentation slots that are
+published in the Canvas calendar one to two weeks in advance. You may
+present an optional assignment in parts. Each Cryptopals set is an
+assignment of its own.
 
 The LAB1 deadlines are recommendations: submit by then to be sure to
 finish during the course. You can also submit and present later, at the
